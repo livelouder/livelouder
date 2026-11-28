@@ -36,7 +36,7 @@
   .lbstock{color:#3ccf6e!important;font-weight:700}
   .lbgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   .lbc{background:#1c1b19;border:1px solid #2e2c29;border-radius:16px;padding:18px;color:#e8e4dc;display:flex;flex-direction:column;gap:10px}
-  .lbc .top>div{background:none}.lbc .top{display:flex;gap:14px;align-items:center}.lblogo{width:64px;height:64px;border-radius:14px;display:grid;place-items:center;font:400 26px/1 Anton;color:#fff;flex:none}
+  .lbc .top,.lbc .top>div{background:none}.lbc .top{display:flex;gap:14px;align-items:center}.lblogo{width:64px;height:64px;border-radius:14px;display:grid;place-items:center;font:400 26px/1 Anton;color:#fff;flex:none}
   .lbc h3{background:none;padding:0;margin:0;font-size:26px;color:#fff;line-height:1}.lbc .city{color:#a9a49c;font-size:13.5px}
   .lbfaces{display:flex}.lbfaces img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #1c1b19;margin-right:-10px}
   .lbc .roster{font-size:13.5px;color:#cfcac2}.lbc .roster b{color:#fff}.lbc .ft{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#a9a49c;margin-top:auto}
@@ -96,15 +96,15 @@
       setTab('labels');
       const L = [
         ['Milk! Records', 'Melbourne', '#e2391f', ['Courtney Barnett', 'Jen Cloher']],
-        ['Flightless', 'Melbourne', '#7a3fb0', ['King Gizzard & The Lizard Wizard', 'The Murlocs']],
+        ['Flightless', 'Melbourne', '#7a3fb0', ['King Gizzard & The Lizard Wizard', 'Amyl and the Sniffers']],
         ['I OH YOU', 'Sydney', '#1f6fd1', ['DMA\'S', 'Violent Soho']],
-        ['Dew Process', 'Brisbane', '#1d8a5a', ['Bernard Fanning', 'Sarah Blasko']],
-        ['Poison City', 'Melbourne', '#b8860b', ['Camp Cope', 'Luca Brasi']],
-        ['Bargain Bin Records', 'Queensland', '#c2185b', ['The Chats']],
+        ['Golden Era', 'Adelaide', '#b8860b', ['Hilltop Hoods']],
+        ['Amplifire Music', 'Brisbane', '#1d8a5a', ['The Jungle Giants']],
+        ['OURNESS', 'Canberra', '#c2185b', ['Genesis Owusu']],
       ];
       const slugOf = n => Object.keys(A).find(k => norm(A[k][0]) === norm(n)) || '';
       const onTour = names => names.map(slugOf).filter(s => s && A[s] && A[s][3]);
-      const stockBy = names => (Array.isArray(HS) ? HS : []).filter(x => names.some(n => norm(n) === norm(x[0])));
+      const stockBy = names => { const seen = new Set(); return (Array.isArray(HS) ? HS : []).filter(x => names.some(n => norm(n) === norm(x[0])) && !seen.has(norm(x[1])) && seen.add(norm(x[1]))); };
       const per = L.map(l => stockBy(l[3]).slice(0, 4).map(x => [l, x]));
       const rel = []; for (let i = 0; i < 4 && rel.length < 6; i++) per.forEach(p => { if (p[i] && rel.length < 6) rel.push(p[i]); });
       const lc = l => { const t = onTour(l[3]), faces = l[3].map(slugOf).filter(s => pic(s)).slice(0, 4);
@@ -117,8 +117,8 @@
         ${rel.length ? `<div class="nwsec" style="margin-top:6px"><h2>New from the labels</h2><a>All new releases →</a></div><div class="lbrel">${rel.map(([l, x]) => `<a><img src="${esc(x[3])}" alt=""><b>${esc(x[1])}</b><small>${esc(x[0])}</small><span class="lbtag">${esc(l[0])}</span><small class="lbstock">In stock at Heathen</small></a>`).join('')}</div>` : ''}
         <div class="nwsec"><h2>Label of the month</h2></div>
         <div class="lbspot"><div class="art">${stockBy(sp[3]).slice(0, 4).map(x => `<div style="background-image:url('${esc(x[3])}')"></div>`).join('')}</div>
-          <div class="tx"><span class="ntag" style="align-self:flex-start">${esc(sp[1])}</span><h2>${esc(sp[0])}</h2><p class="nwwhy">Started by artists, for artists: a small Melbourne label with a big influence on Australian guitar music. We look at the records that made its name and what's coming next. ${ex}</p>
-          <div class="nwsig"><span>Founded by musicians</span><span>Australian guitar music</span>${spT.length ? `<span>${spT.length} on tour</span>` : ''}</div>
+          <div class="tx"><span class="ntag" style="align-self:flex-start">${esc(sp[1])}</span><h2>${esc(sp[0])}</h2><p class="nwwhy">A small Melbourne label with a big influence on Australian guitar music. We look at the records that made its name and what's coming next. ${ex}</p>
+          <div class="nwsig"><span>Australian guitar music</span><span>Independent</span>${spT.length ? `<span>${spT.length} on tour</span>` : ''}</div>
           <div class="nwbtns"><span class="nwb red">Read the story</span><span class="nwb">♡ Follow label</span><span class="nwb">Their records at Heathen</span></div></div></div>
         <div class="nwsec"><h2>Labels to follow</h2><a>All labels A–Z →</a></div><div class="lbgrid">${L.map(lc).join('')}</div>
         <div class="nwmail"><div><h3>Run a label?</h3><p>Send us your release schedule and roster, and we'll put your new records and tours in front of the right people.</p></div><div class="in"><span class="go">Get in touch</span></div></div></div></section>`;
