@@ -592,14 +592,15 @@ def main():
             rel = f"promoters/{slugify(p.get('name', 'x'))}/{slugify(urllib.parse.urlparse(u).path)}.txt"
             txt = page_text(s2, f2)
             save(rel, f"SOURCE: {u}\n\n" + txt)
-            res["pages"].append({"url": u, "http": c2, "cache": rel, "thin": len(txt) < 1500})
+            has_seller = any(link_kind(x) == "seller" for x in re.findall(r"<(https?://[^>]+)>", txt))
+            res["pages"].append({"url": u, "http": c2, "cache": rel, "thin": len(txt) < 1500 or not has_seller})
         return res
 
     with cf.ThreadPoolExecutor(6) as ex:
         for res in ex.map(do_promoter, promoters):
             results["promoters"][res.get("name") or res.get("url")] = res
     thin_pages = [pg for res in results["promoters"].values() for pg in res["pages"] if pg.get("thin")]
-    for u, h in render_pages([pg["url"] for pg in thin_pages][:150]).items():
+    for u, h in render_pages([pg["url"] for pg in thin_pages][:300]).items():
         pg = next(x for x in thin_pages if x["url"] == u)
         save(pg["cache"], f"SOURCE: {u}\n(rendered in a browser)\n\n" + page_text(BeautifulSoup(h, "lxml"), u))
         pg["thin"] = False
