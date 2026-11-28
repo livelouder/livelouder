@@ -15,7 +15,7 @@ Usage: python3 scripts/fetcher/fetch.py <repo dir> <out dir>
 """
 import concurrent.futures as cf
 import datetime as dt
-import gzip
+import html as html_lib
 import json
 import os
 import re
@@ -58,10 +58,27 @@ NOT_MUSIC = re.compile(r"\b(trivia|karaoke|open mic|open-mic|comedy|comedian|qui
                        r"high tea|paint and sip|sip and paint|book club|meat raffle|members draw|"
                        r"function|wedding|christmas party|private event|gift card|gift voucher|"
                        r"magic show|hypno|pantomime|musical theatre|ballet|circus|drag brunch|"
-                       r"speed dating|poker|line dancing lessons|dance class|tour of the|tasting)\b", re.I)
+                       r"speed dating|poker|line dancing lessons|dance class|tour of the|tasting|pre-?order|cheese pack|"
+                       r"voucher|parking|add-on|upgrade|merch pack|dinner package|meal deal|season|wine|paint|"
+                       r"stand-?up|standup|long lunch|degustation|cooking|masterclass|exhibition|auction)\b", re.I)
 
 session_local = threading.local()
 host_locks = defaultdict(lambda: threading.Semaphore(2))
+host_gap = defaultdict(lambda: 0.5)      # seconds between requests to the same site
+host_last = defaultdict(float)
+host_time_lock = threading.Lock()
+
+
+def pace_hosts(urls):
+    """Sites we visit a lot get one request at a time, a few seconds apart (Songkick and others
+    refuse quick repeated requests; we slow down rather than disguise the program)."""
+    counts = defaultdict(int)
+    for u in urls:
+        counts[host(u)] += 1
+    for h, n in counts.items():
+        if n >= 15:
+            host_locks[h] = threading.Semaphore(1)
+            host_gap[h] = 3.0
 
 
 def sess():
@@ -91,12 +108,22 @@ def get(url, timeout=25):
     h = host(url)
     with host_locks[h]:
         for attempt in range(2):
+            with host_time_lock:
+                wait = host_last[h] + host_gap[h] - time.time()
+                host_last[h] = max(time.time(), host_last[h] + host_gap[h])
+            if wait > 0:
+                time.sleep(wait)
             try:
                 r = sess().get(url, timeout=timeout, allow_redirects=True)
                 ctype = r.headers.get("content-type", "")
                 if "html" not in ctype and "json" not in ctype and "text" not in ctype:
                     return r.status_code, r.url, "", f"not a web page ({ctype[:40]})"
                 r.encoding = r.encoding or "utf-8"
+                if r.status_code in (406, 429) and attempt == 0:  # told to slow down: back off once
+                    with host_time_lock:
+                        host_gap[h] = max(host_gap[h], 6.0)
+                    time.sleep(20)
+                    continue
                 return r.status_code, r.url, r.text, ""
             except Exception as e:  # network error: retry once
                 err = type(e).__name__
@@ -129,6 +156,68 @@ def jsonld_blocks(soup):
                 out.append(json.loads(re.sub(r",\s*([\]}])", r"\1", txt)))
             except Exception:
                 pass
+    return out
+
+
+def microdata_events(soup, base):
+    """schema.org Event in microdata (itemscope/itemprop), e.g. Oztix venue pages."""
+    out = []
+    for el in soup.find_all(attrs={"itemtype": re.compile(r"schema\.org/\w*Event", re.I)}):
+        def prop(name):
+            t = el.find(attrs={"itemprop": name})
+            if not t:
+                return None
+            return t
+        n, sd = prop("name"), prop("startDate")
+        if not n or not sd:
+            continue
+        d = {"@type": "Event", "name": n.get("content") or n.get_text(" ", strip=True),
+             "startDate": sd.get("content") or sd.get("datetime") or sd.get_text(strip=True)}
+        a = n if n.name == "a" else (n.find("a") or el.find("a", href=True))
+        u = el.find(attrs={"itemprop": "url"})
+        href = (u.get("href") or u.get("content")) if u else (a.get("href") if a and a.get("href") else "")
+        if href:
+            d["url"] = urllib.parse.urljoin(base, href)
+        loc = el.find(attrs={"itemprop": "location"})
+        if loc:
+            ln = loc.find(attrs={"itemprop": "name"})
+            if ln:
+                d["location"] = {"name": ln.get("content") or ln.get_text(" ", strip=True)}
+        if "oztix" in host(base) and re.match(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d+$", d["startDate"]):
+            d["startDate"] = d["startDate"].split(".")[0] + "Z"  # Oztix gives UTC without saying so
+        if el.find(string=re.compile(r"sold\s*out", re.I)):
+            d["offers"] = {"availability": "SoldOut"}
+        out.append(d)
+    return out
+
+
+def appdata_events(soup):
+    """Event lists inside a page's app data (e.g. Eventbrite organiser pages' __NEXT_DATA__)."""
+    out = []
+    for tag in soup.find_all("script", attrs={"type": re.compile("json", re.I)}):
+        if "ld+json" in (tag.get("type") or ""):
+            continue
+        try:
+            data = json.loads(tag.string or "")
+        except Exception:
+            continue
+        for o in _walk(data):
+            if not isinstance(o, dict):
+                continue
+            name = o.get("name") or o.get("title")
+            start = o.get("startDate") or o.get("start_date") or o.get("start")
+            if isinstance(start, dict):
+                start = start.get("local") or start.get("utc")
+            if not isinstance(name, str) or not isinstance(start, str) or not re.match(r"\d{4}-\d\d-\d\d", start):
+                continue
+            if str(o.get("is_cancelled", "")).lower() == "true":
+                continue
+            if o.get("start_time") and "T" not in start:
+                start = f"{start}T{str(o['start_time'])[:5]}"
+            d = {"@type": "Event", "name": name, "startDate": start}
+            if isinstance(o.get("url"), str):
+                d["url"] = o["url"]
+            out.append(d)
     return out
 
 
@@ -207,7 +296,14 @@ def clean_artist(name):
     n = re.sub(r"^(sold out|selling fast|new show|final tickets|cancelled|postponed|free entry|free)\s*[!:|–—-]+\s*", "", n, flags=re.I)
     n = re.sub(r"\s*[\(\[](sold out|18\+|all ages|lic\. all ages|free entry|free|\d{1,2}\+)[\)\]]", "", n, flags=re.I)
     n = re.sub(r"\s*(\+|w/|with|ft\.?|feat\.?)\s*special guests?.*$", "", n, flags=re.I)
+    n = re.sub(r"\s*\[[^\]]*\]", "", n)
+    n = re.sub(r"\s*\((?:[A-Z]{2,3}|USA|UK|NZ|CAN|IRE|JPN)\)", "", n)
+    n = re.sub(r"\s*['‘’\"“”].*$", "", n) if re.search(r"\s['‘\"“]", n) and len(re.split(r"\s['‘\"“]", n)[0]) >= 3 else n
+    n = re.sub(r"\s+(?:(?:australian|australia|aus|nz|new zealand|national|east coast|world|summer|winter|spring|"
+               r"autumn|farewell|reunion|anniversary|album|ep|single|headline|regional|debut|\d{4})\s+)*"
+               r"(?:tour|album launch|ep launch|single launch|launch party)\b(?:\s+\d{4})?(?:\s+live)?\s*$", "", n, flags=re.I)
     n = re.sub(r"\s+live\s*$", "", n, flags=re.I)
+    n = re.sub(r"\s+(?:in concert|live in concert)\s*$", "", n, flags=re.I)
     n = re.sub(r"^live\s*[:\-–]\s*", "", n, flags=re.I)
     return fix_caps(n.strip(" -–—|:"))
 
@@ -231,12 +327,27 @@ def link_kind(url):
     return "other"
 
 
-def events_from(soup, venue):
+GENERIC = {"the", "hotel", "club", "bar", "theatre", "theater", "hall", "venue", "room", "house", "live",
+           "music", "lounge", "tavern", "inn", "pub", "and", "centre", "center", "arts", "rsl", "bowling",
+           "sydney", "melbourne", "brisbane", "perth", "adelaide", "hobart", "canberra", "darwin"}
+
+
+def norm_words(s):
+    return re.sub(r"[^a-z0-9]+", " ", html_lib.unescape(s).lower()).strip()
+
+
+def venue_words(name):
+    return {w for w in re.findall(r"[a-z0-9]+", name.lower()) if len(w) >= 4 and w not in GENERIC}
+
+
+def events_from(soup, venue, base=""):
     """Gigs from a page's JSON-LD (only events at this venue if the page has many venues)."""
     gigs, seen = [], set()
     vname = slugify(venue["venue"])
     multi_venue = False
     found = [d for b in jsonld_blocks(soup) for d in _walk(b) if isinstance(d, dict) and is_event(d)]
+    if not found:
+        found = microdata_events(soup, base) or appdata_events(soup)
     locs = {slugify(names(d.get("location"))[0]) for d in found if names(d.get("location"))}
     if len(locs) > 2:
         multi_venue = True
@@ -245,21 +356,28 @@ def events_from(soup, venue):
         if status in ("EventCancelled", "EventPostponed"):
             continue
         if multi_venue:
-            ln = names(d.get("location"))
-            if ln:
-                lslug = slugify(ln[0])
-                key = vname.split("-")[0] if vname else ""
-                if vname not in lslug and lslug not in vname and not (key and len(key) > 3 and key in lslug):
-                    continue
+            loc = d.get("location")
+            ltxt = " ".join(names(loc))
+            if isinstance(loc, dict) and isinstance(loc.get("address"), dict):
+                ltxt += " " + " ".join(str(x) for x in loc["address"].values() if isinstance(x, str))
+            vw = venue_words(venue["venue"])
+            if vw and not (vw & venue_words(ltxt + " " + str(d.get("name", "")))):
+                continue
         day, t = parse_start(d.get("startDate"), venue.get("state", ""))
         if not day or day < TODAY or day > WINDOW_END:
             continue
-        title = (d.get("name") or "").strip()
+        title = html_lib.unescape(str(d.get("name") or "")).strip()
         if not title:
             continue
         if NOT_MUSIC.search(title):
             continue
-        perf = [p for p in names(d.get("performer")) if p.lower() != venue["venue"].lower()]
+        title = re.sub(r"\s+(?:@|at)\s+" + re.escape(venue["venue"]) + r".*$", "", title, flags=re.I)
+        title = re.split(r"\s+@\s+", title)[0]
+        if link_kind(base) == "listing" and "MusicEvent" not in str(d.get("@type")):
+            continue  # general listing sites (AllEvents etc.) mix in wine nights and markets: music events only
+        perf = [html_lib.unescape(p) for p in names(d.get("performer"))
+                if p.lower() != venue["venue"].lower() and p.lower() not in ("organization", "person", "performer", "tba", "various")
+                and norm_words(p) and norm_words(p) in norm_words(title)]
         if perf and len(perf) <= 8:
             artist, support = clean_artist(perf[0]), ", ".join(clean_artist(p) for p in perf[1:])
         else:
@@ -389,17 +507,17 @@ def main():
              "bytes": len(html), "error": err, "gigs": [], "rendered": False}
         if html and 200 <= code < 400:
             soup = BeautifulSoup(html, "lxml")
-            r["gigs"] = events_from(soup, v)
-            r["jsonld_events"] = sum(1 for b in jsonld_blocks(soup) for d in _walk(b) if isinstance(d, dict) and is_event(d))
+            r["gigs"] = events_from(soup, v, final)
             r["text"] = page_text(BeautifulSoup(html, "lxml"), final)
             r["html"] = html if (not r["gigs"]) else ""
         return r
 
+    pace_hosts([v["url"] for _, v in todo])
     with cf.ThreadPoolExecutor(24) as ex:
         vres = list(ex.map(do_venue, todo))
 
     # Pages that came back nearly empty or without events are often built by script: load those in a browser.
-    need = [r for r in vres if not r["gigs"] and (r["http"] in (200, 0, 403, 429, 503) or not r["http"])]
+    need = [r for r in vres if not r["gigs"] and r["http"] == 200 and link_kind(r["url"]) != "listing"]
     need.sort(key=lambda r: (0 if any(x in r["url"] for x in ("oztix", "humanitix", "tixel", "moshtix", "dice.fm", "eventbrite")) else 1))
     rendered = render_pages([r["url"] for r in need])
     for r in need:
@@ -408,7 +526,7 @@ def main():
             continue
         v = venues[r["index"]]
         soup = BeautifulSoup(html, "lxml")
-        gigs = events_from(soup, v)
+        gigs = events_from(soup, v, r["url"])
         txt = page_text(BeautifulSoup(html, "lxml"), r["url"])
         r["rendered"] = True
         if gigs or len(txt) > len(r.get("text", "")):
