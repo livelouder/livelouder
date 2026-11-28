@@ -301,12 +301,18 @@ def page_text(soup, base):
     return txt.strip()[:TEXT_LIMIT]
 
 
+SKIP_PATHS = re.compile(r"^/(about|news|contact|faq|faqs|privacy|terms|search|past-tours|login|account|"
+                        r"careers|jobs|media|accessibility|cookies|subscribe|sign-?up|cart|shop|merch|blog)(/|$)", re.I)
+
+
 def same_site_links(soup, base, pattern):
     out = []
     bh = host(base)
     for a in soup.find_all("a", href=True):
         u = urllib.parse.urljoin(base, a["href"]).split("#")[0]
-        if host(u) == bh and re.search(pattern, urllib.parse.urlparse(u).path, re.I) and u.rstrip("/") != base.rstrip("/"):
+        path = urllib.parse.urlparse(u).path
+        if host(u) == bh and re.search(pattern, path, re.I) and not SKIP_PATHS.search(path) \
+                and u.rstrip("/") != base.rstrip("/") and not re.search(r"\.(jpg|png|pdf|css|js)$", path, re.I):
             if u not in out:
                 out.append(u)
     return out
@@ -426,17 +432,28 @@ def main():
     ppath = os.path.join(REPO, "data/promoters.json")
     promoters = json.load(open(ppath)) if os.path.exists(ppath) else []
 
+    pat = lambda p: p.get("link_pattern") or r"tour|event|show|live|concert|artist"
+    first = {}
+    for p in promoters:
+        if p.get("tours_url"):
+            first[p["tours_url"]] = get(p["tours_url"])
+    thin = [u for u, (c, f, h, e) in first.items()
+            if len(same_site_links(BeautifulSoup(h or "", "lxml"), f, r".")) < 5]
+    for u, h in render_pages(thin).items():
+        first[u] = (200, u, h, "")
+
     def do_promoter(p):
         url = p.get("tours_url") or ""
         res = {"name": p.get("name"), "url": url, "pages": []}
         if not url:
             return res
-        code, final, html, err = get(url)
+        code, final, html, err = first[url]
         res.update(http=code, error=err)
         if not html:
             return res
         soup = BeautifulSoup(html, "lxml")
-        links = same_site_links(soup, final, r"tour|event|show|live|concert|artist")[:80]
+        links = same_site_links(soup, final, pat(p))[:80]
+        res["links_found"] = len(links)
         res["cache"] = f"promoters/{slugify(p.get('name', 'x'))}/_tours.txt"
         save(res["cache"], f"{p.get('name')} tours page\nSOURCE: {url}\n\n" + page_text(soup, final))
         for u in links:
@@ -446,13 +463,19 @@ def main():
                 continue
             s2 = BeautifulSoup(h2, "lxml")
             rel = f"promoters/{slugify(p.get('name', 'x'))}/{slugify(urllib.parse.urlparse(u).path)}.txt"
-            save(rel, f"SOURCE: {u}\n\n" + page_text(s2, f2))
-            res["pages"].append({"url": u, "http": c2, "cache": rel})
+            txt = page_text(s2, f2)
+            save(rel, f"SOURCE: {u}\n\n" + txt)
+            res["pages"].append({"url": u, "http": c2, "cache": rel, "thin": len(txt) < 1500})
         return res
 
     with cf.ThreadPoolExecutor(6) as ex:
         for res in ex.map(do_promoter, promoters):
             results["promoters"][res.get("name") or res.get("url")] = res
+    thin_pages = [pg for res in results["promoters"].values() for pg in res["pages"] if pg.get("thin")]
+    for u, h in render_pages([pg["url"] for pg in thin_pages][:150]).items():
+        pg = next(x for x in thin_pages if x["url"] == u)
+        save(pg["cache"], f"SOURCE: {u}\n(rendered in a browser)\n\n" + page_text(BeautifulSoup(h, "lxml"), u))
+        pg["thin"] = False
 
     # ---- ticket-seller pages: sold out / cancelled for tour dates and found gigs
     sellers = []

@@ -122,6 +122,16 @@ def main():
             t["soldout"] = True
             tours_sold += 1
 
+    ppath = os.path.join(REPO, "data", "promoters.json")
+    if os.path.exists(ppath):
+        promoters = load("promoters.json")
+        for pr in promoters:
+            r = res.get("promoters", {}).get(pr.get("name"))
+            if r:
+                pr["auto"] = {"date": TODAY, "http": r.get("http"), "tour_pages": len(r.get("pages", [])),
+                              "cache": r.get("cache", "")}
+        dump("promoters.json", promoters)
+
     gigs.sort(key=lambda g: (g.get("date", ""), g.get("venue", ""), g.get("artist", "")))
     dump("gigs_found.json", gigs)
     dump("venue_sources.json", venues)
