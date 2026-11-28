@@ -514,6 +514,11 @@ def main():
         for u, r in ex.map(do_seller, sellers):
             results["sellers"][u] = r
 
+    # venue suggestions sent in through the site (Claude's venue task reviews them)
+    c, f, h, e = get("https://livelouder.com.au/data/venue-suggestions.json")
+    if h and c == 200:
+        save("venue-suggestions.json", h)
+
     results["seconds"] = int(time.time() - started)
     json.dump(results, open(os.path.join(OUT, "results.json"), "w"), ensure_ascii=False)
     print(f"fetched {len(vres)} venues, {len(promoters)} promoters, {len(sellers)} seller pages in {results['seconds']}s")
