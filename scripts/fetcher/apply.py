@@ -95,6 +95,8 @@ def main():
             auto["result"] = "no-gigs-read"  # page loaded but no structured gigs: Claude reads the cached text
             nogigs += 1
         else:
+            if "out of time" in (r.get("error") or ""):
+                continue  # not reached this run: leave the venue as it was
             auto["result"] = "blocked" if r["http"] in (401, 403, 406, 429, 503) or "refusing" in (r.get("error") or "") else "error"
             auto["error"] = r.get("error") or f"HTTP {r['http']}"
             failed += 1

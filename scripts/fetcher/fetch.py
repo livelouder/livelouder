@@ -40,6 +40,8 @@ STATE_TZ = {"NSW": "Australia/Sydney", "ACT": "Australia/Sydney", "VIC": "Austra
             "QLD": "Australia/Brisbane", "SA": "Australia/Adelaide", "WA": "Australia/Perth",
             "TAS": "Australia/Hobart", "NT": "Australia/Darwin"}
 MAX_RENDER = int(os.environ.get("MAX_RENDER", "250"))
+STARTED = time.time()
+BUDGET = int(os.environ.get("FETCH_BUDGET_MIN", "45")) * 60   # stop fetching after this, so the run always saves
 MAX_SELLER_CHECKS = int(os.environ.get("MAX_SELLER_CHECKS", "500"))
 TEXT_LIMIT = 80_000
 
@@ -107,6 +109,8 @@ def slugify(s):
 def get(url, timeout=25):
     """Fetch a page. Returns (status, final_url, html or '', error)."""
     h = host(url)
+    if time.time() - STARTED > BUDGET:
+        return 0, url, "", "out of time this run"
     if host_refusals[h] >= 4:
         return 0, url, "", "site refusing automated requests (skipped this run)"
     with host_locks[h]:
@@ -466,6 +470,8 @@ def render_pages(urls):
 
             async def one(u):
                 async with sem:
+                    if time.time() - STARTED > BUDGET:
+                        return
                     page = await ctx.new_page()
                     try:
                         await page.goto(u, timeout=25000, wait_until="domcontentloaded")
@@ -480,6 +486,7 @@ def render_pages(urls):
                         await page.close()
 
             await asyncio.gather(*(one(u) for u in urls[:MAX_RENDER]))
+            # (each page has its own timeout; the whole batch is bounded by MAX_RENDER)
             await b.close()
 
     try:
@@ -507,6 +514,10 @@ def main():
     raw_samples = defaultdict(int)
 
     todo = [(i, v) for i, v in enumerate(venues) if v.get("url") and v.get("status") != "closed"]
+    # start somewhere different each run, so if a run runs out of time it isn't always the same venues missed
+    if todo:
+        off = (int(time.time() // 3600) * 97) % len(todo)
+        todo = todo[off:] + todo[:off]
 
     def do_venue(item):
         i, v = item

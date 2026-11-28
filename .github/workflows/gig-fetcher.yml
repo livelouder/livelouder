@@ -25,7 +25,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,7 +68,8 @@ jobs:
       - name: Publish page copies (fetch-cache branch)
         if: always()
         run: |
-          [ -d /tmp/out/cache ] || exit 0
+          # only replace the copies when this run produced a full set (a failed run keeps the last good copies)
+          [ -f /tmp/out/cache/index.json ] || { echo "no complete copies this run; keeping the previous ones"; exit 0; }
           cd /tmp/out/cache
           git init -q -b fetch-cache
           git config user.name "Mick Wells"
