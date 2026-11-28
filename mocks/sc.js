@@ -35,12 +35,12 @@
   .lhead .lblogo{width:96px;height:96px;font-size:38px;border-radius:20px}.lhead h2{font-size:52px;margin:0;color:#fff;line-height:1}.lhead .nwbtns{margin:0 0 0 auto}
   .lstats{display:flex;gap:22px;margin-top:8px;font-size:14px;color:#a9a49c}.lstats b{color:#fff;font:400 22px Anton;display:block}
   .lgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px}
-  .roster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.roster div{color:#e8e4dc;font-size:13.5px}.roster img,.roster i{display:block;width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#2a2622;margin-bottom:8px}
-  .roster b{display:block;color:#fff;font-size:14px}.roster small{color:#ff9a7a;font-weight:700}
+  .lroster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.lroster div{color:#e8e4dc;font-size:13.5px}.lroster img,.lroster i{display:block;width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#2a2622;margin-bottom:8px}
+  .lroster b{display:block;color:#fff;font-size:14px}.lroster small{color:#ff9a7a;font-weight:700}
   .disc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.disc div{font-size:13px;color:#a9a49c}.disc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;box-shadow:0 8px 18px rgba(0,0,0,.4);display:block;margin-bottom:7px}.disc b{display:block;color:#fff;font-size:14px}
   .aside{background:#1c1b19;border:1px solid #2e2c29;border-radius:14px;padding:16px;color:#e8e4dc;margin-bottom:16px}.aside h3{margin:0 0 10px;font-size:22px;color:#fff}
   .dg{font-size:12px;color:#a9a49c;margin-top:10px}.dg a{color:#cfcac2}
-  @media(max-width:900px){.otwrow,.trow,.rise,.feat3,.lbmini,.lgrid{grid-template-columns:1fr 1fr}.otwbig{grid-column:1/-1}.lgrid{grid-template-columns:1fr}.roster,.disc{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:900px){.otwrow,.trow,.rise,.feat3,.lbmini,.lgrid{grid-template-columns:1fr 1fr}.otwbig{grid-column:1/-1}.lgrid{grid-template-columns:1fr}.lroster,.disc{grid-template-columns:repeat(3,1fr)}}
   @media(max-width:560px){.trow,.rise,.feat3,.lbmini{grid-template-columns:1fr}}
   `;
   if (!document.getElementById('sccss')) { const s = document.createElement('style'); s.id = 'sccss'; s.textContent = css; document.head.appendChild(s); }
@@ -75,7 +75,7 @@
           ? `<div class="otwbig" style="background-image:url('${esc(pic(s))}')"><b class="n">#1</b><div class="in"><span class="ntag">Top pick</span><h3>${esc(name(s))}</h3><p>${esc(w)} ${ex}</p></div></div>`
           : `<div class="nwc"><div class="ph" style="background-image:url('${esc(pic(s))}')"><b>${i + 1}</b></div><div class="bd"><h3>${esc(name(s))}</h3><p>${esc(w)}</p><div class="ft"><span>${gigsOf(s).length} gigs coming up</span><span class="fb">♡ Follow</span></div></div></div>`).join('')}</div>
         ${sec('Small rooms, big tours', 'All small-room tours')}
-        <p class="nwmeta" style="margin:-6px 0 14px">Tours from Australian acts who aren't household names yet. This list fills itself from the gig guide.</p>
+        <p class="nwmeta" style="margin:-6px 0 14px">Tours from Australian acts who aren't household names yet. This list fills itself from the gig guide. <span class="nwex">Badges are examples</span></p>
         <div class="trow">${tours.slice(0, 6).map(tcard).join('')}</div>
         ${sec('On the rise')}
         <p class="nwmeta" style="margin:-6px 0 14px">Bands moving up: bigger rooms, new cities, first headline shows. Spotted automatically from the gig guide. ${ex}</p>
@@ -110,7 +110,7 @@
           <div class="nwbtns"><span class="nwb red">♡ Follow label</span><span class="nwb">Share</span></div></div>
         <div class="lgrid"><div>
           <h2 style="font-size:30px;color:#fff;margin:0 0 10px">The story</h2><p class="nwwhy" style="color:#e8e4dc">A Melbourne label that grew up around one of the hardest-working bands in the country and became home to a whole corner of Australian psych and garage rock. The label story is written once, by hand. ${ex}</p>
-          ${sec('The roster')}<div class="roster">${roster.map(face).join('')}</div>
+          ${sec('The roster')}<div class="lroster">${roster.map(face).join('')}</div>
           ${sec('Releases', 'Full discography')}<div class="disc">${disc.map(x => `<div><img src="${esc(x.img)}" alt="" loading="lazy"><b>${esc(x.t)}</b>${esc(x.a)} · ${x.y}</div>`).join('')}</div>
           <p class="dg">Release data provided by <a>Discogs</a>. Updates by itself.</p>
         </div><div>
