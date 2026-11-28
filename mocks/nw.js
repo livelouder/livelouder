@@ -36,8 +36,8 @@
   .lbstock{color:#3ccf6e!important;font-weight:700}
   .lbgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
   .lbc{background:#1c1b19;border:1px solid #2e2c29;border-radius:16px;padding:18px;color:#e8e4dc;display:flex;flex-direction:column;gap:10px}
-  .lbc .top{display:flex;gap:14px;align-items:center}.lblogo{width:64px;height:64px;border-radius:14px;display:grid;place-items:center;font:400 26px/1 Anton;color:#fff;flex:none}
-  .lbc h3{margin:0;font-size:26px;color:#fff;line-height:1}.lbc .city{color:#a9a49c;font-size:13.5px}
+  .lbc .top>div{background:none}.lbc .top{display:flex;gap:14px;align-items:center}.lblogo{width:64px;height:64px;border-radius:14px;display:grid;place-items:center;font:400 26px/1 Anton;color:#fff;flex:none}
+  .lbc h3{background:none;padding:0;margin:0;font-size:26px;color:#fff;line-height:1}.lbc .city{color:#a9a49c;font-size:13.5px}
   .lbfaces{display:flex}.lbfaces img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #1c1b19;margin-right:-10px}
   .lbc .roster{font-size:13.5px;color:#cfcac2}.lbc .roster b{color:#fff}.lbc .ft{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#a9a49c;margin-top:auto}
   .lbtour{color:#ff9a7a;font-weight:700}
@@ -105,7 +105,8 @@
       const slugOf = n => Object.keys(A).find(k => norm(A[k][0]) === norm(n)) || '';
       const onTour = names => names.map(slugOf).filter(s => s && A[s] && A[s][3]);
       const stockBy = names => (Array.isArray(HS) ? HS : []).filter(x => names.some(n => norm(n) === norm(x[0])));
-      const rel = L.flatMap(l => stockBy(l[3]).slice(0, 2).map(x => [l, x])).slice(0, 6);
+      const per = L.map(l => stockBy(l[3]).slice(0, 4).map(x => [l, x]));
+      const rel = []; for (let i = 0; i < 4 && rel.length < 6; i++) per.forEach(p => { if (p[i] && rel.length < 6) rel.push(p[i]); });
       const lc = l => { const t = onTour(l[3]), faces = l[3].map(slugOf).filter(s => pic(s)).slice(0, 4);
         return `<div class="lbc"><div class="top"><span class="lblogo" style="background:${l[2]}">${esc(l[0].replace(/[^A-Za-z!]/g, '').slice(0, 2).toUpperCase())}</span><div><h3>${esc(l[0])}</h3><span class="city">${esc(l[1])} · independent label</span></div></div>
           ${faces.length ? `<div class="lbfaces">${faces.map(s => `<img src="${esc(pic(s))}" alt="">`).join('')}</div>` : ''}
@@ -115,7 +116,7 @@
       main.innerHTML = `${band(pic('the-chats'), 'Label Watch', "The Aussie labels behind the music: what they're putting out, who's on their roster and who's on the road. Follow a label and we'll tell you about new releases and tours.")}<section class="band"><div class="wrap">
         ${rel.length ? `<div class="nwsec" style="margin-top:6px"><h2>New from the labels</h2><a>All new releases →</a></div><div class="lbrel">${rel.map(([l, x]) => `<a><img src="${esc(x[3])}" alt=""><b>${esc(x[1])}</b><small>${esc(x[0])}</small><span class="lbtag">${esc(l[0])}</span><small class="lbstock">In stock at Heathen</small></a>`).join('')}</div>` : ''}
         <div class="nwsec"><h2>Label of the month</h2></div>
-        <div class="lbspot"><div class="art">${sp[3].concat(['Courtney Barnett']).map(slugOf).filter(Boolean).slice(0, 4).map(s => `<div style="background-image:url('${esc(pic(s))}')"></div>`).join('') || '<div></div>'}</div>
+        <div class="lbspot"><div class="art">${stockBy(sp[3]).slice(0, 4).map(x => `<div style="background-image:url('${esc(x[3])}')"></div>`).join('')}</div>
           <div class="tx"><span class="ntag" style="align-self:flex-start">${esc(sp[1])}</span><h2>${esc(sp[0])}</h2><p class="nwwhy">Started by artists, for artists: a small Melbourne label with a big influence on Australian guitar music. We look at the records that made its name and what's coming next. ${ex}</p>
           <div class="nwsig"><span>Founded by musicians</span><span>Australian guitar music</span>${spT.length ? `<span>${spT.length} on tour</span>` : ''}</div>
           <div class="nwbtns"><span class="nwb red">Read the story</span><span class="nwb">♡ Follow label</span><span class="nwb">Their records at Heathen</span></div></div></div>
