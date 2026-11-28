@@ -83,7 +83,7 @@ def main():
                     g["soldout"] = True
                 if o.get("linkfix"):
                     g["linkfix"] = o["linkfix"]
-                if link_kind(g["url"]) == "seller":
+                if link_kind(g["url"]) == "seller" and (norm(n["artist"]), n["date"]) not in old:
                     direct += 1
                 fresh.append(g)
             added_total += sum(1 for n in r["gigs"] if (norm(n["artist"]), n["date"]) not in old)
@@ -95,7 +95,7 @@ def main():
             auto["result"] = "no-gigs-read"  # page loaded but no structured gigs: Claude reads the cached text
             nogigs += 1
         else:
-            auto["result"] = "blocked" if r["http"] in (401, 403, 429, 503) else "error"
+            auto["result"] = "blocked" if r["http"] in (401, 403, 406, 429, 503) or "refusing" in (r.get("error") or "") else "error"
             auto["error"] = r.get("error") or f"HTTP {r['http']}"
             failed += 1
         v["auto"] = auto

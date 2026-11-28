@@ -67,6 +67,7 @@ host_locks = defaultdict(lambda: threading.Semaphore(2))
 host_gap = defaultdict(lambda: 0.5)      # seconds between requests to the same site
 host_last = defaultdict(float)
 host_time_lock = threading.Lock()
+host_refusals = defaultdict(int)   # refusals in a row per site; after 4 we leave that site alone this run
 
 
 def pace_hosts(urls):
@@ -106,7 +107,11 @@ def slugify(s):
 def get(url, timeout=25):
     """Fetch a page. Returns (status, final_url, html or '', error)."""
     h = host(url)
+    if host_refusals[h] >= 4:
+        return 0, url, "", "site refusing automated requests (skipped this run)"
     with host_locks[h]:
+        if host_refusals[h] >= 4:
+            return 0, url, "", "site refusing automated requests (skipped this run)"
         for attempt in range(2):
             with host_time_lock:
                 wait = host_last[h] + host_gap[h] - time.time()
@@ -119,11 +124,15 @@ def get(url, timeout=25):
                 if "html" not in ctype and "json" not in ctype and "text" not in ctype:
                     return r.status_code, r.url, "", f"not a web page ({ctype[:40]})"
                 r.encoding = r.encoding or "utf-8"
-                if r.status_code in (406, 429) and attempt == 0:  # told to slow down: back off once
-                    with host_time_lock:
-                        host_gap[h] = max(host_gap[h], 6.0)
-                    time.sleep(20)
-                    continue
+                if r.status_code in (403, 406, 429):
+                    host_refusals[h] += 1
+                    if r.status_code != 403 and attempt == 0 and host_refusals[h] < 4:  # told to slow down: back off once
+                        with host_time_lock:
+                            host_gap[h] = max(host_gap[h], 6.0)
+                        time.sleep(10)
+                        continue
+                else:
+                    host_refusals[h] = 0
                 return r.status_code, r.url, r.text, ""
             except Exception as e:  # network error: retry once
                 err = type(e).__name__
