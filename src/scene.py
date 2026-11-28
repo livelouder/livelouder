@@ -110,7 +110,9 @@ class Scene:
             for n in lb.get("roster", []):
                 self.label_of.setdefault(slug(n), lb)
         # this month's Ones to Watch (or the latest list before it)
-        otw = sorted([m for m in self.data.get("otw", []) if m.get("month", "") <= self.month], key=lambda m: m["month"])
+        # next month's list goes up in the last week of the month
+        show_upto = (self.today + dt.timedelta(days=7)).isoformat()[:7]
+        otw = sorted([m for m in self.data.get("otw", []) if m.get("month", "") <= show_upto], key=lambda m: m["month"])
         self.otw = otw[-1] if otw else None
         self.otw_past = list(reversed(otw[:-1]))
         self.pick_month = {}
