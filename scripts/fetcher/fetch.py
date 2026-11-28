@@ -1,0 +1,500 @@
+#!/usr/bin/env python3
+"""Live Louder page fetcher (runs on GitHub Actions twice a day).
+
+Phase 1 (this file, `fetch`): download every venue's gig listing, every promoter's
+tour pages, and ticket-seller pages for tours and gigs. Pull gigs out of the pages'
+structured event data (schema.org JSON-LD, which Oztix, Moshtix, Humanitix,
+Eventbrite, Songkick, WordPress event calendars and many venue sites include).
+Writes:
+  OUT/results.json   what was found (applied to the repo by apply.py)
+  OUT/cache/...      a plain-text copy of every page (with links), published on the
+                     `fetch-cache` branch so Claude's scheduled tasks can read pages
+                     they can't download themselves.
+
+Usage: python3 scripts/fetcher/fetch.py <repo dir> <out dir>
+"""
+import concurrent.futures as cf
+import datetime as dt
+import gzip
+import json
+import os
+import re
+import sys
+import threading
+import time
+import urllib.parse
+from collections import defaultdict
+from zoneinfo import ZoneInfo
+
+import requests
+from bs4 import BeautifulSoup
+
+REPO = sys.argv[1] if len(sys.argv) > 1 else "."
+OUT = sys.argv[2] if len(sys.argv) > 2 else "/tmp/fetch-out"
+SYD = ZoneInfo("Australia/Sydney")
+TODAY = dt.datetime.now(SYD).date()
+WINDOW_END = TODAY + dt.timedelta(days=122)
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+      "Chrome/131.0 Safari/537.36 (compatible; LiveLouder gig guide; +https://livelouder.com.au)")
+STATE_TZ = {"NSW": "Australia/Sydney", "ACT": "Australia/Sydney", "VIC": "Australia/Melbourne",
+            "QLD": "Australia/Brisbane", "SA": "Australia/Adelaide", "WA": "Australia/Perth",
+            "TAS": "Australia/Hobart", "NT": "Australia/Darwin"}
+MAX_RENDER = int(os.environ.get("MAX_RENDER", "250"))
+MAX_SELLER_CHECKS = int(os.environ.get("MAX_SELLER_CHECKS", "500"))
+TEXT_LIMIT = 80_000
+
+# Hosts that list gigs but don't sell tickets (never use as a gig's ticket link).
+LISTING_HOSTS = ("songkick", "jambase", "bandsintown", "allevents", "musick.com.au", "tasguide",
+                 "pubsandevents", "russh", "concertarchives", "whatson", "timeout", "facebook",
+                 "instagram", "eventfinda.com.au/whatson", "thebrag", "themusic.com.au",
+                 "musicfeeds", "happymag", "beat.com.au")
+RESALE_HOSTS = ("tixel", "viagogo", "stubhub", "twickets")
+SELLER_HOSTS = ("oztix", "moshtix", "ticketek", "ticketmaster", "humanitix", "trybooking",
+                "stickytickets", "eventbrite", "megatix", "dice.fm", "ferve", "tickettailor",
+                "eventfinda", "qtix", "ticketebo", "axs.com", "livenation.com.au/event",
+                "premier.ticketek", "ticketswap", "tix.", "tickets.")
+NOT_MUSIC = re.compile(r"\b(trivia|karaoke|open mic|open-mic|comedy|comedian|quiz|bingo|market|workshop|"
+                       r"brunch|yoga|kids|children|screening|footy|nrl|afl|ufc|boxing|melbourne cup|"
+                       r"high tea|paint and sip|sip and paint|book club|meat raffle|members draw|"
+                       r"function|wedding|christmas party|private event|gift card|gift voucher|"
+                       r"magic show|hypno|pantomime|musical theatre|ballet|circus|drag brunch|"
+                       r"speed dating|poker|line dancing lessons|dance class|tour of the|tasting)\b", re.I)
+
+session_local = threading.local()
+host_locks = defaultdict(lambda: threading.Semaphore(2))
+
+
+def sess():
+    s = getattr(session_local, "s", None)
+    if s is None:
+        s = requests.Session()
+        s.headers.update({"User-Agent": UA, "Accept-Language": "en-AU,en;q=0.9",
+                          "Accept": "text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8"})
+        session_local.s = s
+    return s
+
+
+def host(url):
+    try:
+        return urllib.parse.urlparse(url).netloc.lower().removeprefix("www.")
+    except Exception:
+        return ""
+
+
+def slugify(s):
+    s = s.lower().replace("&", "and")
+    return re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:90] or "x"
+
+
+def get(url, timeout=25):
+    """Fetch a page. Returns (status, final_url, html or '', error)."""
+    h = host(url)
+    with host_locks[h]:
+        for attempt in range(2):
+            try:
+                r = sess().get(url, timeout=timeout, allow_redirects=True)
+                ctype = r.headers.get("content-type", "")
+                if "html" not in ctype and "json" not in ctype and "text" not in ctype:
+                    return r.status_code, r.url, "", f"not a web page ({ctype[:40]})"
+                r.encoding = r.encoding or "utf-8"
+                return r.status_code, r.url, r.text, ""
+            except Exception as e:  # network error: retry once
+                err = type(e).__name__
+                time.sleep(2)
+        return 0, url, "", err
+
+
+# ---------------------------------------------------------------- structured data
+
+def _walk(o):
+    if isinstance(o, dict):
+        yield o
+        for v in o.values():
+            yield from _walk(v)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _walk(v)
+
+
+def jsonld_blocks(soup):
+    out = []
+    for tag in soup.find_all("script", type=re.compile("ld\\+json", re.I)):
+        txt = (tag.string or tag.get_text() or "").strip()
+        if not txt:
+            continue
+        try:
+            out.append(json.loads(txt))
+        except Exception:
+            try:  # some sites put several objects or trailing commas
+                out.append(json.loads(re.sub(r",\s*([\]}])", r"\1", txt)))
+            except Exception:
+                pass
+    return out
+
+
+def is_event(d):
+    t = d.get("@type")
+    types = t if isinstance(t, list) else [t]
+    return any(isinstance(x, str) and x.endswith("Event") for x in types) and d.get("startDate")
+
+
+def names(v):
+    out = []
+    for x in v if isinstance(v, list) else [v]:
+        if isinstance(x, dict):
+            n = x.get("name")
+        else:
+            n = x
+        if isinstance(n, str) and n.strip():
+            out.append(n.strip())
+    return out
+
+
+def first_url(v):
+    for x in v if isinstance(v, list) else [v]:
+        if isinstance(x, dict):
+            u = x.get("url") or x.get("@id")
+        else:
+            u = x
+        if isinstance(u, str) and u.startswith("http"):
+            return u
+    return ""
+
+
+def availability(offers):
+    for x in offers if isinstance(offers, list) else [offers]:
+        if isinstance(x, dict):
+            a = str(x.get("availability", ""))
+            if a:
+                return a.rsplit("/", 1)[-1]
+    return ""
+
+
+def parse_start(s, state):
+    s = str(s).strip()
+    m = re.match(r"(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}):(\d{2}))?(.*)$", s)
+    if not m:
+        return None, ""
+    d, hh, mm, rest = m.groups()
+    rest = rest.strip()
+    if hh and (rest.endswith("Z") or rest.startswith("Z")):
+        try:
+            u = dt.datetime.fromisoformat(f"{d}T{hh}:{mm}:00+00:00")
+            loc = u.astimezone(ZoneInfo(STATE_TZ.get(state, "Australia/Sydney")))
+            return loc.date(), loc.strftime("%H:%M")
+        except Exception:
+            return None, ""
+    try:
+        day = dt.date.fromisoformat(d)
+    except Exception:
+        return None, ""
+    t = f"{hh}:{mm}" if hh else ""
+    if t in ("00:00", "23:59"):
+        t = ""
+    return day, t
+
+
+def fix_caps(s):
+    if len(s) > 3 and s.isupper():
+        s = s.title().replace("'S ", "'s ").replace("’S ", "’s ")
+        if s.endswith("'S"):
+            s = s[:-2] + "'s"
+    return s
+
+
+def clean_artist(name):
+    n = re.sub(r"\s+", " ", name).strip()
+    n = re.sub(r"^(sold out|selling fast|new show|final tickets|cancelled|postponed|free entry|free)\s*[!:|–—-]+\s*", "", n, flags=re.I)
+    n = re.sub(r"\s*[\(\[](sold out|18\+|all ages|lic\. all ages|free entry|free|\d{1,2}\+)[\)\]]", "", n, flags=re.I)
+    n = re.sub(r"\s*(\+|w/|with|ft\.?|feat\.?)\s*special guests?.*$", "", n, flags=re.I)
+    n = re.sub(r"\s+live\s*$", "", n, flags=re.I)
+    n = re.sub(r"^live\s*[:\-–]\s*", "", n, flags=re.I)
+    return fix_caps(n.strip(" -–—|:"))
+
+
+def split_support(name):
+    """'Headliner w/ A, B' -> ('Headliner', 'A, B')."""
+    m = re.split(r"\s+(?:w/|with|\+|supported by|support from|ft\.?|feat\.?)\s+", name, maxsplit=1, flags=re.I)
+    if len(m) == 2 and len(m[0]) >= 2:
+        return m[0], m[1]
+    return name, ""
+
+
+def link_kind(url):
+    h = host(url) + urllib.parse.urlparse(url).path.lower()
+    if any(x in h for x in RESALE_HOSTS):
+        return "resale"
+    if any(x in h for x in LISTING_HOSTS):
+        return "listing"
+    if any(x in h for x in SELLER_HOSTS):
+        return "seller"
+    return "other"
+
+
+def events_from(soup, venue):
+    """Gigs from a page's JSON-LD (only events at this venue if the page has many venues)."""
+    gigs, seen = [], set()
+    vname = slugify(venue["venue"])
+    multi_venue = False
+    found = [d for b in jsonld_blocks(soup) for d in _walk(b) if isinstance(d, dict) and is_event(d)]
+    locs = {slugify(names(d.get("location"))[0]) for d in found if names(d.get("location"))}
+    if len(locs) > 2:
+        multi_venue = True
+    for d in found:
+        status = str(d.get("eventStatus", "")).rsplit("/", 1)[-1]
+        if status in ("EventCancelled", "EventPostponed"):
+            continue
+        if multi_venue:
+            ln = names(d.get("location"))
+            if ln:
+                lslug = slugify(ln[0])
+                key = vname.split("-")[0] if vname else ""
+                if vname not in lslug and lslug not in vname and not (key and len(key) > 3 and key in lslug):
+                    continue
+        day, t = parse_start(d.get("startDate"), venue.get("state", ""))
+        if not day or day < TODAY or day > WINDOW_END:
+            continue
+        title = (d.get("name") or "").strip()
+        if not title:
+            continue
+        if NOT_MUSIC.search(title):
+            continue
+        perf = [p for p in names(d.get("performer")) if p.lower() != venue["venue"].lower()]
+        if perf and len(perf) <= 8:
+            artist, support = clean_artist(perf[0]), ", ".join(clean_artist(p) for p in perf[1:])
+        else:
+            a, s = split_support(title)
+            # "Artist - Tour Name" / "Artist: Tour Name"
+            a = re.split(r"\s+[|–—-]\s+|:\s+", a, maxsplit=1)[0]
+            artist, support = clean_artist(a), s.strip()
+        if not artist or len(artist) > 90:
+            continue
+        evurl = d.get("url") if isinstance(d.get("url"), str) else ""
+        offer = first_url(d.get("offers"))
+        cands = [u for u in (offer, evurl) if u and u.startswith("http")]
+        url = next((u for u in cands if link_kind(u) == "seller"), "") or \
+            next((u for u in cands if link_kind(u) == "other"), "") or (cands[0] if cands else "")
+        info = next((u for u in cands if u != url), "")
+        k = (slugify(artist), day.isoformat())
+        if k in seen:
+            continue
+        seen.add(k)
+        g = {"artist": artist, "support": support[:200], "date": day.isoformat(), "time": t, "url": url}
+        if info:
+            g["info"] = info
+        if availability(d.get("offers")) == "SoldOut":
+            g["soldout"] = True
+        gigs.append(g)
+    return gigs[:80]
+
+
+def page_text(soup, base):
+    for t in soup(["script", "style", "noscript", "svg", "iframe", "head"]):
+        t.decompose()
+    for a in soup.find_all("a", href=True):
+        href = urllib.parse.urljoin(base, a["href"])
+        if href.startswith("http"):
+            a.append(f" <{href}>")
+    txt = soup.get_text("\n")
+    txt = re.sub(r"[ \t\r\f\v]+", " ", txt)
+    txt = re.sub(r"\n\s*\n+", "\n", txt)
+    return txt.strip()[:TEXT_LIMIT]
+
+
+def same_site_links(soup, base, pattern):
+    out = []
+    bh = host(base)
+    for a in soup.find_all("a", href=True):
+        u = urllib.parse.urljoin(base, a["href"]).split("#")[0]
+        if host(u) == bh and re.search(pattern, urllib.parse.urlparse(u).path, re.I) and u.rstrip("/") != base.rstrip("/"):
+            if u not in out:
+                out.append(u)
+    return out
+
+
+# ---------------------------------------------------------------- rendering (pages built by script)
+
+def render_pages(urls):
+    """Load pages in a real (headless) browser. Returns {url: html}."""
+    if not urls:
+        return {}
+    try:
+        import asyncio
+        from playwright.async_api import async_playwright
+    except Exception:
+        return {}
+    out = {}
+
+    async def run():
+        async with async_playwright() as p:
+            b = await p.chromium.launch()
+            ctx = await b.new_context(user_agent=UA, locale="en-AU", timezone_id="Australia/Sydney")
+            sem = asyncio.Semaphore(6)
+
+            async def one(u):
+                async with sem:
+                    page = await ctx.new_page()
+                    try:
+                        await page.goto(u, timeout=25000, wait_until="domcontentloaded")
+                        try:
+                            await page.wait_for_load_state("networkidle", timeout=8000)
+                        except Exception:
+                            pass
+                        out[u] = await page.content()
+                    except Exception:
+                        pass
+                    finally:
+                        await page.close()
+
+            await asyncio.gather(*(one(u) for u in urls[:MAX_RENDER]))
+            await b.close()
+
+    try:
+        asyncio.run(run())
+    except Exception as e:
+        print("render failed:", e)
+    return out
+
+
+# ---------------------------------------------------------------- main
+
+def save(rel, text):
+    path = os.path.join(OUT, "cache", rel)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def main():
+    os.makedirs(OUT, exist_ok=True)
+    venues = json.load(open(os.path.join(REPO, "data/venue_sources.json")))
+    started = time.time()
+    results = {"run": dt.datetime.now(SYD).isoformat(timespec="minutes"), "today": TODAY.isoformat(),
+               "venues": {}, "promoters": {}, "sellers": {}}
+    raw_samples = defaultdict(int)
+
+    todo = [(i, v) for i, v in enumerate(venues) if v.get("url") and v.get("status") != "closed"]
+
+    def do_venue(item):
+        i, v = item
+        url = v["url"]
+        code, final, html, err = get(url)
+        r = {"index": i, "venue": v["venue"], "city": v.get("city", ""), "url": url, "http": code,
+             "bytes": len(html), "error": err, "gigs": [], "rendered": False}
+        if html and 200 <= code < 400:
+            soup = BeautifulSoup(html, "lxml")
+            r["gigs"] = events_from(soup, v)
+            r["jsonld_events"] = sum(1 for b in jsonld_blocks(soup) for d in _walk(b) if isinstance(d, dict) and is_event(d))
+            r["text"] = page_text(BeautifulSoup(html, "lxml"), final)
+            r["html"] = html if (not r["gigs"]) else ""
+        return r
+
+    with cf.ThreadPoolExecutor(24) as ex:
+        vres = list(ex.map(do_venue, todo))
+
+    # Pages that came back nearly empty or without events are often built by script: load those in a browser.
+    need = [r for r in vres if not r["gigs"] and (r["http"] in (200, 0, 403, 429, 503) or not r["http"])]
+    need.sort(key=lambda r: (0 if any(x in r["url"] for x in ("oztix", "humanitix", "tixel", "moshtix", "dice.fm", "eventbrite")) else 1))
+    rendered = render_pages([r["url"] for r in need])
+    for r in need:
+        html = rendered.get(r["url"])
+        if not html:
+            continue
+        v = venues[r["index"]]
+        soup = BeautifulSoup(html, "lxml")
+        gigs = events_from(soup, v)
+        txt = page_text(BeautifulSoup(html, "lxml"), r["url"])
+        r["rendered"] = True
+        if gigs or len(txt) > len(r.get("text", "")):
+            r["gigs"], r["text"], r["http"], r["error"] = gigs, txt, 200, ""
+            r["html"] = html if not gigs else ""
+
+    for r in vres:
+        key = f'{slugify(r["venue"])}-{slugify(r["city"])}'
+        txt = r.pop("text", "")
+        html = r.pop("html", "")
+        if txt:
+            save(f"venues/{key}.txt", f'{r["venue"]} ({r["city"]})\nSOURCE: {r["url"]}\nFETCHED: {results["run"]}\n\n{txt}')
+        h = host(r["url"])
+        if html and raw_samples[h] < 2:
+            raw_samples[h] += 1
+            save(f"raw/{slugify(h)}-{raw_samples[h]}.html", html[:300_000])
+        r["cache"] = f"venues/{key}.txt" if txt else ""
+        results["venues"][str(r["index"])] = r
+
+    # ---- promoters: their tours page plus each tour page linked from it
+    ppath = os.path.join(REPO, "data/promoters.json")
+    promoters = json.load(open(ppath)) if os.path.exists(ppath) else []
+
+    def do_promoter(p):
+        url = p.get("tours_url") or ""
+        res = {"name": p.get("name"), "url": url, "pages": []}
+        if not url:
+            return res
+        code, final, html, err = get(url)
+        res.update(http=code, error=err)
+        if not html:
+            return res
+        soup = BeautifulSoup(html, "lxml")
+        links = same_site_links(soup, final, r"tour|event|show|live|concert|artist")[:80]
+        res["cache"] = f"promoters/{slugify(p.get('name', 'x'))}/_tours.txt"
+        save(res["cache"], f"{p.get('name')} tours page\nSOURCE: {url}\n\n" + page_text(soup, final))
+        for u in links:
+            c2, f2, h2, e2 = get(u)
+            if not h2:
+                res["pages"].append({"url": u, "http": c2, "error": e2})
+                continue
+            s2 = BeautifulSoup(h2, "lxml")
+            rel = f"promoters/{slugify(p.get('name', 'x'))}/{slugify(urllib.parse.urlparse(u).path)}.txt"
+            save(rel, f"SOURCE: {u}\n\n" + page_text(s2, f2))
+            res["pages"].append({"url": u, "http": c2, "cache": rel})
+        return res
+
+    with cf.ThreadPoolExecutor(6) as ex:
+        for res in ex.map(do_promoter, promoters):
+            results["promoters"][res.get("name") or res.get("url")] = res
+
+    # ---- ticket-seller pages: sold out / cancelled for tour dates and found gigs
+    sellers = []
+    tours = json.load(open(os.path.join(REPO, "data/tours.json")))
+    for t in tours:
+        for row in t.get("dates", []):
+            if len(row) > 3 and isinstance(row[3], str) and row[3].startswith("http") and row[0] >= TODAY.isoformat():
+                sellers.append(row[3])
+    refreshed = {r["index"] for r in vres if r["gigs"]}
+    vkey = {(v["venue"], v.get("city", "")): i for i, v in enumerate(venues)}
+    for g in json.load(open(os.path.join(REPO, "data/gigs_found.json"))):
+        if g.get("date", "") >= TODAY.isoformat() and link_kind(g.get("url", "")) == "seller" \
+                and vkey.get((g.get("venue"), g.get("city"))) not in refreshed:
+            sellers.append(g["url"])
+    sellers = list(dict.fromkeys(sellers))
+    # oldest-checked first would need history; rotate by day instead
+    if len(sellers) > MAX_SELLER_CHECKS:
+        off = (TODAY.toordinal() * MAX_SELLER_CHECKS) % len(sellers)
+        sellers = (sellers[off:] + sellers[:off])[:MAX_SELLER_CHECKS]
+
+    def do_seller(u):
+        code, final, html, err = get(u, timeout=20)
+        r = {"http": code, "error": err, "status": ""}
+        if html and code == 200:
+            soup = BeautifulSoup(html, "lxml")
+            evs = [d for b in jsonld_blocks(soup) for d in _walk(b) if isinstance(d, dict) and is_event(d)]
+            if evs:
+                st = str(evs[0].get("eventStatus", "")).rsplit("/", 1)[-1]
+                av = availability(evs[0].get("offers"))
+                r["status"] = "cancelled" if st == "EventCancelled" else "soldout" if av == "SoldOut" else "onsale" if av else "listed"
+        elif code in (404, 410):
+            r["status"] = "gone"
+        return u, r
+
+    with cf.ThreadPoolExecutor(16) as ex:
+        for u, r in ex.map(do_seller, sellers):
+            results["sellers"][u] = r
+
+    results["seconds"] = int(time.time() - started)
+    json.dump(results, open(os.path.join(OUT, "results.json"), "w"), ensure_ascii=False)
+    print(f"fetched {len(vres)} venues, {len(promoters)} promoters, {len(sellers)} seller pages in {results['seconds']}s")
+
+
+if __name__ == "__main__":
+    main()

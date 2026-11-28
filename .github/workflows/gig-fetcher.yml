@@ -1,0 +1,79 @@
+# Live Louder gig fetcher: reads every venue's gig listing, the promoters' tour pages and
+# ticket-seller pages twice a day, saves gigs to data/gigs_found.json, and publishes a
+# plain-text copy of every page on the `fetch-cache` branch for Claude's scheduled tasks.
+# Commits say [skip netlify]: the 7am rebuild publishes the changes (no extra deploys).
+name: Gig fetcher
+
+on:
+  schedule:
+    - cron: "23 17 * * *"   # ~4:23am Sydney in summer (3:23am in winter), before the 7am rebuild
+    - cron: "23 2 * * *"    # ~1:23pm Sydney in summer (12:23pm in winter)
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/fetcher/**"
+      - ".github/workflows/gig-fetcher.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: gig-fetcher
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: |
+          pip install -q requests beautifulsoup4 lxml playwright -r requirements.txt
+          python -m playwright install --with-deps chromium > /dev/null
+
+      - name: Fetch pages
+        run: |
+          mkdir -p /tmp/out/cache
+          python3 scripts/fetcher/fetch.py . /tmp/out 2>&1 | tee /tmp/out/cache/fetch-log.txt
+
+      - name: Save gigs
+        run: |
+          git config user.name "Mick Wells"
+          git config user.email "livelouder@users.noreply.github.com"
+          for attempt in 1 2 3 4; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            python3 scripts/fetcher/apply.py . /tmp/out
+            if git diff --quiet -- data; then echo "nothing changed"; break; fi
+            # make sure the site still builds with the new data before saving it
+            if ! NO_GEOCODE=1 timeout 900 python3 build.py > /tmp/build.log 2>&1 || ! grep -q "built:" /tmp/build.log; then
+              tail -60 /tmp/build.log > /tmp/out/cache/build-failed.txt; tail -30 /tmp/build.log; echo "build failed, not saving"; exit 1
+            fi
+            git add data/gigs_found.json data/venue_sources.json data/tours.json
+            git commit -q -m "$(cat /tmp/out/summary.txt) [skip netlify]"
+            if git push -q origin HEAD:main; then echo "saved: $(cat /tmp/out/summary.txt)" >> /tmp/out/cache/fetch-log.txt; break; fi
+            echo "someone else pushed, retrying"; sleep 15
+          done
+
+      - name: Publish page copies (fetch-cache branch)
+        if: always()
+        run: |
+          [ -d /tmp/out/cache ] || exit 0
+          cd /tmp/out/cache
+          git init -q -b fetch-cache
+          git config user.name "Mick Wells"
+          git config user.email "livelouder@users.noreply.github.com"
+          printf '# Page copies from the gig fetcher\nindex.json lists every venue the fetcher could not read gigs from, promoter pages and ticket-seller checks. venues/, promoters/ hold plain-text copies of each page (links in <angle brackets>). Replaced every run.\n' > README.md
+          git add -A
+          git commit -q -m "Page copies $(date -u +%FT%H:%MZ) [skip netlify]"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fetch-cache

@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Apply the fetcher's results (results.json from fetch.py) to the repo's data files.
+
+Safe to re-run on a freshly pulled checkout (the workflow does that if another task
+pushed in the meantime). Prints a one-line summary used as the commit message.
+
+Usage: python3 scripts/fetcher/apply.py <repo dir> <out dir>
+"""
+import datetime as dt
+import json
+import os
+import re
+import sys
+from zoneinfo import ZoneInfo
+
+REPO, OUT = sys.argv[1], sys.argv[2]
+TODAY = dt.datetime.now(ZoneInfo("Australia/Sydney")).date().isoformat()
+sys.path.insert(0, os.path.dirname(__file__))
+from fetch import link_kind, slugify  # noqa: E402
+
+
+def load(name):
+    return json.load(open(os.path.join(REPO, "data", name)))
+
+
+def dump(name, obj):
+    with open(os.path.join(REPO, "data", name), "w", encoding="utf-8") as f:
+        json.dump(obj, f, indent=1, ensure_ascii=False)
+        f.write("\n")
+
+
+def norm(s):
+    return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+
+
+def main():
+    res = json.load(open(os.path.join(OUT, "results.json")))
+    venues = load("venue_sources.json")
+    gigs = load("gigs_found.json")
+    tours = load("tours.json")
+    by_name = {(v["venue"], v.get("city", "")): i for i, v in enumerate(venues)}
+
+    # past gigs drop off
+    gigs = [g for g in gigs if g.get("date", "") >= TODAY]
+
+    refreshed, added_total, direct, nogigs, failed = 0, 0, 0, 0, 0
+    for r in res["venues"].values():
+        i = by_name.get((r["venue"], r["city"]))
+        if i is None:
+            continue  # venue renamed/removed since the fetch
+        v = venues[i]
+        auto = {"date": TODAY, "http": r["http"], "gigs": len(r["gigs"])}
+        if r.get("rendered"):
+            auto["rendered"] = True
+        if r.get("cache"):
+            auto["cache"] = r["cache"]
+        if r["gigs"]:
+            auto["result"] = "ok"
+            subs = [g.get("suburb") for g in gigs if g.get("venue") == v["venue"] and g.get("city") == v.get("city") and g.get("suburb")]
+            vsub = max(set(subs), key=subs.count) if subs else ""
+            old = {(norm(g["artist"]), g["date"]): g for g in gigs
+                   if g.get("venue") == v["venue"] and g.get("city") == v.get("city")}
+            others = [g for g in gigs if not (g.get("venue") == v["venue"] and g.get("city") == v.get("city"))]
+            fresh = []
+            for n in r["gigs"]:
+                o = old.get((norm(n["artist"]), n["date"]), {})
+                g = {"artist": n["artist"], "support": n.get("support") or o.get("support", ""),
+                     "date": n["date"], "time": n.get("time") or o.get("time", ""),
+                     "venue": v["venue"], "city": v.get("city", ""), "state": v.get("state", ""),
+                     "suburb": o.get("suburb") or v.get("suburb") or vsub or (v.get("city") if v.get("city") not in
+                               ("Sydney", "Melbourne", "Brisbane", "Perth", "Adelaide", "Canberra", "Hobart", "Darwin") else ""),
+                     "url": n.get("url", ""), "genre": o.get("genre", ""), "source": r["url"],
+                     "added": o.get("added", TODAY)}
+                # keep a better link found earlier (e.g. Claude found the real seller for a Songkick listing)
+                if o.get("url") and link_kind(o["url"]) == "seller" and link_kind(g["url"]) != "seller":
+                    g["info"] = g["url"]
+                    g["url"] = o["url"]
+                elif n.get("info") or o.get("info"):
+                    g["info"] = n.get("info") or o.get("info")
+                if not g["url"]:
+                    g["url"] = r["url"] if link_kind(r["url"]) in ("seller", "other") else (o.get("url") or r["url"])
+                if n.get("soldout") or o.get("soldout"):
+                    g["soldout"] = True
+                if o.get("linkfix"):
+                    g["linkfix"] = o["linkfix"]
+                if link_kind(g["url"]) == "seller":
+                    direct += 1
+                fresh.append(g)
+            added_total += sum(1 for n in r["gigs"] if (norm(n["artist"]), n["date"]) not in old)
+            gigs = others + fresh
+            v["checked"] = TODAY
+            v["status"] = "active"
+            refreshed += 1
+        elif r["http"] and 200 <= r["http"] < 400:
+            auto["result"] = "no-gigs-read"  # page loaded but no structured gigs: Claude reads the cached text
+            nogigs += 1
+        else:
+            auto["result"] = "blocked" if r["http"] in (401, 403, 429, 503) else "error"
+            auto["error"] = r.get("error") or f"HTTP {r['http']}"
+            failed += 1
+        v["auto"] = auto
+
+    # seller pages: sold out / cancelled / gone
+    sell = res.get("sellers", {})
+    sold, cancelled = 0, 0
+    keep = []
+    for g in gigs:
+        s = sell.get(g.get("url", ""), {}).get("status")
+        if s == "cancelled":
+            cancelled += 1
+            continue
+        if s == "soldout" and not g.get("soldout"):
+            g["soldout"] = True
+            sold += 1
+        keep.append(g)
+    gigs = keep
+    tours_sold = 0
+    for t in tours:
+        rows = [r for r in t.get("dates", []) if r[0] >= TODAY and len(r) > 3]
+        st = [sell.get(r[3], {}).get("status") for r in rows]
+        if rows and all(x == "soldout" for x in st) and not t.get("soldout"):
+            t["soldout"] = True
+            tours_sold += 1
+
+    gigs.sort(key=lambda g: (g.get("date", ""), g.get("venue", ""), g.get("artist", "")))
+    dump("gigs_found.json", gigs)
+    dump("venue_sources.json", venues)
+    dump("tours.json", tours)
+    summary = (f"Gig fetcher: {refreshed} venues read, {added_total} new gigs ({direct} with direct seller links), "
+               f"{nogigs} need reading, {failed} blocked/errors, {sold} sold out, {cancelled} cancelled removed"
+               + (f", {tours_sold} tours sold out" if tours_sold else ""))
+    open(os.path.join(OUT, "summary.txt"), "w").write(summary)
+    # small report next to the cache so Claude knows what's left
+    left = [{"index": int(k), "venue": r["venue"], "city": r["city"], "url": r["url"], "http": r["http"],
+             "error": r.get("error", ""), "cache": r.get("cache", "")}
+            for k, r in res["venues"].items() if not r["gigs"]]
+    os.makedirs(os.path.join(OUT, "cache"), exist_ok=True)
+    json.dump({"run": res["run"], "summary": summary, "seconds": res.get("seconds"),
+               "venues_without_gigs_read": left,
+               "promoters": {k: {kk: vv for kk, vv in p.items()} for k, p in res.get("promoters", {}).items()},
+               "sellers": sell},
+              open(os.path.join(OUT, "cache", "index.json"), "w"), indent=1, ensure_ascii=False)
+    print(summary)
+
+
+if __name__ == "__main__":
+    main()
