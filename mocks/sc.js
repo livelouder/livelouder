@@ -37,10 +37,10 @@
   .lgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px}
   .lroster{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.lroster div{color:#e8e4dc;font-size:13.5px}.lroster img,.lroster i{display:block;width:100%;aspect-ratio:1;border-radius:50%;object-fit:cover;background:#2a2622;margin-bottom:8px}
   .lroster b{display:block;color:#fff;font-size:14px}.lroster small{color:#ff9a7a;font-weight:700}
-  .disc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.disc div{font-size:13px;color:#a9a49c}.disc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;box-shadow:0 8px 18px rgba(0,0,0,.4);display:block;margin-bottom:7px}.disc b{display:block;color:#fff;font-size:14px}
+  .ldisc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.ldisc div{font-size:13px;color:#a9a49c}.ldisc img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:6px;box-shadow:0 8px 18px rgba(0,0,0,.4);display:block;margin-bottom:7px}.ldisc b{display:block;color:#fff;font-size:14px}
   .aside{background:#1c1b19;border:1px solid #2e2c29;border-radius:14px;padding:16px;color:#e8e4dc;margin-bottom:16px}.aside h3{margin:0 0 10px;font-size:22px;color:#fff}
   .dg{font-size:12px;color:#a9a49c;margin-top:10px}.dg a{color:#cfcac2}
-  @media(max-width:900px){.otwrow,.trow,.rise,.feat3,.lbmini,.lgrid{grid-template-columns:1fr 1fr}.otwbig{grid-column:1/-1}.lgrid{grid-template-columns:1fr}.lroster,.disc{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:900px){.otwrow,.trow,.rise,.feat3,.lbmini,.lgrid{grid-template-columns:1fr 1fr}.otwbig{grid-column:1/-1}.lgrid{grid-template-columns:1fr}.lroster,.ldisc{grid-template-columns:repeat(3,1fr)}}
   @media(max-width:560px){.trow,.rise,.feat3,.lbmini{grid-template-columns:1fr}}
   `;
   if (!document.getElementById('sccss')) { const s = document.createElement('style'); s.id = 'sccss'; s.textContent = css; document.head.appendChild(s); }
@@ -111,7 +111,7 @@
         <div class="lgrid"><div>
           <h2 style="font-size:30px;color:#fff;margin:0 0 10px">The story</h2><p class="nwwhy" style="color:#e8e4dc">A Melbourne label that grew up around one of the hardest-working bands in the country and became home to a whole corner of Australian psych and garage rock. The label story is written once, by hand. ${ex}</p>
           ${sec('The roster')}<div class="lroster">${roster.map(face).join('')}</div>
-          ${sec('Releases', 'Full discography')}<div class="disc">${disc.map(x => `<div><img src="${esc(x.img)}" alt="" loading="lazy"><b>${esc(x.t)}</b>${esc(x.a)} · ${x.y}</div>`).join('')}</div>
+          ${sec('Releases', 'Full discography')}<div class="ldisc">${disc.map(x => `<div><img src="${esc(x.img)}" alt="" loading="lazy"><b>${esc(x.t)}</b>${esc(x.a)} · ${x.y}</div>`).join('')}</div>
           <p class="dg">Release data provided by <a>Discogs</a>. Updates by itself.</p>
         </div><div>
           <div class="aside"><h3>Roster on the road</h3>${onroad.length ? `<ul class="nwlist" style="border:0">${onroad.slice(0, 6).map(([s, g]) => `<li style="padding:10px 0"><span class="d"><b>${d(g[0]).getDate()}</b><small>${d(g[0]).toLocaleDateString('en-AU', {month: 'short'})}</small></span><span class="t"><b>${esc(name(s))}</b><small>${esc(g[4])}, ${esc(g[6])}</small></span></li>`).join('')}</ul>` : '<p>No dates right now.</p>'}<p class="nwmeta" style="margin:6px 0 0">Fills itself from the gig guide.</p></div>
