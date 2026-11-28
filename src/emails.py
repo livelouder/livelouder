@@ -139,7 +139,7 @@ def _sale_when(x):
     return f'{x["when"].strftime("%a %-d %b")}, {t} Sydney time'
 
 
-def build(out, site, today, tours, shows, tm, artists, news, stories, fests, rels, slug, rel_dg=None, pick=None, sales=None):
+def build(out, site, today, tours, shows, tm, artists, news, stories, fests, rels, slug, rel_dg=None, pick=None, sales=None, scene=None):
     sales = sales or []
     rel_dg = rel_dg or {}
     today_s = today.isoformat()
@@ -208,6 +208,18 @@ def build(out, site, today, tours, shows, tm, artists, news, stories, fests, rel
         rows += _datelist([(str(dt.date.fromisoformat(s_["onsale"][:10]).day), dt.date.fromisoformat(s_["onsale"][:10]).strftime("%b"), s_["artist"],
                             f"{s_['city']} · show {_fmt(s_['date'])}", link(f"artists/{slug(s_['artist'])}.html"))
                            for s_ in sorted(onsale.values(), key=lambda x: x["onsale"])[:6]])
+    scene = scene or {}
+    if scene.get("otw"):
+        o = scene["otw"]
+        rows += _section("Scene", f"Ones to Watch: {o['month']}")
+        for p_ in o["picks"]:
+            rows += _feature(_img(photo(p_["artist"]), p_["artist"], 96, 96, p_["artist"]), p_["artist"], link(f"artists/{p_['slug']}.html"), p_["why"], "")
+        rows += f'<tr><td style="padding:6px 32px"><a href="{link("scene/ones-to-watch.html")}" style="{FONT};font-size:13px;font-weight:bold;color:{RED};text-decoration:none">The full list →</a></td></tr>'
+    if scene.get("tours"):
+        rows += _section("Scene", "Small rooms, big tours")
+        rows += _datelist([(str(dt.date.fromisoformat(t["first"]).day), dt.date.fromisoformat(t["first"]).strftime("%b"), t["artist"],
+                            (t["badge"] + " · " if t["badge"] else "") + f'{t["n"]} dates · ' + ", ".join(t["cities"]), link(f"artists/{t['slug']}.html")) for t in scene["tours"]])
+        rows += f'<tr><td style="padding:6px 32px"><a href="{link("scene/index.html")}" style="{FONT};font-size:13px;font-weight:bold;color:{RED};text-decoration:none">More on Scene →</a></td></tr>'
     if fests:
         rows += _section("Festival watch", "Plan ahead")
         for f in fests:

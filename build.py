@@ -21,6 +21,7 @@ import feed  # noqa: E402
 import emails  # noqa: E402
 import extras  # noqa: E402
 import social  # noqa: E402
+import scene  # noqa: E402
 
 OUT = ROOT / "site"
 SITE = "https://livelouder.com.au"
@@ -286,6 +287,7 @@ for s in shows:
 MAIN_CITIES = [m[0] for m in feed.METROS if city_count.get(m[0])]
 if len(MAIN_CITIES) < 5:
     MAIN_CITIES = ["Sydney", "Melbourne", "Brisbane", "Adelaide", "Perth"]
+SC = scene.Scene(globals())  # Scene section: small-room tours, on the rise, labels (src/scene.py)
 have_feed = bool(tm)
 
 # ---------------------------------------------------------------- helpers
@@ -293,12 +295,13 @@ NAV = [("Gigs", "gigs/index.html"), ("Tours & festivals", "tours.html"), ("News"
 # Pages that live under each menu item (for highlighting the menu, and the small sub-menu under the header).
 NAV_GROUP = {"this-weekend.html": "gigs/index.html", "on-sale.html": "gigs/index.html", "genres/index.html": "gigs/index.html",
              "gigs/regional.html": "gigs/index.html", "venues/index.html": "gigs/index.html", "submit-a-gig.html": "gigs/index.html",
-             "festivals/index.html": "tours.html", "artists/index.html": "tours.html", "most-wanted.html": "out-soon.html", "stories/index.html": "news/index.html"}
+             "festivals/index.html": "tours.html", "artists/index.html": "tours.html", "most-wanted.html": "out-soon.html", "stories/index.html": "news/index.html",
+             "scene/index.html": "news/index.html"}
 SUBNAV = {"gigs/index.html": [("Gig guide", "gigs/index.html"), ("📍 Near me", "index.html#near"), ("This weekend", "this-weekend.html"), ("Regional", "gigs/regional.html"),
                               ("Venues", "venues/index.html"), ("On sale soon", "on-sale.html"), ("Genres", "genres/index.html"), ("Submit a gig", "submit-a-gig.html")],
           "tours.html": [("Tours", "tours.html"), ("Festivals", "festivals/index.html"), ("Artists A–Z", "artists/index.html")],
           "out-soon.html": [("Out soon on vinyl", "out-soon.html"), ("Most wanted", "most-wanted.html")],
-          "news/index.html": [("News", "news/index.html"), ("Stories", "stories/index.html")]}
+          "news/index.html": [("News", "news/index.html"), ("Stories", "stories/index.html"), ("Scene", "scene/index.html")]}
 
 def gcal(s, a_name):
     day = d(s["date"])
@@ -490,7 +493,7 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
     subnav = ""
     if group in SUBNAV:
         subnav = ('<nav class="subnav" aria-label="In this section"><div class="wrap">' + "".join(
-            f'<a href="{r}{h}"{" aria-current=page" if h == path else ""}>{e(n)}</a>' for n, h in SUBNAV[group]) + '</div></nav>')
+            f'<a href="{r}{h}"{" aria-current=page" if h in (path, active) else ""}>{e(n)}</a>' for n, h in SUBNAV[group]) + '</div></nav>')
     canon = SITE + "/" + ("" if path == "index.html" else path.replace("index.html", ""))
     body = body.replace('href="/', 'href="' + r).replace('src="/', 'src="' + r).replace('action="/', 'action="' + r)
     og_img = f'<meta property="og:image" content="{e(image)}">' if image.startswith("http") else ""
@@ -798,7 +801,7 @@ def fest_card(f):
 disc = "".join(f'<circle r="{r}" fill="none" stroke="#333" stroke-width="1.2"/>' for r in range(96, 238, 9))
 news_html = ""
 if news:
-    news_html = (f'<section class="band newsband"><div class="wrap"><div class="shead"><h2>Latest news</h2><span class="shlinks"><a href="/stories/index.html">Stories</a> · <a href="/news/index.html">All news →</a></span></div>'
+    news_html = (f'<section class="band newsband"><div class="wrap"><div class="shead"><h2>Latest news</h2><span class="shlinks"><a href="/stories/index.html">Stories</a> · <a href="/scene/index.html">Scene</a> · <a href="/news/index.html">All news →</a></span></div>'
                  f'<div class="newsgrid">{news_card(news[0], True)}<div class="nlist">{"".join(news_card(n) for n in news[1:5])}</div></div></div></section>')
 gotw_html = ""
 if gotw:
@@ -1483,7 +1486,7 @@ for a in artists.values():
     vinyl = HEATHEN + quote_plus(a["name"].split(" & ")[0])
     _ph = re.sub(r"/1000x1000-", "/500x500-", a.get("photo", ""))
     _hs = (f' hasph" style="--u:url(&quot;{e(_ph)}&quot;)"><span class="abg" aria-hidden="true"></span>' if _ph else f'" style="--h:{hue(a["name"])}">')
-    body = f"""<section class="page-title artist{_hs}<div class="wrap ahead"><div><h1>{e(a['name'])}</h1><p>{e(title_tour)}{genre}</p><button class="saveartist" id="follow" type="button" data-artist="{e(a['slug'])}" data-name="{e(a['name'])}" aria-pressed="false"><span aria-hidden="true">♡</span> Follow</button>{cd}</div>{art(a, 'art hart')}</div></section>
+    body = f"""<section class="page-title artist{_hs}<div class="wrap ahead"><div><h1>{e(a['name'])}</h1><p>{e(title_tour)}{genre}</p><button class="saveartist" id="follow" type="button" data-artist="{e(a['slug'])}" data-name="{e(a['name'])}" aria-pressed="false"><span aria-hidden="true">♡</span> Follow</button>{SC.badge(a)}{cd}</div>{art(a, 'art hart')}</div></section>
 <section class="band"><div class="wrap split"><div>{head}{note}
 <h2>{len(sh)} {'show' if len(sh) == 1 else 'shows'} in Australia</h2>{dates_html}{tour_map(a['cities'])}{setlist_html}{records_html}</div>
 <aside class="side">{listen}{follow}<div class="card"><h3>Before the show</h3><a class="btn" href="{vinyl}" rel="noopener">Find {e(a['name'])} on vinyl ↗</a>{cal}{src}</div>{extra_cards}</aside></div></section>"""
@@ -1865,6 +1868,8 @@ for s in stories:
 <p class="note"><a href="{vinyl}" rel="noopener">Find {e(s.get('artist', ''))} on vinyl at Heathen Records ↗</a></p></article></section>"""
     page(f"stories/{s['slug']}.html", f"{s['title']} | Live Louder", s["dek"], body, "stories/index.html", "", (a or {}).get("photo", ""))
 
+scene_urls = SC.render()
+
 # ---------------------------------------------------------------- privacy
 pv = """<section class="page-title"><div class="wrap"><h1>Privacy</h1><p>What we keep, why, and how to get rid of it.</p></div></section>
 <section class="band"><div class="article">
@@ -1925,6 +1930,7 @@ shutil.copy(ROOT / "src/app.js", OUT / "app.js")
 shutil.copy(ROOT / "src/festmap.js", OUT / "festmap.js")
 shutil.copy(ROOT / "src/browse.js", OUT / "browse.js")
 shutil.copy(ROOT / "src/gigsui.js", OUT / "gigsui.js")
+shutil.copy(ROOT / "src/scene.js", OUT / "scene.js")
 shutil.copytree(ROOT / "src/vendor", OUT / "vendor", dirs_exist_ok=True)
 shutil.copy(ROOT / "src/account.js", OUT / "account.js")
 shutil.copy(ROOT / "src/profile.js", OUT / "profile.js")
@@ -1945,11 +1951,11 @@ urls = ["", "news/", "gigs/", "on-sale.html", "this-weekend.html", "tours.html",
     + [f"news/{n['slug']}.html" for n in news] + [f"gigs/{slug(c)}.html" for c in MAIN_CITIES] + [f"gigs/{slug(c)}-this-weekend.html" for c in MAIN_CITIES] \
     + [f"festivals/{f['slug']}.html" for f in fests] + [f"artists/{a['slug']}.html" for a in artists.values()] \
     + [f"venues/{k}.html" for k in venues] + [f"stories/{s['slug']}.html" for s in stories] \
-    + ["gigs/regional.html", "venues/", "artists/"] + [f"gigs/{t['slug']}.html" for t in towns.values()]
+    + ["gigs/regional.html", "venues/", "artists/"] + [f"gigs/{t['slug']}.html" for t in towns.values()] + scene_urls
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                  + "".join(f"<url><loc>{SITE}/{u}</loc><lastmod>{TODAY_S}</lastmod></url>" for u in urls) + "</urlset>")
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-weekly_mail, alert_mail = emails.build(OUT, SITE, TODAY.date(), tours, shows, tm, artists, news, stories, fests, rels, slug, REL_DG, pick, upcoming_sales)
+weekly_mail, alert_mail = emails.build(OUT, SITE, TODAY.date(), tours, shows, tm, artists, news, stories, fests, rels, slug, REL_DG, pick, upcoming_sales, SC.mail())
 social_post = social.build(OUT, SITE, TODAY.date(), {
     "tours": tours, "shows": shows, "artists": artists, "news": news, "stories": stories, "rels": rels, "rel_dg": REL_DG,
     "pick": pick, "upcoming_sales": upcoming_sales, "gotw": gotw, "wanted": wanted, "slug": slug, "curated": curated,

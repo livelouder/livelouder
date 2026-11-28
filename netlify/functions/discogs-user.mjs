@@ -72,6 +72,22 @@ export default async (req) => {
     }).sort((a, b) => (/Vinyl/.test(b.f) - /Vinyl/.test(a.f)) || b.have - a.have);
     return json({ results }, 200, "public, max-age=21600");
   }
+  // A record label's releases, newest first (Scene label pages). Albums and EPs only, one row per title.
+  const lab = (q.get("label") || "").trim();
+  if (lab) {
+    if (!/^\d{1,12}$/.test(lab)) return json({ error: "Bad label" }, 400, "no-store");
+    const r = await fetch(`https://api.discogs.com/labels/${lab}/releases?sort=year&sort_order=desc&per_page=100`, { headers: headers() });
+    if (!r.ok) return json({ error: "Couldn't load that label from Discogs." }, r.status, "no-store");
+    const j = await r.json();
+    const seen = new Set();
+    const releases = (j.releases || [])
+      .filter((x) => x.year && !/Single|Promo|Unofficial|Test Pressing|Cass|File/i.test(x.format || "") && !/^Various/i.test(x.artist || ""))
+      .map((x) => ({ a: clean(x.artist), t: x.title || "", y: x.year || 0, f: x.format || "", img: x.thumb || "",
+                     url: x.type === "master" ? `https://www.discogs.com/master/${x.id}` : `https://www.discogs.com/release/${x.id}` }))
+      .filter((x) => { const k = (x.a + "|" + x.t).toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
+      .slice(0, 24);
+    return json({ label: lab, releases }, 200, "public, max-age=21600"); // Discogs asks that data shown is no more than 6 hours old
+  }
   const mid = (q.get("master") || "").trim();
   if (mid) {
     if (!/^\d{1,12}$/.test(mid)) return json({ error: "Bad master" }, 400, "no-store");
