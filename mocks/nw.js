@@ -60,26 +60,27 @@
     const act = all.find(a => a.textContent.trim() === 'News'); if (act) act.setAttribute('aria-current', 'false');
   };
   const main = document.querySelector('main');
+  const band = (img, h, p) => `<section class="page-title pb pb-blur"><div class="pbg" aria-hidden="true" style="background-image:url('${esc(img)}')"></div><img class="pbsharp" src="${esc(img)}" alt="" aria-hidden="true"><div class="wrap"><h1>${esc(h)}</h1><p>${esc(p)}</p></div></section>`;
 
   window.NW = {
     ones() {
       setTab('ones');
       const picks = [
-        ['the-belair-lip-bombs', 'The Belair Lip Bombs', 'Melbourne · indie rock', 'Scrappy, sing-along guitar songs with big hooks. Their shows keep getting bigger and the crowds keep knowing more of the words.', ['Rooms selling out', 'New album coming', 'Festival slots']],
-        ['quivers', 'Quivers', 'Melbourne · jangly indie pop', 'Warm, wistful guitar pop that sounds great on a Sunday morning and even better loud.', ['On tour now', 'Big on community radio']],
-        ['clamm', 'CLAMM', 'Melbourne · punk', 'A wall of noise with something to say. One of the most talked-about live bands in Melbourne pubs.', ['Overseas tours', 'Live favourite']],
-        ['fangz', 'FANGZ', 'Perth · punk', 'Loud, fast and a lot of fun. A band built for small sweaty rooms, and they are filling them.', ['Selling out Perth', 'East coast run']],
-        ['samara-cyn', 'Samara Cyn', 'Sydney · hip hop', 'Sharp, confident rap with a sense of humour, and a live show that keeps winning people over.', ['Festival favourite', 'New single out']],
-        ['a-swayze-and-the-ghosts', 'A. Swayze & the Ghosts', 'Hobart · punk', 'Wiry, high-energy punk from Tassie that hits even harder live.', ['Back on the road']],
-        ['chasing-abbey', 'Chasing Abbey', 'Melbourne · dance', 'Club-ready electronic music with pop songs hiding inside it.', ['Festival season', 'Packed club shows']],
-        ['the-array', 'The Array', 'Sydney · indie', 'Moody, melodic indie that rewards turning it up.', ['First headline show']],
+        ['the-belair-lip-bombs', 'The Belair Lip Bombs', 'Indie rock', 'Scrappy, sing-along guitar songs with big hooks. Their shows keep getting bigger and the crowds keep knowing more of the words.', ['Rooms getting bigger', 'On tour now', 'Festival slots']],
+        ['quivers', 'Quivers', 'Jangly indie pop', 'Warm, wistful guitar pop that sounds great on a Sunday morning and even better loud.', ['On tour now', 'Big on community radio']],
+        ['clamm', 'CLAMM', 'Punk', 'A wall of noise with something to say. A live band people keep talking about.', ['Live favourite']],
+        ['fangz', 'FANGZ', 'Punk', 'Loud, fast and a lot of fun. A band built for small sweaty rooms, and they are filling them.', ['On tour now']],
+        ['samara-cyn', 'Samara Cyn', 'Hip hop', 'Sharp, confident rap with a sense of humour, and a live show that keeps winning people over.', ['Festival favourite', 'New single out']],
+        ['a-swayze-and-the-ghosts', 'A. Swayze & the Ghosts', 'Punk', 'Wiry, high-energy punk that hits even harder live.', ['Back on the road']],
+        ['chasing-abbey', 'Chasing Abbey', 'Dance', 'Club-ready electronic music with pop songs hiding inside it.', ['Festival season', 'Packed club shows']],
+        ['the-array', 'The Array', 'Indie', 'Moody, melodic indie that rewards turning it up.', ['First headline show']],
       ];
       const card = (p, i) => { const g = gigsOf(p[0])[0];
         return `<div class="nwc"><div class="ph" style="background-image:url('${esc(pic(p[0]))}')"><b>${i + 1}</b>${g ? `<em>🎟 ${esc(fdate(g[0]))} · ${esc(g[5] || g[6])}</em>` : ''}</div><div class="bd"><h3>${esc(p[1])}</h3><span class="nwmeta">${esc(p[2])}</span><p>${esc(p[3])}</p><div class="ft"><span>${g ? esc(g[4]) : 'No dates yet'}</span><span class="fb">♡ Follow</span></div></div></div>`; };
       const f = picks[0], fg = gigsOf(f[0]);
       const upcoming = picks.flatMap(p => gigsOf(p[0]).map(g => [p, g])).sort((a, b) => a[1][0].localeCompare(b[1][0])).slice(0, 6);
-      main.innerHTML = `<div class="wrap"><section class="nwhero"><span class="ntag">New every month</span><h1>Ones to Watch</h1><p>Australian artists we reckon you'll be hearing a lot more of. Catch them in small rooms now, before everyone else does.</p>
-        <div class="nwmonths"><span class="on">December 2026</span><span>November</span><span>October</span><span>All picks</span></div></section>
+      main.innerHTML = `${band(pic(f[0]), 'Ones to Watch', "Australian artists we reckon you'll be hearing a lot more of. Catch them in small rooms now, before everyone else does.")}<section class="band"><div class="wrap">
+        <div class="nwmonths" style="margin:0 0 18px"><span class="on">December 2026</span><span>November</span><span>October</span><span>All picks</span></div>
         <div class="nwfeat"><div class="ph" style="background-image:url('${esc(pic(f[0]))}')"><b>#1</b></div><div class="tx"><span class="ntag" style="align-self:flex-start">This month's top pick</span><h2>${esc(f[1])}</h2><span class="nwmeta">${esc(f[2])}</span>
           <p class="nwwhy"><b>Why we're watching:</b> ${esc(f[3])} ${ex}</p><div class="nwsig">${f[4].map(s => `<span>${esc(s)}</span>`).join('')}</div>
           ${fg.length ? `<div class="nwnext"><b>Next gig: ${esc(fdate(fg[0][0]))}</b><small>${esc(fg[0][4])}, ${esc(fg[0][5] || fg[0][6])}</small></div>` : ''}
@@ -88,7 +89,7 @@
         ${upcoming.length ? `<div class="nwsec"><h2>Catch them before they blow up</h2><a>All their gigs →</a></div><ul class="nwlist">${upcoming.map(([p, g]) => `<li><span class="d"><b>${new Date(g[0] + 'T12:00').getDate()}</b><small>${new Date(g[0] + 'T12:00').toLocaleDateString('en-AU', {month: 'short'})}</small></span><img src="${esc(pic(p[0]))}" alt=""><span class="t"><b>${esc(p[1])}</b><small>${esc(g[4])}, ${esc(g[5] || g[6])}</small></span><span class="nwb" style="min-height:34px">Tickets</span></li>`).join('')}</ul>` : ''}
         <div class="nwsec"><h2>Graduates</h2><span class="nwmeta">Past picks who've gone on to big things ${ex}</span></div>
         <div class="nwgrad">${['spacey-jane', 'amyl-and-the-sniffers', 'the-chats', 'hockey-dad', 'ruby-fields'].map(s => `<div><img src="${esc(pic(s))}" alt=""><span><b>${esc((A[s] || [s])[0])}</b>Picked Mar 2025</span></div>`).join('')}</div>
-        <div class="nwmail"><div><h3>Get Ones to Watch first</h3><p>The new list lands in Live Louder Weekly on the first Thursday of the month.</p></div><div class="in"><input placeholder="Your email"><span class="go">Sign me up</span></div></div></div>`;
+        <div class="nwmail"><div><h3>Get Ones to Watch first</h3><p>The new list lands in Live Louder Weekly on the first Thursday of the month.</p></div><div class="in"><input placeholder="Your email"><span class="go">Sign me up</span></div></div></div></section>`;
       scrollTo(0, 0);
     },
     labels() {
@@ -111,7 +112,7 @@
           <span class="roster">Home of <b>${l[3].map(esc).join('</b>, <b>')}</b> and more</span>
           <div class="ft">${t.length ? `<span class="lbtour">🎟 ${t.length} ${t.length === 1 ? 'artist' : 'artists'} on tour</span>` : '<span>No tours right now</span>'}<span class="nwb" style="min-height:32px;padding:0 12px;font-size:12.5px">♡ Follow label</span></div></div>`; };
       const sp = L[0], spT = onTour(sp[3]);
-      main.innerHTML = `<div class="wrap"><section class="nwhero"><span class="ntag">Australian independent labels</span><h1>Label Watch</h1><p>The Aussie labels behind the music: what they're putting out, who's on their roster and who's on the road. Follow a label and we'll tell you about new releases and tours.</p></section>
+      main.innerHTML = `${band(pic('the-chats'), 'Label Watch', "The Aussie labels behind the music: what they're putting out, who's on their roster and who's on the road. Follow a label and we'll tell you about new releases and tours.")}<section class="band"><div class="wrap">
         ${rel.length ? `<div class="nwsec" style="margin-top:6px"><h2>New from the labels</h2><a>All new releases →</a></div><div class="lbrel">${rel.map(([l, x]) => `<a><img src="${esc(x[3])}" alt=""><b>${esc(x[1])}</b><small>${esc(x[0])}</small><span class="lbtag">${esc(l[0])}</span><small class="lbstock">In stock at Heathen</small></a>`).join('')}</div>` : ''}
         <div class="nwsec"><h2>Label of the month</h2></div>
         <div class="lbspot"><div class="art">${sp[3].concat(['Courtney Barnett']).map(slugOf).filter(Boolean).slice(0, 4).map(s => `<div style="background-image:url('${esc(pic(s))}')"></div>`).join('') || '<div></div>'}</div>
@@ -119,7 +120,7 @@
           <div class="nwsig"><span>Founded by musicians</span><span>Australian guitar music</span>${spT.length ? `<span>${spT.length} on tour</span>` : ''}</div>
           <div class="nwbtns"><span class="nwb red">Read the story</span><span class="nwb">♡ Follow label</span><span class="nwb">Their records at Heathen</span></div></div></div>
         <div class="nwsec"><h2>Labels to follow</h2><a>All labels A–Z →</a></div><div class="lbgrid">${L.map(lc).join('')}</div>
-        <div class="nwmail"><div><h3>Run a label?</h3><p>Send us your release schedule and roster, and we'll put your new records and tours in front of the right people.</p></div><div class="in"><span class="go">Get in touch</span></div></div></div>`;
+        <div class="nwmail"><div><h3>Run a label?</h3><p>Send us your release schedule and roster, and we'll put your new records and tours in front of the right people.</p></div><div class="in"><span class="go">Get in touch</span></div></div></div></section>`;
       scrollTo(0, 0);
     },
   };
