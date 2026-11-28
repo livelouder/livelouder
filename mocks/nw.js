@@ -112,13 +112,13 @@
           ${faces.length ? `<div class="lbfaces">${faces.map(s => `<img src="${esc(pic(s))}" alt="">`).join('')}</div>` : ''}
           <span class="roster">Home of <b>${l[3].map(esc).join('</b>, <b>')}</b> and more</span>
           <div class="ft">${t.length ? `<span class="lbtour">🎟 ${t.length} ${t.length === 1 ? 'artist' : 'artists'} on tour</span>` : '<span>No tours right now</span>'}<span class="nwb" style="min-height:32px;padding:0 12px;font-size:12.5px">♡ Follow label</span></div></div>`; };
-      const sp = L[0], spT = onTour(sp[3]);
+      const sp = L[3], spT = onTour(sp[3]);
       main.innerHTML = `${band(pic('the-chats'), 'Label Watch', "The Aussie labels behind the music: what they're putting out, who's on their roster and who's on the road. Follow a label and we'll tell you about new releases and tours.")}<section class="band"><div class="wrap">
         ${rel.length ? `<div class="nwsec" style="margin-top:6px"><h2>New from the labels</h2><a>All new releases →</a></div><div class="lbrel">${rel.map(([l, x]) => `<a><img src="${esc(x[3])}" alt=""><b>${esc(x[1])}</b><small>${esc(x[0])}</small><span class="lbtag">${esc(l[0])}</span><small class="lbstock">In stock at Heathen</small></a>`).join('')}</div>` : ''}
         <div class="nwsec"><h2>Label of the month</h2></div>
         <div class="lbspot"><div class="art">${stockBy(sp[3]).slice(0, 4).map(x => `<div style="background-image:url('${esc(x[3])}')"></div>`).join('')}</div>
-          <div class="tx"><span class="ntag" style="align-self:flex-start">${esc(sp[1])}</span><h2>${esc(sp[0])}</h2><p class="nwwhy">A small Melbourne label with a big influence on Australian guitar music. We look at the records that made its name and what's coming next. ${ex}</p>
-          <div class="nwsig"><span>Australian guitar music</span><span>Independent</span>${spT.length ? `<span>${spT.length} on tour</span>` : ''}</div>
+          <div class="tx"><span class="ntag" style="align-self:flex-start">${esc(sp[1])}</span><h2>${esc(sp[0])}</h2><p class="nwwhy">The Adelaide hip hop label Hilltop Hoods started themselves. We look at the records that made its name and what's coming next. ${ex}</p>
+          <div class="nwsig"><span>Australian hip hop</span><span>Artist-run</span>${spT.length ? `<span>${spT.length} on tour</span>` : ''}</div>
           <div class="nwbtns"><span class="nwb red">Read the story</span><span class="nwb">♡ Follow label</span><span class="nwb">Their records at Heathen</span></div></div></div>
         <div class="nwsec"><h2>Labels to follow</h2><a>All labels A–Z →</a></div><div class="lbgrid">${L.map(lc).join('')}</div>
         <div class="nwmail"><div><h3>Run a label?</h3><p>Send us your release schedule and roster, and we'll put your new records and tours in front of the right people.</p></div><div class="in"><span class="go">Get in touch</span></div></div></div></section>`;
