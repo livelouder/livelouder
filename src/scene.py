@@ -58,13 +58,13 @@ def mb_country(names, root, offline, limit=45):
     """Country of each act from MusicBrainz ("AU", another code, or "" if unknown). One request a second, as asked."""
     p = root / "data/scene_mb.json"
     cache = json.loads(p.read_text()) if p.exists() else {}
-    todo = [n for n in names if n not in cache][:limit]
+    todo = [n for n in names if not isinstance(cache.get(n), dict)][:limit]  # older entries were just a country: look again for the start year
     if todo and not offline:
         for n in todo:
             try:
                 q = urllib.parse.urlencode({"query": f'artist:"{n}"', "fmt": "json", "limit": 5})
                 hits = [h for h in _get(f"https://musicbrainz.org/ws/2/artist?{q}").get("artists", []) if _norm(h.get("name")) == _norm(n) and int(h.get("score", 0)) >= 90]
-                c = ""
+                c, yr = "", 0
                 if hits:
                     h = hits[0]
                     c = h.get("country") or ((h.get("area") or {}).get("iso-3166-1-codes") or [""])[0] or ""
@@ -72,7 +72,8 @@ def mb_country(names, root, offline, limit=45):
                         c = "AU"
                     if not c and h.get("begin-area"):
                         c = "AU?" if (h.get("begin-area") or {}).get("name") in AUS_PLACES else ""
-                cache[n] = c
+                    yr = int(((h.get("life-span") or {}).get("begin") or "0")[:4] or 0)
+                cache[n] = {"c": c, "y": yr}
             except Exception:
                 pass
             time.sleep(1.1)
@@ -97,7 +98,8 @@ class Scene:
         p = root / "data/scene.json"
         self.data = json.loads(p.read_text()) if p.exists() else {}
         st = self.data.get("settings", {})
-        self.small = int(st.get("small_fans", 40000))
+        self.small = int(st.get("small_fans", 5000))
+        self.max_years = int(st.get("max_years", 15))  # acts going longer than this aren't "up-and-coming"
         self.today = G["TODAY"].date()
         self.today_s = self.today.isoformat()
         self.month = self.today_s[:7]
@@ -147,14 +149,26 @@ class Scene:
             n = _norm(a["name"])
             if n in not_aussie:
                 return False
-            return n in aussie_list or a["slug"] in self.pick_month or a["slug"] in self.label_of or mb.get(a["name"], "") in ("AU", "AU?")
+            m = mb.get(a["name"])
+            c = m.get("c", "") if isinstance(m, dict) else (m or "")
+            return n in aussie_list or a["slug"] in self.pick_month or a["slug"] in self.label_of or c in ("AU", "AU?")
+
+        def is_new(a):
+            m = mb.get(a["name"])
+            y = m.get("y", 0) if isinstance(m, dict) else 0
+            return _norm(a["name"]) in aussie_list or not y or y >= self.today.year - self.max_years
         self.is_aus = is_aus
-        self.tours = [(a, sh) for a, sh in small if is_aus(a)]
+        self.tours = [(a, sh) for a, sh in small if is_aus(a) and is_new(a)]
 
         # history: what earlier builds saw, for the "on the rise" badges
         hp = root / "data/scene_history.json"
         self.hist = json.loads(hp.read_text()) if hp.exists() else {}
         start = self.hist.setdefault("_start", self.today_s)
+        # a big jump in gigs on the site means a bulk import (a new ticket seller read), not news: record it, but give no badges today
+        total = len(shows)
+        bulk = total > 1.2 * self.hist.get("_shows", total)
+        self.hist["_shows"] = total
+        settled = (self.today - dt.timedelta(days=7)).isoformat()
         H = self.hist.setdefault("a", {})
         recent = (self.today - dt.timedelta(days=30)).isoformat()
         track = {a["slug"]: (a, sh) for a, sh in self.tours}
@@ -172,7 +186,7 @@ class Scene:
                         "fans": a.get("fans")}
                 continue
             b = h.setdefault("badges", {})
-            seen_before = h["first"] < self.today_s and self.today_s > start
+            seen_before = h["first"] <= settled and self.today_s > start and not bulk
             new_ids = [i for i in ids if i not in h["ids"]]
             if seen_before and len(new_ids) >= 2:
                 b["Just announced"] = self.today_s
