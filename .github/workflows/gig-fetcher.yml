@@ -48,7 +48,7 @@ jobs:
       - name: Probe seller pages
         if: inputs.mode == 'probe'
         run: |
-          mkdir -p /tmp/probe && python3 scripts/fetcher/probe.py . /tmp/probe 2>&1 | tee /tmp/probe/log.txt || true
+          mkdir -p /tmp/probe && (python3 scripts/fetcher/probe_api.py . /tmp/probe; python3 scripts/fetcher/probe.py . /tmp/probe) 2>&1 | tee /tmp/probe/log.txt || true
           cd /tmp/probe
           git init -q -b sweep-probe
           git config user.name "Mick Wells"
