@@ -141,7 +141,9 @@ def apply_sweeps(res, venues, gigs):
                 city = max(named, key=len)
         vi = r["_vi"] if "_vi" in r else idx.match(r["venue"], r["state"], city, r.get("locality", ""), u)
         if vi is None:
-            if r.get("match_only") or BAD_PLACE.search(r["venue"]) or NOT_A_VENUE.search(r["venue"]) or len(r["venue"]) < 3 or not city \
+            r["venue"] = re.sub(r"\s*\([^)]*\d[^)]*\)\s*$", "", r["venue"]).strip()   # "(25 Smith Rd ...)"
+            city = city.split(",")[0].strip()
+            if r.get("match_only") or BAD_PLACE.search(r["venue"]) or re.search(r"\b(tba|tbc|crawl)\b", r["venue"], re.I) or NOT_A_VENUE.search(r["venue"]) or len(r["venue"]) < 3 or not city \
                     or len(r["venue"]) > 60 \
                     or place_count.get((SW.nkey(r["venue"]), r["state"]), 0) < (1 if r.get("seller") in GIG_SELLERS else 2):
                 continue
