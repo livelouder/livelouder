@@ -513,6 +513,106 @@ def ef_listing(text, fetched):
 
 
 def eventfinda(started):
+    """Eventfinda's 'Concerts & Gig Guide', state by state, page by page. Its pages sit behind a bot check
+    that a real browser passes, so they're loaded in the headless browser."""
+    base = "https://www.eventfinda.com.au/concerts-gig-guide/events/{st}"
+    out, seen, n_pages = [], set(), 0
+    active = {st: base.format(st=st) for st in EF_STATES}
+    for p in range(1, 31):
+        if not active or time.time() - started > SWEEP_BUDGET:
+            break
+        urls = {st: (u if p == 1 else f"{u}/page/{p}") for st, u in active.items()}
+        got, _ = render_patient(list(urls.values()), conc=3, settle=5000)
+        n_pages += len(got)
+        nxt = {}
+        for st, u in urls.items():
+            html = got.get(u)
+            if not html:
+                continue
+            evs = ef_listing(F.page_text(BeautifulSoup(html, "lxml"), u), F.TODAY)
+            fresh = [r for r in evs if r["url"] not in seen]
+            for r in fresh:
+                seen.add(r["url"])
+            out += fresh
+            # keep paging while the page still lists events (series and past dates are skipped, so look at links)
+            if len(set(re.findall(r'href="(?:https://www\.eventfinda\.com\.au)?(/20\d\d/[^"]+)"', html))) >= 8:
+                nxt[st] = active[st]
+        active = nxt
+    return out, f"{len(out)} events from {n_pages} pages"
+
+
+def ln_locality(v):
+    line = (v.get("address") or "").replace("\r", "").strip().split("\n")[-1]
+    line = re.sub(r"\b(NSW|VIC|QLD|SA|WA|TAS|NT|ACT|Australia)\b|\d{4}", "", line)
+    parts = [x.strip(" .") for x in line.split(",") if x.strip(" .")]
+    loc = parts[-1] if parts else ""
+    return loc if loc and not re.search(r"\d", loc) and len(loc) < 40 else (v.get("city") or "")
+
+
+EF_STATES = {"act": "ACT", "new-south-wales": "NSW", "northern-territory": "NT", "queensland": "QLD", "south-australia": "SA",
+             "tasmania": "TAS", "victoria": "VIC", "west-australia": "WA"}
+EF_SKIP_CATS = re.compile(r"open mic|quiz|karaoke|variety|comedy|theatre|kids|family", re.I)
+MONTHS = {m: i for i, m in enumerate(["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"], 1)}
+
+
+def ef_listing(text, fetched):
+    """Events from the plain-text copy of an Eventfinda 'Concerts & Gig Guide' listing page."""
+    lines = [re.sub(r"\s+", " ", l.replace("\xa0", " ")).strip() for l in text.splitlines()]
+    out = []
+    rx_ev = re.compile(r"^<(https://www\.eventfinda\.com\.au/(20\d\d)/([a-z0-9-]+)/([a-z0-9-]+)(?:/([a-z0-9-]+))?)>$")
+    i = 0
+    while i < len(lines):
+        m = rx_ev.match(lines[i])
+        # an event block: <event url>, title, <event url>, venue, <venue url>, ", Suburb, State", date line, [– more dates], category
+        if m and i + 6 < len(lines) and lines[i + 2] == lines[i] and lines[i + 4].startswith("<https://www.eventfinda.com.au/venue/"):
+            url, year, slug, region, sub = m.groups()
+            title, venue, place, when = lines[i + 1], lines[i + 3], lines[i + 5], lines[i + 6]
+            j = i + 7
+            more = False
+            while j < len(lines) and j < i + 12 and (lines[j] in ("–", "more dates") or lines[j] == "<" + url + ">"):
+                more = more or lines[j] == "more dates"
+                j += 1
+            cat = lines[j] if j < len(lines) and not lines[j].startswith("<") and "eventfinda" not in lines[j].lower() else ""
+            i = j
+            if not place.startswith(","):
+                continue
+            parts = [x.strip() for x in place.lstrip(", ").rsplit(",", 1)]
+            locality, region_txt = parts[0], (parts[1] if len(parts) > 1 else "")
+            state = state_of(region_txt) or next((v for k, v in STATES.items() if len(k) > 3 and k in region_txt.lower()), "")
+            day = None
+            tm = re.search(r"(\d{1,2})(?::(\d\d))?\s*(am|pm)", when, re.I)
+            if when.lower().startswith("today"):
+                day = fetched
+            elif when.lower().startswith("tomorrow"):
+                day = fetched + dt.timedelta(days=1)
+            else:
+                dm = re.search(r"(\d{1,2})\s+([A-Za-z]{3})[a-z]*(?:\s+(20\d\d))?", when)
+                if dm and dm.group(2).lower() in MONTHS:
+                    try:
+                        day = dt.date(int(dm.group(3) or year), MONTHS[dm.group(2).lower()], int(dm.group(1)))
+                        if not dm.group(3) and day < fetched - dt.timedelta(days=1):
+                            day = dt.date(int(year) + 1, day.month, day.day)
+                    except ValueError:
+                        day = None
+            if not day or more:      # "more dates" = a series/residency (its first date is shown): skip
+                continue
+            t = ""
+            if tm:
+                h = int(tm.group(1)) % 12 + (12 if tm.group(3).lower() == "pm" else 0)
+                t = f"{h:02d}:{tm.group(2) or '00'}"
+            cancelled = bool(re.search(r"\bcancel+ed\b|\bpostponed\b", title, re.I))
+            title = re.sub(r"\s*[:\-–]\s*(cancel+ed|postponed)\b.*$", "", title, flags=re.I)
+            reg = region.replace("-", " ").title()
+            out.append({"seller": "Eventfinda", "name": title, "start": day.isoformat() + ("T" + t if t else ""),
+                        "venue": venue, "locality": locality, "state": state, "postcode": "", "region_hint": reg,
+                        "performers": [], "type": "Event", "url": url, "status": "cancelled" if cancelled else "",
+                        "soldout": False, "music": not EF_SKIP_CATS.search(cat), "category": cat})
+            continue
+        i += 1
+    return out
+
+
+def eventfinda(started):
     """Eventfinda's 'Concerts & Gig Guide', state by state. Its pages sit behind a bot check that a real
     browser passes, so they're loaded in the headless browser."""
     base = "https://www.eventfinda.com.au/concerts-gig-guide/events/{st}"
