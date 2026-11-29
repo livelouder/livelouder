@@ -436,6 +436,24 @@ SKIP_PATHS = re.compile(r"^/(about|news|contact|faq|faqs|privacy|terms|search|pa
                         r"careers|jobs|media|accessibility|cookies|subscribe|sign-?up|cart|shop|merch|blog)(/|$)", re.I)
 
 
+DATEISH = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b|"
+                     r"\b\d{1,2}[/.-]\d{1,2}([/.-]\d{2,4})?\b|\b20\d\d-\d\d-\d\d\b", re.I)
+
+
+def listing_hash(text):
+    """Fingerprint of a page's gig listing: only the lines that look like they carry dates (and the line
+    after each, usually the act), so menus, banners and ads changing don't count as a new listing."""
+    import hashlib
+    lines = [l.strip() for l in text.splitlines() if l.strip()]
+    keep = []
+    for i, l in enumerate(lines):
+        if DATEISH.search(l):
+            keep.append(re.sub(r"<[^>]+>", "", l))
+            if i + 1 < len(lines):
+                keep.append(re.sub(r"<[^>]+>", "", lines[i + 1]))
+    return hashlib.sha1("\n".join(keep).encode()).hexdigest()[:12] if keep else ""
+
+
 def same_site_links(soup, base, pattern):
     out = []
     bh = host(base)
@@ -557,6 +575,7 @@ def main():
         key = f'{slugify(r["venue"])}-{slugify(r["city"])}'
         txt = r.pop("text", "")
         html = r.pop("html", "")
+        r["hash"] = listing_hash(txt) if txt else ""
         if txt:
             save(f"venues/{key}.txt", f'{r["venue"]} ({r["city"]})\nSOURCE: {r["url"]}\nFETCHED: {results["run"]}\n\n{txt}')
         h = host(r["url"])

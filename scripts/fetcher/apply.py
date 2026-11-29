@@ -54,6 +54,11 @@ def main():
             auto["rendered"] = True
         if r.get("cache"):
             auto["cache"] = r["cache"]
+        if r.get("hash"):
+            auto["hash"] = r["hash"]
+            old = v.get("auto", {})
+            # when the listing last changed (Claude reads changed pages first)
+            auto["changed"] = old.get("changed", TODAY) if old.get("hash") == r["hash"] else TODAY
         if r["gigs"]:
             auto["result"] = "ok"
             subs = [g.get("suburb") for g in gigs if g.get("venue") == v["venue"] and g.get("city") == v.get("city") and g.get("suburb")]
