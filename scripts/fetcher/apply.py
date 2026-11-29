@@ -51,6 +51,9 @@ DATE_WORDS = re.compile(r"\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+\d{1,2}(s
 def tidy_title(t, city=""):
     t = DECOR.sub(" - ", t or "")
     t = DATE_WORDS.sub("", t)
+    m = re.search(r"\s*[-–:|]?\s*\blive (at|@|in)\b.*$", t, flags=re.I)
+    if m and m.start() > 2:
+        t = t[:m.start()]
     if city:
         t = re.sub(r"\s+" + re.escape(city) + r"\s*(?=-|$)", " ", t, flags=re.I)
     parts = [p.strip(" -–:,") for p in re.split(r"\s+-\s+", t) if p.strip(" -–:,")]
@@ -74,6 +77,9 @@ def clean_support(sup, artist):
     return ", ".join(dict.fromkeys(out))[:200]
 
 
+# sellers that mostly sell gigs: one music gig on sale is enough to add a venue we don't know
+# (general sellers like Humanitix need two, since they sell lots of one-off events)
+GIG_SELLERS = ("Oztix", "Live Nation", "Ticketmaster", "Moshtix", "DICE", "Megatix")
 TRUSTED = ("Ticketmaster", "Moshtix", "Oztix", "DICE", "Live Nation", "Megatix", "Ticketek")
 
 
@@ -114,8 +120,13 @@ def apply_sweeps(res, venues, gigs):
         if r.get("venue") and r.get("state") and not r.get("noevent"):
             place_count[(SW.nkey(r["venue"]), r["state"])] = place_count.get((SW.nkey(r["venue"]), r["state"]), 0) + 1
     for u, r in sorted(events.items(), key=lambda x: x[1].get("first", "")):
-        if r.get("noevent") or r.get("status") == "cancelled" or not r.get("venue") or not r.get("state"):
+        if r.get("noevent") or r.get("status") == "cancelled" or not r.get("venue"):
             continue
+        if not r.get("state"):
+            j = idx.match_any_state(r["venue"]) if r.get("match_only") else None
+            if j is None:
+                continue
+            r = dict(r, state=venues[j]["state"], _vi=j)
         music = r.get("music") or "MusicEvent" in r.get("type", "") or r.get("seller") in ("Moshtix", "DICE", "Ticketmaster")
         if not music or NOT_GIG.search(r.get("name", "")):
             continue
@@ -128,10 +139,11 @@ def apply_sweeps(res, venues, gigs):
             named = [t for t in towns.get(r["state"], ()) if t.lower() in r["venue"].lower()]
             if named:
                 city = max(named, key=len)
-        vi = idx.match(r["venue"], r["state"], city, r.get("locality", ""), u)
+        vi = r["_vi"] if "_vi" in r else idx.match(r["venue"], r["state"], city, r.get("locality", ""), u)
         if vi is None:
             if r.get("match_only") or BAD_PLACE.search(r["venue"]) or NOT_A_VENUE.search(r["venue"]) or len(r["venue"]) < 3 or not city \
-                    or len(r["venue"]) > 60 or place_count.get((SW.nkey(r["venue"]), r["state"]), 0) < 2:
+                    or len(r["venue"]) > 60 \
+                    or place_count.get((SW.nkey(r["venue"]), r["state"]), 0) < (1 if r.get("seller") in GIG_SELLERS else 2):
                 continue
             venues.append({"venue": r["venue"].strip(), "city": city, "state": r["state"], "url": "", "checked": TODAY,
                            "status": "active", "found_by": f"{r['seller']} sweep",
@@ -192,6 +204,18 @@ def apply_sweeps(res, venues, gigs):
         if venues[vi].get("status") in ("unchecked", "no-listings"):
             venues[vi]["status"] = "active"
     gigs = [g for i, g in enumerate(gigs) if i not in drop]
+    found = (res.get("sweep_report") or {}).get("places_found") or []
+    if found:
+        cpath = os.path.join(REPO, "data", "seller_sweeps.json")
+        cfg = json.load(open(cpath))
+        for sl in cfg.get("sellers", []):
+            if sl.get("name") == "Humanitix":
+                have = set(sl.get("places", []))
+                new = [p for p in found if p not in have]
+                if new:
+                    sl["places"] = sl.get("places", []) + new
+                    st["new_places"] = len(new)
+                    json.dump(cfg, open(cpath, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     if len(sites) > n_sites:
         json.dump(sites, open(wpath, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     return gigs, st

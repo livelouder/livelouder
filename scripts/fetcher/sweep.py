@@ -142,6 +142,12 @@ class VenueIndex:
             if h.endswith(".oztix.com.au") and h not in ("tickets.oztix.com.au", "oztix.com.au"):
                 self.by_host[h] = i
 
+    def match_any_state(self, name):
+        """A venue we know by exactly this name (only if just one has it)."""
+        k = nkey(name)
+        hits = {i for (kk, st), i in self.by_key.items() if kk == k}
+        return hits.pop() if len(hits) == 1 else None
+
     def match(self, name, state, city="", locality="", url=""):
         """Try the name as given, then its main part ("Coolangatta Hotel - Public Bar" -> "Coolangatta Hotel",
         "The Icon at Cooly Hotel" -> "Cooly Hotel")."""
@@ -277,6 +283,64 @@ def links_matching(soup, base, pattern):
             if u not in out:
                 out.append(u)
     return out
+
+
+CHALLENGE = re.compile(r"Performing security verification|Just a moment|Checking your browser|cf-challenge", re.I)
+
+
+def render_patient(urls, conc=4, settle=8000):
+    """Load pages in a headless browser, waiting out bot checks (Cloudflare's "Performing security
+    verification" page usually clears itself after a few seconds). Returns ({url: html}, n_challenged)."""
+    if not urls:
+        return {}, 0
+    import asyncio
+    from playwright.async_api import async_playwright
+    out, stuck = {}, set()
+
+    async def run(batch, conc, settle):
+        async with async_playwright() as p:
+            b = await p.chromium.launch()
+            ctx = await b.new_context(user_agent=F.UA, locale="en-AU", timezone_id="Australia/Sydney")
+            sem = asyncio.Semaphore(conc)
+
+            async def one(u):
+                async with sem:
+                    if time.time() - F.STARTED > F.BUDGET:
+                        return
+                    page = await ctx.new_page()
+                    try:
+                        await page.goto(u, timeout=30000, wait_until="domcontentloaded")
+                        for _ in range(12):
+                            html = await page.content()
+                            if not CHALLENGE.search(html[:20000]):
+                                break
+                            await page.wait_for_timeout(2500)
+                        try:
+                            await page.wait_for_load_state("networkidle", timeout=settle)
+                        except Exception:
+                            pass
+                        html = await page.content()
+                        if CHALLENGE.search(html[:20000]):
+                            stuck.add(u)
+                        else:
+                            out[u] = html
+                            stuck.discard(u)
+                    except Exception:
+                        stuck.add(u)
+                    finally:
+                        await page.close()
+            await asyncio.gather(*(one(u) for u in batch))
+            await b.close()
+
+    try:
+        asyncio.run(run(urls, conc, settle))
+        retry = [u for u in urls if u in stuck]
+        if retry:   # second, slower pass for the ones still stuck
+            time.sleep(20)
+            asyncio.run(run(retry, 1, settle + 4000))
+    except Exception as e:
+        print("render failed:", e)
+    return out, len(stuck)
 
 
 # ------------------------------------------------------------------ data feeds behind the sellers' own sites
@@ -435,40 +499,36 @@ def livenation(started):
 
 
 def stickytickets(started):
-    """Music events on Stickytickets, city by city (venue names only; matched to venues we know)."""
+    """Live music on Stickytickets (its search lists the whole country; venue names only, so these
+    are only matched to venues we already know)."""
     out, note = [], ""
     s = F.sess()
     hdr = {"x-sticky-tickets": "HmVGgzTMQrvigRe6okICStP11Ls="}
+    cat = "Live Music & Concerts"
     try:
         cats = s.get("https://www.stickytickets.com.au/api/events/categories", timeout=30).json()
-        music = ",".join(str(c["id"]) for c in cats if re.search(r"music|concert|festival", c.get("name", ""), re.I))
-    except Exception as e:
-        return out, f"categories: {e!r}"[:200]
-    cities = [("Sydney", "New South Wales", "NSW"), ("Melbourne", "Victoria", "VIC"), ("Brisbane", "Queensland", "QLD"),
-              ("Perth", "Western Australia", "WA"), ("Adelaide", "South Australia", "SA"), ("Hobart", "Tasmania", "TAS"),
-              ("Canberra", "Australian Capital Territory", "ACT"), ("Darwin", "Northern Territory", "NT")]
-    for city, state, st in cities:
-        for page in range(1, 9):
-            if time.time() - started > SWEEP_BUDGET:
-                return out, "out of time"
-            try:
-                r = s.get("https://www.stickytickets.com.au/api/events/search", headers=hdr, timeout=30, params={
-                    "city": city, "country": "Australia", "state": state, "postalCode": "", "showNearMeOnly": "false",
-                    "keywords": "", "categories": music, "itemsPerPage": 50, "quickFilter": "All", "page": page})
-                evs = r.json().get("events") or []
-            except Exception as e:
-                note = f"{city}: {e!r}"[:200]
-                break
-            for e in evs:
-                u = e.get("eventUrl") or ""
-                if e.get("eventCode"):
-                    u = "https://www.stickytickets.com.au/" + e["eventCode"]
-                out.append({"seller": "Stickytickets", "name": F.html_lib.unescape(e.get("name") or ""), "start": (e.get("startDate") or "")[:16],
-                            "venue": F.html_lib.unescape(e.get("venue") or ""), "locality": "", "state": st, "postcode": "",
-                            "performers": [], "type": "Event", "url": u, "status": "", "soldout": False, "music": True,
-                            "match_only": True})
-            if len(evs) < 50:
-                break
+        cat = next((c["name"] for c in cats if re.search(r"live music|concert", c.get("name", ""), re.I)), cat)
+    except Exception:
+        pass
+    for page in range(1, 41):
+        if time.time() - started > SWEEP_BUDGET:
+            return out, "out of time"
+        try:
+            r = s.get("https://www.stickytickets.com.au/api/events/search", headers=hdr, timeout=30, params={
+                "city": "Melbourne", "country": "Australia", "state": "Victoria", "postalCode": "", "showNearMeOnly": "false",
+                "keywords": "", "categories": cat, "itemsPerPage": 50, "quickFilter": "All", "page": page})
+            evs = r.json().get("events") or []
+        except Exception as e:
+            note = f"page {page}: {e!r}"[:200]
+            break
+        for e in evs:
+            u = "https://www.stickytickets.com.au/" + e["eventCode"] if e.get("eventCode") else (e.get("eventUrl") or "")
+            out.append({"seller": "Stickytickets", "name": F.html_lib.unescape(e.get("name") or ""), "start": (e.get("startDate") or "")[:16],
+                        "venue": F.html_lib.unescape(e.get("venue") or ""), "locality": "", "state": "", "postcode": "",
+                        "performers": [], "type": "MusicEvent", "url": u, "status": "", "soldout": False, "music": True,
+                        "match_only": True})
+        if len(evs) < 50:
+            break
     return out, note or f"{len(out)} events"
 
 
@@ -537,8 +597,18 @@ def sweep(repo, save):
     for s in cfg["sellers"]:
         if s.get("off"):
             continue
+        places = s.get("places") or [None]
+        per_run = int(s.get("per_run") or 0)
+        if per_run and len(places) > per_run:
+            # cities and states every run; towns take turns (a different slice each run)
+            fixed = [p for p in places if not re.search(r"--\d{4}$", p or "")]
+            towns = [p for p in places if p not in fixed]
+            n = max(1, per_run - len(fixed))
+            slot = int(time.time() // 3600) // 9          # changes every run (runs are ~9-15 hours apart)
+            off = (slot * n) % len(towns)
+            places = fixed + (towns[off:] + towns[:off])[:n]
         for u in s.get("lists", []):
-            for place in (s.get("places") or [None]):
+            for place in places:
                 base = u.replace("{place}", place) if place else u
                 for p in range(1, int(s.get("pages", 1)) + 1):
                     lists.append((s, base.replace("{page}", str(p)), p))
@@ -583,7 +653,12 @@ def sweep(repo, save):
             if p == 1:
                 save(f"sweeps/{F.slugify(s['name'])}/{F.slugify(urllib.parse.urlparse(u).path + urllib.parse.urlparse(u).query)[:80]}.txt",
                      f"SOURCE: {u}\n\n" + F.page_text(soup, final))
-    for u, html in F.render_pages([u for _, u in need_render]).items():
+    rendered, challenged = render_patient([u for _, u in need_render])
+    report["render_challenged"] = challenged
+    places_found = set()
+    for u, html in rendered.items():
+        for m in re.findall(r"humanitix\.com/au/events/(au--[a-z0-9-]+--\d{4})\b", html):
+            places_found.add(m)
         s = next(x for x, y in need_render if y == u)
         evs, soup = events_on_page(html, u, s["name"])
         links = links_matching(soup, u, s["event_link"]) if s.get("event_link") else []
@@ -701,6 +776,7 @@ def sweep(repo, save):
         if r.get("listed", r.get("checked", "")) < (F.TODAY - dt.timedelta(days=21)).isoformat():
             continue
         keep[u] = r
+    report["places_found"] = sorted(places_found)
     report["seconds"] = int(time.time() - started)
     report["cache_size"] = len(keep)
     return keep, report
