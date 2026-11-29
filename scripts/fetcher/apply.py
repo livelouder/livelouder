@@ -107,6 +107,11 @@ def apply_sweeps(res, venues, gigs):
     for g in gigs:
         if g.get("suburb") and g.get("city"):
             suburb_city.setdefault((g["suburb"].strip().lower(), g.get("state", "")), g["city"])
+    town_state = {}
+    for v in venues:
+        if v.get("city"):
+            k = v["city"].lower()
+            town_state[k] = v.get("state", "") if town_state.get(k, v.get("state", "")) == v.get("state", "") else ""
     towns = {}
     for v in venues:
         if v.get("city") and v.get("status") != "closed" and len(v["city"]) >= 4:
@@ -122,8 +127,12 @@ def apply_sweeps(res, venues, gigs):
     for u, r in sorted(events.items(), key=lambda x: x[1].get("first", "")):
         if r.get("noevent") or r.get("status") == "cancelled" or not r.get("venue"):
             continue
+        if not r.get("state") and not r.get("match_only"):
+            st_guess = town_state.get((r.get("locality") or "").lower())
+            if st_guess:
+                r = dict(r, state=st_guess)
         if not r.get("state"):
-            j = idx.match_any_state(r["venue"]) if r.get("match_only") else None
+            j = idx.match_any_state(r["venue"])
             if j is None:
                 continue
             r = dict(r, state=venues[j]["state"], _vi=j)
@@ -134,6 +143,8 @@ def apply_sweeps(res, venues, gigs):
         r["locality"] = (r.get("locality") or "").strip().strip(",")
         loc_key = (r["locality"].lower(), r["state"])
         city = suburb_city.get(loc_key) or SW.city_of(r.get("locality"), r.get("postcode"), r["state"])
+        if city not in SW.METROS and r.get("region_hint") in SW.METROS:
+            city = r["region_hint"]    # Eventfinda: ".../sydney/cronulla" -> Sydney
         if city not in SW.METROS:
             # "One Nightclub Bundaberg" in Avoca -> Bundaberg: a known town named in the venue's name
             named = [t for t in towns.get(r["state"], ()) if t.lower() in r["venue"].lower()]
