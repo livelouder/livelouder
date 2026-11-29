@@ -105,6 +105,9 @@ GEO = {"park", "beach", "street", "st", "road", "rd", "gardens", "garden", "nort
        "reserve", "square", "lane", "upper", "lower", "point", "heads", "valley", "bay", "mount", "mt", "new", "old"}
 
 
+KIND = re.compile(r"\b(stadium|arena|showground|racecourse|park|oval|amphitheatre)\b", re.I)
+
+
 def tokens(s):
     s = F.html_lib.unescape(s or "").lower().replace("&", " and ").replace("'", "").replace("’", "")
     return [w for w in re.findall(r"[a-z0-9]+", s)]
@@ -140,6 +143,21 @@ class VenueIndex:
                 self.by_host[h] = i
 
     def match(self, name, state, city="", locality="", url=""):
+        """Try the name as given, then its main part ("Coolangatta Hotel - Public Bar" -> "Coolangatta Hotel",
+        "The Icon at Cooly Hotel" -> "Cooly Hotel")."""
+        name = re.sub(r"\s+", " ", (name or "")).strip()
+        tries = [name]
+        for part in re.split(r"\s+[-–|]\s+|\s*\(", name)[:1] + re.split(r"\s+at\s+", name, flags=re.I)[1:]:
+            part = part.strip(" )")
+            if part and part != name and len(nkey(part)) >= 5:
+                tries.append(part)
+        for t in tries:
+            i = self._match(t, state, city, locality, url)
+            if i is not None:
+                return i
+        return None
+
+    def _match(self, name, state, city="", locality="", url=""):
         """Index of the venue this event is at, or None. Strict: the distinctive words of both names
         (leaving out place names like the suburb or city) must be the same."""
         h = F.host(url)
@@ -169,7 +187,8 @@ class VenueIndex:
                 (locality and locality.lower() in (v.get("suburb", "") or v.get("city", "")).lower())
             if vw == ew and same_place:
                 score = 10 + len(vw)
-            elif (vw <= ew or ew <= vw) and len(vw & ew) >= 2 and same_place:
+            elif (vw <= ew or ew <= vw) and same_place and (len(vw & ew) >= 2 or (vw == (vw & ew) and len(next(iter(vw))) >= 6)) \
+                    and bool(KIND.search(v["venue"])) == bool(KIND.search(name)):
                 score = len(vw & ew)
             else:
                 continue
@@ -360,7 +379,7 @@ def oztix(started, note_render):
 
 def ln_locality(v):
     line = (v.get("address") or "").replace("\r", "").strip().split("\n")[-1]
-    line = re.sub(r"\b(NSW|VIC|QLD|SA|WA|TAS|NT|ACT)\b|\d{4}", "", line)
+    line = re.sub(r"\b(NSW|VIC|QLD|SA|WA|TAS|NT|ACT|Australia)\b|\d{4}", "", line)
     parts = [x.strip(" .") for x in line.split(",") if x.strip(" .")]
     loc = parts[-1] if parts else ""
     return loc if loc and not re.search(r"\d", loc) and len(loc) < 40 else (v.get("city") or "")

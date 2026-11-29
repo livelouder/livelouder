@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 REPO, OUT = sys.argv[1], sys.argv[2]
 TODAY = dt.datetime.now(ZoneInfo("Australia/Sydney")).date().isoformat()
 sys.path.insert(0, os.path.dirname(__file__))
-from fetch import link_kind, slugify, event_to_gig  # noqa: E402
+from fetch import link_kind, slugify, event_to_gig, fix_caps  # noqa: E402
 import sweep as SW  # noqa: E402
 
 
@@ -57,6 +57,23 @@ def tidy_title(t, city=""):
     return " - ".join(parts)
 
 
+def clean_support(sup, artist):
+    """Support acts as a plain list: no "special guests", tour names or the headliner repeated."""
+    sup = re.sub(r"^\s*(supported by|support from|support:|with special guests?|special guests?:?|plus special guests?|guests?:?|with|w/|\+)\s*",
+                 "", sup or "", flags=re.I)
+    out = []
+    for p in re.split(r"\s*(?:,|\s\+\s|\|)\s*", sup):
+        p = p.strip(" .-–")
+        if not p or re.fullmatch(r"(special guests?|guests?|tba|more|and more|plus more|\d+)", p, re.I):
+            continue
+        if re.search(r"\btour\b|\blaunch\b|\bpresents?\b|\btickets?\b", p, re.I):
+            continue
+        if p.lower() == (artist or "").lower():
+            continue
+        out.append(fix_caps(p))
+    return ", ".join(dict.fromkeys(out))[:200]
+
+
 TRUSTED = ("Ticketmaster", "Moshtix", "Oztix", "DICE", "Live Nation", "Megatix", "Ticketek")
 
 
@@ -79,6 +96,15 @@ def apply_sweeps(res, venues, gigs):
             drop.add(i)
     st["cancelled"] = len(drop)
     fed = {}
+    # where we already know a suburb's city (from gigs already listed), use it
+    suburb_city = {}
+    for g in gigs:
+        if g.get("suburb") and g.get("city"):
+            suburb_city.setdefault((g["suburb"].strip().lower(), g.get("state", "")), g["city"])
+    towns = {}
+    for v in venues:
+        if v.get("city") and v.get("status") != "closed" and len(v["city"]) >= 4:
+            towns.setdefault(v.get("state", ""), set()).add(v["city"])
     wpath = os.path.join(REPO, "data", "venue_websites.json")
     sites = json.load(open(wpath)) if os.path.exists(wpath) else {}
     n_sites = len(sites)
@@ -94,7 +120,14 @@ def apply_sweeps(res, venues, gigs):
         if not music or NOT_GIG.search(r.get("name", "")):
             continue
         st["events"] += 1
-        city = SW.city_of(r.get("locality"), r.get("postcode"), r["state"])
+        r["locality"] = (r.get("locality") or "").strip().strip(",")
+        loc_key = (r["locality"].lower(), r["state"])
+        city = suburb_city.get(loc_key) or SW.city_of(r.get("locality"), r.get("postcode"), r["state"])
+        if city not in SW.METROS:
+            # "One Nightclub Bundaberg" in Avoca -> Bundaberg: a known town named in the venue's name
+            named = [t for t in towns.get(r["state"], ()) if t.lower() in r["venue"].lower()]
+            if named:
+                city = max(named, key=len)
         vi = idx.match(r["venue"], r["state"], city, r.get("locality", ""), u)
         if vi is None:
             if r.get("match_only") or BAD_PLACE.search(r["venue"]) or NOT_A_VENUE.search(r["venue"]) or len(r["venue"]) < 3 or not city \
@@ -124,7 +157,8 @@ def apply_sweeps(res, venues, gigs):
             continue
         g["support"] = re.sub(r"\s*[|–-]\s*(free entry|free|tickets.*|sold out|all ages|18\+).*$", "", g.get("support", ""), flags=re.I).strip()
         if r.get("support") and not g.get("support"):
-            g["support"] = re.sub(r"^(with|w/|special guests?:?|\+)\s*", "", r["support"].strip(), flags=re.I)[:200]
+            g["support"] = r["support"].strip()[:200]
+        g["support"] = clean_support(g.get("support", ""), g["artist"])
         st["matched"] += 1
         key = (v["venue"], v.get("city", ""))
         fed.setdefault(vi, set()).add(r["seller"])
