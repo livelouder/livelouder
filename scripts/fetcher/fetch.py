@@ -429,7 +429,7 @@ def events_from(soup, venue, base=""):
 
 CARD_NOT_GIG = re.compile(r"\b(raffles?|draws?|drawing|aerobics|line danc\w*|dance (school|academy|studio|showcase|recital|class)|"
                           r"showcase|presentation|graduation|film|movie|cinema|screening|nt live|toddler|buffet|lunch|dinner|"
-                          r"breakfast|brunch|markets?|fair|tarot|members?|bingo|workshops?|class(es)?|exhibition|talk|scribbl\w*|"
+                          r"breakfast|brunch|markets?|burlesque|cabaret spectacular|podcast|salsa|bachata|fair|tarot|members?|bingo|workshops?|class(es)?|exhibition|talk|scribbl\w*|"
                           r"book (club|launch)|poetry|meditation|yoga|pilates|ballet|eisteddfod|panto\w*|magic|circus|drag|"
                           r"comedy|comedian|stand-?up|improv|play reading|trivia|quiz|karaoke|open mic|jam|life drawing|"
                           r"craft\w*|kids|children|school|seminar|conference|expo|auction|tasting|degustation|wine|beer|"
@@ -448,6 +448,17 @@ REGION_LISTING = re.compile(r"visit|experience|tourism|\.gov\.au|whatson|what-s-
 SHARED_URLS = set()   # listing pages used by more than one venue (filled in main)
 
 
+def own_site(venue, base, html):
+    """Is this the venue's own website? (its name in the web address or in the page title)"""
+    words = venue_words(venue.get("venue", "")) | {w for w in re.findall(r"[a-z0-9]+", venue.get("venue", "").lower()) if len(w) >= 5}
+    h = host(base).replace("-", "")
+    if any(w in h for w in words):
+        return True
+    m = re.search(r"<title[^>]*>(.*?)</title>", html[:200000], re.I | re.S)
+    t = norm_words(m.group(1)) if m else ""
+    return bool(words) and sum(1 for w in words if w in t) >= max(1, (len(words) + 1) // 2)
+
+
 def gigs_from_cards(html, venue, base):
     """Gigs from a page's repeated event cards (cards.py) when it has no structured event data.
     Stricter than structured data: also drops anything that sounds like a non-music event, and needs
@@ -458,6 +469,8 @@ def gigs_from_cards(html, venue, base):
     page = (venue.get("url") or base).split("?")[0].rstrip("/")
     if page in SHARED_URLS or REGION_LISTING.search(host(base)):
         return []   # a page listing many venues' gigs: can't tell which are at this venue
+    if link_kind(base) != "seller" and not own_site(venue, base, html):
+        return []   # someone else's gig guide (a radio station, a local paper): same problem
     try:
         found = cards.cards_from(html, base, TODAY, link_kind, urllib.parse.urljoin)
     except Exception:
@@ -479,7 +492,14 @@ def gigs_from_cards(html, venue, base):
             continue
         if not (TODAY <= c["date"] <= WINDOW_END):
             continue
-        seller = next((u for u in c["links"] if link_kind(u) == "seller"), "")
+        # a seller link is only trusted if it's clearly this card's: its address names the act, or it's
+        # the card's only seller link (and the card is small), so a neighbour's ticket link is never borrowed
+        sellers = [u for u in c["links"] if link_kind(u) == "seller"]
+        tw = {w for w in re.findall(r"[a-z0-9]{4,}", title.lower())}
+        seller = next((u for u in sellers if tw & set(re.findall(r"[a-z0-9]{4,}", urllib.parse.urlparse(u).path.lower()))), "")
+        if not seller and len(sellers) == 1 and len(c["text"]) < 300 and \
+                not re.search(r"[a-z]{4,}-[a-z]{4,}", urllib.parse.urlparse(sellers[0]).path):
+            seller = sellers[0]   # an id-only link (e.g. Oztix /outlet/event/<id>) that is the card's only one
         detail = next((u for u in c["links"] if host(u) == host(base) and u.rstrip("/") != base.rstrip("/")), "")
         d = {"@type": "Event", "name": title, "startDate": c["date"].isoformat() + ("T" + c["time"] if c["time"] else ""),
              "url": detail or base}
@@ -487,6 +507,9 @@ def gigs_from_cards(html, venue, base):
             d["offers"] = {"url": seller}
         g = event_to_gig(d, venue, base)
         if not g:
+            continue
+        g["artist"] = re.sub(r"^[^\w(]+", "", g["artist"]).strip()   # leading emoji / bullets
+        if not g["artist"] or cards.GENERIC_TITLE.match(g["artist"]) or re.search(r"\$\s?\d", g["artist"]):
             continue
         k = (slugify(g["artist"]), g["date"])
         if k in seen:
