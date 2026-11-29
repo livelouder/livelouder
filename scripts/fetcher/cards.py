@@ -34,7 +34,7 @@ DATE_RXS = [
 ]
 TIME_RX = re.compile(r"\b(\d{1,2})(?:[:.](\d\d))?\s*(am|pm)\b|\b([01]?\d|2[0-3]):([0-5]\d)\b(?!\s*(?:am|pm))", re.I)
 GENERIC_TITLE = re.compile(r"^(?:buy|book|get|more|view|see|find out|read|learn|click|info|details|tickets?|rsvp|register|"
-                           r"more details|full details|event details|cancel+ed|postponed|rescheduled|new date|join (?:the )?wait ?list|wait ?list|selling fast|on sale|"
+                           r"add (?:this )?(?:event )?to (?:your )?(?:calendar|cal)|google calendar|ical|more details|full details|event details|cancel+ed|postponed|rescheduled|new date|join (?:the )?wait ?list|wait ?list|selling fast|on sale|"
                            r"few tickets|last tickets|limited|special guests?|support|doors|"
                            r"sold out|free|share|add to|reserve|enquire|menu|home|events?|what'?s on|gig guide|"
                            r"upcoming|calendar|live music|this week|next week|today|tonight|load more|show more|all ages|18\+|"
@@ -114,7 +114,8 @@ def _title(card, date_spans, text):
     strong += [_text(el) for el in card.find_all(attrs={"class": re.compile(r"title|name|heading|headline|artist|\bh[1-6]\b", re.I)})
                if el.name != "img"]
     weak = sorted((_text(a) for a in card.find_all("a")), key=len, reverse=True)
-    weak += [img.get("alt", "") for img in card.find_all("img") if len(img.get("alt", "")) > 3]
+    weak += [re.sub(r"\.(png|jpe?g|gif|webp)$", "", img.get("alt", ""), flags=re.I) for img in card.find_all("img")
+             if len(img.get("alt", "")) > 3 and not re.search(r"\.(png|jpe?g|gif|webp)$", img.get("alt", ""), re.I)]
     weak += [l for l in card.get_text("\n").split("\n")]
     for c in strong:
         t = _ok_title(c)

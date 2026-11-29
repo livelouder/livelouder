@@ -432,7 +432,7 @@ CARD_NOT_GIG = re.compile(r"\b(raffles?|draws?|drawing|aerobics|line danc\w*|dan
                           r"breakfast|brunch|markets?|burlesque|cabaret spectacular|podcast|salsa|bachata|fair|tarot|members?|bingo|workshops?|class(es)?|exhibition|talk|scribbl\w*|"
                           r"book (club|launch)|poetry|meditation|yoga|pilates|ballet|eisteddfod|panto\w*|magic|circus|drag|"
                           r"comedy|comedian|stand-?up|improv|play reading|trivia|quiz|karaoke|open mic|jam|life drawing|"
-                          r"craft\w*|kids|children|school|seminar|conference|expo|auction|tasting|degustation|wine|beer|"
+                          r"craft\w*|colouring|coloring|coffee with|kids|children|school|seminar|conference|expo|auction|tasting|degustation|wine|beer|"
                           r"christmas party|end of year party|function|wedding|swim|run|walk|tour of|cooking|paint)\b", re.I)
 
 
@@ -509,6 +509,9 @@ def gigs_from_cards(html, venue, base):
         if not g:
             continue
         g["artist"] = re.sub(r"^[^\w(]+", "", g["artist"]).strip()   # leading emoji / bullets
+        g["artist"] = re.sub(r"\.(png|jpe?g|gif|webp)$", "", g["artist"], flags=re.I).strip()
+        if re.match(r"^(two|three|four|one|an?|the) of\b|^(australia|melbourne|sydney)'?s (best|finest|favourite)", g["artist"], re.I):
+            continue   # a line of blurb, not an act
         if not g["artist"] or cards.GENERIC_TITLE.match(g["artist"]) or re.search(r"\$\s?\d", g["artist"]):
             continue
         k = (slugify(g["artist"]), g["date"])
