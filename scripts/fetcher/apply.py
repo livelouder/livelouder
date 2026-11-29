@@ -244,7 +244,7 @@ def main():
     # past gigs drop off
     gigs = [g for g in gigs if g.get("date", "") >= TODAY]
 
-    refreshed, added_total, direct, nogigs, failed = 0, 0, 0, 0, 0
+    refreshed, added_total, direct, nogigs, failed, cards_venues = 0, 0, 0, 0, 0, 0
     for r in res["venues"].values():
         i = by_name.get((r["venue"], r["city"]))
         if i is None:
@@ -262,6 +262,8 @@ def main():
             auto["changed"] = old.get("changed", TODAY) if old.get("hash") == r["hash"] else TODAY
         if r["gigs"]:
             auto["result"] = "ok"
+            if r.get("reader"):
+                auto["reader"] = r["reader"]
             subs = [g.get("suburb") for g in gigs if g.get("venue") == v["venue"] and g.get("city") == v.get("city") and g.get("suburb")]
             vsub = max(set(subs), key=subs.count) if subs else ""
             old = {(norm(g["artist"]), g["date"]): g for g in gigs
@@ -293,7 +295,23 @@ def main():
                     direct += 1
                 fresh.append(g)
             added_total += sum(1 for n in r["gigs"] if (norm(n["artist"]), n["date"]) not in old)
-            gigs = others + fresh
+            if r.get("reader") == "cards":
+                cards_venues += 1
+            if r.get("reader") == "cards":
+                # read from the page's layout, not structured data: keep the gigs already listed (Claude's reads,
+                # sweeps) and only add new ones (same date + a similar name counts as the same gig)
+                mine = [g for g in gigs if g.get("venue") == v["venue"] and g.get("city") == v.get("city")]
+                def same(a, b):
+                    if a["date"] != b["date"]:
+                        return False
+                    x, y = norm(a["artist"]), norm(b["artist"])
+                    return bool(x and y) and (x in y or y in x)
+                fresh = [g for g in fresh if not any(same(g, o) for o in mine)]
+                for g in fresh:
+                    g["source"] = r["url"] + " (page layout)"
+                gigs = gigs + fresh
+            else:
+                gigs = others + fresh
             v["checked"] = TODAY
             v["status"] = "active"
             refreshed += 1
@@ -346,7 +364,7 @@ def main():
     dump("gigs_found.json", gigs)
     dump("venue_sources.json", venues)
     dump("tours.json", tours)
-    summary = (f"Gig fetcher: {refreshed} venues read, {added_total} new gigs ({direct} with direct seller links), "
+    summary = (f"Gig fetcher: {refreshed} venues read ({cards_venues} from page layout), {added_total} new gigs ({direct} with direct seller links), "
                f"{nogigs} need reading, {failed} blocked/errors, {sold} sold out, {cancelled} cancelled removed"
                + (f", {tours_sold} tours sold out" if tours_sold else "")
                + (f"; seller sweeps: {sweep_st['new_gigs']} new gigs, {sweep_st['new_venues']} new venues, "

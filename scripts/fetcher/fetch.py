@@ -427,6 +427,76 @@ def events_from(soup, venue, base=""):
     return gigs[:80]
 
 
+CARD_NOT_GIG = re.compile(r"\b(raffles?|draws?|drawing|aerobics|line danc\w*|dance (school|academy|studio|showcase|recital|class)|"
+                          r"showcase|presentation|graduation|film|movie|cinema|screening|nt live|toddler|buffet|lunch|dinner|"
+                          r"breakfast|brunch|markets?|fair|tarot|members?|bingo|workshops?|class(es)?|exhibition|talk|scribbl\w*|"
+                          r"book (club|launch)|poetry|meditation|yoga|pilates|ballet|eisteddfod|panto\w*|magic|circus|drag|"
+                          r"comedy|comedian|stand-?up|improv|play reading|trivia|quiz|karaoke|open mic|jam|life drawing|"
+                          r"craft\w*|kids|children|school|seminar|conference|expo|auction|tasting|degustation|wine|beer|"
+                          r"christmas party|end of year party|function|wedding|swim|run|walk|tour of|cooking|paint)\b", re.I)
+
+
+# arts centres, entertainment centres and stadiums list plenty of non-music (dance schools, sport, comedy,
+# theatre), so their pages are left to Claude's reading rather than read from the layout
+BROAD_VENUE = re.compile(r"performing arts|arts centre|arts center|entertainment centre|entertainment center|convention|"
+                         r"civic|town hall|stadium|arena|cultural centre|community (arts|centre)|showground|racecourse|"
+                         r"leagues|panthers|entertainment ?quarter|library", re.I)
+SPORT = re.compile(r"\b(v|vs\.?)\s+[A-Z]|\b(36ers|basketball|netball|football|soccer|cricket|rugby|afl|nrl|a-league|nbl|wwe|ufc)\b", re.I)
+
+
+REGION_LISTING = re.compile(r"visit|experience|tourism|\.gov\.au|whatson|what-s-on|council|society|region|guide", re.I)
+SHARED_URLS = set()   # listing pages used by more than one venue (filled in main)
+
+
+def gigs_from_cards(html, venue, base):
+    """Gigs from a page's repeated event cards (cards.py) when it has no structured event data.
+    Stricter than structured data: also drops anything that sounds like a non-music event, and needs
+    at least 2 good gigs on the page."""
+    import cards
+    if BROAD_VENUE.search(venue.get("venue", "")) or BROAD_VENUE.search(host(base).replace(".", " ")):
+        return []
+    page = (venue.get("url") or base).split("?")[0].rstrip("/")
+    if page in SHARED_URLS or REGION_LISTING.search(host(base)):
+        return []   # a page listing many venues' gigs: can't tell which are at this venue
+    try:
+        found = cards.cards_from(html, base, TODAY, link_kind, urllib.parse.urljoin)
+    except Exception:
+        return []
+    gigs, seen = [], set()
+    for c in found:
+        title = c["title"]
+        title = re.sub(r"\s*\((copy|\d+)\)\s*$", "", title, flags=re.I)
+        # "Yamba Bowls Club in Yamba, NSW Barnes Storm" -> "Barnes Storm"
+        title = re.sub(r"^.{3,60}?\bin\s+[A-Z][\w ]+,\s*(NSW|VIC|QLD|SA|WA|TAS|NT|ACT)\s+", "", title)
+        if title.endswith(("...", "…")):
+            # cut-off title: use the event page's address instead ("/event/the-reytons-2/" -> "The Reytons")
+            slug = next((u for u in c["links"] if host(u) == host(base)), "").rstrip("/").rsplit("/", 1)[-1]
+            slug = re.sub(r"-\d+$|-20\d\d.*$", "", slug)
+            title = slug.replace("-", " ").title() if re.fullmatch(r"[a-z0-9-]{4,80}", slug or "") else ""
+        if re.fullmatch(r"(christmas|xmas|boxing|new year'?s|nye|australia|melbourne cup|anzac|easter|mother'?s|father'?s)\s*(day|eve|night|party|celebrations?)?( \d{4})?[!.]*", title.strip(), re.I):
+            continue   # a date on the calendar, not a gig
+        if not title or CARD_NOT_GIG.search(title) or SPORT.search(title):
+            continue
+        if not (TODAY <= c["date"] <= WINDOW_END):
+            continue
+        seller = next((u for u in c["links"] if link_kind(u) == "seller"), "")
+        detail = next((u for u in c["links"] if host(u) == host(base) and u.rstrip("/") != base.rstrip("/")), "")
+        d = {"@type": "Event", "name": title, "startDate": c["date"].isoformat() + ("T" + c["time"] if c["time"] else ""),
+             "url": detail or base}
+        if seller:
+            d["offers"] = {"url": seller}
+        g = event_to_gig(d, venue, base)
+        if not g:
+            continue
+        k = (slugify(g["artist"]), g["date"])
+        if k in seen:
+            continue
+        seen.add(k)
+        g["reader"] = "cards"
+        gigs.append(g)
+    return gigs[:80] if len(gigs) >= 2 else []
+
+
 def page_text(soup, base):
     for t in soup(["script", "style", "noscript", "svg", "iframe", "head"]):
         t.decompose()
@@ -552,6 +622,10 @@ def main():
             results["sweep_report"] = {"error": repr(e)}
 
     todo = [(i, v) for i, v in enumerate(venues) if v.get("url") and v.get("status") != "closed"]
+    from collections import Counter
+    for u, n in Counter(v["url"].split("?")[0].rstrip("/") for _, v in todo).items():
+        if n > 1:
+            SHARED_URLS.add(u)
     # start somewhere different each run, so if a run runs out of time it isn't always the same venues missed
     if todo:
         off = (int(time.time() // 3600) * 97) % len(todo)
@@ -566,6 +640,9 @@ def main():
         if html and 200 <= code < 400:
             soup = BeautifulSoup(html, "lxml")
             r["gigs"] = events_from(soup, v, final)
+            if not r["gigs"] and link_kind(final) not in ("listing", "resale"):
+                r["gigs"] = gigs_from_cards(html, v, final)
+                r["reader"] = "cards" if r["gigs"] else ""
             r["text"] = page_text(BeautifulSoup(html, "lxml"), final)
             r["html"] = html if (not r["gigs"]) else ""
         return r
@@ -585,6 +662,9 @@ def main():
         v = venues[r["index"]]
         soup = BeautifulSoup(html, "lxml")
         gigs = events_from(soup, v, r["url"])
+        if not gigs and link_kind(r["url"]) not in ("listing", "resale"):
+            gigs = gigs_from_cards(html, v, r["url"])
+            r["reader"] = "cards" if gigs else ""
         txt = page_text(BeautifulSoup(html, "lxml"), r["url"])
         r["rendered"] = True
         if gigs or len(txt) > len(r.get("text", "")):
