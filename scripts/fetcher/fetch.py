@@ -41,7 +41,7 @@ STATE_TZ = {"NSW": "Australia/Sydney", "ACT": "Australia/Sydney", "VIC": "Austra
             "TAS": "Australia/Hobart", "NT": "Australia/Darwin"}
 MAX_RENDER = int(os.environ.get("MAX_RENDER", "250"))
 STARTED = time.time()
-BUDGET = int(os.environ.get("FETCH_BUDGET_MIN", "45")) * 60   # stop fetching after this, so the run always saves
+BUDGET = int(os.environ.get("FETCH_BUDGET_MIN", "75")) * 60   # stop fetching after this, so the run always saves
 MAX_SELLER_CHECKS = int(os.environ.get("MAX_SELLER_CHECKS", "500"))
 TEXT_LIMIT = 80_000
 
@@ -353,6 +353,47 @@ def venue_words(name):
     return {w for w in re.findall(r"[a-z0-9]+", name.lower()) if len(w) >= 4 and w not in GENERIC}
 
 
+def event_to_gig(d, venue, base=""):
+    """One schema.org Event -> a gig dict for this venue (or None if it isn't a live music gig in the window)."""
+    status = str(d.get("eventStatus", "")).rsplit("/", 1)[-1]
+    if status in ("EventCancelled", "EventPostponed"):
+        return None
+    day, t = parse_start(d.get("startDate"), venue.get("state", ""))
+    if not day or day < TODAY or day > WINDOW_END:
+        return None
+    title = html_lib.unescape(str(d.get("name") or "")).strip()
+    if not title or NOT_MUSIC.search(title):
+        return None
+    title = re.sub(r"\s+(?:@|at)\s+" + re.escape(venue["venue"]) + r".*$", "", title, flags=re.I)
+    title = re.split(r"\s+@\s+", title)[0]
+    if base and link_kind(base) == "listing" and "MusicEvent" not in str(d.get("@type")):
+        return None  # general listing sites (AllEvents etc.) mix in wine nights and markets: music events only
+    perf = [html_lib.unescape(p) for p in names(d.get("performer"))
+            if p.lower() != venue["venue"].lower() and p.lower() not in ("organization", "person", "performer", "tba", "various")
+            and norm_words(p) and norm_words(p) in norm_words(title)]
+    if perf and len(perf) <= 8:
+        artist, support = clean_artist(perf[0]), ", ".join(clean_artist(p) for p in perf[1:])
+    else:
+        a, s = split_support(title)
+        # "Artist - Tour Name" / "Artist: Tour Name"
+        a = re.split(r"\s+[|–—-]\s+|:\s+", a, maxsplit=1)[0]
+        artist, support = clean_artist(a), s.strip()
+    if not artist or len(artist) > 90 or norm_words(artist) == norm_words(venue["venue"]):
+        return None
+    evurl = d.get("url") if isinstance(d.get("url"), str) else ""
+    offer = first_url(d.get("offers"))
+    cands = [u for u in (offer, evurl) if u and u.startswith("http")]
+    url = next((u for u in cands if link_kind(u) == "seller"), "") or \
+        next((u for u in cands if link_kind(u) == "other"), "") or (cands[0] if cands else "")
+    info = next((u for u in cands if u != url), "")
+    g = {"artist": artist, "support": support[:200], "date": day.isoformat(), "time": t, "url": url}
+    if info:
+        g["info"] = info
+    if availability(d.get("offers")) == "SoldOut":
+        g["soldout"] = True
+    return g
+
+
 def events_from(soup, venue, base=""):
     """Gigs from a page's JSON-LD (only events at this venue if the page has many venues)."""
     gigs, seen = [], set()
@@ -365,9 +406,6 @@ def events_from(soup, venue, base=""):
     if len(locs) > 2:
         multi_venue = True
     for d in found:
-        status = str(d.get("eventStatus", "")).rsplit("/", 1)[-1]
-        if status in ("EventCancelled", "EventPostponed"):
-            continue
         if multi_venue:
             loc = d.get("location")
             ltxt = " ".join(names(loc))
@@ -376,45 +414,13 @@ def events_from(soup, venue, base=""):
             vw = venue_words(venue["venue"])
             if vw and not (vw & venue_words(ltxt + " " + str(d.get("name", "")))):
                 continue
-        day, t = parse_start(d.get("startDate"), venue.get("state", ""))
-        if not day or day < TODAY or day > WINDOW_END:
+        g = event_to_gig(d, venue, base)
+        if not g:
             continue
-        title = html_lib.unescape(str(d.get("name") or "")).strip()
-        if not title:
-            continue
-        if NOT_MUSIC.search(title):
-            continue
-        title = re.sub(r"\s+(?:@|at)\s+" + re.escape(venue["venue"]) + r".*$", "", title, flags=re.I)
-        title = re.split(r"\s+@\s+", title)[0]
-        if link_kind(base) == "listing" and "MusicEvent" not in str(d.get("@type")):
-            continue  # general listing sites (AllEvents etc.) mix in wine nights and markets: music events only
-        perf = [html_lib.unescape(p) for p in names(d.get("performer"))
-                if p.lower() != venue["venue"].lower() and p.lower() not in ("organization", "person", "performer", "tba", "various")
-                and norm_words(p) and norm_words(p) in norm_words(title)]
-        if perf and len(perf) <= 8:
-            artist, support = clean_artist(perf[0]), ", ".join(clean_artist(p) for p in perf[1:])
-        else:
-            a, s = split_support(title)
-            # "Artist - Tour Name" / "Artist: Tour Name"
-            a = re.split(r"\s+[|–—-]\s+|:\s+", a, maxsplit=1)[0]
-            artist, support = clean_artist(a), s.strip()
-        if not artist or len(artist) > 90:
-            continue
-        evurl = d.get("url") if isinstance(d.get("url"), str) else ""
-        offer = first_url(d.get("offers"))
-        cands = [u for u in (offer, evurl) if u and u.startswith("http")]
-        url = next((u for u in cands if link_kind(u) == "seller"), "") or \
-            next((u for u in cands if link_kind(u) == "other"), "") or (cands[0] if cands else "")
-        info = next((u for u in cands if u != url), "")
-        k = (slugify(artist), day.isoformat())
+        k = (slugify(g["artist"]), g["date"])
         if k in seen:
             continue
         seen.add(k)
-        g = {"artist": artist, "support": support[:200], "date": day.isoformat(), "time": t, "url": url}
-        if info:
-            g["info"] = info
-        if availability(d.get("offers")) == "SoldOut":
-            g["soldout"] = True
         gigs.append(g)
     return gigs[:80]
 
@@ -530,6 +536,18 @@ def main():
     results = {"run": dt.datetime.now(SYD).isoformat(timespec="minutes"), "today": TODAY.isoformat(),
                "venues": {}, "promoters": {}, "sellers": {}}
     raw_samples = defaultdict(int)
+
+    # ---- ticket-seller sweeps first: everything the sellers are selling, matched to venues (sweep.py)
+    if os.environ.get("NO_SWEEPS") != "1":
+        try:
+            import sweep as SW
+            events, rep = SW.sweep(REPO, save)
+            results["sweep_events"], results["sweep_report"] = events, rep
+            print("sweeps:", json.dumps({k: v for k, v in rep.items() if k != "events"})[:3000])
+        except Exception as e:  # a broken sweep must never stop the venue fetch
+            import traceback
+            traceback.print_exc()
+            results["sweep_report"] = {"error": repr(e)}
 
     todo = [(i, v) for i, v in enumerate(venues) if v.get("url") and v.get("status") != "closed"]
     # start somewhere different each run, so if a run runs out of time it isn't always the same venues missed

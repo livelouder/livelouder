@@ -29,7 +29,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 115
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,6 +62,8 @@ jobs:
         run: |
           mkdir -p /tmp/out/cache
           python3 scripts/fetcher/fetch.py . /tmp/out 2>&1 | tee /tmp/out/cache/fetch-log.txt
+        env:
+          TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
 
       - name: Save gigs
         if: inputs.mode != 'probe'
@@ -77,7 +79,7 @@ jobs:
             if ! NO_GEOCODE=1 timeout 900 python3 build.py > /tmp/build.log 2>&1 || ! grep -q "built:" /tmp/build.log; then
               tail -60 /tmp/build.log > /tmp/out/cache/build-failed.txt; tail -30 /tmp/build.log; echo "build failed, not saving"; exit 1
             fi
-            git add data/gigs_found.json data/venue_sources.json data/tours.json data/promoters.json
+            git add data/gigs_found.json data/venue_sources.json data/tours.json data/promoters.json data/seller_events.json
             git commit -q -m "$(cat /tmp/out/summary.txt) [skip netlify]"
             if git push -q origin HEAD:main; then echo "saved: $(cat /tmp/out/summary.txt)" >> /tmp/out/cache/fetch-log.txt; break; fi
             echo "someone else pushed, retrying"; sleep 15

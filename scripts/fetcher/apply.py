@@ -16,7 +16,8 @@ from zoneinfo import ZoneInfo
 REPO, OUT = sys.argv[1], sys.argv[2]
 TODAY = dt.datetime.now(ZoneInfo("Australia/Sydney")).date().isoformat()
 sys.path.insert(0, os.path.dirname(__file__))
-from fetch import link_kind, slugify  # noqa: E402
+from fetch import link_kind, slugify, event_to_gig  # noqa: E402
+import sweep as SW  # noqa: E402
 
 
 def load(name):
@@ -31,6 +32,93 @@ def dump(name, obj):
 
 def norm(s):
     return re.sub(r"[^a-z0-9]", "", (s or "").lower())
+
+
+BAD_PLACE = re.compile(r"^(tba|tbc|to be (announced|confirmed)|online|virtual|various|secret|private|livestream|"
+                       r"multiple venues|various venues|location tba|address (provided|on)|see (below|details))", re.I)
+
+
+def apply_sweeps(res, venues, gigs):
+    """Gigs the ticket sellers are selling -> the venue they're at (adding venues we don't have)."""
+    events = res.get("sweep_events")
+    if events is None:
+        return gigs, {}
+    json.dump(events, open(os.path.join(REPO, "data", "seller_events.json"), "w", encoding="utf-8"),
+              indent=0, ensure_ascii=False, sort_keys=True)
+    idx = SW.VenueIndex(venues)
+    st = {"events": 0, "matched": 0, "new_gigs": 0, "better_links": 0, "new_venues": 0, "cancelled": 0, "soldout": 0}
+    by_venue = {}
+    for i, g in enumerate(gigs):
+        by_venue.setdefault((g.get("venue"), g.get("city")), {})[(norm(g["artist"]), g["date"])] = i
+    cancelled_urls = {u for u, r in events.items() if r.get("status") == "cancelled"}
+    drop = set()
+    for i, g in enumerate(gigs):
+        if g.get("url") in cancelled_urls:
+            drop.add(i)
+    st["cancelled"] = len(drop)
+    fed = {}
+    for u, r in sorted(events.items(), key=lambda x: x[1].get("first", "")):
+        if r.get("noevent") or r.get("status") == "cancelled" or not r.get("venue") or not r.get("state"):
+            continue
+        music = r.get("music") or "MusicEvent" in r.get("type", "") or r.get("seller") in ("Moshtix", "Oztix", "DICE", "Ticketmaster")
+        if not music:
+            continue
+        st["events"] += 1
+        city = SW.city_of(r.get("locality"), r.get("postcode"), r["state"])
+        vi = idx.match(r["venue"], r["state"], city, r.get("locality", ""), u)
+        if vi is None:
+            if BAD_PLACE.search(r["venue"]) or len(r["venue"]) < 3 or not city:
+                continue
+            venues.append({"venue": r["venue"].strip(), "city": city, "state": r["state"], "url": "", "checked": TODAY,
+                           "status": "active", "found_by": f"{r['seller']} sweep",
+                           "suburb": r.get("locality", "") if city in SW.METROS else city})
+            vi = len(venues) - 1
+            idx = SW.VenueIndex(venues)
+            st["new_venues"] += 1
+        v = venues[vi]
+        d = {"@type": r.get("type") or "Event", "name": r["name"], "startDate": r["start"], "url": u,
+             "performer": [{"name": p} for p in r.get("performers", [])]}
+        if r.get("buy"):
+            d["offers"] = {"url": r["buy"]}
+        if r.get("soldout"):
+            d["offers"] = dict(d.get("offers", {}), availability="SoldOut")
+        g = event_to_gig(d, v)
+        if not g:
+            continue
+        st["matched"] += 1
+        key = (v["venue"], v.get("city", ""))
+        fed.setdefault(vi, set()).add(r["seller"])
+        known = by_venue.setdefault(key, {})
+        k = (norm(g["artist"]), g["date"])
+        if k in known:
+            o = gigs[known[k]]
+            if link_kind(o.get("url", "")) != "seller" and link_kind(g["url"]) == "seller":
+                o["info"] = o.get("url", "")
+                o["url"] = g["url"]
+                st["better_links"] += 1
+            if g.get("soldout") and not o.get("soldout"):
+                o["soldout"] = True
+                st["soldout"] += 1
+            if not o.get("time") and g.get("time"):
+                o["time"] = g["time"]
+            continue
+        new = {"artist": g["artist"], "support": g.get("support", ""), "date": g["date"], "time": g.get("time", ""),
+               "venue": v["venue"], "city": v.get("city", ""), "state": v.get("state", ""),
+               "suburb": v.get("suburb") or (r.get("locality", "") if v.get("city") in SW.METROS else v.get("city", "")),
+               "url": g["url"], "genre": "", "source": f"{r['seller']} sweep", "added": TODAY}
+        if g.get("info"):
+            new["info"] = g["info"]
+        if g.get("soldout"):
+            new["soldout"] = True
+        gigs.append(new)
+        known[k] = len(gigs) - 1
+        st["new_gigs"] += 1
+    for vi, sellers in fed.items():
+        venues[vi]["sweep"] = {"date": TODAY, "sellers": sorted(sellers)}
+        if venues[vi].get("status") in ("unchecked", "no-listings"):
+            venues[vi]["status"] = "active"
+    gigs = [g for i, g in enumerate(gigs) if i not in drop]
+    return gigs, st
 
 
 def main():
@@ -107,6 +195,8 @@ def main():
             failed += 1
         v["auto"] = auto
 
+    gigs, sweep_st = apply_sweeps(res, venues, gigs)
+
     # seller pages: sold out / cancelled / gone
     sell = res.get("sellers", {})
     sold, cancelled = 0, 0
@@ -145,7 +235,9 @@ def main():
     dump("tours.json", tours)
     summary = (f"Gig fetcher: {refreshed} venues read, {added_total} new gigs ({direct} with direct seller links), "
                f"{nogigs} need reading, {failed} blocked/errors, {sold} sold out, {cancelled} cancelled removed"
-               + (f", {tours_sold} tours sold out" if tours_sold else ""))
+               + (f", {tours_sold} tours sold out" if tours_sold else "")
+               + (f"; seller sweeps: {sweep_st['new_gigs']} new gigs, {sweep_st['new_venues']} new venues, "
+                  f"{sweep_st['better_links']} better ticket links" if sweep_st else ""))
     open(os.path.join(OUT, "summary.txt"), "w").write(summary)
     # small report next to the cache so Claude knows what's left
     left = [{"index": int(k), "venue": r["venue"], "city": r["city"], "url": r["url"], "http": r["http"],
@@ -155,7 +247,7 @@ def main():
     json.dump({"run": res["run"], "summary": summary, "seconds": res.get("seconds"),
                "venues_without_gigs_read": left,
                "promoters": {k: {kk: vv for kk, vv in p.items()} for k, p in res.get("promoters", {}).items()},
-               "sellers": sell},
+               "sellers": sell, "sweeps": res.get("sweep_report", {}), "sweep_stats": sweep_st},
               open(os.path.join(OUT, "cache", "index.json"), "w"), indent=1, ensure_ascii=False)
     print(summary)
 
