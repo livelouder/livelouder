@@ -297,6 +297,8 @@ def parse_start(s, state):
 
 
 def fix_caps(s):
+    if " " not in s.strip() and len(re.sub(r"[^A-Za-z]", "", s)) <= 5:
+        return s  # DMA'S, INXS, AC/DC, KISS: short all-caps names stay as they are
     if len(s) > 3 and s.isupper():
         s = s.title().replace("'S ", "'s ").replace("’S ", "’s ")
         if s.endswith("'S"):

@@ -41,6 +41,22 @@ NOT_A_VENUE = re.compile(r"\b(park|reserve|beach|gardens?|school|college|library
 NOT_GIG = re.compile(r"\b(fitness|ecstatic dance|meetup|meet-up|expo|walk|run club|class|classes|lesson|lessons|seminar|"
                      r"conference|networking|retreat|ceremony|church service|fundraiser dinner|gala dinner|awards|"
                      r"festival of lights|fair|fete|parade|swap|sessions on|drop-in|kids|toddler|baby|family day)\b", re.I)
+RESIDENCY = re.compile(r"\b(mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekly|every (mon|tue|wed|thu|fri|sat|sun)\w*|"
+                       r"series|session[s]?|night!?$|party$)\b", re.I)
+DECOR = re.compile(r"[★☆☼✦✧✨🎶🎵🎸🎤🔥💃🏻•]+")
+DATE_WORDS = re.compile(r"\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b\.?(\s+20\d\d)?|"
+                        r"\b\d{1,2}(st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*(\s+20\d\d)?\b|\bvol\.?\s*\d+\b", re.I)
+
+
+def tidy_title(t, city=""):
+    t = DECOR.sub(" - ", t or "")
+    t = DATE_WORDS.sub("", t)
+    if city:
+        t = re.sub(r"\s+" + re.escape(city) + r"\s*(?=-|$)", " ", t, flags=re.I)
+    parts = [p.strip(" -–:,") for p in re.split(r"\s+-\s+", t) if p.strip(" -–:,")]
+    return " - ".join(parts)
+
+
 TRUSTED = ("Ticketmaster", "Moshtix", "Oztix", "DICE", "Live Nation", "Megatix", "Ticketek")
 
 
@@ -63,6 +79,9 @@ def apply_sweeps(res, venues, gigs):
             drop.add(i)
     st["cancelled"] = len(drop)
     fed = {}
+    wpath = os.path.join(REPO, "data", "venue_websites.json")
+    sites = json.load(open(wpath)) if os.path.exists(wpath) else {}
+    n_sites = len(sites)
     # a place we don't know becomes a new venue only once it has 2+ music events on sale
     place_count = {}
     for r in events.values():
@@ -78,7 +97,7 @@ def apply_sweeps(res, venues, gigs):
         city = SW.city_of(r.get("locality"), r.get("postcode"), r["state"])
         vi = idx.match(r["venue"], r["state"], city, r.get("locality", ""), u)
         if vi is None:
-            if BAD_PLACE.search(r["venue"]) or NOT_A_VENUE.search(r["venue"]) or len(r["venue"]) < 3 or not city \
+            if r.get("match_only") or BAD_PLACE.search(r["venue"]) or NOT_A_VENUE.search(r["venue"]) or len(r["venue"]) < 3 or not city \
                     or len(r["venue"]) > 60 or place_count.get((SW.nkey(r["venue"]), r["state"]), 0) < 2:
                 continue
             venues.append({"venue": r["venue"].strip(), "city": city, "state": r["state"], "url": "", "checked": TODAY,
@@ -86,9 +105,15 @@ def apply_sweeps(res, venues, gigs):
                            "suburb": r.get("locality", "") if city in SW.METROS else city})
             vi = len(venues) - 1
             idx = SW.VenueIndex(venues)
+            site = r.get("website") or ""
+            if site.startswith("http") and link_kind(site) == "other":
+                sites[re.sub(r"[^a-z0-9]+", "-", (venues[vi]["venue"] + "-" + city).lower().replace("&", "and").replace("'", "")).strip("-")] = site
             st["new_venues"] += 1
         v = venues[vi]
-        d = {"@type": r.get("type") or "Event", "name": r["name"], "startDate": r["start"], "url": u,
+        title = tidy_title(r["name"], v.get("city", ""))
+        if not r.get("performers") and RESIDENCY.search(title):
+            continue  # weekly nights / series with no named act
+        d = {"@type": r.get("type") or "Event", "name": title, "startDate": r["start"], "url": u,
              "performer": [{"name": p} for p in r.get("performers", [])]}
         if r.get("buy"):
             d["offers"] = {"url": r["buy"]}
@@ -97,6 +122,9 @@ def apply_sweeps(res, venues, gigs):
         g = event_to_gig(d, v)
         if not g:
             continue
+        g["support"] = re.sub(r"\s*[|–-]\s*(free entry|free|tickets.*|sold out|all ages|18\+).*$", "", g.get("support", ""), flags=re.I).strip()
+        if r.get("support") and not g.get("support"):
+            g["support"] = re.sub(r"^(with|w/|special guests?:?|\+)\s*", "", r["support"].strip(), flags=re.I)[:200]
         st["matched"] += 1
         key = (v["venue"], v.get("city", ""))
         fed.setdefault(vi, set()).add(r["seller"])
@@ -130,6 +158,8 @@ def apply_sweeps(res, venues, gigs):
         if venues[vi].get("status") in ("unchecked", "no-listings"):
             venues[vi]["status"] = "active"
     gigs = [g for i, g in enumerate(gigs) if i not in drop]
+    if len(sites) > n_sites:
+        json.dump(sites, open(wpath, "w", encoding="utf-8"), indent=1, ensure_ascii=False)
     return gigs, st
 
 

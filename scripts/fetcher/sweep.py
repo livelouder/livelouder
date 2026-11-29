@@ -260,6 +260,199 @@ def links_matching(soup, base, pattern):
     return out
 
 
+# ------------------------------------------------------------------ data feeds behind the sellers' own sites
+
+from zoneinfo import ZoneInfo
+
+MUSIC_CATS = re.compile(r"music|rock|indie|alternative|pop|punk|metal|hardcore|country|folk|blues|jazz|soul|funk|hip ?hop|rap|"
+                        r"r n b|rnb|electronic|dj|house|techno|trance|drum|bass|disco|reggae|ska|roots|acoustic|tribute|festival|"
+                        r"australian artists|emo|grunge|psychedelic|shoegaze|bluegrass|rockabilly|world|afrobeat|ambient|garage|"
+                        r"singer|songwriter|orchestra|classical|choir|concert|gig|live", re.I)
+BAD_CATS = re.compile(r"comedy|adult|male revue|bingo|trivia|motor|horse|sport|film|cinema|movie|corporate|exhibition|"
+                      r"food|wine|beer|cruise|boat|rodeo|attraction|tourism|lifestyle|kids|family|theatre|cabaret|burlesque|"
+                      r"drag|magic|circus|conference|seminar|workshop|market|wrestling|membership", re.I)
+
+
+def local_iso(ts=None, iso_utc=None, tz="Australia/Sydney"):
+    try:
+        if ts is not None:
+            d = dt.datetime.fromtimestamp(int(ts), ZoneInfo(tz or "Australia/Sydney"))
+        else:
+            d = dt.datetime.fromisoformat(iso_utc.replace("Z", "+00:00")).astimezone(ZoneInfo(tz or "Australia/Sydney"))
+        return d.strftime("%Y-%m-%dT%H:%M")
+    except Exception:
+        return ""
+
+
+def clean_url(u):
+    return re.sub(r"[?&](utm_[a-z]+|hxref|hxchl|aff|ref)=[^&]*", "", u or "").rstrip("?&")
+
+
+def oztix(started, note_render):
+    """Every event on sale at Oztix (and its white-label sites), from the search index its own site uses.
+    The search key is read from the site each run (it is the public key every visitor's browser uses)."""
+    out, note = [], ""
+    app = key = None
+    try:
+        import asyncio
+        from playwright.async_api import async_playwright
+        found = {}
+
+        async def run():
+            async with async_playwright() as p:
+                b = await p.chromium.launch()
+                page = await (await b.new_context(user_agent=F.UA, locale="en-AU")).new_page()
+                page.on("request", lambda rq: found.setdefault("url", rq.url)
+                        if "algolia" in rq.url and "x-algolia-api-key" in rq.url else None)
+                await page.goto("https://www.oztix.com.au/search?q=", timeout=40000)
+                for _ in range(20):
+                    if "url" in found:
+                        break
+                    await page.wait_for_timeout(500)
+                await b.close()
+        asyncio.run(run())
+        q = dict(urllib.parse.parse_qsl(urllib.parse.urlparse(found["url"]).query))
+        app, key = q["x-algolia-application-id"], q["x-algolia-api-key"]
+    except Exception as e:
+        return out, f"couldn't read the Oztix search key: {e!r}"[:200]
+    s = F.sess()
+    endpoint = f"https://{app.lower()}-dsn.algolia.net/1/indexes/*/queries"
+    hdr = {"x-algolia-api-key": key, "x-algolia-application-id": app}
+
+    def query(filters):
+        params = "query=&hitsPerPage=1000&page=0&facets=%5B%22DateStartMonth%22%5D&facetFilters=" + \
+                 urllib.parse.quote(json.dumps(filters))
+        r = s.post(endpoint, headers=hdr, data=json.dumps({"requests": [{"indexName": "prod_oztix_eventguide", "params": params}]}), timeout=40)
+        return r.json()["results"][0]
+
+    hits = {}
+    for st in ("NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"):
+        if time.time() - started > SWEEP_BUDGET:
+            note = "out of time"
+            break
+        try:
+            res = query([[f"Venue.State:{st}"]])
+            batches = [res]
+            if res.get("nbHits", 0) > 1000:   # the index only gives 1,000 per search: split by month
+                batches = [query([[f"Venue.State:{st}"], [f"DateStartMonth:{m}"]]) for m in (res.get("facets", {}).get("DateStartMonth") or {})]
+            for b in batches:
+                for h in b.get("hits", []):
+                    hits[h.get("EventGuid") or h.get("objectID")] = h
+        except Exception as e:
+            note = f"{st}: {e!r}"[:200]
+    for h in hits.values():
+        v = h.get("Venue") or {}
+        cats = h.get("Categories") or []
+        if h.get("IsCancelled") or h.get("IsPostponed"):
+            status = "cancelled"
+        else:
+            status = ""
+        music = any(MUSIC_CATS.search(c) for c in cats) and not any(BAD_CATS.search(c) for c in cats)
+        title = h.get("EventName") or ""
+        bands = sorted(h.get("Bands") or [], key=lambda b: (title.lower().find(b.lower()) if b.lower() in title.lower() else 999))
+        out.append({"seller": "Oztix", "name": title, "start": local_iso(ts=h.get("DateStartUnix"), tz=v.get("Timezone")),
+                    "venue": v.get("Name", ""), "locality": v.get("Locality", ""), "state": v.get("State", ""),
+                    "postcode": v.get("Postcode", ""), "performers": bands[:10], "type": "MusicEvent" if music else "Event",
+                    "url": clean_url(h.get("EventUrl")), "status": status, "soldout": h.get("Availability") is False,
+                    "music": music, "support": h.get("SpecialGuests") or "", "website": v.get("WebsiteUrl") or ""})
+    return out, note or f"{len(hits)} events"
+
+
+def ln_locality(v):
+    line = (v.get("address") or "").replace("\r", "").strip().split("\n")[-1]
+    line = re.sub(r"\b(NSW|VIC|QLD|SA|WA|TAS|NT|ACT)\b|\d{4}", "", line)
+    parts = [x.strip(" .") for x in line.split(",") if x.strip(" .")]
+    loc = parts[-1] if parts else ""
+    return loc if loc and not re.search(r"\d", loc) and len(loc) < 40 else (v.get("city") or "")
+
+
+def livenation(started):
+    """Every Live Nation Australia show, from the data feed behind livenation.com.au/event/allevents."""
+    out, note, page = [], "", 1
+    while time.time() - started < SWEEP_BUDGET and page <= 30:
+        code, final, body, err = F.get("https://www.livenation.com.au/__api/search/events?IncludePostponed=true&IncludeCancelled=true"
+                                       f"&Url=%2Fevent%2Fallevents&PageSize=100&Page={page}&culture=en-AU", timeout=40)
+        if code != 200:
+            note = f"page {page}: HTTP {code} {err}"
+            break
+        try:
+            data = json.loads(body)
+        except Exception:
+            note = f"page {page}: not JSON"
+            break
+        docs = data.get("documents") or []
+        for d in docs:
+            if d.get("isDeleted"):
+                continue
+            v = d.get("venue") or {}
+            genres = [g.get("name", "") for g in d.get("genres") or []]
+            music = not any(re.search(r"comedy|sport|arts and culture", g, re.I) for g in genres)
+            loc = (d.get("localizations") or [{}])[0]
+            tz = d.get("ianaTimeZone") or "Australia/Sydney"
+            when = local_iso(iso_utc=d.get("eventDateUtc", ""), tz=tz) if d.get("eventDateUtc") else ""
+            t = d.get("showTime") or d.get("doorTime") or ""
+            if re.match(r"^\d\d:\d\d", t):
+                when = (d.get("eventDate") or when)[:10] + "T" + t[:5]
+            buy = ""
+            for tk in d.get("tickets") or []:
+                u = tk.get("ticketUrl") or ""
+                if u.startswith("http"):
+                    buy = u
+                    break
+            lineup = [x.get("name") for x in sorted(d.get("lineup") or [], key=lambda x: x.get("rank", 99)) if x.get("name")]
+            pc = str(v.get("zipCode") or "").strip()
+            st = state_of(v.get("state", ""), pc)
+            status = "cancelled" if re.search(r"\bcancel", str(loc.get("alertText", "")), re.I) else ""
+            out.append({"seller": "Live Nation", "name": loc.get("name") or (lineup[0] if lineup else ""), "start": when,
+                        "venue": v.get("name", ""), "locality": ln_locality(v),
+                        "state": st, "postcode": pc, "performers": lineup[:10], "type": "MusicEvent" if music else "Event",
+                        "url": "https://www.livenation.com.au" + loc.get("url", "") if loc.get("url", "").startswith("/") else loc.get("url", ""),
+                        "buy": buy, "status": status, "soldout": d.get("allTicketStatus") == 3, "music": music})
+        total = data.get("total") or 0
+        if not docs or page * 100 >= total:
+            break
+        page += 1
+    return out, note or f"{len(out)} events"
+
+
+def stickytickets(started):
+    """Music events on Stickytickets, city by city (venue names only; matched to venues we know)."""
+    out, note = [], ""
+    s = F.sess()
+    hdr = {"x-sticky-tickets": "HmVGgzTMQrvigRe6okICStP11Ls="}
+    try:
+        cats = s.get("https://www.stickytickets.com.au/api/events/categories", timeout=30).json()
+        music = ",".join(str(c["id"]) for c in cats if re.search(r"music|concert|festival", c.get("name", ""), re.I))
+    except Exception as e:
+        return out, f"categories: {e!r}"[:200]
+    cities = [("Sydney", "New South Wales", "NSW"), ("Melbourne", "Victoria", "VIC"), ("Brisbane", "Queensland", "QLD"),
+              ("Perth", "Western Australia", "WA"), ("Adelaide", "South Australia", "SA"), ("Hobart", "Tasmania", "TAS"),
+              ("Canberra", "Australian Capital Territory", "ACT"), ("Darwin", "Northern Territory", "NT")]
+    for city, state, st in cities:
+        for page in range(1, 9):
+            if time.time() - started > SWEEP_BUDGET:
+                return out, "out of time"
+            try:
+                r = s.get("https://www.stickytickets.com.au/api/events/search", headers=hdr, timeout=30, params={
+                    "city": city, "country": "Australia", "state": state, "postalCode": "", "showNearMeOnly": "false",
+                    "keywords": "", "categories": music, "itemsPerPage": 50, "quickFilter": "All", "page": page})
+                evs = r.json().get("events") or []
+            except Exception as e:
+                note = f"{city}: {e!r}"[:200]
+                break
+            for e in evs:
+                u = e.get("eventUrl") or ""
+                if e.get("eventCode"):
+                    u = "https://www.stickytickets.com.au/" + e["eventCode"]
+                out.append({"seller": "Stickytickets", "name": F.html_lib.unescape(e.get("name") or ""), "start": (e.get("startDate") or "")[:16],
+                            "venue": F.html_lib.unescape(e.get("venue") or ""), "locality": "", "state": st, "postcode": "",
+                            "performers": [], "type": "Event", "url": u, "status": "", "soldout": False, "music": True,
+                            "match_only": True})
+            if len(evs) < 50:
+                break
+    return out, note or f"{len(out)} events"
+
+
 # ------------------------------------------------------------------ Ticketmaster data feed
 
 def ticketmaster(key, started):
@@ -337,6 +530,8 @@ def sweep(repo, save):
 
     def do_list(item):
         s, u, p = item
+        if s.get("render_always"):
+            return s, u, p, 0, u, "", "render"
         code, final, html, err = F.get(u)
         return s, u, p, code, final, html, err
 
@@ -346,6 +541,9 @@ def sweep(repo, save):
         for s, u, p, code, final, html, err in ex.map(do_list, lists):
             rs = report["sellers"].setdefault(s["name"], {"list_pages": 0, "list_ok": 0, "event_links": 0, "errors": []})
             rs["list_pages"] += 1
+            if err == "render":
+                need_render.append((s, u))
+                continue
             if not html or code != 200:
                 if len(rs["errors"]) < 5:
                     rs["errors"].append(f"{u} {code} {err}")
@@ -373,6 +571,9 @@ def sweep(repo, save):
         rs = report["sellers"][s["name"]]
         rs["list_ok"] += 1
         rs["rendered"] = rs.get("rendered", 0) + 1
+        if rs["rendered"] <= 40:
+            save(f"sweeps/{F.slugify(s['name'])}/{F.slugify(urllib.parse.urlparse(u).path + urllib.parse.urlparse(u).query)[:80]}.txt",
+                 f"SOURCE: {u}\n(rendered in a browser)\n\n" + F.page_text(soup, u))
         for r in evs:
             if s.get("music_page"):
                 r["music"] = True
@@ -452,12 +653,25 @@ def sweep(repo, save):
                 r.update(url=u, checked=today, listed=today, first=cache.get(u, {}).get("first", today))
                 cache[u] = r
 
-    # 3. Ticketmaster feed
-    tm, note = ticketmaster(os.environ.get("TICKETMASTER_API_KEY", ""), started)
-    report["sellers"]["Ticketmaster (data feed)"] = {"events": len(tm), "note": note}
-    for r in tm:
-        r.update(checked=today, listed=today, first=cache.get(r["url"], {}).get("first", today))
-        cache[r["url"]] = r
+    # 3. data feeds: Ticketmaster (official API, needs a key), Oztix, Live Nation, Stickytickets
+    feeds = [("Ticketmaster (data feed)", lambda: ticketmaster(os.environ.get("TICKETMASTER_API_KEY", ""), started)),
+             ("Oztix (search index)", lambda: oztix(started, None)),
+             ("Live Nation (data feed)", lambda: livenation(started)),
+             ("Stickytickets (search)", lambda: stickytickets(started))]
+    for name, fn in feeds:
+        if name.split(" ")[0] in cfg.get("feeds_off", []):
+            continue
+        t0 = time.time()
+        try:
+            recs, note = fn()
+        except Exception as e:
+            recs, note = [], f"failed: {e!r}"[:200]
+        report["sellers"][name] = {"events": len(recs), "note": note, "seconds": int(time.time() - t0)}
+        for r in recs:
+            if not r.get("url"):
+                continue
+            r.update(checked=today, listed=today, first=cache.get(r["url"], {}).get("first", today))
+            cache[r["url"]] = r
 
     # forget past events and pages that haven't been listed for a while
     keep = {}
