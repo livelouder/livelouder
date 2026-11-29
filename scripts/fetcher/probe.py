@@ -49,3 +49,52 @@ for i, u in enumerate(urls):
     report[u] = r
     print(u, code, err, r.get("plain", {}).get("jsonld_events"), r.get("rendered", {}).get("jsonld_events"))
 json.dump(report, open(os.path.join(OUT, "probe.json"), "w"), indent=1, ensure_ascii=False)
+
+# ---- network capture: which data feeds (XHR / fetch) do the seller pages call?
+NET = [l.strip()[4:] for l in open(os.path.join(REPO, "scripts/fetcher/probe_urls.txt")) if l.startswith("#net ")]
+if NET:
+    import asyncio
+    from playwright.async_api import async_playwright
+    calls = {}
+
+    async def run():
+        async with async_playwright() as p:
+            b = await p.chromium.launch()
+            ctx = await b.new_context(user_agent=F.UA, locale="en-AU", timezone_id="Australia/Sydney",
+                                      geolocation={"latitude": -33.8688, "longitude": 151.2093}, permissions=["geolocation"])
+            for u in NET:
+                page = await ctx.new_page()
+                got = []
+
+                async def on_resp(resp, got=got):
+                    try:
+                        if resp.request.resource_type in ("xhr", "fetch"):
+                            ct = resp.headers.get("content-type", "")
+                            body = ""
+                            if "json" in ct:
+                                body = (await resp.text())[:1500]
+                            got.append({"url": resp.url, "method": resp.request.method, "status": resp.status, "type": ct[:40],
+                                        "post": (resp.request.post_data or "")[:800], "headers": {k: v for k, v in resp.request.headers.items() if k.lower().startswith(("x-", "authorization", "api"))}, "body": body})
+                    except Exception as e:
+                        got.append({"url": resp.url, "error": repr(e)})
+                page.on("response", lambda r, got=got: asyncio.ensure_future(on_resp(r, got)))
+                try:
+                    await page.goto(u, timeout=30000, wait_until="domcontentloaded")
+                    try:
+                        await page.wait_for_load_state("networkidle", timeout=12000)
+                    except Exception:
+                        pass
+                    # scroll to trigger "load more"
+                    for _ in range(3):
+                        await page.mouse.wheel(0, 6000)
+                        await page.wait_for_timeout(1500)
+                except Exception as e:
+                    got.append({"error": repr(e)})
+                await page.wait_for_timeout(1000)
+                calls[u] = got
+                await page.close()
+            await b.close()
+    asyncio.run(run())
+    json.dump(calls, open(os.path.join(OUT, "network.json"), "w"), indent=1, ensure_ascii=False)
+    for u, g in calls.items():
+        print("NET", u, len(g))

@@ -35,7 +35,13 @@ def norm(s):
 
 
 BAD_PLACE = re.compile(r"^(tba|tbc|to be (announced|confirmed)|online|virtual|various|secret|private|livestream|"
-                       r"multiple venues|various venues|location tba|address (provided|on)|see (below|details))", re.I)
+                       r"multiple venues|various venues|location tba|address (provided|on)|see (below|details)|venue$|\d)", re.I)
+NOT_A_VENUE = re.compile(r"\b(park|reserve|beach|gardens?|school|college|library|campus|oval|showground|foreshore|"
+                         r"cruise|boat|vessel|winery tour|office|level \d|suite|online)\b", re.I)
+NOT_GIG = re.compile(r"\b(fitness|ecstatic dance|meetup|meet-up|expo|walk|run club|class|classes|lesson|lessons|seminar|"
+                     r"conference|networking|retreat|ceremony|church service|fundraiser dinner|gala dinner|awards|"
+                     r"festival of lights|fair|fete|parade|swap|sessions on|drop-in|kids|toddler|baby|family day)\b", re.I)
+TRUSTED = ("Ticketmaster", "Moshtix", "Oztix", "DICE", "Live Nation", "Megatix", "Ticketek")
 
 
 def apply_sweeps(res, venues, gigs):
@@ -57,17 +63,23 @@ def apply_sweeps(res, venues, gigs):
             drop.add(i)
     st["cancelled"] = len(drop)
     fed = {}
+    # a place we don't know becomes a new venue only once it has 2+ music events on sale
+    place_count = {}
+    for r in events.values():
+        if r.get("venue") and r.get("state") and not r.get("noevent"):
+            place_count[(SW.nkey(r["venue"]), r["state"])] = place_count.get((SW.nkey(r["venue"]), r["state"]), 0) + 1
     for u, r in sorted(events.items(), key=lambda x: x[1].get("first", "")):
         if r.get("noevent") or r.get("status") == "cancelled" or not r.get("venue") or not r.get("state"):
             continue
-        music = r.get("music") or "MusicEvent" in r.get("type", "") or r.get("seller") in ("Moshtix", "Oztix", "DICE", "Ticketmaster")
-        if not music:
+        music = r.get("music") or "MusicEvent" in r.get("type", "") or r.get("seller") in ("Moshtix", "DICE", "Ticketmaster")
+        if not music or NOT_GIG.search(r.get("name", "")):
             continue
         st["events"] += 1
         city = SW.city_of(r.get("locality"), r.get("postcode"), r["state"])
         vi = idx.match(r["venue"], r["state"], city, r.get("locality", ""), u)
         if vi is None:
-            if BAD_PLACE.search(r["venue"]) or len(r["venue"]) < 3 or not city:
+            if BAD_PLACE.search(r["venue"]) or NOT_A_VENUE.search(r["venue"]) or len(r["venue"]) < 3 or not city \
+                    or len(r["venue"]) > 60 or place_count.get((SW.nkey(r["venue"]), r["state"]), 0) < 2:
                 continue
             venues.append({"venue": r["venue"].strip(), "city": city, "state": r["state"], "url": "", "checked": TODAY,
                            "status": "active", "found_by": f"{r['seller']} sweep",

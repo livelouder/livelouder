@@ -101,6 +101,10 @@ STOP = {"the", "hotel", "club", "bar", "and", "of", "at", "venue", "live", "musi
         "vic", "qld", "wa", "sa", "tas", "act", "nt", "australia"}
 
 
+GEO = {"park", "beach", "street", "st", "road", "rd", "gardens", "garden", "north", "south", "east", "west", "city",
+       "reserve", "square", "lane", "upper", "lower", "point", "heads", "valley", "bay", "mount", "mt", "new", "old"}
+
+
 def tokens(s):
     s = F.html_lib.unescape(s or "").lower().replace("&", " and ").replace("'", "").replace("’", "")
     return [w for w in re.findall(r"[a-z0-9]+", s)]
@@ -136,36 +140,38 @@ class VenueIndex:
                 self.by_host[h] = i
 
     def match(self, name, state, city="", locality="", url=""):
-        """Index of the venue this event is at, or None."""
+        """Index of the venue this event is at, or None. Strict: the distinctive words of both names
+        (leaving out place names like the suburb or city) must be the same."""
         h = F.host(url)
         if h in self.by_host:
             return self.by_host[h]
-        name = re.sub(r"\s*[-–,|]\s*(?:" + "|".join(re.escape(x) for x in filter(None, [city, locality])) + r")\s*$", "", name or "", flags=re.I) if (city or locality) else (name or "")
+        name = name or ""
+        for p in filter(None, [city, locality]):
+            name = re.sub(r"\s*[-–,|(]\s*" + re.escape(p) + r"\)?\s*$", "", name, flags=re.I)
         k = nkey(name)
-        if not k:
+        if not k or re.match(r"^\d", name.strip()):
             return None
         if (k, state) in self.by_key:
             return self.by_key[(k, state)]
-        kw = key_words(name)
+        place = set(tokens(city)) | set(tokens(locality)) | GEO
+        kw = key_words(name) - place
         if not kw:
             return None
         best, best_score = None, 0
         for i in self.by_state.get(state, []):
             v = self.venues[i]
-            vw = key_words(v["venue"])
-            if not vw:
+            vplace = place | set(tokens(v.get("city", ""))) | set(tokens(v.get("suburb", "")))
+            vw = key_words(v["venue"]) - vplace
+            ew = kw - vplace
+            if not vw or not ew:
                 continue
-            common = kw & vw
-            if not common:
-                continue
-            # every distinctive word of the shorter name must be in the longer one
-            small = vw if len(vw) <= len(kw) else kw
-            if not small <= common:
-                continue
-            place_ok = not city or v.get("city", "").lower() in (city.lower(), (locality or "").lower()) \
-                or (locality and locality.lower() in (v.get("suburb", "") or "").lower())
-            score = len(common) * 2 + (2 if place_ok else 0)
-            if not place_ok and len(common) < 2:
+            same_place = not city or v.get("city", "").lower() == city.lower() or \
+                (locality and locality.lower() in (v.get("suburb", "") or v.get("city", "")).lower())
+            if vw == ew and same_place:
+                score = 10 + len(vw)
+            elif (vw <= ew or ew <= vw) and len(vw & ew) >= 2 and same_place:
+                score = len(vw & ew)
+            else:
                 continue
             if score > best_score:
                 best, best_score = i, score
@@ -195,8 +201,19 @@ def addr_parts(loc):
         country = a["addressCountry"].get("name", "")
     if country and country.upper() not in ("AU", "AUS", "AUSTRALIA"):
         return name, "", "", "", "foreign"
-    return (name, str(a.get("addressLocality") or "").strip(), state_of(str(a.get("addressRegion") or ""), pc),
-            pc, str(a.get("streetAddress") or ""))
+    street = str(a.get("streetAddress") or "")
+    locality = str(a.get("addressLocality") or "").strip()
+    region = state_of(str(a.get("addressRegion") or ""), pc)
+    if street and (not locality or not region or not pc):
+        # "139-147 Hyde St, Yarraville VIC 3013, Australia"
+        m = re.search(r"(?:^|,)\s*([^,]*?)\s+(NSW|VIC|QLD|SA|WA|TAS|NT|ACT)\b\s*,?\s*(\d{4})?", street)
+        if m:
+            locality = locality or m.group(1).strip()
+            region = region or m.group(2)
+            pc = pc or (m.group(3) or "")
+        elif re.search(r"\b(new zealand|nz|usa|united states|uk|united kingdom|canada|indonesia|bali)\b", street, re.I):
+            return name, "", "", "", "foreign"
+    return name, locality, region or state_of("", pc), pc, street
 
 
 def event_record(d, page_url, seller):
