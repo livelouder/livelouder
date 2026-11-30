@@ -16,7 +16,7 @@ from zoneinfo import ZoneInfo
 REPO, OUT = sys.argv[1], sys.argv[2]
 TODAY = dt.datetime.now(ZoneInfo("Australia/Sydney")).date().isoformat()
 sys.path.insert(0, os.path.dirname(__file__))
-from fetch import link_kind, slugify, event_to_gig, fix_caps  # noqa: E402
+from fetch import link_kind, slugify, event_to_gig, fix_caps, host, SHORT_HOSTS  # noqa: E402
 import sweep as SW  # noqa: E402
 
 
@@ -350,14 +350,42 @@ def main():
             t["soldout"] = True
             tours_sold += 1
 
+    # short Tickets links (frntr.co, untld.group...) -> the seller page they lead to
+    links_resolved = 0
+    for t in tours:
+        for row in t.get("dates", []):
+            if len(row) > 3 and isinstance(row[3], str) and host(row[3]) in SHORT_HOSTS:
+                fin = sell.get(row[3], {}).get("final", "")
+                path = re.sub(r"^https?://[^/]+", "", fin).split("?")[0].strip("/")
+                if fin and link_kind(fin) == "seller" and path:
+                    row[3] = fin
+                    links_resolved += 1
+
     ppath = os.path.join(REPO, "data", "promoters.json")
     if os.path.exists(ppath):
         promoters = load("promoters.json")
         for pr in promoters:
             r = res.get("promoters", {}).get(pr.get("name"))
             if r:
-                pr["auto"] = {"date": TODAY, "http": r.get("http"), "tour_pages": len(r.get("pages", [])),
-                              "cache": r.get("cache", "")}
+                old = pr.get("auto", {})
+                oldp = old.get("pages", {})
+                pages = {}
+                # when each page last changed: Claude's promoter task only re-reads pages changed since "checked"
+                for pg in r.get("pages", []):
+                    if pg.get("hash"):
+                        o = oldp.get(pg["url"], {})
+                        pg["changed"] = o.get("changed", TODAY) if o.get("hash") == pg["hash"] else TODAY
+                        pages[pg["url"]] = {"hash": pg["hash"], "changed": pg["changed"]}
+                    elif pg["url"] in oldp:
+                        pages[pg["url"]] = oldp[pg["url"]]  # not loaded this run: keep what we had
+                auto = {"date": TODAY, "http": r.get("http"), "tour_pages": len(r.get("pages", [])),
+                        "cache": r.get("cache", "")}
+                if r.get("hash"):
+                    auto["hash"] = r["hash"]
+                    r["changed"] = auto["changed"] = old.get("changed", TODAY) if old.get("hash") == r["hash"] else TODAY
+                auto["changed_pages"] = sum(1 for pg in r.get("pages", []) if pg.get("changed", "") >= (pr.get("checked") or "0"))
+                auto["pages"] = pages
+                pr["auto"] = auto
         dump("promoters.json", promoters)
 
     gigs.sort(key=lambda g: (g.get("date", ""), g.get("venue", ""), g.get("artist", "")))
@@ -367,6 +395,7 @@ def main():
     summary = (f"Gig fetcher: {refreshed} venues read ({cards_venues} from page layout), {added_total} new gigs ({direct} with direct seller links), "
                f"{nogigs} need reading, {failed} blocked/errors, {sold} sold out, {cancelled} cancelled removed"
                + (f", {tours_sold} tours sold out" if tours_sold else "")
+               + (f", {links_resolved} short ticket links resolved" if links_resolved else "")
                + (f"; seller sweeps: {sweep_st['new_gigs']} new gigs, {sweep_st['new_venues']} new venues, "
                   f"{sweep_st['better_links']} better ticket links" if sweep_st else ""))
     open(os.path.join(OUT, "summary.txt"), "w").write(summary)

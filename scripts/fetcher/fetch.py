@@ -558,6 +558,19 @@ def listing_hash(text):
     return hashlib.sha1("\n".join(keep).encode()).hexdigest()[:12] if keep else ""
 
 
+def page_hash(text):
+    """Fingerprint of a promoter page: its date lines (listing_hash) plus every ticket-seller link on it, so a
+    new date, venue or ticket link counts as a change but menus and banners don't. Claude only re-reads changed pages."""
+    import hashlib
+    sellers = sorted({u for u in re.findall(r"<(https?://[^>]+)>", text) if link_kind(u) == "seller"})
+    return hashlib.sha1((listing_hash(text) + "\n" + "\n".join(sellers)).encode()).hexdigest()[:12]
+
+
+# Link shorteners promoters use for their Tickets buttons. The seller check follows them so the real
+# seller page can replace the short link (apply.py), and checks those first.
+SHORT_HOSTS = ("frntr.co", "untld.group", "bit.ly", "tinyurl.com", "ow.ly", "rebrand.ly")
+
+
 def same_site_links(soup, base, pattern):
     out = []
     bh = host(base)
@@ -738,7 +751,9 @@ def main():
         links = same_site_links(soup, final, pat(p))[:80]
         res["links_found"] = len(links)
         res["cache"] = f"promoters/{slugify(p.get('name', 'x'))}/_tours.txt"
-        save(res["cache"], f"{p.get('name')} tours page\nSOURCE: {url}\n\n" + page_text(soup, final))
+        listing = page_text(soup, final)
+        res["hash"] = page_hash(listing)
+        save(res["cache"], f"{p.get('name')} tours page\nSOURCE: {url}\n\n" + listing)
         for u in links:
             c2, f2, h2, e2 = get(u)
             if not h2:
@@ -749,7 +764,8 @@ def main():
             txt = page_text(s2, f2)
             save(rel, f"SOURCE: {u}\n\n" + txt)
             has_seller = any(link_kind(x) == "seller" for x in re.findall(r"<(https?://[^>]+)>", txt))
-            res["pages"].append({"url": u, "http": c2, "cache": rel, "thin": len(txt) < 1500 or not has_seller})
+            res["pages"].append({"url": u, "http": c2, "cache": rel, "thin": len(txt) < 1500 or not has_seller,
+                                 "hash": page_hash(txt)})
         return res
 
     with cf.ThreadPoolExecutor(6) as ex:
@@ -758,8 +774,10 @@ def main():
     thin_pages = [pg for res in results["promoters"].values() for pg in res["pages"] if pg.get("thin")]
     for u, h in render_pages([pg["url"] for pg in thin_pages][:300]).items():
         pg = next(x for x in thin_pages if x["url"] == u)
-        save(pg["cache"], f"SOURCE: {u}\n(rendered in a browser)\n\n" + page_text(BeautifulSoup(h, "lxml"), u))
+        txt = page_text(BeautifulSoup(h, "lxml"), u)
+        save(pg["cache"], f"SOURCE: {u}\n(rendered in a browser)\n\n" + txt)
         pg["thin"] = False
+        pg["hash"] = page_hash(txt)
 
     # ---- ticket-seller pages: sold out / cancelled for tour dates and found gigs
     sellers = []
@@ -775,14 +793,19 @@ def main():
                 and vkey.get((g.get("venue"), g.get("city"))) not in refreshed:
             sellers.append(g["url"])
     sellers = list(dict.fromkeys(sellers))
-    # oldest-checked first would need history; rotate by day instead
+    # short links first (they get swapped for the real seller page, so this list shrinks), then rotate the rest by day
+    short = [u for u in sellers if host(u) in SHORT_HOSTS]
+    rest = [u for u in sellers if host(u) not in SHORT_HOSTS]
     if len(sellers) > MAX_SELLER_CHECKS:
-        off = (TODAY.toordinal() * MAX_SELLER_CHECKS) % len(sellers)
-        sellers = (sellers[off:] + sellers[:off])[:MAX_SELLER_CHECKS]
+        off = (TODAY.toordinal() * MAX_SELLER_CHECKS) % max(len(rest), 1)
+        rest = rest[off:] + rest[:off]
+    sellers = (short + rest)[:MAX_SELLER_CHECKS]
 
     def do_seller(u):
         code, final, html, err = get(u, timeout=20)
         r = {"http": code, "error": err, "status": ""}
+        if final and final.split("#")[0] != u:
+            r["final"] = final.split("#")[0]  # where a short link really goes
         if html and code == 200:
             soup = BeautifulSoup(html, "lxml")
             evs = [d for b in jsonld_blocks(soup) for d in _walk(b) if isinstance(d, dict) and is_event(d)]
