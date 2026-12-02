@@ -221,18 +221,73 @@ def slide_end(cta):
 
 
 
+def _collage(ims, w, h):
+    """1 picture fills the space; 2 sit side by side; 3 = one big on top, two below; 4+ = a 2x2 grid."""
+    out, g = Image.new("RGB", (w, h), INK), 6
+    if len(ims) == 1:
+        cells = [(0, 0, w, h)]
+    elif len(ims) == 2:
+        cells = [(0, 0, w // 2 - g // 2, h), (w // 2 + g // 2, 0, w, h)]
+    elif len(ims) == 3:
+        cells = [(0, 0, w, h // 2 - g // 2), (0, h // 2 + g // 2, w // 2 - g // 2, h), (w // 2 + g // 2, h // 2 + g // 2, w, h)]
+    else:
+        hw, hh = w // 2, h // 2
+        cells = [(0, 0, hw - g // 2, hh - g // 2), (hw + g // 2, 0, w, hh - g // 2),
+                 (0, hh + g // 2, hw - g // 2, h), (hw + g // 2, hh + g // 2, w, h)]
+    for im, (x0, y0, x1, y1) in zip(ims, cells):
+        # bias the crop towards the top so faces aren't cut off
+        out.paste(ImageOps.fit(im, (x1 - x0, y1 - y0), method=Image.LANCZOS, centering=(0.5, 0.3)), (x0, y0))
+    return out
+
+
+def _photo_hook(im, d, pics, big, sub, kicker):
+    """Full-bleed photo (or collage) with the question over a dark fade at the bottom."""
+    top, bot = 128, H - 96
+    area_h = bot - top
+    im.paste(_collage(pics, W, area_h), (0, top))
+    # dark fade: light at the top, near-black behind the text
+    shade = Image.new("L", (1, area_h))
+    for yy in range(area_h):
+        t = yy / area_h
+        shade.putpixel((0, yy), int(255 * (0.10 + 0.82 * max(0.0, (t - 0.30) / 0.70) ** 1.25)))
+    im.paste(Image.new("RGB", (W, area_h), (8, 8, 8)), (0, top), shade.resize((W, area_h)))
+    d = ImageDraw.Draw(im)
+    f, lines = _fit(d, big.upper(), [132, 116, 100, 88, 76], W - 120, 3)
+    sub_lines = _wrap(d, sub, bold(40), W - 120)[:2] if sub else []
+    lh = int(f.size * 1.1)
+    block = len(lines) * lh + (24 + len(sub_lines) * 54 if sub_lines else 0)
+    y = bot - 70 - block
+    # red tag above the headline, so the feed tile reads as Live Louder at a glance
+    tag = kicker.upper()
+    tw = d.textlength(tag, font=bold(28))
+    d.rectangle([60, y - 74, 60 + tw + 36, y - 24], fill=RED)
+    d.text((78, y - 66), tag, font=bold(28), fill=WHITE)
+    for ln in lines:
+        d.text((60, y), ln, font=f, fill=WHITE)
+        y += lh
+    if sub_lines:
+        y += 24
+        for ln in sub_lines:
+            d.text((60, y), ln, font=bold(40), fill=(255, 179, 166))
+            y += 54
+    sw = "SWIPE →"
+    d.text((W - 60 - d.textlength(sw, font=bold(30)), top + 30), sw, font=bold(30), fill=WHITE)
+    return im
+
+
 def slide_hook(kicker, big, sub="", photo_url="", photo_name="", red=True, page=None):
-    """Bold opening slide. The text is the hook, so it's huge and short."""
+    """Bold opening slide. The text is the hook, so it's huge and short.
+    photo_url can be one URL or a list of them. If any picture loads, the slide is a full-bleed
+    photo (or a collage of up to 4) with the question over it; otherwise it falls back to plain red."""
     im, d = _frame(kicker, page)
+    urls = [u for u in (photo_url if isinstance(photo_url, (list, tuple)) else [photo_url]) if u]
+    pics = [p for p in (_fetch(u) for u in dict.fromkeys(urls)) if p][:4]
+    if pics:
+        return _photo_hook(im, d, pics, big, sub, kicker)
     if red:
         d.rectangle([0, 128, W, H - 96], fill=RED)
-    top, y = 128, 300
-    if photo_url or photo_name:
-        ph = _pic(photo_url, photo_name or big, W, 560)
-        im.paste(ph, (0, top))
-        d.rectangle([0, top + 560, W, top + 568], fill=INK)
-        y = top + 610
-    f, lines = _fit(d, big.upper(), [150, 132, 116, 100, 88, 76], W - 120, 4 if not (photo_url or photo_name) else 3)
+    y = 300
+    f, lines = _fit(d, big.upper(), [150, 132, 116, 100, 88, 76], W - 120, 4)
     for ln in lines:
         d.text((60, y), ln, font=f, fill=WHITE)
         y += int(f.size * 1.12)
@@ -321,11 +376,23 @@ def _fmt(s):
 
 def _queue_slides(post, photo):
     """Render a post written by the weekly social task (data/social_queue.json)."""
+    # Hook pictures: "image"/"images" (URLs), "artist" or "artists" (names with photos on the site).
+    # ALWAYS give the hook an "artist" (one act) or "artists" (up to 4 acts, e.g. the bands in a list post):
+    # the first tile is then a full-bleed photo or collage, which stops the scroll far better than plain red.
+    # If the hook names none, it borrows pictures from the post's other slides so the first tile is never bare.
+    def pics(sl):
+        names = ([sl["artist"]] if sl.get("artist") else []) + list(sl.get("artists", []))
+        for side in ("left", "right"):
+            if isinstance(sl.get(side), dict):
+                names.append(sl[side].get("artist", ""))
+        return [u for u in [sl.get("image", "")] + list(sl.get("images", [])) + [photo(n) for n in names] if u]
+    slides = post.get("slides", [])
     out = []
-    for i, sl in enumerate(post.get("slides", [])[:10], 1):
+    for i, sl in enumerate(slides[:10], 1):
         t = sl.get("type")
         if t == "hook":
-            out.append(slide_hook(post.get("kicker", "Live Louder"), sl["text"], sl.get("sub", ""), sl.get("image", "") or photo(sl.get("artist", "")),
+            hp = pics(sl) or [u for s in slides if s is not sl for u in pics(s)]
+            out.append(slide_hook(post.get("kicker", "Live Louder"), sl["text"], sl.get("sub", ""), hp[:4],
                                   sl.get("artist", ""), sl.get("red", True)))
         elif t == "photo":
             out.append(slide_photo(post.get("kicker", "Live Louder"), sl.get("label", ""), sl["title"], sl.get("lines", []),
@@ -369,7 +436,7 @@ def build(out, site, today, ctx):
                        key=lambda t: t.get("added", ""), reverse=True)[:6]
         if fresh:
             n = len(fresh) + 2
-            slides.append(slide_hook("Just announced", f"{len(fresh)} tours just dropped", "Which one are you buying tickets for?", page=f"1/{n}"))
+            slides.append(slide_hook("Just announced", f"{len(fresh)} tours just dropped", "Which one are you buying tickets for?", [photo(t["artist"]) for t in fresh], page=f"1/{n}"))
             for i, t in enumerate(fresh, 2):
                 cities = ", ".join(sorted({x[1] for x in t["dates"]}))
                 slides.append(slide_photo("Just announced", t["tour"][:38], t["artist"], [f"From {_fmt(t['dates'][0][0])}", cities],
@@ -385,7 +452,7 @@ def build(out, site, today, ctx):
         if ups:
             rows = [(x["artist"], f'{"Presale" if x["kind"] == "Presale" else "On sale"} {x["when"].strftime("%a %-d %b, %-I:%M%p").lower().replace(":00", "")} · {", ".join(x["cities"][:3])}',
                      photo(x["artist"]), x["artist"]) for x in ups]
-            slides = [slide_hook("On sale this week", "Don't get stuck in the queue", "Tickets that drop this week. Save this so you don't miss them.", page="1/3"),
+            slides = [slide_hook("On sale this week", "Don't get stuck in the queue", "Tickets that drop this week. Save this so you don't miss them.", [r[2] for r in rows], page="1/3"),
                       slide_list("On sale this week", "Set your alarms", rows, "2/3"), slide_cta("Save this and set a reminder")]
             caption = ("⏰ Tickets that drop this week. SAVE this so you don't miss out.\n\n" + "\n".join(f"• {r[0]}: {r[1]}" for r in rows)
                        + f"\n\nWhich one are you queuing for? 👇\n\nTimes and calendar reminders at livelouder.com.au/on-sale (link in bio).\n\n{TAGS['sale']}")
@@ -395,7 +462,8 @@ def build(out, site, today, ctx):
         p = ctx["pick"]
         if p:
             g, r = p.get("gig") or {}, p.get("record") or {}
-            slides.append(slide_hook("Mick's picks", "What I'd spend my money on this week", "One gig. One record. — Mick", page="1/4"))
+            slides.append(slide_hook("Mick's picks", "What I'd spend my money on this week", "One gig. One record. — Mick",
+                                     [photo(g.get("artist", "")), ((ctx["rel_dg"].get(f"{r.get('artist')}|{r.get('title')}") or {}).get("hit") or {}).get("cover", "")], page="1/4"))
             if g:
                 slides.append(slide_text("Mick's picks", "Gig pick", g["artist"], g["text"], "2/4", photo(g["artist"]), g["artist"]))
             if r:
@@ -412,7 +480,9 @@ def build(out, site, today, ctx):
         if cities:
             n = len(cities) + 2
             lab = f"{ctx['wk_days'][0].day}–{ctx['wk_days'][2].day} {ctx['wk_days'][2].strftime('%b')}"
-            slides.append(slide_hook("This weekend", "Your weekend, sorted", f"The best gigs on {lab}. Find your city →", page=f"1/{n}"))
+            wk = sorted([s for s in ctx["shows"] if s["date"] in days and s["city"] in cities], key=lambda s: slug(s["artist"]) not in ctx["curated"])
+            wk_pics = list(dict.fromkeys(u for u in (photo(s["artist"]) for s in wk) if u))[:4]
+            slides.append(slide_hook("This weekend", "Your weekend, sorted", f"The best gigs on {lab}. Find your city →", wk_pics, page=f"1/{n}"))
             for i, c in enumerate(cities, 2):
                 ss = [s for s in ctx["shows"] if s["city"] == c and s["date"] in days]
                 ss.sort(key=lambda s: (slug(s["artist"]) not in ctx["curated"], s["date"]))
@@ -461,7 +531,7 @@ def build(out, site, today, ctx):
             age = anniv[0]["age"]
             sel = [r for r in anniv if r["age"] == age][:6] or anniv[:6]
             n = len(sel) + 2
-            slides.append(slide_hook("Feel old yet?", f"These albums turn {age} in {yr}", "Feel old yet?", page=f"1/{n}"))
+            slides.append(slide_hook("Feel old yet?", f"These albums turn {age} in {yr}", "Feel old yet?", [r.get("thumb", "") for r in sel], page=f"1/{n}"))
             for i, r in enumerate(sel, 2):
                 slides.append(slide_photo(f"Turning {r['age']}", str(r["year"]), r["title"], [r["artist"]], r.get("thumb", ""), r["artist"], f"{i}/{n}"))
             slides.append(slide_cta("Which one still lives on your turntable?"))
@@ -473,7 +543,8 @@ def build(out, site, today, ctx):
             items = [i for i in ctx["rels"]["items"] if today.isoformat() <= i[0] <= end][:5] or [i for i in ctx["rels"]["items"] if i[0] >= today.isoformat()][:5]
             if items:
                 n = len(items) + 2
-                slides.append(slide_hook("Out on vinyl", "New on vinyl this week", "Which one's going on your shelf?", page=f"1/{n}"))
+                slides.append(slide_hook("Out on vinyl", "New on vinyl this week", "Which one's going on your shelf?",
+                                             [((ctx["rel_dg"].get(f"{a}|{t}") or {}).get("hit") or {}).get("cover", "") for _, a, t, _ in items], page=f"1/{n}"))
                 for i, (dd, a, t, fm) in enumerate(items, 2):
                     hit = (ctx["rel_dg"].get(f"{a}|{t}") or {}).get("hit") or {}
                     slides.append(slide_photo("Out on vinyl", _fmt(dd) if len(dd) > 4 else "Coming soon", t, [a, fm], hit.get("cover", ""), a, f"{i}/{n}"))
@@ -486,7 +557,7 @@ def build(out, site, today, ctx):
         w = ctx["wanted"][:6]
         if len(w) >= 3:
             n = len(w) + 2
-            slides.append(slide_hook("Most wanted", "The records everyone's hunting for", "How many do you own?", page=f"1/{n}"))
+            slides.append(slide_hook("Most wanted", "The records everyone's hunting for", "How many do you own?", [r.get("thumb", "") for r in w], page=f"1/{n}"))
             for i, r in enumerate(w, 2):
                 slides.append(slide_photo("Most wanted", f"#{i - 1}", r["title"], [f"{r['artist']} · {r['year']}", f"{r['want']:,} collectors want it"],
                                           r.get("thumb", ""), r["artist"], f"{i}/{n}"))
