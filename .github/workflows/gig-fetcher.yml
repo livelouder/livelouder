@@ -97,4 +97,12 @@ jobs:
           printf '# Page copies from the gig fetcher\nindex.json lists every venue the fetcher could not read gigs from, promoter pages and ticket-seller checks. venues/, promoters/ hold plain-text copies of each page (links in <angle brackets>). Replaced every run.\n' > README.md
           git add -A
           git commit -q -m "Page copies $(date -u +%FT%H:%MZ) [skip netlify]"
-          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fetch-cache
+          # GitHub sometimes times out (504) on this big upload: try up to 4 times, waiting longer each time.
+          # If it still fails, the gigs are already saved on main and Claude's tasks use the previous copies, so warn instead of failing the run.
+          git config http.postBuffer 524288000
+          for wait in 0 60 180 420; do
+            sleep $wait
+            if timeout 900 git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" fetch-cache; then echo "page copies published"; exit 0; fi
+            echo "push failed, trying again"
+          done
+          echo "::warning::Couldn't publish the page copies after 4 tries (GitHub timed out). Gigs were saved; Claude's tasks will use the previous copies."
