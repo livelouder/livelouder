@@ -9,6 +9,14 @@
     return big ? u.replace('/500x500-', '/1000x1000-') : u.replace('/1000x1000-', '/500x500-'); };
   const fdate = x => new Date(x + 'T12:00').toLocaleDateString('en-AU', {weekday: 'short', day: 'numeric', month: 'short'});
   const cover = async (a, t) => { try { const r = await fetch('/.netlify/functions/discogs-user?q=' + encodeURIComponent(a + ' ' + t)).then(r => r.json()); const m = (r.results || [])[0]; return m && (m.img || m.cover) || ''; } catch (e) { return ''; } };
+  // festival acts without a photo on the site: look them up on Deezer (the real build would do this at build time)
+  const jp = q => new Promise(res => { const cb = 'hm' + Math.random().toString(36).slice(2); window[cb] = d => { res(d); delete window[cb]; };
+    const sc = document.createElement('script'); sc.src = 'https://api.deezer.com/search/artist?q=' + encodeURIComponent(q) + '&output=jsonp&callback=' + cb; sc.onerror = () => res(null); document.body.appendChild(sc); setTimeout(() => res(null), 5000); });
+  const EXTRA = {};
+  const need = [...new Set([...D.fests, ...D.slides.filter(s => s.kind === 'festival')].flatMap(f => f.acts).filter(a => !pic(slug(a))))].slice(0, 60);
+  await Promise.all(need.map(async a => { const d = await jp(a); const h = d && d.data && d.data[0]; if (h && h.picture_xl && !/\/artist\/\//.test(h.picture_xl)) EXTRA[slug(a)] = h.picture_xl; }));
+  const picX = (s, big) => pic(s, big) || (EXTRA[s] ? (big ? EXTRA[s] : EXTRA[s].replace('/1000x1000-', '/500x500-')) : '');
+  const withPic = acts => { const w = acts.filter(a => picX(slug(a))); return w.length ? w : acts; };
   const recs = D.recs.slice(0, 8);
   const covers = await Promise.all(recs.map(r => cover(r.artist, r.album)));
   const slideRec = D.slides.find(s => s.kind === 'record');
@@ -49,7 +57,7 @@
   // simpler header: drop the tagline strip if any
   const kinds = {tour: 'Tour', news: 'News', festival: 'Festival', story: 'Story', record: 'New on vinyl'};
   const bgFor = s => {
-    if (s.kind === 'festival') return `<div class="col">${Array.from({length: 8}, (_, i) => s.acts[i % s.acts.length]).map(a => `<div style="background-image:url('${esc(pic(slug(a), true))}')"></div>`).join('')}</div>`;
+    if (s.kind === 'festival') return `<div class="col">${(acts => Array.from({length: 8}, (_, i) => acts[i % acts.length]))(withPic(s.acts)).map(a => `<div style="background-image:url('${esc(picX(slug(a), true))}')"></div>`).join('')}</div>`;
     if (s.kind === 'record') return `<div class="bg" style="background:linear-gradient(110deg,#141414 30%,#3a1d14 75%,#5b2a17)"></div><div class="rec">${recCover ? `<img src="${esc(recCover)}" alt="">` : ''}</div>`;
     return `<div class="bg" style="background-image:url('${esc(pic(s.slug, true))}')"></div>`;
   };
@@ -66,7 +74,7 @@
       ${row('Gigs near you', '/gigs/index.html', near.map(g => tile(pic(g[3], true), g[2], `${fdate(g[0])} · ${g[4]}`, g[14] || `/artists/${g[3]}.html`)).join(''))}
       ${row('Just announced', '/tours.html', D.just.map(t => tile(pic(t.slug, true), t.title, `From ${fdate(t.date)}`, t.href)).join(''))}
       ${row('Big tours', '/tours.html', D.big.map(t => tile(pic(t.slug, true), t.title, `From ${fdate(t.date)}`, t.href)).join(''))}
-      ${row('Festivals', '/festivals/index.html', D.fests.map(f => tile('', f.title, f.line.split(' · ')[0], f.href, `<div class="col">${Array.from({length: 6}, (_, i) => f.acts[i % f.acts.length]).map(a => `<div style="background-image:url('${esc(pic(slug(a)))}')"></div>`).join('')}</div>`)).join(''))}
+      ${row('Festivals', '/festivals/index.html', D.fests.map(f => tile('', f.title, f.line.split(' · ')[0], f.href, `<div class="col">${(acts => Array.from({length: 6}, (_, i) => acts[i % acts.length]))(withPic(f.acts)).map(a => `<div style="background-image:url('${esc(picX(slug(a)))}')"></div>`).join('')}</div>`)).join(''))}
       ${row('Latest news', '/news/index.html', D.news.map(n => tile(pic(n.slug, true), n.title, n.line, n.href)).join(''))}
       ${row('Out on vinyl', '/out-soon.html', recs.map((r, i) => tile('', `${r.artist} – ${r.album}`, `Out ${fdate(r.date)}`, '/out-soon.html', `<div class="cv" style="background:linear-gradient(135deg,#222,#3a2a22)">${covers[i] ? `<img src="${esc(covers[i])}" alt="">` : ''}</div>`)).join(''))}
       <div style="height:40px"></div>
