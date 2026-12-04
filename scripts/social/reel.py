@@ -230,8 +230,8 @@ def make_reel(reel, out_path, day=None):
             continue
         first = first or pic
         scenes.append((item_scene(sc, pic), beats(1.9)))
-    if len(scenes) < 3:
-        raise RuntimeError("not enough pictures loaded for a Reel")
+    if len(scenes) < 4:
+        raise RuntimeError("fewer than 3 pictures loaded, not enough for a Reel")
     scenes.append((cta_scene(reel["cta"], hook_pics[0] if hook_pics else first), beats(3.0)))
     total = sum(d for _, d in scenes)
 
@@ -256,15 +256,21 @@ def make_reel(reel, out_path, day=None):
 def sample_storyboard():
     """Albums turning 30 in 2026, with covers from Deezer's public search (for a preview only)."""
     albums = [("Weezer", "Pinkerton"), ("Beck", "Odelay"), ("Powderfinger", "Double Allergic"),
-              ("Fugees", "The Score"), ("Tool", "Ænima")]
+              ("Fugees", "The Score"), ("Tool", "Aenima"), ("Nick Cave & The Bad Seeds", "Murder Ballads")]
     scenes = []
+    norm = lambda x: "".join(c for c in x.lower() if c.isalnum())
     for artist, title in albums:
-        q = urllib.parse.quote(f'artist:"{artist}" album:"{title}"')
+        hit = {}
         try:
-            with urllib.request.urlopen(f"https://api.deezer.com/search/album?q={q}", timeout=20) as r:
-                hit = (json.load(r).get("data") or [{}])[0]
+            q = urllib.parse.quote(f"{artist} {title}")
+            with urllib.request.urlopen(f"https://api.deezer.com/search/album?q={q}&limit=25", timeout=20) as r:
+                for h in json.load(r).get("data") or []:
+                    # only accept the right artist and an album title that starts with the one asked for
+                    if norm(h["artist"]["name"]) == norm(artist) and norm(h["title"]).startswith(norm(title)[:6]):
+                        hit = h
+                        break
         except Exception:
-            hit = {}
+            pass
         scenes.append((hit.get("cover_xl", ""), "1996", title, artist))
     photos = [s[0] for s in scenes]
     return {"hook": {"kicker": "Turning 30", "big": "These albums turn 30 in 2026", "sub": "Feel old yet?", "photos": photos[:4]},
