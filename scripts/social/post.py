@@ -81,13 +81,25 @@ def wait_ready(container_id, label):
     raise RuntimeError(f"Instagram was still processing {label} after 6 minutes")
 
 
-def same_post(text, caption):
-    return (text or "").strip()[:80] == (caption or "").strip()[:80]
+def same_post(text, caption, when=None):
+    """True if a recent post (last 24 hours) has exactly today's caption.
+    (Posts of the same kind start with the same words, so the whole caption is compared.)"""
+    if when:
+        try:
+            posted = datetime.strptime(when, "%Y-%m-%dT%H:%M:%S%z")
+            if (datetime.now(posted.tzinfo) - posted).total_seconds() > 24 * 3600:
+                return False
+        except ValueError:
+            pass
+    norm = lambda s: " ".join((s or "").split())
+    return norm(text) == norm(caption)
 
 
 def post_instagram(ig, post, check):
-    recent = graph(f"{ig}/media", {"fields": "caption,timestamp", "limit": "5"}, "GET").get("data", [])
-    if any(same_post(m.get("caption"), post["caption"]) for m in recent):
+    recent = graph(f"{ig}/media", {"fields": "id,caption,timestamp", "limit": "5"}, "GET").get("data", [])
+    hits = [m for m in recent if same_post(m.get("caption"), post["caption"], m.get("timestamp"))]
+    if hits:
+        print(f"Instagram: found today's caption on post {hits[0].get('id')} at {hits[0].get('timestamp')}")
         return "Instagram: already posted today, skipped"
     images = post["images"][:10]
     if check:
@@ -110,7 +122,7 @@ def post_instagram(ig, post, check):
 def post_facebook(page, post, check):
     msg = post.get("fb_message") or post["caption"]
     recent = graph(f"{page}/posts", {"fields": "message,created_time", "limit": "5"}, "GET").get("data", [])
-    if any(same_post(p.get("message"), msg) for p in recent):
+    if any(same_post(p.get("message"), msg, p.get("created_time")) for p in recent):
         return "Facebook: already posted today, skipped"
     images = post["images"][:10]
     if check:
