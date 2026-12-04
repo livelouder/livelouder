@@ -119,12 +119,10 @@ def post_instagram(ig, post, check, reel_path=None):
     if check:
         return f"Instagram: ready to post " + ("a Reel" if reel_path else f"{len(images)} image(s)")
     if reel_path:
-        c = graph(f"{ig}/media", {"media_type": "REELS", "upload_type": "resumable", "caption": post["caption"],
-                                  "share_to_feed": "true", "thumb_offset": "0"})
-        upload_video(c["uri"], reel_path)
-        wait_ready(c["id"], "the Reel", limit=600)
-        pub = graph(f"{ig}/media_publish", {"creation_id": c["id"]})
-        return f"Instagram: posted Reel ({pub['id']})"
+        try:
+            return post_instagram_reel(ig, post, reel_path)
+        except Exception as e:
+            print(f"Instagram: Reel didn't go through ({e}); posting the carousel instead")
     if len(images) == 1:
         creation = graph(f"{ig}/media", {"image_url": images[0], "caption": post["caption"]})["id"]
     else:
@@ -138,6 +136,15 @@ def post_instagram(ig, post, check, reel_path=None):
     wait_ready(creation, "the post")
     pub = graph(f"{ig}/media_publish", {"creation_id": creation})
     return f"Instagram: posted ({pub['id']})"
+
+
+def post_instagram_reel(ig, post, reel_path):
+    c = graph(f"{ig}/media", {"media_type": "REELS", "upload_type": "resumable", "caption": post["caption"],
+                              "share_to_feed": "true", "thumb_offset": "0"})
+    upload_video(c["uri"], reel_path)
+    wait_ready(c["id"], "the Reel", limit=600)
+    pub = graph(f"{ig}/media_publish", {"creation_id": c["id"]})
+    return f"Instagram: posted Reel ({pub['id']})"
 
 
 def post_facebook(page, post, check, reel_path=None):
@@ -154,11 +161,14 @@ def post_facebook(page, post, check, reel_path=None):
     if check:
         return f"Facebook: ready to post " + ("a Reel" if reel_path else f"{len(images)} image(s)")
     if reel_path:
-        start = graph(f"{page}/video_reels", {"upload_phase": "start"})
-        upload_video(start.get("upload_url") or f"https://rupload.facebook.com/video-upload/{VERSION}/{start['video_id']}", reel_path)
-        graph(f"{page}/video_reels", {"upload_phase": "finish", "video_id": start["video_id"],
-                                      "video_state": "PUBLISHED", "description": msg})
-        return f"Facebook: posted Reel ({start['video_id']})"
+        try:
+            start = graph(f"{page}/video_reels", {"upload_phase": "start"})
+            upload_video(start.get("upload_url") or f"https://rupload.facebook.com/video-upload/{VERSION}/{start['video_id']}", reel_path)
+            graph(f"{page}/video_reels", {"upload_phase": "finish", "video_id": start["video_id"],
+                                          "video_state": "PUBLISHED", "description": msg})
+            return f"Facebook: posted Reel ({start['video_id']})"
+        except Exception as e:
+            print(f"Facebook: Reel didn't go through ({e}); posting the photos instead")
     if len(images) == 1:
         r = graph(f"{page}/photos", {"url": images[0], "message": msg})
         return f"Facebook: posted ({r.get('post_id') or r.get('id')})"
