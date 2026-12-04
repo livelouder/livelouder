@@ -1,7 +1,7 @@
 """Daily social posts for Instagram, Facebook (and TikTok by hand).
 
 Every build makes today's post: branded 1080x1350 images in site/social/ plus a caption,
-listed in site/social/today.json. The Netlify function social-post.mjs publishes it.
+listed in site/social/today.json. scripts/social/post.py (GitHub Action "Social post") publishes it.
 site/social/index.html shows today's post with a copy-caption button for TikTok.
 
 Built for what grows an Instagram account: shares/sends, saves and comments.

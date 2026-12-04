@@ -1,0 +1,173 @@
+"""Post today's Live Louder social post straight to Instagram and Facebook (no Make.com).
+
+The 7am build makes the post: https://livelouder.com.au/social/today.json (images + caption).
+This runs from .github/workflows/social-post.yml every evening.
+
+Needs one GitHub secret: META_PAGE_TOKEN, a long-lived Page access token for the
+Live Louder Facebook Page, made with the "Live Louder Publisher" Meta app.
+The Page ID and the linked Instagram account are looked up from the token.
+
+    python3 scripts/social/post.py            # post (skips anything already posted today)
+    python3 scripts/social/post.py --check    # check the token and today's post, post nothing
+
+Instagram and Facebook are posted separately: if one fails the other still goes out.
+The script exits with an error if either failed, so GitHub emails Mick, and the later
+scheduled run tries again (anything already posted is skipped, so nothing doubles up).
+"""
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
+SITE = "https://livelouder.com.au"
+VERSION = os.environ.get("META_GRAPH_VERSION", "v23.0")
+TOKEN = os.environ.get("META_PAGE_TOKEN", "")
+# Meta's "slow down" error codes: worth waiting and trying again later, not a real failure
+RATE_LIMIT_CODES = {4, 17, 32, 613, 80001, 80002}
+
+
+class GraphError(Exception):
+    def __init__(self, path, err):
+        self.code = err.get("code")
+        self.sub = err.get("error_subcode")
+        msg = err.get("error_user_msg") or err.get("message") or json.dumps(err)[:300]
+        super().__init__(f"{path}: {msg} (code {self.code}{'/' + str(self.sub) if self.sub else ''})")
+
+    @property
+    def rate_limited(self):
+        return self.code in RATE_LIMIT_CODES
+
+
+def graph(path, params=None, method="POST"):
+    params = dict(params or {}, access_token=TOKEN)
+    url = f"https://graph.facebook.com/{VERSION}/{path}"
+    data = urllib.parse.urlencode(params).encode()
+    if method == "GET":
+        req = urllib.request.Request(f"{url}?{data.decode()}")
+    else:
+        req = urllib.request.Request(url, data=data, method=method)
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            body = json.load(r)
+    except urllib.error.HTTPError as e:
+        try:
+            body = json.load(e)
+        except Exception:
+            raise GraphError(path, {"message": f"HTTP {e.code}"})
+    if isinstance(body, dict) and body.get("error"):
+        raise GraphError(path, body["error"])
+    return body
+
+
+def wait_ready(container_id, label):
+    """Wait for Instagram to finish processing an upload: check every 5-30s for up to ~6 minutes.
+    (Make checked over and over without a pause, which is what hit Meta's request limit.)"""
+    delay, waited = 5, 0
+    while waited < 360:
+        s = graph(container_id, {"fields": "status_code,status"}, "GET")
+        code = s.get("status_code")
+        if code in ("FINISHED", "PUBLISHED"):
+            return
+        if code in ("ERROR", "EXPIRED"):
+            raise RuntimeError(f"Instagram couldn't process {label}: {s.get('status') or code}")
+        time.sleep(delay)
+        waited += delay
+        delay = min(delay * 2, 30)
+    raise RuntimeError(f"Instagram was still processing {label} after 6 minutes")
+
+
+def same_post(text, caption):
+    return (text or "").strip()[:80] == (caption or "").strip()[:80]
+
+
+def post_instagram(ig, post, check):
+    recent = graph(f"{ig}/media", {"fields": "caption,timestamp", "limit": "5"}, "GET").get("data", [])
+    if any(same_post(m.get("caption"), post["caption"]) for m in recent):
+        return "Instagram: already posted today, skipped"
+    images = post["images"][:10]
+    if check:
+        return f"Instagram: ready to post {len(images)} image(s)"
+    if len(images) == 1:
+        creation = graph(f"{ig}/media", {"image_url": images[0], "caption": post["caption"]})["id"]
+    else:
+        kids = []
+        for i, url in enumerate(images, 1):
+            kid = graph(f"{ig}/media", {"image_url": url, "is_carousel_item": "true"})["id"]
+            wait_ready(kid, f"image {i}")
+            kids.append(kid)
+        creation = graph(f"{ig}/media", {"media_type": "CAROUSEL", "children": ",".join(kids),
+                                         "caption": post["caption"]})["id"]
+    wait_ready(creation, "the post")
+    pub = graph(f"{ig}/media_publish", {"creation_id": creation})
+    return f"Instagram: posted ({pub['id']})"
+
+
+def post_facebook(page, post, check):
+    msg = post.get("fb_message") or post["caption"]
+    recent = graph(f"{page}/posts", {"fields": "message,created_time", "limit": "5"}, "GET").get("data", [])
+    if any(same_post(p.get("message"), msg) for p in recent):
+        return "Facebook: already posted today, skipped"
+    images = post["images"][:10]
+    if check:
+        return f"Facebook: ready to post {len(images)} image(s)"
+    if len(images) == 1:
+        r = graph(f"{page}/photos", {"url": images[0], "message": msg})
+        return f"Facebook: posted ({r.get('post_id') or r.get('id')})"
+    params = {"message": msg}
+    for i, url in enumerate(images):
+        pid = graph(f"{page}/photos", {"url": url, "published": "false"})["id"]
+        params[f"attached_media[{i}]"] = json.dumps({"media_fbid": pid})
+    r = graph(f"{page}/feed", params)
+    return f"Facebook: posted ({r['id']})"
+
+
+def main():
+    check = "--check" in sys.argv
+    if not TOKEN:
+        sys.exit("META_PAGE_TOKEN isn't set (add it under the repo's Settings > Secrets and variables > Actions)")
+
+    me = graph("me", {"fields": "id,name,instagram_business_account{id,username}"}, "GET")
+    page = me["id"]
+    ig = (me.get("instagram_business_account") or {}).get("id")
+    print(f"Page: {me.get('name')} ({page}); Instagram: "
+          f"@{(me.get('instagram_business_account') or {}).get('username', 'not linked')}")
+
+    with urllib.request.urlopen(f"{SITE}/social/today.json?v={int(time.time())}", timeout=60) as r:
+        post = json.load(r)
+    today = datetime.now(ZoneInfo("Australia/Sydney")).date().isoformat()
+    if post.get("date") != today:
+        print(f"today.json is for {post.get('date')}, not {today}: nothing to post")
+        return
+    print(f"Today's post ({post.get('kind', 'post')}): {len(post['images'])} image(s)")
+
+    results, failed, slowed = [], False, False
+    jobs = [("Instagram", lambda: post_instagram(ig, post, check) if ig else "Instagram: no account linked to the Page"),
+            ("Facebook", lambda: post_facebook(page, post, check))]
+    for name, job in jobs:
+        try:
+            results.append(job())
+        except GraphError as e:
+            failed = True
+            slowed |= e.rate_limited
+            results.append(f"{name}: FAILED - {e}" + (" (Meta says slow down; the next run will try again)" if e.rate_limited else ""))
+        except Exception as e:
+            failed = True
+            results.append(f"{name}: FAILED - {e}")
+
+    report = "\n".join(results)
+    print(report)
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a") as f:
+            f.write(f"### Live Louder social post, {today}\n\n" + "\n".join(f"- {r}" for r in results) + "\n")
+    if failed:
+        sys.exit(1)
+
+
+if __name__ == "__main__":
+    main()

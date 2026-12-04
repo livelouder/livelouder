@@ -35,7 +35,7 @@ Every push to `main` publishes automatically.
 - All heathenrecords.com.au links get utm_source=livelouder (utm_medium=referral on the site, email in emails).
 
 ## Social posts
-- `src/social.py` makes one post a day (images + caption) at the 7am build → site/social/today.json; Make.com publishes it to Instagram and Facebook at 6:30pm.
+- `src/social.py` makes one post a day (images + caption) at the 7am build → site/social/today.json; `.github/workflows/social-post.yml` (scripts/social/post.py) publishes it straight to Instagram and Facebook at 6:30pm, retrying at 8:30pm.
 - Posts are built for shares, saves and comments: hook slide, a question, and a "send this to a mate" / "save this" slide.
 - `data/social_queue.json`: hand-written posts for a given date (written weekly by the social writer task) replace the automatic one for that day.
 
