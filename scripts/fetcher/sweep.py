@@ -643,13 +643,16 @@ def eventfinda_api(user, password, started):
         raise RuntimeError(f"{path}: gave up after 3 tries")
 
     # 1. the music category (searching a category includes its sub-categories)
-    cats = []
+    cats = {}
     for off in range(0, 400, 20):
         data = call("categories.json", {"rows": 20, "offset": off, "levels": 2})
-        page = data.get("categories") or []
-        cats += [c for c in F._walk(page) if isinstance(c, dict) and c.get("id") and c.get("name")]
-        if len(page) < 20:
+        page = [c for c in F._walk(data.get("categories") or []) if isinstance(c, dict) and c.get("id") and c.get("name")]
+        new = [c for c in page if str(c["id"]) not in cats]
+        for c in new:
+            cats[str(c["id"])] = c
+        if not new or len(data.get("categories") or []) < 10:   # the list isn't paged (same page again) or it's the last page
             break
+    cats = list(cats.values())
     music = [c for c in cats if re.search(r"concert|gig guide|^music$|live music", str(c.get("name")), re.I)
              or str(c.get("url_slug", "")) in ("concerts-gig-guide", "music")]
     ids = {str(c["id"]) for c in music}
@@ -675,12 +678,12 @@ def eventfinda_api(user, password, started):
         loc_param.setdefault(slug, {"location_slug": slug})
 
     # 3. events, state by state, a month at a time
-    out, seen, keys, skipped, note = [], set(), set(), {}, ""
+    out, seen, keys, skipped, note, n_rows = [], set(), set(), {}, "", 0
     for slug, st in EF_STATES.items():
         m = F.TODAY
         while m <= F.WINDOW_END:
             end = min(m + dt.timedelta(days=30), F.WINDOW_END)
-            off = 0
+            off, first_url = 0, None
             while True:
                 if time.time() - started > SWEEP_BUDGET:
                     note = "out of time; "
@@ -689,6 +692,9 @@ def eventfinda_api(user, password, started):
                               start_date=f"{m.isoformat()} 00:00:00", end_date=f"{end.isoformat()} 23:59:59")
                 data = call("events.json", params)
                 evs = [e for e in (data.get("events") or []) if isinstance(e, dict)]
+                if not evs or (off and evs[0].get("url") == first_url):
+                    break   # done (or offset ignored)
+                first_url = evs[0].get("url")
                 for e in evs:
                     rec, why = ef_events_from_api(e, st, keys)
                     if not rec:
@@ -697,8 +703,9 @@ def eventfinda_api(user, password, started):
                         seen.add(rec["url"])
                         out.append(rec)
                 total = int(((data.get("@attributes") or {}).get("count")) or 0)
-                off += 20
-                if len(evs) < 20 or off >= total or off >= 2000:
+                off += len(evs)    # standard access may give fewer than 20 rows a page
+                n_rows = max(n_rows, len(evs))
+                if off >= total or off >= 3000:
                     break
             if note:
                 break
@@ -706,7 +713,7 @@ def eventfinda_api(user, password, started):
         if note:
             break
     missing = [k for k in EF_WANTED if k not in keys]
-    note += (f"{len(out)} events from {n_req[0]} API requests ({cat_note}); "
+    note += (f"{len(out)} events from {n_req[0]} API requests (up to {n_rows} rows a page; {cat_note}); "
              f"skipped {', '.join(f'{v} {k}' for k, v in skipped.items()) or 'none'}"
              + (f"; fields never returned (may need full access): {', '.join(missing)}" if missing else "; all wanted fields returned"))
     return out, note
@@ -732,6 +739,11 @@ def eventfinda_feed(started):
 EB_API = "https://www.eventbriteapi.com/v3/"
 EB_ORG = re.compile(r"eventbrite\.[a-z.]+/o/(?:[a-z0-9-]*?-)?(\d{6,})/?(?:[?#].*)?$", re.I)
 EB_MUSICISH = {"", "103", "105", "110", "113", "116", "199"}   # music, performing arts, food & drink, community, holiday, other
+# query options, most useful first; if the API refuses one (HTTP 400 ARGUMENTS_ERROR) the next set is used
+EB_PARAMS = [{"status": "live", "expand": "venue", "order_by": "start_asc"},
+             {"status": "live", "expand": "venue"},
+             {"status": "live"},
+             {}]
 EB_VENUE_EVENTS = {}   # venue url (an Eventbrite organiser page) -> its music events (fetch.py reads the venue from these)
 
 
@@ -757,24 +769,35 @@ def eventbrite(token, repo, started):
     s = requests.Session()
     s.headers.update({"Authorization": f"Bearer {token}", "User-Agent": F.UA})
     out, errors, n_req, n_all = [], [], 0, 0
+    eb_level = [0]
     for oid, vs in orgs.items():
         evs, cont = [], None
         for _ in range(20):
             if time.time() - started > SWEEP_BUDGET:
                 errors.append("out of time")
                 break
-            params = {"status": "live", "expand": "venue", "order_by": "start_asc", "time_filter": "current_future"}
-            if cont:
-                params["continuation"] = cont
             try:
-                r = s.get(f"{EB_API}organizers/{oid}/events/", params=params, timeout=30)
-                n_req += 1
+                while True:
+                    params = dict(EB_PARAMS[eb_level[0]])
+                    if cont:
+                        params["continuation"] = cont
+                    r = s.get(f"{EB_API}organizers/{oid}/events/", params=params, timeout=30)
+                    n_req += 1
+                    # an option the endpoint doesn't take (HTTP 400): try again with fewer options
+                    if r.status_code == 400 and "ARGUMENT" in r.text.upper() and eb_level[0] + 1 < len(EB_PARAMS):
+                        eb_level[0] += 1
+                        continue
+                    break
             except Exception as e:
                 errors.append(f"{oid}: {type(e).__name__}")
                 evs = None
                 break
             if r.status_code != 200:
-                errors.append(f"{oid}: HTTP {r.status_code} {r.text[:80]}")
+                try:
+                    msg = r.json().get("error_description") or r.text
+                except Exception:
+                    msg = r.text
+                errors.append(f"{oid}: HTTP {r.status_code} {str(msg)[:200]}")
                 evs = None if not evs else evs
                 if r.status_code in (401, 403) and "token" in r.text.lower():
                     return out, f"EVENTBRITE_TOKEN refused: HTTP {r.status_code}"
@@ -825,7 +848,7 @@ def eventbrite(token, repo, started):
                 EB_VENUE_EVENTS[v["url"]] = mine
     music_n = sum(1 for r in out if r.get("music"))
     return out, (f"{len(orgs)} organiser pages, {n_all} live events, {len(out)} in the next 4 months ({music_n} music), "
-                 f"{n_req} API requests" + (f"; errors: {'; '.join(errors[:5])}" if errors else ""))
+                 f"{n_req} API requests, options {EB_PARAMS[eb_level[0]]}" + (f"; errors: {'; '.join(errors[:5])}" if errors else ""))
 
 
 def livenation(started):
