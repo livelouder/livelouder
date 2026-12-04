@@ -188,7 +188,8 @@ for a in artists.values():
 # and the results are kept between builds (netlify/plugins/keep-cache), so each artist is checked once.
 ranked = [a["name"] for a in artists.values() if a["tour"]] + \
          [a["name"] for a in sorted(artists.values(), key=lambda a: -len(a["shows"])) if not a["tour"]]
-dz = feed.deezer_lookup(ranked, ROOT, limit=None)
+_fest_acts = [n for f in fests for n in (f.get("headliners", []) + f.get("lineup", []))[:12]]
+dz = feed.deezer_lookup(ranked + [n for n in dict.fromkeys(_fest_acts) if n not in set(ranked)], ROOT, limit=None)
 REAL_PIC = re.compile(r"/images/artist/[0-9a-f]{20,}/")  # Deezer's blank placeholder has no picture id
 # Some Deezer picture ids just show Deezer's grey silhouette. Known ones are listed in data/deezer_blank.json;
 # new ones are found by downloading each new small photo once and comparing it with the silhouette
@@ -219,7 +220,7 @@ def _dz_check(ids, limit=400):
             _dzc[i] = 1 if blank else 0
     _dzc_path.write_text(json.dumps(_dzc, separators=(",", ":")))
     print(f"deezer photos: checked {sum(1 for _, b in res if b is not None)} new, {sum(1 for _, b in res if b)} blank")
-_dz_check([_dz_id((dz.get(a["name"]) or {}).get("picture", "")) for a in artists.values() if dz.get(a["name"])])
+_dz_check([_dz_id((dz.get(a["name"]) or {}).get("picture", "")) for a in artists.values() if dz.get(a["name"])] + [_dz_id((dz.get(n) or {}).get("picture", "")) for n in _fest_acts if dz.get(n)])
 _dzb |= {i for i, b in _dzc.items() if b}
 for a in artists.values():
     hit = dz.get(a["name"])
@@ -300,7 +301,7 @@ NAV_GROUP = {"this-weekend.html": "gigs/index.html", "on-sale.html": "gigs/index
 SUBNAV = {"gigs/index.html": [("Gig guide", "gigs/index.html"), ("📍 Near me", "index.html#near"), ("This weekend", "this-weekend.html"), ("Regional", "gigs/regional.html"),
                               ("Venues", "venues/index.html"), ("On sale soon", "on-sale.html"), ("Genres", "genres/index.html"), ("Submit a gig", "submit-a-gig.html")],
           "tours.html": [("Tours", "tours.html"), ("Festivals", "festivals/index.html"), ("Artists A–Z", "artists/index.html")],
-          "out-soon.html": [("Out soon on vinyl", "out-soon.html"), ("Most wanted", "most-wanted.html")],
+          "out-soon.html": [("Out soon on vinyl", "out-soon.html"), ("Most wanted", "most-wanted.html"), ("Mick's picks", "picks.html")],
           "news/index.html": [("News", "news/index.html"), ("Stories", "stories/index.html"), ("Scene", "scene/index.html")]}
 
 def gcal(s, a_name):
@@ -879,81 +880,160 @@ if pick:
                   f'<p>{e(r_["text"])}</p><a class="btn" href="{HEATHEN + quote_plus(r_["artist"] + " " + r_["title"])}" rel="noopener">Find it on vinyl</a></div></div>')
     picks_html = (f'<section class="band picks"><div class="wrap"><div class="shead"><h2>Mick\'s picks</h2><span class="note">This week\'s gig and record, from the bloke who runs the place.</span></div>'
                   f'<div class="pkgrid">{cards}</div><p class="pk-sign">— Mick</p></div></section>')
-# Homepage banner: up to 5 rotating slides picked from the site's own content each day.
-# Pictures: Ticketmaster's wide photos when the key is set, otherwise artist photos / record covers,
-# otherwise a branded design with the spinning record.
-def slide(label, title, sub, href, cta, a=None, square="", seed=""):
-    """One full-width slide for the homepage banner carousel: picture plus caption."""
-    wide = big_img(a)
-    sq = square or ((a or {}).get("photo", "") if not wide else "")
-    pic = wide or sq
-    kind = "wide" if wide else ("sq" if sq else "plain")
-    style = ((f'--u:url(&quot;{e(pic)}&quot;)' if kind == "sq" else f'background-image:url(&quot;{e(pic)}&quot;)') if pic else f'--h:{hue(seed or title)}')
+# Homepage (Dec 2026 redesign, Live Nation-style): a full-width banner of 6 slides that changes every morning
+# (big tour, news, festival, story, another tour, a record), then simple rows of 16:9 tiles: name and date,
+# the whole tile is the link, one "See all" per row.
+DAY = TODAY.toordinal()
+
+def photo_of(name):
+    """Artist photo for any act name: the site's artist photo, else their Deezer photo (festival acts are looked up too)."""
+    a_ = artists.get(slug(name))
+    if a_ and (a_.get("photo") or big_img(a_)):
+        return big_img(a_) or a_["photo"]
+    pic_ = (dz.get(name) or {}).get("picture", "")
+    return pic_ if REAL_PIC.search(pic_ or "") and _dz_id(pic_) not in _dzb else ""
+
+def rot(items, k=0):
+    """Today's pick from a list (a different one each day; repeats after a while are fine)."""
+    return items[(DAY + k) % len(items)] if items else None
+
+def collage(names, n, cls):
+    pics = [p_ for p_ in (photo_of(x) for x in names) if p_]
+    pics = list(dict.fromkeys(pics))
+    if not pics:
+        return ""
+    cells = "".join(f'<span style="background-image:url(&quot;{e(small_photo(pics[i % len(pics)]))}&quot;)"></span>' for i in range(n))
+    return f'<span class="{cls}">{cells}</span>'
+
+def tile(href, title, sub, img="", inner="", name="", gb=""):
+    if img:
+        pic_ = f'<span class="htim" style="background-image:url(&quot;{e(small_photo(img))}&quot;)">{inner}</span>'
+    elif inner:
+        pic_ = f'<span class="htim">{inner}</span>'
+    else:
+        pic_ = poster(name or title, gb, "htim")
     ext = ' rel="noopener"' if href.startswith("http") else ""
-    # Square photos (artist photos, covers) are shown whole on the right over a softly blurred copy, so nobody's
-    # cropped to a forehead. Wide artwork (Ticketmaster) fills the slide.
-    layers = '<span class="hxbg" aria-hidden="true"></span><span class="hxsharp" aria-hidden="true"></span>' if kind == "sq" else ""
-    return (f'<a class="hxs {kind}" href="{href}"{ext} style="{style}">{layers}<span class="hxcap"><span class="ntag">{e(label)}</span>'
-            f'<strong>{e(title)}</strong><span class="hsub">{e(sub)}</span><span class="hcta">{e(cta)} →</span></span></a>')
-DISC_SVG = (f'<svg viewBox="-250 -250 500 500"><circle r="248" fill="#0b0b0b" stroke="#2c2c2c" stroke-width="2"/>{disc}'
-            '<path d="M-230 -60 A238 238 0 0 1 -60 -230" stroke="rgba(255,255,255,.12)" stroke-width="22" fill="none"/>'
-            '<circle r="86" fill="#e2391f"/><text y="-8" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="40" fill="#fff">LIVE</text>'
-            '<text y="34" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="40" fill="#141414">LOUDER</text><circle r="7" fill="#141414"/></svg>')
-slides, used = [], set()
-if gotw:
-    ga_ = artists[slug(gotw["artist"])]; used.add(ga_["slug"])
-    slides.append(slide("Gig of the week", ga_["name"], f'{gotw["venue"]}, {gotw["city"]} · {fmt(gotw["date"])}', f'/artists/{ga_["slug"]}.html', "Dates & tickets", ga_))
-for t in sorted(tours, key=lambda t: t.get("added", ""), reverse=True):
-    a_ = artists.get(slug(t["artist"]))
-    if a_ and a_["slug"] not in used and a_["shows"]:
-        used.add(a_["slug"])
-        slides.append(slide("Just announced", a_["name"], f'{t["tour"]} · {", ".join(a_["cities"][:5])}', f'/artists/{a_["slug"]}.html', "See the dates", a_))
-        break
-sale_ = next((x for x in upcoming_sales if slug(x["artist"]) not in used), None)
-if sale_:
-    a_ = artists.get(slug(sale_["artist"])); used.add(slug(sale_["artist"]))
-    kind_ = (sale_["name"] + " presale" if sale_["name"] and "presale" not in sale_["name"].lower() else sale_["name"]) if sale_["kind"] == "Presale" else "Tickets on sale"
-    slides.append(slide("On sale soon", sale_["artist"], f'{kind_}: {sale_fmt(sale_["when"])} · {", ".join(sale_["cities"][:4])}', "/on-sale.html", "Set a reminder", a_))
-elif news:
-    n_ = next((n for n in news if slug(n.get("artist", "")) not in used), news[0])
-    a_ = artists.get(slug(n_.get("artist", "")))
-    slides.append(slide("Latest news", n_["title"], (lambda t_: t_ if len(t_) <= 150 else t_[:150].rsplit(" ", 1)[0] + "…")(plain(n_["body"]).split(". ")[0]), f'/news/{n_["slug"]}.html', "Read more", a_, seed=n_["title"]))
-if fests:
-    f_ = fests[0]
-    a_ = next((artists[slug(h_)] for h_ in f_.get("headliners", []) if artists.get(slug(h_)) and artists[slug(h_)].get("photo")), None)
-    slides.append(slide("Festival guide", f_["name"], f'{f_["when"]} · {", ".join(x[1] for x in f_["dates"])}', f'/festivals/{f_["slug"]}.html', "The full guide", a_, seed=f_["name"]))
-if pick and (pick.get("record") or {}).get("title"):
-    r_ = pick["record"]; hit_ = (REL_DG.get(f'{r_["artist"]}|{r_["title"]}') or {}).get("hit") or {}
-    slides.append(slide("Mick's record pick", f'{r_["artist"]} – {r_["title"]}', r_["text"][:150], HEATHEN + quote_plus(r_["artist"] + " " + r_["title"]), "Find it on vinyl", None, hit_.get("cover", ""), seed=r_["title"]))
-elif stories:
-    st_ = sorted(stories, key=lambda x: x["date"], reverse=True)[0]
-    a_ = artists.get(slug(st_.get("artist", "")))
-    slides.append(slide("Story", st_["title"], st_["dek"], f'/stories/{st_["slug"]}.html', "Read the story", a_, seed=st_["title"]))
-if slides:
-    off = TODAY.toordinal() % len(slides)  # a different slide leads each day
-    slides = slides[off:] + slides[:off]
+    return f'<a class="ht" href="{e(href)}"{ext}>{pic_}<b>{e(title)}</b><span>{e(sub)}</span></a>'
+
+def hrow(title, link, tiles, extra=""):
+    if not tiles:
+        return ""
+    return (f'<section class="hrow"><div class="wrap"><div class="hrh"><h2>{title}</h2>{extra}<a href="{link}">See all →</a></div>'
+            f'<div class="htiles">{"".join(tiles)}</div></div></section>')
+
+def when_span(ss):
+    first, last = d(ss[0]["date"]), d(ss[-1]["date"])
+    return f'{first.day} {first.strftime("%b")}' if len(ss) == 1 else f'{first.day} {first.strftime("%b")} – {last.day} {last.strftime("%b")}'
+
+# ---- the banner
+def hslide(kind, title, line, href, cta, bg="", collage_names=None, cover=""):
+    ext = ' rel="noopener"' if href.startswith("http") else ""
+    if cover:
+        back = (f'<span class="hmbg rec" aria-hidden="true" style="--u:url(&quot;{e(cover)}&quot;)"></span>'
+                f'<span class="hmcover" aria-hidden="true"><img src="{e(cover)}" alt="" loading="lazy"></span>')
+    elif collage_names:
+        back = collage(collage_names, 8, "hmcol") or f'<span class="hmbg plain" style="--h:{hue(title)}"></span>'
+    elif bg:
+        back = f'<span class="hmbg" style="background-image:url(&quot;{e(bg)}&quot;)"></span>'
+    else:
+        back = f'<span class="hmbg plain" style="--h:{hue(title)}"></span>'
+    return (f'<a class="hxs" href="{e(href)}"{ext}>{back}<span class="hmsh" aria-hidden="true"></span>'
+            f'<span class="hxcap"><span class="ntag">{e(kind)}</span><strong{' class="long"' if len(title) > 34 else ""}>{e(title)}</strong><span class="hsub">{e(line)}</span>'
+            f'<span class="hcta">{e(cta)}</span></span></a>')
+
+used = set()
+def tour_line(a_):
+    t_ = a_.get("tour") or {}
+    cs = list(dict.fromkeys(s["city"] for s in a_["shows"]))
+    bits = [t_.get("tour") or "Australian tour", f'{len(a_["shows"])} {"date" if len(a_["shows"]) == 1 else "dates"}', ", ".join(cs[:4]) + (" + more" if len(cs) > 4 else "")]
+    return " · ".join(b for b in bits if b)
+big_tours = sorted([artists[slug(t["artist"])] for t in tours if artists.get(slug(t["artist"])) and artists[slug(t["artist"])]["shows"]],
+                   key=lambda a_: -len(a_["shows"]))
+big_tours = [a_ for a_ in big_tours if photo_of(a_["name"])]
+new_tours = [artists[slug(t["artist"])] for t in sorted(tours, key=lambda t: t.get("added", ""), reverse=True)
+             if artists.get(slug(t["artist"])) and artists[slug(t["artist"])]["shows"] and photo_of(t["artist"])]
+soon_fests = [f for f in fests if f.get("dates") and f["dates"][-1][0] >= TODAY_S and f["dates"][0][0] <= (TODAY.date() + dt.timedelta(days=150)).isoformat()]
+soon_fests.sort(key=lambda f: -len(f.get("headliners", []) + f.get("lineup", [])))
+all_stories = sorted(stories, key=lambda x: x["date"], reverse=True)
+rel_cov = [(i, (REL_DG.get(f"{i[1]}|{i[2]}") or {}).get("hit", {}).get("cover", "")) for i in rels["items"] if (i[0] == "2027" or i[0] >= (TODAY.date() - dt.timedelta(days=14)).isoformat())]
+rel_cov = [(i, c) for i, c in rel_cov if c]
+slides = []
+a_ = rot(big_tours[:10])
+if a_:
+    used.add(a_["slug"]); slides.append(hslide("Tour", a_["name"], tour_line(a_), f'/artists/{a_["slug"]}.html', "Tickets", photo_of(a_["name"])))
+nw_ = rot(news[:6])
+if nw_:
+    na_ = nw_.get("artist", "")
+    used.add(slug(na_))
+    slides.append(hslide("News", nw_["title"], (lambda t_: t_ if len(t_) <= 140 else t_[:140].rsplit(" ", 1)[0] + "…")(plain(nw_["body"]).split(". ")[0].rstrip(".") + "."), f'/news/{nw_["slug"]}.html', "Read", photo_of(na_) if na_ else "",
+                         None if (na_ and photo_of(na_)) else [n_.get("artist", "") for n_ in news[:12]]))
+f_ = rot(soon_fests[:8])
+if f_:
+    acts = f_.get("headliners", []) + f_.get("lineup", [])
+    slides.append(hslide("Festival", f_["name"], f'{f_["when"]} · {", ".join(dict.fromkeys(x[1] for x in f_["dates"]))}', f'/festivals/{f_["slug"]}.html', "Line-up", collage_names=acts[:12]))
+st_ = rot(all_stories[:6])
+if st_:
+    sa_ = st_.get("artist", "")
+    slides.append(hslide(st_.get("kind", "Story"), st_["title"], st_.get("dek", ""), f'/stories/{st_["slug"]}.html', "Read", photo_of(sa_) if sa_ else ""))
+t2 = rot([x for x in new_tours[:8] if x["slug"] not in used], 3) or rot([x for x in big_tours[10:20] if x["slug"] not in used], 3)
+if t2:
+    used.add(t2["slug"]); slides.append(hslide("Just announced", t2["name"], tour_line(t2), f'/artists/{t2["slug"]}.html', "Tickets", photo_of(t2["name"])))
+rp = (pick or {}).get("record") or {}
+rp_cover = (REL_DG.get(f'{rp.get("artist")}|{rp.get("title")}') or {}).get("hit", {}).get("cover", "") if rp else ""
+if rp and rp_cover and DAY % 2 == 0:
+    slides.append(hslide("Mick's record pick", rp["title"], f'{rp["artist"]} · {rp["text"][:110]}', HEATHEN + quote_plus(rp["artist"] + " " + rp["title"]), "Find it on vinyl", cover=rp_cover))
+elif rel_cov:
+    (rd, ra, rt, rf), rc = rot(rel_cov[:10], 1)
+    out = "Out now" if rd != "2027" and rd <= TODAY_S else ("Coming 2027" if rd == "2027" else f'Out {d(rd).strftime("%-d %b")}')
+    slides.append(hslide(f"New on vinyl · {ra}", rt, f"{rf} · {out}" if rf else out, HEATHEN + quote_plus(ra + " " + rt), "Find it on vinyl", cover=rc))
 dots = "".join(f'<button type="button" class="cdot" data-i="{i}" aria-label="Show slide {i + 1}"></button>' for i in range(len(slides)))
-hero_x = (f'<section class="hx" aria-roledescription="carousel" aria-label="Featured"><div class="hxtrack">{"".join(slides)}</div>'
+hero_x = (f'<section class="hx full" aria-roledescription="carousel" aria-label="Featured"><div class="hxtrack">{"".join(slides)}</div>'
           f'<button type="button" class="hxgo prev" data-hx="-1" aria-label="Previous">‹</button><button type="button" class="hxgo next" data-hx="1" aria-label="Next">›</button>'
           f'<div class="cdots">{dots}</div></section>') if slides else ""
+
+# ---- rows of tiles
+t_just = [tile(f'/artists/{a_["slug"]}.html', a_["name"], f'From {fmt(a_["shows"][0]["date"], True, False)}', photo_of(a_["name"]), name=a_["name"], gb=a_.get("gb", ""))
+          for a_ in [artists[slug(t["artist"])] for t in sorted(tours, key=lambda t: t.get("added", ""), reverse=True) if artists.get(slug(t["artist"])) and artists[slug(t["artist"])]["shows"]][:8]]
+t_big = [tile(f'/artists/{a_["slug"]}.html', a_["name"], f'{when_span(a_["shows"])} · {len(a_["shows"])} shows', photo_of(a_["name"]), name=a_["name"], gb=a_.get("gb", ""))
+         for a_ in sorted([a_ for a_ in artists.values() if a_.get("tour") and len(a_["shows"]) >= 2], key=lambda a_: -len(a_["shows"]))[:8]]
+up_fests = sorted([f for f in fests if f.get("dates") and f["dates"][-1][0] >= TODAY_S], key=lambda f: f["dates"][0][0])
+t_fest = [tile(f'/festivals/{f["slug"]}.html', f["name"], f["when"], inner=collage(f.get("headliners", []) + f.get("lineup", []), 6, "htcol"), name=f["name"]) for f in up_fests[:8]]
+t_news = [tile(f'/news/{n_["slug"]}.html', n_["title"], f'{n_.get("tag", "News")} · {d(n_["date"]).strftime("%-d %b")}', photo_of(n_.get("artist", "")) if n_.get("artist") else "", name=n_.get("artist") or n_["title"]) for n_ in news[:8]]
+rel_rows = [i for i in rels["items"] if i[0] == "2027" or i[0] >= TODAY_S][:8]
+def rel_tile(i):
+    rd, ra, rt, rf = i
+    c_ = (REL_DG.get(f"{ra}|{rt}") or {}).get("hit", {}).get("cover", "")
+    inner = f'<span class="htcov"><img src="{e(c_)}" alt="" loading="lazy"></span>' if c_ else ""
+    return tile(HEATHEN + quote_plus(ra + " " + rt), f"{ra} – {rt}", "Coming 2027" if rd == "2027" else ("Out now" if rd <= TODAY_S else f'Out {d(rd).strftime("%a %-d %b")}'), inner=inner, name=rt)
+t_rel = [rel_tile(i) for i in rel_rows]
+near_html = (f'<section class="hrow" id="near"><div class="wrap"><div class="hrh"><h2>Gigs near you</h2>'
+             f'<button class="locbtn" id="nearLoc" type="button" aria-expanded="false" aria-controls="locBox">📍 <span id="nearWhere">{e(near_c)}</span> <small>Change</small></button>'
+             f'<select id="nearKm" aria-label="How far you\'ll travel" hidden>{km_opts}</select><a id="nearAll" href="/gigs/{slug(near_c)}.html">See all →</a></div>'
+             f'<div class="locbox" id="locBox" hidden><button class="btn" id="locGps" type="button">📍 Use my location</button>'
+             f'<form id="locForm" class="locform"><input name="q" placeholder="Or type your town or postcode, e.g. Blackheath" aria-label="Your town or postcode" autocomplete="address-level2"><button class="btn ghost">Set</button></form>'
+             f'<label class="citypick"><span>or a city</span><select id="nearCity" aria-label="Your city">{city_opts_near}</select></label>'
+             f'<p class="note" id="locMsg">Your location stays on this device. We only use it to sort gigs by distance.</p></div>'
+             f'<p class="note nearsum" id="nearSum" hidden></p>'
+             f'<div class="nearlist htiles" id="nearList">{near_fallback}</div><div class="nearsuggest" id="nearSuggest" hidden>{venue_form()}</div>'
+             f'<a id="nearWk" hidden href="/gigs/{slug(near_c)}-this-weekend.html"><span class="nc">{e(near_c)}</span></a></div></section>')
 home = f"""{hero_x}
-<section class="hxbar"><div class="wrap">
-<h1 class="hxh">Every gig near you. What your mates are going to. <span>The records to match.</span></h1>
-<form class="bigsearch" action="/gigs/index.html" role="search"><input type="search" name="q" placeholder="Search an artist, venue or town" aria-label="Search gigs"><button>Find gigs</button></form>
-<div class="herobtns"><a class="hbtn" href="#near" data-nearme>📍 Gigs near me</a><a class="hbtn" href="/this-weekend.html">This weekend</a><a class="hbtn" href="/on-sale.html">On sale soon</a><a class="hbtn" href="/my-gigs.html">♥ My gigs</a></div>
-</div></section>
+<section class="hsbar"><div class="wrap"><h1 class="vh">Live Louder: every gig in Australia, the tours, festivals, news and records</h1>
+<form class="hsform" action="/gigs/index.html" role="search"><input type="search" name="q" placeholder="Search artists, venues or towns" aria-label="Search gigs"></form>
+<nav class="hslinks" aria-label="Quick links"><a href="/gigs/index.html">Gig guide</a><a href="/this-weekend.html">This weekend</a><a href="/on-sale.html">On sale</a><a href="/my-gigs.html">My gigs</a></nav></div></section>
 {near_html}
 <section class="band ffeedband" id="ffeed" hidden></section>
-<section class="band bigband"><div class="wrap">
-<div class="stubs-head"><h2>Big shows coming up</h2><div class="arrows"><button data-go="-1" aria-label="Previous shows">←</button> <button data-go="1" aria-label="Next shows">→</button></div></div>
-<div class="stubs" tabindex="0" aria-label="Upcoming shows">{''.join(stubs)}</div><a class="more light" href="/gigs/index.html">Full gig guide ({len(shows):,} shows) →</a> <a class="more light" href="/gigs/regional.html">Regional gigs →</a> <a class="more light" href="/venues/index.html">All venues →</a></div></section>
-<section class="band"><div class="wrap"><div class="shead"><h2>Just announced</h2><a href="/tours.html">All tours →</a></div><div class="grid">{''.join(tour_card(t) for t in announced)}</div></div></section>
-{sales_html}
-{news_html}
-{picks_html or gotw_html}
-<section class="band"><div class="wrap"><div class="shead"><h2>Out soon on vinyl</h2><a href="/out-soon.html">Full release list →</a></div><ul class="rel two">{rel_html}</ul></div></section>"""
+{hrow("Just announced", "/tours.html", t_just)}
+{hrow("Big tours", "/tours.html", t_big)}
+{hrow("Festivals", "/festivals/index.html", t_fest)}
+{hrow("Latest news", "/news/index.html", t_news)}
+{hrow("Out on vinyl", "/out-soon.html", t_rel)}
+<div class="hgap"></div>"""
 page("index.html", "Live Louder | Every gig near you, your mates' gigs, and the records to match",
      "Find gigs near you anywhere in Australia, see what your friends are going to, and keep your record collection. Tours, presales, news and new vinyl.", home)
+# Mick's picks get their own page now that the homepage is simpler
+if picks_html:
+    page("picks.html", "Mick's picks: this week's gig and record | Live Louder", "This week's gig pick and record pick from Live Louder.",
+         '<section class="page-title"><div class="wrap"><h1>Mick\'s picks</h1><p>A gig and a record each week.</p></div></section>' + picks_html, "out-soon.html")
 
 # ---------------------------------------------------------------- news
 lead = news_card(news[0], True) if news else ""
