@@ -955,7 +955,7 @@ new_tours = [artists[slug(t["artist"])] for t in sorted(tours, key=lambda t: t.g
 soon_fests = [f for f in fests if f.get("dates") and f["dates"][-1][0] >= TODAY_S and f["dates"][0][0] <= (TODAY.date() + dt.timedelta(days=150)).isoformat()]
 soon_fests.sort(key=lambda f: -len(f.get("headliners", []) + f.get("lineup", [])))
 all_stories = sorted(stories, key=lambda x: x["date"], reverse=True)
-rel_cov = [(i, (REL_DG.get(f"{i[1]}|{i[2]}") or {}).get("hit", {}).get("cover", "")) for i in rels["items"] if (i[0] == "2027" or i[0] >= (TODAY.date() - dt.timedelta(days=14)).isoformat())]
+rel_cov = [(i, ((REL_DG.get(f"{i[1]}|{i[2]}") or {}).get("hit") or {}).get("cover", "")) for i in rels["items"] if (i[0] == "2027" or i[0] >= (TODAY.date() - dt.timedelta(days=14)).isoformat())]
 rel_cov = [(i, c) for i, c in rel_cov if c]
 slides = []
 a_ = rot(big_tours[:10])
@@ -979,7 +979,7 @@ t2 = rot([x for x in new_tours[:8] if x["slug"] not in used], 3) or rot([x for x
 if t2:
     used.add(t2["slug"]); slides.append(hslide("Just announced", t2["name"], tour_line(t2), f'/artists/{t2["slug"]}.html', "Tickets", photo_of(t2["name"])))
 rp = (pick or {}).get("record") or {}
-rp_cover = (REL_DG.get(f'{rp.get("artist")}|{rp.get("title")}') or {}).get("hit", {}).get("cover", "") if rp else ""
+rp_cover = ((REL_DG.get(f'{rp.get("artist")}|{rp.get("title")}') or {}).get("hit") or {}).get("cover", "") if rp else ""
 if rp and rp_cover and DAY % 2 == 0:
     slides.append(hslide("Mick's record pick", rp["title"], f'{rp["artist"]} · {rp["text"][:110]}', HEATHEN + quote_plus(rp["artist"] + " " + rp["title"]), "Find it on vinyl", cover=rp_cover))
 elif rel_cov:
@@ -1002,7 +1002,7 @@ t_news = [tile(f'/news/{n_["slug"]}.html', n_["title"], f'{n_.get("tag", "News")
 rel_rows = [i for i in rels["items"] if i[0] == "2027" or i[0] >= TODAY_S][:8]
 def rel_tile(i):
     rd, ra, rt, rf = i
-    c_ = (REL_DG.get(f"{ra}|{rt}") or {}).get("hit", {}).get("cover", "")
+    c_ = ((REL_DG.get(f"{ra}|{rt}") or {}).get("hit") or {}).get("cover", "")
     inner = f'<span class="htcov"><img src="{e(c_)}" alt="" loading="lazy"></span>' if c_ else ""
     return tile(HEATHEN + quote_plus(ra + " " + rt), f"{ra} – {rt}", "Coming 2027" if rd == "2027" else ("Out now" if rd <= TODAY_S else f'Out {d(rd).strftime("%a %-d %b")}'), inner=inner, name=rt)
 t_rel = [rel_tile(i) for i in rel_rows]
