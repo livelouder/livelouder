@@ -392,8 +392,25 @@ def main():
     dump("gigs_found.json", gigs)
     dump("venue_sources.json", venues)
     dump("tours.json", tours)
+    # the real backlog: page copies Claude hasn't read at their current version, and blocked venues that still
+    # need a better link (ones Claude has noted as Moshtix/Ticketek-only or with no online listing are parked)
+    to_read, need_link, parked = 0, 0, 0
+    for v in venues:
+        a = v.get("auto", {})
+        if v.get("status") == "closed" or a.get("date") != TODAY:
+            continue
+        if a.get("result") == "no-gigs-read" and v.get("read_hash") != a.get("hash"):
+            to_read += 1
+        elif a.get("result") in ("blocked", "error"):
+            note = v.get("note", "")
+            if "fetcher can't read" in note or "no online gig listing found" in note:
+                parked += 1
+            else:
+                need_link += 1
     summary = (f"Gig fetcher: {refreshed} venues read ({cards_venues} from page layout), {added_total} new gigs ({direct} with direct seller links), "
-               f"{nogigs} need reading, {failed} blocked/errors, {sold} sold out, {cancelled} cancelled removed"
+               f"{to_read} need reading (new or changed; {nogigs} pages without structured gigs in all), "
+               f"{failed} blocked/errors ({need_link} need a new link, {parked} parked: no readable listing), "
+               f"{sold} sold out, {cancelled} cancelled removed"
                + (f", {tours_sold} tours sold out" if tours_sold else "")
                + (f", {links_resolved} short ticket links resolved" if links_resolved else "")
                + (f"; seller sweeps: {sweep_st['new_gigs']} new gigs, {sweep_st['new_venues']} new venues, "
@@ -406,6 +423,8 @@ def main():
     os.makedirs(os.path.join(OUT, "cache"), exist_ok=True)
     json.dump({"run": res["run"], "summary": summary, "seconds": res.get("seconds"),
                "venues_without_gigs_read": left,
+               "backlog": {"need_reading": to_read, "need_link": need_link, "parked": parked,
+                           "no_gigs_read": nogigs, "blocked_or_error": failed},
                "promoters": {k: {kk: vv for kk, vv in p.items()} for k, p in res.get("promoters", {}).items()},
                "sellers": sell, "sweeps": res.get("sweep_report", {}), "sweep_stats": sweep_st},
               open(os.path.join(OUT, "cache", "index.json"), "w"), indent=1, ensure_ascii=False)
