@@ -8,6 +8,9 @@ Built for what grows an Instagram account: shares/sends, saves and comments.
 Every post opens with a hook slide, asks a question, and ends with a "send this
 to a mate" or "save this" slide.
 
+Photo-led days (Mon, Sat, Sun) also get a Reel storyboard in today.json ("format": "reel"):
+the posting job turns it into a 9:16 video with music and posts that instead of the carousel.
+
 Rotation (Sydney day of week), unless data/social_queue.json has a post for today:
   Mon  Tours that just dropped ("which one are you buying?")
   Tue  Tickets on sale this week ("save this")
@@ -411,6 +414,16 @@ def _queue_slides(post, photo):
     return out
 
 
+def _reel(kicker, big, sub, photos, scenes, cta_main, cta_sub="Follow @livelouderau for every gig, tour and record worth knowing about."):
+    """Storyboard for a 9:16 Reel (made into a video by scripts/social/reel.py when the post goes out).
+    scenes: [(photo_url, label, title, line)]. Only scenes with a picture are kept."""
+    sc = [{"photo": u, "label": lab, "title": t, "line": ln} for u, lab, t, ln in scenes if u]
+    if len(sc) < 3:
+        return None  # not enough pictures for a good Reel: post the carousel instead
+    return {"hook": {"kicker": kicker, "big": big, "sub": sub, "photos": [u for u in photos if u][:4]},
+            "scenes": sc[:6], "cta": {"main": cta_main, "sub": cta_sub}}
+
+
 def build(out, site, today, ctx):
     """ctx: dict with tours, shows, artists, news, stories, rels, rel_dg, pick, upcoming_sales, gotw, wanted, slug, curated, main_cities, wk_days"""
     if Image is None:
@@ -421,7 +434,7 @@ def build(out, site, today, ctx):
     photo = lambda n: (ctx["artists"].get(slug(n)) or {}).get("photo", "") if n else ""
     wd = int(os.environ["SOCIAL_WEEKDAY"]) if os.environ.get("SOCIAL_WEEKDAY") else today.weekday()
     week_ago = (today - dt.timedelta(days=7)).isoformat()
-    slides, caption, kind = [], "", ""
+    slides, caption, kind, reel = [], "", "", None
     follow = "Follow @livelouderau so you never miss a tour announcement."
 
     # 1. A hand-written post from the weekly social task wins, if there's one for today
@@ -442,6 +455,10 @@ def build(out, site, today, ctx):
                 slides.append(slide_photo("Just announced", t["tour"][:38], t["artist"], [f"From {_fmt(t['dates'][0][0])}", cities],
                                           photo(t["artist"]), t["artist"], f"{i}/{n}"))
             slides.append(slide_cta("Send this to the mate you're going with"))
+            reel = _reel("Just announced", f"{len(fresh)} tours just dropped", "Which one are you buying tickets for?",
+                         [photo(t["artist"]) for t in fresh],
+                         [(photo(t["artist"]), f"From {_fmt(t['dates'][0][0])}", t["artist"], ", ".join(sorted({x[1] for x in t["dates"]}))) for t in fresh],
+                         "Which one are you buying?")
             names = ", ".join(t["artist"] for t in fresh[:-1]) + (" and " + fresh[-1]["artist"] if len(fresh) > 1 else fresh[0]["artist"])
             caption = (f"{len(fresh)} tours just dropped 🎟️ Which one are you buying tickets for? Tell us below 👇\n\n{names}.\n\n"
                        f"Send this to whoever you're dragging along. Dates and tickets at livelouder.com.au (link in bio).\n\n{follow}\n\n{TAGS['tours']}")
@@ -535,6 +552,8 @@ def build(out, site, today, ctx):
             for i, r in enumerate(sel, 2):
                 slides.append(slide_photo(f"Turning {r['age']}", str(r["year"]), r["title"], [r["artist"]], r.get("thumb", ""), r["artist"], f"{i}/{n}"))
             slides.append(slide_cta("Which one still lives on your turntable?"))
+            reel = _reel(f"Turning {age}", f"These albums turn {age} in {yr}", "Feel old yet?", [r.get("thumb", "") for r in sel],
+                         [(r.get("thumb", ""), str(r["year"]), r["title"], r["artist"]) for r in sel], "Which one still lives on your turntable?")
             caption = (f"These albums turn {age} in {yr}. Feel old yet? 😅\n\n" + "\n".join(f"• {r['artist']} – {r['title']} ({r['year']})" for r in sel)
                        + f"\n\nWhich one still gets a spin at your place? 👇 Send this to someone who had it on repeat.\n\n{TAGS['nostalgia']}")
             kind = "nostalgia"
@@ -549,6 +568,10 @@ def build(out, site, today, ctx):
                     hit = (ctx["rel_dg"].get(f"{a}|{t}") or {}).get("hit") or {}
                     slides.append(slide_photo("Out on vinyl", _fmt(dd) if len(dd) > 4 else "Coming soon", t, [a, fm], hit.get("cover", ""), a, f"{i}/{n}"))
                 slides.append(slide_cta("Which one's going on your shelf?"))
+                covers = [((ctx["rel_dg"].get(f"{a}|{t}") or {}).get("hit") or {}).get("cover", "") for _, a, t, _ in items]
+                reel = _reel("Out on vinyl", "New on vinyl this week", "Which one's going on your shelf?", covers,
+                             [(c, _fmt(dd) if len(dd) > 4 else "Coming soon", t, a) for c, (dd, a, t, fm) in zip(covers, items)],
+                             "Which one's going on your shelf?")
                 caption = ("New on vinyl 💿 Which one's going on your shelf? 👇\n\n" + "\n".join(f"• {a} – {t} ({fm})" for _, a, t, fm in items)
                            + f"\n\nFull list with pressing details at livelouder.com.au (link in bio).\n\n{TAGS['vinyl']}")
                 kind = "vinyl"
@@ -562,6 +585,9 @@ def build(out, site, today, ctx):
                 slides.append(slide_photo("Most wanted", f"#{i - 1}", r["title"], [f"{r['artist']} · {r['year']}", f"{r['want']:,} collectors want it"],
                                           r.get("thumb", ""), r["artist"], f"{i}/{n}"))
             slides.append(slide_cta("How many do you own? Be honest."))
+            reel = _reel("Most wanted", "The records everyone's hunting for", "How many do you own?", [r.get("thumb", "") for r in w],
+                         [(r.get("thumb", ""), f"#{i}", r["title"], f"{r['artist']} · {r['year']}") for i, r in enumerate(w, 1)],
+                         "How many do you own? Be honest.")
             caption = ("The records collectors are hunting for, from artists touring Australia soon 🔍\n\nHow many are in your collection? 👇\n\n"
                        + "\n".join(f"{i}. {r['artist']} – {r['title']}" for i, r in enumerate(w, 1))
                        + f"\n\nFull list at livelouder.com.au (link in bio).\n\n{TAGS['wanted']}")
@@ -596,6 +622,11 @@ def build(out, site, today, ctx):
             "ig_files": [{"media_type": "IMAGE", "image_url": u} for u in urls],
             "fb_photos": [{"type": "url", "url": u} for u in urls],
             "fb_message": fb_message[:5000]}
+    if reel and not q:
+        # Photo-led days go out as a Reel (reaches new people); list and save days stay carousels
+        post["format"], post["reel"] = "reel", reel
+    else:
+        post["format"] = "carousel"
     (d / "today.json").write_text(json.dumps(post))
     imgs = "".join(f'<img src="{u}" alt="" style="width:100%;max-width:420px;border-radius:8px;margin:0 8px 8px 0">' for u in urls)
     (d / "index.html").write_text(

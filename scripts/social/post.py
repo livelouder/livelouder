@@ -21,7 +21,8 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime
+from datetime import date, datetime
+from pathlib import Path
 from zoneinfo import ZoneInfo
 
 SITE = "https://livelouder.com.au"
@@ -64,11 +65,24 @@ def graph(path, params=None, method="POST"):
     return body
 
 
-def wait_ready(container_id, label):
-    """Wait for Instagram to finish processing an upload: check every 5-30s for up to ~6 minutes.
-    (Make checked over and over without a pause, which is what hit Meta's request limit.)"""
+def upload_video(url, path):
+    """Send the video file straight to Meta's upload server (no need to host it anywhere)."""
+    data = Path(path).read_bytes()
+    req = urllib.request.Request(url, data=data, method="POST", headers={
+        "Authorization": f"OAuth {TOKEN}", "offset": "0", "file_size": str(len(data)),
+        "Content-Type": "application/octet-stream"})
+    try:
+        with urllib.request.urlopen(req, timeout=300) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"video upload failed: HTTP {e.code} {e.read()[:300]!r}")
+
+
+def wait_ready(container_id, label, limit=360):
+    """Wait for Instagram to finish processing an upload: check every 5-30s for up to ~6 minutes
+    (10 for a video). Make checked over and over without a pause, which hit Meta's request limit."""
     delay, waited = 5, 0
-    while waited < 360:
+    while waited < limit:
         s = graph(container_id, {"fields": "status_code,status"}, "GET")
         code = s.get("status_code")
         if code in ("FINISHED", "PUBLISHED"):
@@ -78,7 +92,7 @@ def wait_ready(container_id, label):
         time.sleep(delay)
         waited += delay
         delay = min(delay * 2, 30)
-    raise RuntimeError(f"Instagram was still processing {label} after 6 minutes")
+    raise RuntimeError(f"Instagram was still processing {label} after {limit // 60} minutes")
 
 
 def same_post(text, caption, when=None):
@@ -95,7 +109,7 @@ def same_post(text, caption, when=None):
     return norm(text) == norm(caption)
 
 
-def post_instagram(ig, post, check):
+def post_instagram(ig, post, check, reel_path=None):
     recent = graph(f"{ig}/media", {"fields": "id,caption,timestamp", "limit": "5"}, "GET").get("data", [])
     hits = [m for m in recent if same_post(m.get("caption"), post["caption"], m.get("timestamp"))]
     if hits:
@@ -103,7 +117,14 @@ def post_instagram(ig, post, check):
         return "Instagram: already posted today, skipped"
     images = post["images"][:10]
     if check:
-        return f"Instagram: ready to post {len(images)} image(s)"
+        return f"Instagram: ready to post " + ("a Reel" if reel_path else f"{len(images)} image(s)")
+    if reel_path:
+        c = graph(f"{ig}/media", {"media_type": "REELS", "upload_type": "resumable", "caption": post["caption"],
+                                  "share_to_feed": "true", "thumb_offset": "0"})
+        upload_video(c["uri"], reel_path)
+        wait_ready(c["id"], "the Reel", limit=600)
+        pub = graph(f"{ig}/media_publish", {"creation_id": c["id"]})
+        return f"Instagram: posted Reel ({pub['id']})"
     if len(images) == 1:
         creation = graph(f"{ig}/media", {"image_url": images[0], "caption": post["caption"]})["id"]
     else:
@@ -119,14 +140,25 @@ def post_instagram(ig, post, check):
     return f"Instagram: posted ({pub['id']})"
 
 
-def post_facebook(page, post, check):
+def post_facebook(page, post, check, reel_path=None):
     msg = post.get("fb_message") or post["caption"]
     recent = graph(f"{page}/posts", {"fields": "message,created_time", "limit": "5"}, "GET").get("data", [])
+    try:  # Reels don't always show in /posts
+        recent += [{"message": v.get("description"), "created_time": v.get("created_time")} for v in
+                   graph(f"{page}/video_reels", {"fields": "description,created_time", "limit": "5"}, "GET").get("data", [])]
+    except GraphError:
+        pass
     if any(same_post(p.get("message"), msg, p.get("created_time")) for p in recent):
         return "Facebook: already posted today, skipped"
     images = post["images"][:10]
     if check:
-        return f"Facebook: ready to post {len(images)} image(s)"
+        return f"Facebook: ready to post " + ("a Reel" if reel_path else f"{len(images)} image(s)")
+    if reel_path:
+        start = graph(f"{page}/video_reels", {"upload_phase": "start"})
+        upload_video(start.get("upload_url") or f"https://rupload.facebook.com/video-upload/{VERSION}/{start['video_id']}", reel_path)
+        graph(f"{page}/video_reels", {"upload_phase": "finish", "video_id": start["video_id"],
+                                      "video_state": "PUBLISHED", "description": msg})
+        return f"Facebook: posted Reel ({start['video_id']})"
     if len(images) == 1:
         r = graph(f"{page}/photos", {"url": images[0], "message": msg})
         return f"Facebook: posted ({r.get('post_id') or r.get('id')})"
@@ -157,9 +189,22 @@ def main():
         return
     print(f"Today's post ({post.get('kind', 'post')}): {len(post['images'])} image(s)")
 
+    # Photo-led days go out as a Reel; if the video can't be made, post the carousel instead
+    reel_path = None
+    if post.get("format") == "reel" and post.get("reel"):
+        try:
+            sys.path.insert(0, str(Path(__file__).parent))
+            from reel import make_reel
+            reel_path = "/tmp/livelouder-reel.mp4"
+            secs = make_reel(post["reel"], reel_path, date.fromisoformat(today))
+            print(f"Made the Reel ({secs:.0f}s)")
+        except Exception as e:
+            reel_path = None
+            print(f"Couldn't make the Reel ({e}); posting the carousel instead")
+
     results, failed, slowed = [], False, False
-    jobs = [("Instagram", lambda: post_instagram(ig, post, check) if ig else "Instagram: no account linked to the Page"),
-            ("Facebook", lambda: post_facebook(page, post, check))]
+    jobs = [("Instagram", lambda: post_instagram(ig, post, check, reel_path) if ig else "Instagram: no account linked to the Page"),
+            ("Facebook", lambda: post_facebook(page, post, check, reel_path))]
     for name, job in jobs:
         try:
             results.append(job())

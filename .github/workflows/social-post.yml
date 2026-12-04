@@ -3,6 +3,8 @@
 # Replaces the Make.com scenario. Needs the META_PAGE_TOKEN secret (see scripts/social/post.py).
 # Runs at ~6:30pm Sydney, and again at ~8:30pm to retry anything that failed (already-posted
 # platforms are skipped, so nothing doubles up). A failed run emails Mick via GitHub.
+# Photo-led days (Mon tours, Sat albums/vinyl, Sun most wanted) go out as a Reel made by
+# scripts/social/reel.py with an original backing track; the other days are carousels.
 name: Social post
 
 on:
@@ -15,9 +17,13 @@ on:
         description: "Only check the token and today's post (post nothing)"
         type: boolean
         default: false
+      sample_reel:
+        description: "Just make a sample Reel and save it to the reel-sample branch (post nothing)"
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write   # only used by the sample Reel option
 
 concurrency:
   group: social-post
@@ -30,14 +36,31 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: scripts/social
+          sparse-checkout: |
+            scripts/social
+            src/fonts
           fetch-depth: 1
 
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
+      - name: Install video tools
+        run: |
+          pip install -q pillow
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null)
+
+      - name: Make a sample Reel
+        if: inputs.sample_reel
+        run: |
+          python3 scripts/social/reel.py --sample /tmp/sample-reel.mp4
+          cd /tmp && mkdir s && cp sample-reel.mp4 s/ && cd s
+          git init -q -b reel-sample && git add -A
+          git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "Sample Reel $(date -u +%FT%H:%MZ) [skip netlify]"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" reel-sample
+
       - name: Post to Instagram and Facebook
+        if: ${{ !inputs.sample_reel }}
         run: python3 scripts/social/post.py ${{ inputs.check_only && '--check' || '' }}
         env:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
