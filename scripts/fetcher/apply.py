@@ -91,6 +91,7 @@ def apply_sweeps(res, venues, gigs):
     json.dump(events, open(os.path.join(REPO, "data", "seller_events.json"), "w", encoding="utf-8"),
               indent=0, ensure_ascii=False, sort_keys=True)
     idx = SW.VenueIndex(venues)
+    by_key = {(v["venue"], v.get("city", "")): i for i, v in enumerate(venues) if v.get("status") != "closed"}
     st = {"events": 0, "matched": 0, "new_gigs": 0, "better_links": 0, "new_venues": 0, "cancelled": 0, "soldout": 0}
     by_venue = {}
     for i, g in enumerate(gigs):
@@ -127,6 +128,11 @@ def apply_sweeps(res, venues, gigs):
     for u, r in sorted(events.items(), key=lambda x: x[1].get("first", "")):
         if r.get("noevent") or r.get("status") == "cancelled" or not r.get("venue"):
             continue
+        if r.get("for_venue"):
+            # read from that venue's own organiser page (Eventbrite): it's at that venue
+            j = by_key.get(tuple(r["for_venue"]))
+            if j is not None:
+                r = dict(r, venue=venues[j]["venue"], state=venues[j].get("state", ""), _vi=j)
         if not r.get("state") and not r.get("match_only"):
             st_guess = town_state.get((r.get("locality") or "").lower())
             if st_guess:
@@ -167,6 +173,8 @@ def apply_sweeps(res, venues, gigs):
             if site.startswith("http") and link_kind(site) == "other":
                 sites[re.sub(r"[^a-z0-9]+", "-", (venues[vi]["venue"] + "-" + city).lower().replace("&", "and").replace("'", "")).strip("-")] = site
             st["new_venues"] += 1
+            nv = st.setdefault("new_venues_by_seller", {})
+            nv[r["seller"]] = nv.get(r["seller"], 0) + 1
         v = venues[vi]
         title = tidy_title(r["name"], v.get("city", ""))
         if not r.get("performers") and RESIDENCY.search(title):
@@ -212,6 +220,8 @@ def apply_sweeps(res, venues, gigs):
         gigs.append(new)
         known[k] = len(gigs) - 1
         st["new_gigs"] += 1
+        by_seller = st.setdefault("new_gigs_by_seller", {})
+        by_seller[r["seller"]] = by_seller.get(r["seller"], 0) + 1
     for vi, sellers in fed.items():
         venues[vi]["sweep"] = {"date": TODAY, "sellers": sorted(sellers)}
         if venues[vi].get("status") in ("unchecked", "no-listings"):

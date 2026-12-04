@@ -8,7 +8,10 @@ Run from fetch.py (phase "sweeps"). Steps:
   2. Event pages not seen before (or not checked for a few days) -> schema.org Event data:
      name, date, venue name + address, performers, sold out / cancelled.
      data/seller_events.json keeps what each event page said, so each run only opens new pages.
-  3. Ticketmaster's official data feed (when the TICKETMASTER_API_KEY secret is set).
+  3. Data feeds: Ticketmaster's Discovery API (TICKETMASTER_API_KEY secret), Oztix, Live Nation,
+     Stickytickets, Eventfinda (API v2 with the EVENTFINDA_USERNAME / EVENTFINDA_PASSWORD secrets, else its
+     gig-guide pages) and Eventbrite (API v3 with the EVENTBRITE_TOKEN secret: each venue whose url or
+     old_url is an Eventbrite organiser page, eventbrite.com.au/o/<name>-<id>).
 Output goes in results["sweeps"]; apply.py adds the gigs and new venues.
 """
 import concurrent.futures as cf
@@ -541,6 +544,290 @@ def eventfinda(started):
     return out, f"{len(out)} events from {n_pages} pages"
 
 
+EF_API = "https://api.eventfinda.com.au/v2/"
+# fields we'd like from each event; any of these that never come back are probably "full access" only
+EF_WANTED = ("url", "name", "datetime_start", "location", "location_summary", "category", "is_cancelled",
+             "sessions", "artists", "web_sites", "ticket_types")
+
+
+class EFAuthError(Exception):
+    pass
+
+
+def ef_events_from_api(e, state, seen_keys):
+    """One Eventfinda API event -> a sweep record (or None)."""
+    seen_keys.update(k for k, v in e.items() if v not in (None, "", [], {}))
+    url = clean_url(e.get("url") or "")
+    if not url.startswith("http"):
+        return None, "no url"
+    name = F.html_lib.unescape(str(e.get("name") or "")).strip()
+    loc = e.get("location") if isinstance(e.get("location"), dict) else {}
+    venue = F.html_lib.unescape(str(loc.get("name") or "")).strip()
+    # "Oxford Art Factory, Darlinghurst, Sydney" -> Darlinghurst
+    parts = [p.strip() for p in F.html_lib.unescape(str(e.get("location_summary") or loc.get("summary") or "")).split(",") if p.strip()]
+    if parts and venue and parts[0].lower() == venue.lower():
+        parts = parts[1:]
+    locality = parts[0] if parts else ""
+    m = re.match(r"https://www\.eventfinda\.com\.au/20\d\d/[a-z0-9-]+/([a-z0-9-]+)", url)
+    region = m.group(1).replace("-", " ").title() if m else ""
+    # sessions: a one-off gig has one; a short run (2-3 nights) uses its first date; more than that is a series/residency
+    sess = e.get("sessions") if isinstance(e.get("sessions"), dict) else {}
+    slist = [s for s in (sess.get("sessions") or []) if isinstance(s, dict)]
+    up = sorted((s for s in slist if not s.get("is_cancelled") and str(s.get("datetime_start", ""))[:10] >= F.TODAY.isoformat()),
+                key=lambda s: str(s.get("datetime_start", "")))
+    if len(up) > 3:
+        return None, "series"
+    start = str((up[0].get("datetime_start") if up else None) or e.get("datetime_start") or "")
+    mt = re.match(r"(\d{4}-\d\d-\d\d)(?:[ T](\d\d:\d\d))?", start)
+    if not mt:
+        return None, "no date"
+    when = mt.group(1) + ("T" + mt.group(2) if mt.group(2) and mt.group(2) != "00:00" else "")
+    if mt.group(1) > F.WINDOW_END.isoformat():
+        return None, "later"
+    cat = e.get("category") if isinstance(e.get("category"), dict) else {}
+    cat_name = str(cat.get("name") or "")
+    arts = e.get("artists") if isinstance(e.get("artists"), dict) else {}
+    perf = [F.html_lib.unescape(a.get("name", "")).strip() for a in (arts.get("artists") or []) if isinstance(a, dict) and a.get("name")]
+    cancelled = bool(e.get("is_cancelled")) or bool(re.search(r"\bcancel+ed\b|\bpostponed\b", name, re.I))
+    name = re.sub(r"\s*[:\-–]\s*(cancel+ed|postponed)\b.*$", "", name, flags=re.I)
+    # a real ticket seller's link, if the event gives one (web sites / ticket types)
+    buy = ""
+    for k in ("web_sites", "ticket_types"):
+        for x in F._walk(e.get(k)):
+            u = x.get("url") if isinstance(x, dict) else None
+            if isinstance(u, str) and u.startswith("http") and F.link_kind(u) == "seller" and "eventfinda" not in F.host(u):
+                buy = clean_url(u)
+                break
+        if buy:
+            break
+    rec = {"seller": "Eventfinda", "name": name, "start": when, "venue": venue, "locality": locality, "state": state,
+           "postcode": "", "region_hint": region, "performers": perf[:10], "type": "Event", "url": url,
+           "status": "cancelled" if cancelled else "", "soldout": False, "music": not EF_SKIP_CATS.search(cat_name),
+           "category": cat_name}
+    if buy:
+        rec["buy"] = buy
+    return rec, ""
+
+
+def eventfinda_api(user, password, started):
+    """Upcoming music events in Australia from the Eventfinda API v2 (HTTP Basic auth, 20 rows a request,
+    at most one request a second), state by state and month by month so the paging stays short."""
+    import requests
+    s = requests.Session()
+    s.auth = (user, password)
+    s.headers.update({"User-Agent": F.UA, "Accept": "application/json"})
+    last = [0.0]
+    n_req = [0]
+
+    def call(path, params):
+        wait = last[0] + 1.1 - time.time()
+        if wait > 0:
+            time.sleep(wait)
+        for attempt in range(3):
+            last[0] = time.time()
+            n_req[0] += 1
+            try:
+                r = s.get(EF_API + path, params=params, timeout=40)
+            except Exception as ex:
+                if attempt == 2:
+                    raise
+                time.sleep(3)
+                continue
+            if r.status_code in (401, 403):
+                raise EFAuthError(f"HTTP {r.status_code} from {path} (check EVENTFINDA_USERNAME / EVENTFINDA_PASSWORD)")
+            if r.status_code == 429 or r.status_code >= 500:
+                time.sleep(5 * (attempt + 1))
+                continue
+            r.raise_for_status()
+            return r.json()
+        raise RuntimeError(f"{path}: gave up after 3 tries")
+
+    # 1. the music category (searching a category includes its sub-categories)
+    cats = []
+    for off in range(0, 400, 20):
+        data = call("categories.json", {"rows": 20, "offset": off, "levels": 2})
+        page = data.get("categories") or []
+        cats += [c for c in F._walk(page) if isinstance(c, dict) and c.get("id") and c.get("name")]
+        if len(page) < 20:
+            break
+    music = [c for c in cats if re.search(r"concert|gig guide|^music$|live music", str(c.get("name")), re.I)
+             or str(c.get("url_slug", "")) in ("concerts-gig-guide", "music")]
+    ids = {str(c["id"]) for c in music}
+    # keep only the top ones (a parent already includes its children)
+    top = [c for c in music if str(c.get("parent_id") or "") not in ids]
+    cat_ids = ",".join(dict.fromkeys(str(c["id"]) for c in top))
+    if not cat_ids:
+        raise RuntimeError("no music category found in categories.json")
+    cat_note = "categories " + ", ".join(f"{c['name']} ({c['id']})" for c in top)
+
+    # 2. the states (location ids; fall back to the url slugs the website uses)
+    loc_param = {}
+    try:
+        data = call("locations.json", {"rows": 20, "url_slugs": ",".join(EF_STATES)})
+        for l in data.get("locations") or []:
+            if isinstance(l, dict) and l.get("url_slug") in EF_STATES:
+                loc_param[l["url_slug"]] = {"location": l["id"]}
+    except EFAuthError:
+        raise
+    except Exception:
+        pass
+    for slug in EF_STATES:
+        loc_param.setdefault(slug, {"location_slug": slug})
+
+    # 3. events, state by state, a month at a time
+    out, seen, keys, skipped, note = [], set(), set(), {}, ""
+    for slug, st in EF_STATES.items():
+        m = F.TODAY
+        while m <= F.WINDOW_END:
+            end = min(m + dt.timedelta(days=30), F.WINDOW_END)
+            off = 0
+            while True:
+                if time.time() - started > SWEEP_BUDGET:
+                    note = "out of time; "
+                    break
+                params = dict(loc_param[slug], category=cat_ids, rows=20, offset=off, order="date",
+                              start_date=f"{m.isoformat()} 00:00:00", end_date=f"{end.isoformat()} 23:59:59")
+                data = call("events.json", params)
+                evs = [e for e in (data.get("events") or []) if isinstance(e, dict)]
+                for e in evs:
+                    rec, why = ef_events_from_api(e, st, keys)
+                    if not rec:
+                        skipped[why] = skipped.get(why, 0) + 1
+                    elif rec["url"] not in seen:
+                        seen.add(rec["url"])
+                        out.append(rec)
+                total = int(((data.get("@attributes") or {}).get("count")) or 0)
+                off += 20
+                if len(evs) < 20 or off >= total or off >= 2000:
+                    break
+            if note:
+                break
+            m = end + dt.timedelta(days=1)
+        if note:
+            break
+    missing = [k for k in EF_WANTED if k not in keys]
+    note += (f"{len(out)} events from {n_req[0]} API requests ({cat_note}); "
+             f"skipped {', '.join(f'{v} {k}' for k, v in skipped.items()) or 'none'}"
+             + (f"; fields never returned (may need full access): {', '.join(missing)}" if missing else "; all wanted fields returned"))
+    return out, note
+
+
+def eventfinda_feed(started):
+    """The API when the EVENTFINDA_USERNAME / EVENTFINDA_PASSWORD secrets are set, otherwise (or if the API
+    fails) the gig-guide pages as before."""
+    user, pw = os.environ.get("EVENTFINDA_USERNAME", ""), os.environ.get("EVENTFINDA_PASSWORD", "")
+    why = "no EVENTFINDA_USERNAME/EVENTFINDA_PASSWORD secrets"
+    if user and pw:
+        try:
+            recs, note = eventfinda_api(user, pw, started)
+            if recs:
+                return recs, "API: " + note
+            why = "API gave no events (" + note[:150] + ")"
+        except Exception as e:
+            why = f"API failed: {e!r}"[:250]
+    recs, note = eventfinda(started)
+    return recs, f"{why}; used the gig-guide pages: {note}"
+
+
+EB_API = "https://www.eventbriteapi.com/v3/"
+EB_ORG = re.compile(r"eventbrite\.[a-z.]+/o/(?:[a-z0-9-]*?-)?(\d{6,})/?(?:[?#].*)?$", re.I)
+EB_MUSICISH = {"", "103", "105", "110", "113", "116", "199"}   # music, performing arts, food & drink, community, holiday, other
+EB_VENUE_EVENTS = {}   # venue url (an Eventbrite organiser page) -> its music events (fetch.py reads the venue from these)
+
+
+def eventbrite(token, repo, started):
+    """Events of each venue that sells on Eventbrite, from its organiser page (API v3; public search is gone).
+    Venues whose url or old_url is eventbrite.com.au/o/<name>-<id> are read."""
+    EB_VENUE_EVENTS.clear()
+    if not token:
+        return [], "no EVENTBRITE_TOKEN secret"
+    import requests
+    venues = json.load(open(os.path.join(repo, "data/venue_sources.json")))
+    orgs = {}
+    for v in venues:
+        if v.get("status") == "closed":
+            continue
+        for k in ("url", "old_url"):
+            m = EB_ORG.search(v.get(k) or "")
+            if m:
+                orgs.setdefault(m.group(1), []).append((v, k))
+                break
+    if not orgs:
+        return [], "no venues with an Eventbrite organiser page"
+    s = requests.Session()
+    s.headers.update({"Authorization": f"Bearer {token}", "User-Agent": F.UA})
+    out, errors, n_req, n_all = [], [], 0, 0
+    for oid, vs in orgs.items():
+        evs, cont = [], None
+        for _ in range(20):
+            if time.time() - started > SWEEP_BUDGET:
+                errors.append("out of time")
+                break
+            params = {"status": "live", "expand": "venue", "order_by": "start_asc", "time_filter": "current_future"}
+            if cont:
+                params["continuation"] = cont
+            try:
+                r = s.get(f"{EB_API}organizers/{oid}/events/", params=params, timeout=30)
+                n_req += 1
+            except Exception as e:
+                errors.append(f"{oid}: {type(e).__name__}")
+                evs = None
+                break
+            if r.status_code != 200:
+                errors.append(f"{oid}: HTTP {r.status_code} {r.text[:80]}")
+                evs = None if not evs else evs
+                if r.status_code in (401, 403) and "token" in r.text.lower():
+                    return out, f"EVENTBRITE_TOKEN refused: HTTP {r.status_code}"
+                break
+            data = r.json()
+            evs += data.get("events") or []
+            pg = data.get("pagination") or {}
+            if not pg.get("has_more_items") or not pg.get("continuation"):
+                break
+            cont = pg["continuation"]
+            time.sleep(0.3)
+        if evs is None:
+            continue
+        n_all += len(evs)
+        for v, k in vs:
+            mine = []
+            for e in evs:
+                if e.get("online_event") or e.get("status") not in (None, "live", "started"):
+                    continue
+                start = ((e.get("start") or {}).get("local") or "")[:16]
+                if not start or start[:10] > F.WINDOW_END.isoformat() or start[:10] < F.TODAY.isoformat():
+                    continue
+                name = F.html_lib.unescape(((e.get("name") or {}).get("text") or "")).strip()
+                cat = str(e.get("category_id") or "")
+                music = cat == "103" or (cat in EB_MUSICISH and not F.NOT_MUSIC.search(name))
+                ev = e.get("venue") or {}
+                addr = ev.get("address") or {}
+                if str(addr.get("country") or "AU").upper() not in ("AU", "AUSTRALIA"):
+                    continue
+                ev_name = F.html_lib.unescape(ev.get("name") or "").strip()
+                at_venue = len(vs) == 1 and (not ev_name or nkey(ev_name) == nkey(v["venue"]) or
+                                             bool(key_words(ev_name) & key_words(v["venue"])))
+                rec = {"seller": "Eventbrite", "name": name, "start": start.replace(" ", "T"),
+                       "venue": v["venue"] if at_venue else ev_name, "locality": addr.get("city") or "",
+                       "state": v.get("state", "") if at_venue else state_of(addr.get("region") or "", addr.get("postal_code") or ""),
+                       "postcode": addr.get("postal_code") or "", "performers": [], "type": "MusicEvent" if cat == "103" else "Event",
+                       "url": clean_url(e.get("url") or ""), "status": "", "soldout": False, "music": music,
+                       "category": cat}
+                if not rec["url"]:
+                    continue
+                if at_venue:
+                    rec["for_venue"] = [v["venue"], v.get("city", "")]
+                    if k == "url" and music:
+                        mine.append(rec)
+                if rec["venue"]:
+                    out.append(rec)
+            if k == "url":
+                EB_VENUE_EVENTS[v["url"]] = mine
+    music_n = sum(1 for r in out if r.get("music"))
+    return out, (f"{len(orgs)} organiser pages, {n_all} live events, {len(out)} in the next 4 months ({music_n} music), "
+                 f"{n_req} API requests" + (f"; errors: {'; '.join(errors[:5])}" if errors else ""))
+
+
 def livenation(started):
     """Every Live Nation Australia show, from the data feed behind livenation.com.au/event/allevents."""
     out, note, page = [], "", 1
@@ -839,12 +1126,14 @@ def sweep(repo, save):
                 r.update(url=u, checked=today, listed=today, first=cache.get(u, {}).get("first", today))
                 cache[u] = r
 
-    # 3. data feeds: Ticketmaster (official API, needs a key), Oztix, Live Nation, Stickytickets
+    # 3. data feeds: Ticketmaster (official API, needs a key), Oztix, Live Nation, Stickytickets, Eventfinda, Eventbrite
     feeds = [("Ticketmaster (data feed)", lambda: ticketmaster(os.environ.get("TICKETMASTER_API_KEY", ""), started)),
              ("Oztix (search index)", lambda: oztix(started, None)),
              ("Live Nation (data feed)", lambda: livenation(started)),
              ("Stickytickets (search)", lambda: stickytickets(started)),
-             ("Eventfinda (gig guide)", lambda: eventfinda(started))]
+             ("Eventfinda (API)" if os.environ.get("EVENTFINDA_USERNAME") and os.environ.get("EVENTFINDA_PASSWORD")
+              else "Eventfinda (gig guide)", lambda: eventfinda_feed(started)),
+             ("Eventbrite (organiser pages, API)", lambda: eventbrite(os.environ.get("EVENTBRITE_TOKEN", ""), repo, started))]
     for name, fn in feeds:
         if name.split(" ")[0] in cfg.get("feeds_off", []):
             continue

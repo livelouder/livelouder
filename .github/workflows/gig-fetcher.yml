@@ -64,6 +64,9 @@ jobs:
           python3 scripts/fetcher/fetch.py . /tmp/out 2>&1 | tee /tmp/out/cache/fetch-log.txt
         env:
           TICKETMASTER_API_KEY: ${{ secrets.TICKETMASTER_API_KEY }}
+          EVENTBRITE_TOKEN: ${{ secrets.EVENTBRITE_TOKEN }}
+          EVENTFINDA_USERNAME: ${{ secrets.EVENTFINDA_USERNAME }}
+          EVENTFINDA_PASSWORD: ${{ secrets.EVENTFINDA_PASSWORD }}
 
       - name: Save gigs
         if: inputs.mode != 'probe'

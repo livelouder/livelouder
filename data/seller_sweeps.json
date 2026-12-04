@@ -1,5 +1,5 @@
 {
- "_about": "Ticket-seller sweeps (scripts/fetcher/sweep.py). 'lists' are listing pages ({place} and {page} are filled in); events come from the pages' structured data, or from the event pages linked by 'event_link'. The data feeds (Oztix, Live Nation, Stickytickets, Eventfinda gig guide, Ticketmaster API) are built in; turn one off with feeds_off. Sellers that block automated reading (Moshtix, Ticketek, Eventbrite search, DICE, Ticketmaster's website) are listed under 'blocked' for the record.",
+ "_about": "Ticket-seller sweeps (scripts/fetcher/sweep.py). 'lists' are listing pages ({place} and {page} are filled in); events come from the pages' structured data, or from the event pages linked by 'event_link'. The data feeds (Oztix, Live Nation, Stickytickets, Eventfinda API (gig-guide pages if its secrets are missing), Eventbrite API for venues with an organiser page, Ticketmaster API) are built in; turn one off with feeds_off. Sellers that block automated reading (Moshtix, Ticketek, Eventbrite search (organiser pages are read through its API), DICE, Ticketmaster's website) are listed under 'blocked' for the record.",
  "feeds_off": [],
  "sellers": [
   {
@@ -488,7 +488,7 @@
  "blocked": {
   "Moshtix": "403 'browsing activity paused' even in a browser (bot protection)",
   "Ticketek": "connection times out",
-  "Eventbrite": "search pages 405",
+  "Eventbrite": "search pages 405; venues whose url/old_url is an organiser page (eventbrite.com.au/o/<name>-<id>) are read through the official API (EVENTBRITE_TOKEN secret)",
   "DICE": "browse pages follow the visitor's location (US) and its data feed needs app headers",
   "Ticketmaster": "website 403; use the official Discovery API (TICKETMASTER_API_KEY secret)",
   "TryBooking": "listing follows the visitor's location",

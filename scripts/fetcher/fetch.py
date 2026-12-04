@@ -649,11 +649,13 @@ def main():
     raw_samples = defaultdict(int)
 
     # ---- ticket-seller sweeps first: everything the sellers are selling, matched to venues (sweep.py)
+    eb_events = {}   # Eventbrite organiser page -> its events (read through the API in the sweep)
     if os.environ.get("NO_SWEEPS") != "1":
         try:
             import sweep as SW
             events, rep = SW.sweep(REPO, save)
             results["sweep_events"], results["sweep_report"] = events, rep
+            eb_events = dict(SW.EB_VENUE_EVENTS)
             print("sweeps:", json.dumps({k: v for k, v in rep.items() if k != "events"})[:3000])
         except Exception as e:  # a broken sweep must never stop the venue fetch
             import traceback
@@ -670,9 +672,25 @@ def main():
         off = (int(time.time() // 3600) * 97) % len(todo)
         todo = todo[off:] + todo[:off]
 
+    def eventbrite_venue(i, v, recs):
+        """A venue whose listing is its Eventbrite organiser page: its gigs come from the API (see sweep.py)."""
+        url = v["url"]
+        gigs, lines = [], []
+        for e in sorted(recs, key=lambda x: x["start"]):
+            g = event_to_gig({"@type": "MusicEvent", "name": e["name"], "startDate": e["start"], "url": e["url"]}, v, url)
+            if g:
+                gigs.append(g)
+            lines.append(f'{e["start"].replace("T", " ")}  {e["name"]}\n<{e["url"]}>')
+        text = "Upcoming events on this Eventbrite organiser page (read through the Eventbrite API)\n\n" + \
+            ("\n\n".join(lines) if lines else "No upcoming music events listed.")
+        return {"index": i, "venue": v["venue"], "city": v.get("city", ""), "url": url, "http": 200, "bytes": len(text),
+                "error": "", "gigs": gigs, "rendered": False, "reader": "eventbrite api", "text": text, "html": ""}
+
     def do_venue(item):
         i, v = item
         url = v["url"]
+        if url in eb_events:
+            return eventbrite_venue(i, v, eb_events[url])
         code, final, html, err = get(url)
         r = {"index": i, "venue": v["venue"], "city": v.get("city", ""), "url": url, "http": code,
              "bytes": len(html), "error": err, "gigs": [], "rendered": False}
@@ -691,7 +709,7 @@ def main():
         vres = list(ex.map(do_venue, todo))
 
     # Pages that came back nearly empty or without events are often built by script: load those in a browser.
-    need = [r for r in vres if not r["gigs"] and r["http"] == 200 and link_kind(r["url"]) != "listing"]
+    need = [r for r in vres if not r["gigs"] and r["http"] == 200 and link_kind(r["url"]) != "listing" and r.get("reader") != "eventbrite api"]
     need.sort(key=lambda r: (0 if any(x in r["url"] for x in ("oztix", "humanitix", "tixel", "moshtix", "dice.fm", "eventbrite")) else 1))
     rendered = render_pages([r["url"] for r in need])
     for r in need:
