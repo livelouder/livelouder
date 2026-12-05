@@ -9,8 +9,10 @@ name: Social post
 
 on:
   schedule:
-    - cron: "30 7 * * *"   # 6:30pm Sydney in summer (5:30pm in winter)
-    - cron: "30 9 * * *"   # 8:30pm Sydney in summer: retry if the first run failed
+    # GitHub often runs schedules late or skips them, so there are several tries each evening.
+    # Each one checks first and does nothing if today's post is already up.
+    - cron: "30,45 7 * * *"     # 6:30pm and 6:45pm Sydney in summer (an hour earlier in winter)
+    - cron: "*/15 8-10 * * *"   # then every 15 minutes until about 9:45pm
   workflow_dispatch:
     inputs:
       check_only:
