@@ -178,6 +178,8 @@ export default async () => {
       for (const s of t.sales.sort((a, b) => a.when.localeCompare(b.when))) {
         const label = s.kind === "Presale" ? (s.name && !/presale/i.test(s.name) ? `${s.name} presale` : s.name || "Presale") : "General on-sale";
         rows += row(`${s.artist}: ${label}`, `${saleWhen(s.when)} Sydney time · ${(s.cities || []).join(", ")}`, s.url, "Ticket page", s.img);
+        // How to get in (from src/presales.py), so there's still time to sign up.
+        if (s.kind === "Presale" && (s.how || s.hurl)) rows += `<tr><td style="padding:0 32px 12px 32px;${FONT};font-size:14px;line-height:1.5;color:#555">${esc(s.how || "Most presales need a sign-up first.")} <a href="${esc(s.hurl)}" style="color:${RED};font-weight:bold;text-decoration:none">How to get in →</a></td></tr>`;
       }
       subj.push(`${t.sales[0].artist} tickets on sale soon`);
     }

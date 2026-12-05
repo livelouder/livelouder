@@ -18,6 +18,7 @@ from urllib.parse import quote_plus, quote
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT / "src"))
 import feed  # noqa: E402
+import presales  # noqa: E402
 import emails  # noqa: E402
 import extras  # noqa: E402
 import social  # noqa: E402
@@ -877,6 +878,8 @@ for t in tours:
         for c in cities:
             add_sale(t["artist"], "Presale", pr.get("name", "Presale"), sale_time(pr.get("start", "")), c, add_utm(t.get("tickets") or t["source"], "on-sale"), al)
 upcoming_sales = sorted([x for x in sales.values() if x["when"] >= now_syd], key=lambda x: x["when"])
+_unk = presales.unknown(x["name"] for x in upcoming_sales if x["kind"] == "Presale")
+if _unk: print("presales with no how-to yet (add to src/presales.py):", "; ".join(_unk))
 just_sales = sorted([x for x in sales.values() if x["when"] < now_syd and x["kind"] == "General sale"], key=lambda x: x["when"], reverse=True)
 
 def sale_row(x, past=False):
@@ -884,9 +887,14 @@ def sale_row(x, past=False):
              else e(x["name"]) if x["kind"] == "Presale" else "General public on-sale")
     rem = "" if past else f'<a class="cal" href="{e(sale_gcal(x["artist"] + " tickets: " + (x["name"] or "on sale"), x["when"], x["url"]))}" rel="noopener">⏰ Remind me</a>'
     cls = "presale" if x["kind"] == "Presale" else "general"
+    # How to get into this presale (src/presales.py), so people can join in time rather than find out on the day.
+    h_ = presales.help_for(x["name"]) if x["kind"] == "Presale" and not past else None
+    how_ = (f'<span class="shelp"><b>{e(h_["who"])}.</b> {e(h_["how"])} '
+            + (f'<a href="{e(h_["url"])}" rel="noopener">{e(h_["link"])} ↗</a>' if h_["url"] else f'<a href="/presales.html#{h_["id"]}">How it works →</a>')
+            + '</span>') if h_ else (f'<span class="shelp"><a href="/presales.html">How to get into presales →</a></span>' if x["kind"] == "Presale" and not past else "")
     return (f'<li class="sale {cls}"><div class="sw"><b>{x["when"].day}</b><small>{x["when"].strftime("%b")}</small></div>'
             f'<div class="si"><a class="gname" href="{x["link"]}">{e(x["artist"])}</a><span class="stype">{label}</span>'
-            f'<span class="gw">{e(sale_fmt(x["when"]))} {e(x["when"].tzname() or "")} · {e(", ".join(x["cities"][:6]))}</span></div>'
+            f'<span class="gw">{e(sale_fmt(x["when"]))} {e(x["when"].tzname() or "")} · {e(", ".join(x["cities"][:6]))}</span>{how_}</div>'
             f'<div class="ga"><a href="{e(x["url"])}" rel="noopener">{"Tickets" if past else "Ticket page"} ↗</a>{rem}</div></li>')
 
 # ---------------------------------------------------------------- home
@@ -2153,7 +2161,7 @@ if upcoming_sales:
     gen = [x for x in upcoming_sales if x["kind"] != "Presale"]
     up_html = ""
     if pre:
-        up_html += '<h2>Presales</h2><p class="note">Presales usually need a code or sign-up (artist fan club, card holder, venue or promoter list). Check the ticket page for how to get access.</p><ul class="sales">' + "".join(sale_row(x) for x in pre) + "</ul>"
+        up_html += '<h2>Presales</h2><p class="note">Most presales need you to sign up first, so join before the day. Each one below says how. <a href="/presales.html">How presales work in Australia →</a></p><ul class="sales">' + "".join(sale_row(x) for x in pre) + "</ul>"
     if gen:
         up_html += '<h2>General on-sales</h2><ul class="sales">' + "".join(sale_row(x) for x in gen) + "</ul>"
 else:
@@ -2178,6 +2186,32 @@ osp = (f'<section class="page-title"><div class="wrap"><h1>On sale</h1><p>Presal
        + (f'<div class="ghead"><h2 id="announced" class="osh">Just announced</h2><a href="/tours.html">All tours →</a></div><div class="tgrid">{_ann_html}</div>' if _ann_html else "")
        + (f'<h2 id="soldout" class="osh">Sold out</h2><p class="note">The official seller says these are sold out. Tap through for the waitlist or official resale.</p>{gig_list(_so)}' if _so else "")
        + '</div></section>')
+# How presales work in Australia: one section per kind of presale (src/presales.py), linked from every presale.
+_pg = [g for g in presales.GUIDE]
+_pnow = {}
+for x_ in upcoming_sales:
+    if x_["kind"] == "Presale":
+        h_ = presales.help_for(x_["name"])
+        if h_: _pnow.setdefault(h_["id"], []).append(x_)
+_psecs = "".join(
+    f'<h2 id="{g["id"]}">{e(g["title"])}</h2><p><b>{e(g["who"])}.</b> {e(g["how"])}</p>'
+    + (f'<p><a class="btn" href="{e(g["url"])}" rel="noopener">{e(g["link"])} ↗</a></p>' if g["url"] else "")
+    + (f'<p class="note">Coming up: ' + ", ".join(f'<a href="{x_["link"]}">{e(x_["artist"])}</a> ({e(sale_fmt(x_["when"]))})' for x_ in _pnow[g["id"]][:6]) + '</p>' if _pnow.get(g["id"]) else "")
+    for g in _pg)
+_pfaq = [("Do I need to pay to get into a presale?", "Most promoter presales (Frontier, Live Nation, Secret Sounds, TEG and others) are free to join. Bank, card and phone company presales are for their customers."),
+         ("Does a presale guarantee tickets?", "No. A presale only lets you try before the general public. Tickets are limited and can sell out in the presale."),
+         ("When should I sign up?", "As soon as a tour is announced. Some presale sign-ups close before the presale starts, and the code or link is often emailed the day before."),
+         ("What else should I do before the day?", "Make an account with the ticket seller (Ticketek, Ticketmaster, Oztix, Moshtix and so on) and sign in before the sale starts. Only buy from the official seller linked from the tour.")]
+_pld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in _pfaq]}
+page("presales.html", "How to get presale tickets in Australia: Frontier, Live Nation, Telstra and more | Live Louder",
+     "How every common presale in Australia works and how to get in: Frontier Members, Live Nation, Secret Sounds, TEG, Telstra Plus, Mastercard, Amex, artist and venue presales.",
+     f"""<section class="page-title"><div class="wrap"><h1>How to get presale tickets</h1><p>Every common presale in Australia, who can get in, and where to sign up.</p></div></section>
+<section class="band"><div class="article"><p class="lead answer">Most presales need you to sign up before the day. Promoter presales like Frontier Members, Live Nation and Secret Sounds are free to join. Phone, bank and card presales are for their customers. Join the ones that suit you now, so you're ready when a tour is announced.</p>
+{_psecs}
+<h2>Good to know</h2>{"".join(f"<h3>{e(q_)}</h3><p>{e(a_)}</p>" for q_, a_ in _pfaq)}
+<p class="note">Checked against each company's own help pages in December 2026. Presale rules change, so always check the tour's official page too.</p>
+<p><a class="btn" href="/on-sale.html">See presales coming up →</a></p></div></section>""", "on-sale.html",
+     f'<script type="application/ld+json">{json.dumps(_pld, ensure_ascii=False)}</script>')
 page("on-sale.html", "Tickets on sale soon: presales and on-sale times in Australia | Live Louder",
      "When tickets go on sale for concerts and tours in Australia: presale and general on-sale dates and times, just-announced tours and sold-out shows.", osp, "on-sale.html",
      extra_head='<script src="/gigsui.js" defer></script>')
@@ -2532,7 +2566,9 @@ def _pic(name):
 (OUT / "data" / "alerts-feed.json").write_text(json.dumps({
     "built": TODAY_S,
     "sales": [{"artist": x["artist"], "slug": slug(x["artist"]), "kind": x["kind"], "name": x["name"], "when": x["when"].isoformat(),
-               "cities": x["cities"][:6], "url": x["url"], "img": _pic(x["artist"])} for x in upcoming_sales],
+               "cities": x["cities"][:6], "url": x["url"], "img": _pic(x["artist"]),
+               **({"how": (presales.help_for(x["name"]) or {}).get("how", ""), "hurl": (presales.help_for(x["name"]) or {}).get("url", "") or f"{SITE}/presales"}
+                  if x["kind"] == "Presale" else {})} for x in upcoming_sales],
     "tours": [{"artist": t["artist"], "slug": slug(t["artist"]), "tour": t["tour"], "added": t.get("added", ""),
                "cities": sorted({x[1] for x in t["dates"]}), "first": t["dates"][0][0] if t["dates"] else "", "img": _pic(t["artist"])}
               for t in tours if t.get("added", "") >= (TODAY.date() - dt.timedelta(days=3)).isoformat()]
@@ -2675,7 +2711,7 @@ for icon in (ROOT / "src/icons").iterdir():
     "description": "Australian gigs, your friends, and your records in one place.", "background_color": "#141414", "theme_color": "#141414",
     "shortcuts": [{"name": "My gigs", "url": "/my-gigs.html"}, {"name": "Messages", "url": "/messages.html"}, {"name": "Gig guide", "url": "/gigs/index.html"}, {"name": "This weekend", "url": "/this-weekend.html"}],
     "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
-urls = ["", "news/", "gigs/", "on-sale.html", "this-weekend.html", "tours.html", "festivals/", "genres/", "out-soon.html", "most-wanted.html", "stories/", "submit-a-gig.html", "about.html", "privacy.html", "contact.html", "how-we-work.html", "weekly.html"] \
+urls = ["", "news/", "gigs/", "on-sale.html", "presales.html", "this-weekend.html", "tours.html", "festivals/", "genres/", "out-soon.html", "most-wanted.html", "stories/", "submit-a-gig.html", "about.html", "privacy.html", "contact.html", "how-we-work.html", "weekly.html"] \
     + [f"genres/{slug(g)}.html" for g in GENRE_LIST] \
     + [gig_path(x)[1:] for x in shows] \
     + [f"news/{n['slug']}.html" for n in news] + [f"gigs/{slug(c)}.html" for c in MAIN_CITIES] + [f"gigs/{slug(c)}-this-weekend.html" for c in MAIN_CITIES] \

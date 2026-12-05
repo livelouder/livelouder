@@ -134,6 +134,14 @@ def _sale_label(x):
     return n if "presale" in n.lower() else n + " presale"
 
 
+def _how(x):
+    """' · Free to join: Join Frontier Members…' for a presale we know how to get into (src/presales.py)."""
+    if x["kind"] != "Presale":
+        return ""
+    import presales
+    h = presales.help_for(x.get("name", ""))
+    return f' · {h["who"]}: {h["how"]}' if h else " · Most presales need a sign-up first: see livelouder.com.au/presales"
+
 def _sale_when(x):
     t = x["when"].strftime("%-I:%M%p").lower().replace(":00", "")
     return f'{x["when"].strftime("%a %-d %b")}, {t} Sydney time'
@@ -320,7 +328,7 @@ def build(out, site, today, tours, shows, tm, artists, news, stories, fests, rel
                 "sale", f'{_sale_label(x)} starts {x["when"].strftime("%a %-d %b")}')
             add(x["artist"], f"sale:{slug(x['artist'])}:{x['kind']}:{x.get('name', '')}:{x['when'].isoformat()}",
                 _datelist([(str(x["when"].day), x["when"].strftime("%b"), f"{_sale_label(x)}: {_sale_when(x)}",
-                            ", ".join(x["cities"][:6]), x["url"] or link(f"artists/{slug(x['artist'])}.html"))]))
+                            ", ".join(x["cities"][:6]) + _how(x), x["url"] or link(f"artists/{slug(x['artist'])}.html"))]))
     if not sales:
         for s_ in tm:
             if s_.get("onsale") and today_s <= s_["onsale"][:10] <= (today + dt.timedelta(days=3)).isoformat():
