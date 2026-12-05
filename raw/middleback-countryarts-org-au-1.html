@@ -1,0 +1,3253 @@
+<!DOCTYPE html>
+
+<html lang="en-AU">
+
+
+<link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
+    />
+
+<head>
+
+	<script
+		src="https://browser.sentry-cdn.com/5.29.2/bundle.min.js"
+		integrity="sha384-ir4+BihBClNpjZk3UKgHTr0cwRhujAjy/M5VEGvcOzjhM1Db79GAg9xLxYn4uVK4"
+		crossorigin="anonymous">
+	</script>
+	<script>
+		Sentry.init({
+			dsn: "https://a7c1385511eb4b45995ef1380a727838@o500868.ingest.sentry.io/5588029",
+			release: "v26.11.1",
+			beforeSend: (event) => {
+				// filter out sentry events from invalid domains
+				const url = event.request?.url;
+				const isMissingSubdomain = url && 
+					(url.startsWith('https://preview.red61') || url.startsWith('https://online.red61' || url.startsWith('https://online.qa.red61')))
+    			if (isMissingSubdomain) {
+      				return null;
+    			}
+    			return event;
+			},
+		});
+		Sentry.configureScope((scope) => {
+			scope.setTag("website", document.location.origin);
+		});
+	</script>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>Middleback Arts Centre</title>
+
+
+<style>
+@media (max-width: 992px){
+	.carousel-inner {
+	height: 340px !important;
+	}
+}
+
+@media (max-width: 576px){
+	.carousel-inner {
+	height: 340px !important;
+	}
+}
+</style>
+<meta name='robots' content='max-image-preview:large' />
+<link rel='dns-prefetch' href='//red61-digital-react-player.s3.eu-west-2.amazonaws.com' />
+<link rel='dns-prefetch' href='//cdnjs.cloudflare.com' />
+<link rel='dns-prefetch' href='//fonts.googleapis.com' />
+<link rel="alternate" type="application/rss+xml" title="Middleback Arts Centre &raquo; Feed" href="https://middleback.countryarts.org.au/feed/" />
+<link rel="alternate" type="application/rss+xml" title="Middleback Arts Centre &raquo; Comments Feed" href="https://middleback.countryarts.org.au/comments/feed/" />
+<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+<style id="wp-emoji-styles-inline-css">
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+/*# sourceURL=wp-emoji-styles-inline-css */
+</style>
+<style id="wp-block-library-inline-css">
+:root{--wp-block-synced-color:#7a00df;--wp-block-synced-color--rgb:122,0,223;--wp-bound-block-color:var(--wp-block-synced-color);--wp-editor-canvas-background:#ddd;--wp-admin-theme-color:#007cba;--wp-admin-theme-color--rgb:0,124,186;--wp-admin-theme-color-darker-10:#006ba1;--wp-admin-theme-color-darker-10--rgb:0,107,160.5;--wp-admin-theme-color-darker-20:#005a87;--wp-admin-theme-color-darker-20--rgb:0,90,135;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){:root{--wp-admin-border-width-focus:1.5px}}.wp-element-button{cursor:pointer}:root .has-very-light-gray-background-color{background-color:#eee}:root .has-very-dark-gray-background-color{background-color:#313131}:root .has-very-light-gray-color{color:#eee}:root .has-very-dark-gray-color{color:#313131}:root .has-vivid-green-cyan-to-vivid-cyan-blue-gradient-background{background:linear-gradient(135deg,#00d084,#0693e3)}:root .has-purple-crush-gradient-background{background:linear-gradient(135deg,#34e2e4,#4721fb 50%,#ab1dfe)}:root .has-hazy-dawn-gradient-background{background:linear-gradient(135deg,#faaca8,#dad0ec)}:root .has-subdued-olive-gradient-background{background:linear-gradient(135deg,#fafae1,#67a671)}:root .has-atomic-cream-gradient-background{background:linear-gradient(135deg,#fdd79a,#004a59)}:root .has-nightshade-gradient-background{background:linear-gradient(135deg,#330968,#31cdcf)}:root .has-midnight-gradient-background{background:linear-gradient(135deg,#020381,#2874fc)}:root{--wp--preset--font-size--normal:16px;--wp--preset--font-size--huge:42px}.has-regular-font-size{font-size:1em}.has-larger-font-size{font-size:2.625em}.has-normal-font-size{font-size:var(--wp--preset--font-size--normal)}.has-huge-font-size{font-size:var(--wp--preset--font-size--huge)}:root .has-text-align-center{text-align:center}:root .has-text-align-left{text-align:left}:root .has-text-align-right{text-align:right}.has-fit-text{white-space:nowrap!important}#end-resizable-editor-section{display:none}.aligncenter{clear:both}.items-justified-left{justify-content:flex-start}.items-justified-center{justify-content:center}.items-justified-right{justify-content:flex-end}.items-justified-space-between{justify-content:space-between}.screen-reader-text{word-wrap:normal!important;border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;padding:0;position:absolute;width:1px;word-break:normal!important}.screen-reader-text:focus{background-color:#ddd;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}html :where(.has-border-color){border-style:solid}html :where([style^=border-color],[style*=";border-color"],[style*="; border-color"]){border-style:solid}html :where([style^=border-top-color],[style*=";border-top-color"],[style*="; border-top-color"]){border-top-style:solid}html :where([style^=border-right-color],[style*=";border-right-color"],[style*="; border-right-color"]){border-right-style:solid}html :where([style^=border-bottom-color],[style*=";border-bottom-color"],[style*="; border-bottom-color"]){border-bottom-style:solid}html :where([style^=border-left-color],[style*=";border-left-color"],[style*="; border-left-color"]){border-left-style:solid}html :where([style^=border-width],[style*=";border-width"],[style*="; border-width"]){border-style:solid}html :where([style^=border-top-width],[style*=";border-top-width"],[style*="; border-top-width"]){border-top-style:solid}html :where([style^=border-right-width],[style*=";border-right-width"],[style*="; border-right-width"]){border-right-style:solid}html :where([style^=border-bottom-width],[style*=";border-bottom-width"],[style*="; border-bottom-width"]){border-bottom-style:solid}html :where([style^=border-left-width],[style*=";border-left-width"],[style*="; border-left-width"]){border-left-style:solid}html :where(img[class*=wp-image-]){height:auto;max-width:100%}:where(figure){margin:0 0 1em}html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:var(--wp-admin--admin-bar--height,0px)}@media screen and (max-width:600px){html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:0px}}
+
+/*# sourceURL=/wp-includes/css/dist/block-library/common.min.css */
+</style>
+<style id="classic-theme-styles-inline-css">
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+/*# sourceURL=/wp-includes/css/classic-themes.min.css */
+</style>
+
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:where(body) { margin: 0; }:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{padding-top: 0px;padding-right: 0px;padding-bottom: 0px;padding-left: 0px;}:root :where(.wp-element-button, .wp-block-button__link){background-color: #32373c;border-width: 0;color: #fff;font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}
+/*# sourceURL=global-styles-inline-css */
+</style>
+
+<link rel='stylesheet' id='contact-form-7-css' href='https://middleback.countryarts.org.au/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=6.2.1' media='all' />
+<link rel='stylesheet' id='styles-css' href='https://middleback.countryarts.org.au/wp-content/themes/red61/dist/css/styles.min.css?ver=v26.11.1' media='all' />
+<style id="styles-inline-css">
+* { font-family: Roboto; }
+.primary-color {
+	color: #4d4d4f !important;
+}
+.primary-color-background {
+	background-color: #4d4d4f !important;
+	color: white;
+}
+.donation-frequencys-ul input[type="radio"]:checked + label {
+    background: #4d4d4f !important;
+    color: white;
+}
+a, .secondary-color {
+	color: #922a8d;
+}
+.menu-color {
+	background-color: #ffffff;
+}
+.footer-bg-color {
+	background-color: #f2f2f2;
+}
+.primary-bg-color {
+	background-color: #4d4d4f !important;
+}
+.primary-bg-fade {
+  background-image: linear-gradient(to bottom,  #4d4d4f, #98989a);
+}
+.secondary-bg-color {
+	background-color: #922a8d !important;
+}
+.low-availability-bg-color {
+	background-color: #FFA500 !important;
+	color: white !important;
+}
+.low-availability-border-color {
+	border-color: #FFA500 !important;
+}
+.menu-bg-color {
+	background-color: #ffffff;
+}
+.primary-border-color {
+	border-color: #4d4d4f !important;
+}
+.secondary-border-1px {
+	border: 1px solid #922a8d;
+}
+.secondary-border-color {
+	border-color: #922a8d !important;
+}
+.green-selected-bg-color {
+	background-color: #45796e;
+}
+.menu-basket-bg-color {
+	background-color: #922a8d;
+	border: 1px solid #922a8d;
+}
+header .navbar .navbar-nav li .dropdown-menu {
+	background-color: #ffffff;
+}
+header .navbar .navbar-nav li .dropdown-menu .dropdown-item:focus, header .navbar .navbar-nav li .dropdown-menu .dropdown-item:hover {
+	background-color: #ffffff;
+}
+header .navbar .navbar-nav li a, footer .subscribe-row .footer-links li a {
+	color: #4d4d4f;
+}
+header .navbar .navbar-nav li.active > a, header .navbar .navbar-nav li:hover > a {
+	color: #ed1c24;
+	border-color: #ed1c24;
+}
+header .navbar .navbar-toggler svg,
+header .navbar #hamburger-container .hamburger-basket-class svg {
+	fill: #4d4d4f;
+	width: 25px;
+	height: 25px;
+}
+header .navbar #hamburger-container .hamburger-basket-class .mobile-basket-svg svg{
+	fill: white;
+}
+footer .subscribe-row .footer-links li a:hover {
+	color: #ed1c24;
+}
+/*  Control the time slider */
+.filter-card .range-select .irs--round .irs-from, .filter-card .range-select .irs--round .irs-min, .filter-card .range-select .irs--round .irs-to {
+	color: #4d4d4f;
+}
+.filter-card .range-select .irs--round .irs-handle {
+	border-color: #4d4d4f;
+	background-color: #4d4d4f;
+}
+.filter-card .range-select .irs--round .irs-bar {
+	background-color: #4d4d4f;
+}
+.banner-slider .main_search .custom-form .form-control:focus,
+.search-event .custom-form .form-control:focus {
+	border-color: #4d4d4f !important;
+}
+/* checkboxes and radios */
+.filter-card .via-box .checkbox-style:checked+.checkbox-style-3-label:before,
+.accounts .check-preference .checkbox-style:checked+.checkbox-style-3-label:before,
+.membership .card-custom .radio-style:checked+.radio-style-1-label:before,
+.membership .card-custom .card_body .checkbox-style:checked+.checkbox-style-3-label:before,
+.microsites .radio-style:checked+.radio-style-1-label:before {
+    background: #4d4d4f;
+    color: #fff;
+    border-color: #4d4d4f;
+}
+
+.events-filter-digital .radio-style:checked+.radio-style-1-label:before,
+.events-filter-digital-mobile .radio-style:checked+.radio-style-1-label:before {
+    background: #922a8d;
+    color: #fff;
+    border-color: #922a8d;
+}
+
+.filter-card .calendar-wraper .table tbody tr td.active, .filter-card .calendar-wraper .table tbody tr td.today, .filter-card .calendar-wraper .table tbody tr td:focus, .filter-card .calendar-wraper .table tbody tr td:hover{
+    background-color: #4d4d4f;
+}
+.btn-success:not(:disabled):not(.disabled):active:focus{
+    box-shadow: 0 0 0 0;
+}
+/* login active pill */
+.microsites .login-regiter .nav li a.active {
+	border-color: #4d4d4f;
+}
+.microsites .custom-form .checkbox-style:checked+.checkbox-style-3-label:before {
+	border-color: #4d4d4f;
+	background-color: #4d4d4f;
+}
+.wrapper-content .contact-main .cont-w li a {
+	color: #4d4d4f;
+}
+.accounts .card-transiction li .info-box a.recycle {
+	background-color: #4d4d4f;
+    border: 1px solid #4d4d4f;
+}
+.search-event {
+	background-color: #ffffff;
+}
+.event-schedule .calendar-wraper .table tbody tr td.active,
+.event-schedule .calendar-wraper .table tbody tr td.today,
+.event-schedule .calendar-wraper .table tbody tr td:focus,
+.event-schedule .calendar-wraper .table tbody tr td:not(.disabled):hover {
+	background-color: #45796e;
+}
+.event-schedule-seatmaps .Seatmap-detail .seatmap-detail-left .confirm-seatmap p.selected-seat:after {
+	background-color: #4d4d4f;
+}
+.event-schedule-seatmaps .Seatmap-detail .seatmap-detail-left .confirm-seatmap p.basket-seat:after {
+	background-color: #922a8d;
+}
+.microsites .address-box {
+	border-color: #4d4d4f;
+}
+/* Basket */
+.clear-basket-btn {
+	color: #4d4d4f !important;
+}
+
+.tooltip-container:before {
+	background-color: #4d4d4f !important;
+}
+
+.tooltip-container:after {
+    border:10px solid #4d4d4f !important;
+    border-color: transparent #4d4d4f transparent transparent !important;
+}
+
+/*  Buttons */
+
+.btn-primary-bg-color {
+	background-color: #4d4d4f !important;
+	border-color: #4d4d4f !important;
+}
+
+.btn-primary-bg-color:hover {
+	background-color: #252527 !important;
+	border-color: #252527 !important;
+
+}
+
+
+.btn-secondary-bg-color {
+	background-color: #922a8d !important;
+	border-color: #922a8d !important;
+}
+
+.btn-secondary-bg-color:hover {
+	background-color: #6a0265 !important;
+	border-color: #6a0265 !important;
+
+}
+
+.carousel-inner,
+.carousel-inner-no-content  {
+	height: 165px;
+}
+
+.home-carousel-height {
+	height: 165px !important;
+}
+
+@media (max-width: 991px){
+	.carousel-inner-no-content {
+	height: 0px;
+	}
+}
+
+/*# sourceURL=styles-inline-css */
+</style>
+<link rel='stylesheet' id='rangeslider-css' href='https://cdnjs.cloudflare.com/ajax/libs/ion-rangeslider/2.3.0/css/ion.rangeSlider.min.css?ver=v26.11.1' media='all' />
+<link rel='stylesheet' id='linje-headings-fonts-css' href='//fonts.googleapis.com/css?family=Roboto:400,400italic,700,700italic&#038;ver=7.1.5' media='all' />
+<script id="jquery-core-js" src="https://middleback.countryarts.org.au/wp-includes/js/jquery/jquery.min.js?ver=3.7.1"></script>
+<script id="jquery-migrate-js" src="https://middleback.countryarts.org.au/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.4.1"></script>
+<script id="moment-js" src="https://middleback.countryarts.org.au/wp-includes/js/dist/vendor/moment.min.js?ver=2.30.1"></script>
+<script id="moment-js-after">
+moment.updateLocale( 'en_AU', {"months":["January","February","March","April","May","June","July","August","September","October","November","December"],"monthsShort":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"weekdays":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"weekdaysShort":["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],"week":{"dow":1},"longDateFormat":{"LT":"g:i a","LTS":null,"L":null,"LL":"j F Y","LLL":"j F Y g:i a","LLLL":null}} );
+//# sourceURL=moment-js-after
+</script>
+<script id="datepicker-js" src="https://middleback.countryarts.org.au/wp-content/themes/red61/assets/js/vendor/bootstrap-datepicker.js?ver=v26.11.1"></script>
+<script id="rangeSlider-js" src="https://middleback.countryarts.org.au/wp-content/themes/red61/assets/js/vendor/ion.rangeSlider.min.js?ver=v26.11.1"></script>
+<script id="swiper-js" src="https://middleback.countryarts.org.au/wp-content/themes/red61/assets/js/vendor/swiper.min.js?ver=v26.11.1"></script>
+<script id="clamp-js" src="https://middleback.countryarts.org.au/wp-content/themes/red61/assets/js/vendor/clamp.js?ver=v26.11.1"></script>
+<script id="sticky-js" src="https://middleback.countryarts.org.au/wp-content/themes/red61/assets/js/vendor/jquery.sticky.js?ver=v26.11.1"></script>
+<script id="frontend-js-extra">
+var red61 = {"ajax_url":"https://middleback.countryarts.org.au/wp-admin/admin-ajax.php","primary_color":"#4d4d4f","removesvg":"\u003C?xml version=\"1.0\" encoding=\"UTF-8\"?\u003E\n\u003Csvg width=\"16px\" height=\"16px\" viewBox=\"0 0 16 16\" version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"\u003E\n    \u003C!-- Generator: Sketch 55 (78076) - https://sketchapp.com --\u003E\n    \u003Ctitle\u003Eicon_close\u003C/title\u003E\n    \u003Cdesc\u003ECreated with Sketch.\u003C/desc\u003E\n    \u003Cdefs\u003E\n        \u003Cpath d=\"M13.41425,12.00025 L19.70725,5.70725 C20.09825,5.31625 20.09825,4.68425 19.70725,4.29325 C19.31625,3.90225 18.68425,3.90225 18.29325,4.29325 L12.00025,10.58625 L5.70725,4.29325 C5.31625,3.90225 4.68425,3.90225 4.29325,4.29325 C3.90225,4.68425 3.90225,5.31625 4.29325,5.70725 L10.58625,12.00025 L4.29325,18.29325 C3.90225,18.68425 3.90225,19.31625 4.29325,19.70725 C4.48825,19.90225 4.74425,20.00025 5.00025,20.00025 C5.25625,20.00025 5.51225,19.90225 5.70725,19.70725 L12.00025,13.41425 L18.29325,19.70725 C18.48825,19.90225 18.74425,20.00025 19.00025,20.00025 C19.25625,20.00025 19.51225,19.90225 19.70725,19.70725 C20.09825,19.31625 20.09825,18.68425 19.70725,18.29325 L13.41425,12.00025 Z\" id=\"path-1\"\u003E\u003C/path\u003E\n    \u003C/defs\u003E\n    \u003Cg id=\"Page-1\" stroke=\"none\" stroke-width=\"1\" fill=\"none\" fill-rule=\"evenodd\"\u003E\n        \u003Cg id=\"A4\" transform=\"translate(-68.000000, -285.000000)\"\u003E\n            \u003Cg id=\"icon/small/close\" transform=\"translate(64.000000, 281.000000)\"\u003E\n                \u003Cmask id=\"mask-2\" fill=\"white\"\u003E\n                    \u003Cuse xlink:href=\"#path-1\"\u003E\u003C/use\u003E\n                \u003C/mask\u003E\n                \u003Cuse id=\"icon_small_close\" fill=\"#4d4d4f\" fill-rule=\"evenodd\" xlink:href=\"#path-1\"\u003E\u003C/use\u003E\n                \u003Cg id=\"colour/icon/grey\" mask=\"url(#mask-2)\" fill=\"#4d4d4f\" fill-rule=\"evenodd\"\u003E\n                \u003C/g\u003E\n            \u003C/g\u003E\n        \u003C/g\u003E\n    \u003C/g\u003E\n\u003C/svg\u003E\n","secondary_color":"#922a8d","enable_autocomplete":"","fonts":"Roboto:400,400italic,700,700italic","currency_format":"$","show_availability_in_calendar":"1","display_presentation_format_for_digital":"1","display_presentation_format_for_in_person":"","seatmap_interval_refresh_timer":"6"};
+//# sourceURL=frontend-js-extra
+</script>
+<script id="frontend-js" src="https://middleback.countryarts.org.au/wp-content/themes/red61/dist/js/frontend.min.js?ver=v26.11.1"></script>
+<link rel="https://api.w.org/" href="https://middleback.countryarts.org.au/wp-json/" /><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://middleback.countryarts.org.au/xmlrpc.php?rsd" />
+<meta name="generator" content="WordPress 7.1.5" />
+		<!-- Custom Logo: hide header text -->
+		<style id="custom-logo-css">
+			.site-title, .site-description {
+				position: absolute;
+				clip-path: inset(50%);
+			}
+		</style>
+		<link rel="icon" href="https://middleback.countryarts.org.au/wp-content/uploads/sites/8/2020/05/cropped-country-arts-sa-logo_Red61-32x32.png" sizes="32x32" />
+<link rel="icon" href="https://middleback.countryarts.org.au/wp-content/uploads/sites/8/2020/05/cropped-country-arts-sa-logo_Red61-192x192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="https://middleback.countryarts.org.au/wp-content/uploads/sites/8/2020/05/cropped-country-arts-sa-logo_Red61-180x180.png" />
+<meta name="msapplication-TileImage" content="https://middleback.countryarts.org.au/wp-content/uploads/sites/8/2020/05/cropped-country-arts-sa-logo_Red61-270x270.png" />
+<style id="wp-custom-css">
+/*extra password text*/
+.for-link:before{
+content: "Already have an account?  \a As of May 2020 we've switched ticketing systems \a so you'll need to click the Forgot Password link \a below to set up a new Password. \a \a";
+white-space: pre;}
+.event-image-square { 
+object-fit: contain;
+}
+
+
+
+
+/*update Back to Calendar link for Unreserved performances - 19/11 - SR*/
+.tickets-main .heading2 a:after{
+	content: " (Purchase for another performance)"
+}
+
+/*update Back to Calendar link for Reserved performances - 19/11 - SR*/
+.primary-color.back-to-calendar:after{
+	content: " (Purchase for another performance)"
+}
+/*Promo code text -RF - 25/3/21*/
+.popover-body .select-ticket h3::after{
+font-weight:500;
+  content: " - If you have a Promo Code please select a Full Price ticket and enter the Promo Code during checkout to apply your discount";
+}
+
+/*tile images to fit full width rather than crop 21/12/22 - RF*/
+.card-img-top{
+	object-fit:contain;
+	height:unset;
+}
+
+/* Remove Middleback from event 166:19651 performance 3191:57076*/
+input#performanceId[value="3191:57076"] ~.venu-main h3{
+    display: none !important;
+}
+
+/* Remove Middleback from event 166:19651 performance 3191:57076*/
+input#performanceId[value="3191:57076"] ~.event-main .content .schedule li span h3{
+    display: none !important;
+}
+
+
+/*Move E-Ticket to the top of Delivery Options - 1/5/26 SR & MM */
+/* 1. Turn the form into a flex container */
+#delivery-options-form {
+    display: flex;
+    flex-direction: column;
+}
+
+/* 2. Set the default order for all direct children to something higher than 0 */
+#delivery-options-form > * {
+    order: 2;
+}
+
+/* 3. Target the specific section containing the E-Ticket and move it to the top */
+#delivery-options-form section:has(input#radio-4) {
+    order: 1;
+}
+
+/* Optional: Ensure the heading stays at the very top */
+#delivery-options-form h2.heading2 {
+    order: 0;
+}
+
+/* Reduce space between Event Title and Subtitle - SR - 19.06.26 */
+.subtitle {
+margin-top: 10px !important;
+margin-bottom: 5px;
+}
+
+/*hide CMA fee info box*/
+.info-box {
+display: none;
+}
+</style>
+			<!-- Global site tag (gtag.js) - Google Analytics -->
+		<script async src="https://www.googletagmanager.com/gtag/js?id=GA4-346420239"></script>
+		<script>
+			window.dataLayer = window.dataLayer || [];
+
+			function gtag() {dataLayer.push(arguments);}
+
+			gtag('js', new Date());
+
+			gtag('config', 'GA4-346420239');
+		</script>
+				<!-- Google Tag Manager -->
+		<script>(function(w, d, s, l, i) {
+				w[l] = w[l] || [];
+				w[l].push({
+					'gtm.start':
+						new Date().getTime(), event: 'gtm.js',
+				});
+				var f = d.getElementsByTagName(s)[0],
+					j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : '';
+				j.async = true;
+				j.src =
+					'https://www.googletagmanager.com/gtm.js?id=' + i + dl;
+				f.parentNode.insertBefore(j, f);
+			})(window, document, 'script', 'dataLayer', 'GTM-TNN5KQ5');		
+			</script>
+		<!-- End Google Tag Manager -->
+	</head>
+<body class="blog wp-custom-logo wp-theme-red61">
+<header class="menu-bg-color">
+	<div class="container">
+		<nav class="navbar navbar-expand-lg">
+			<a class="navbar-brand" href="https://www.countryarts.org.au/"><img src="https://middleback.countryarts.org.au/wp-content/uploads/sites/8/2020/05/CASA-Logo_colour-120x60.jpg" alt=""></a>
+			<div id='hamburger-container'>
+				<a class='hamburger-basket-class' href="/basket" >
+					<div class="mobile-basket-svg menu-basket-bg-color border-2 rounded py-2 pr-3 cart-btn text-white">
+						<svg data-testid="basket-in-menu-bar-mobile" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="20.003" height="18" viewBox="0 0 20.003 18">
+  <defs>
+    <clipPath id="clip-path">
+      <path id="icon_medium_sales" d="M6,18a1,1,0,0,1-.874-.515l-5-9A1,1,0,0,1,1,7H3.34L6.081.606A1,1,0,0,1,7,0h6a1,1,0,0,1,.92.606L16.66,7H19a1,1,0,0,1,.874,1.485l-5,9A1,1,0,0,1,14,18Zm5-9v7h2V9H2.7L5,13.141V9H7v7H9V9Zm4,4.141L17.3,9H15ZM14.484,7,12.341,2H7.659L5.517,7Z" transform="translate(2 3)" fill="#889399"/>
+    </clipPath>
+  </defs>
+  <g id="cart" transform="translate(-2 -3)">
+    <path id="icon_medium_sales-2" data-name="icon_medium_sales" d="M6,18a1,1,0,0,1-.874-.515l-5-9A1,1,0,0,1,1,7H3.34L6.081.606A1,1,0,0,1,7,0h6a1,1,0,0,1,.92.606L16.66,7H19a1,1,0,0,1,.874,1.485l-5,9A1,1,0,0,1,14,18Zm5-9v7h2V9H2.7L5,13.141V9H7v7H9V9Zm4,4.141L17.3,9H15ZM14.484,7,12.341,2H7.659L5.517,7Z" transform="translate(2 3)" fill="#889399"/>
+    <g clip-path="url(#clip-path)">
+      <g id="colour_icon_blue" data-name="colour/icon/blue">
+        <rect id="Rectangle_6" data-name="Rectangle 6" width="24" height="24" />
+      </g>
+    </g>
+  </g>
+</svg>
+							<span class="price ml-1 text-white">$0.00</span>
+					</div>
+				</a>
+				<button class="navbar-toggler collapsed pr-0" type="button" data-toggle="collapse" data-target="#header-menu" aria-controls="header-menu" aria-expanded="false" aria-label="Toggle navigation">
+					<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Capa_1" x="0px" y="0px" width="512px" height="512px" viewBox="0 0 124 124" style="enable-background:new 0 0 124 124;" xml:space="preserve"><g><script xmlns="" id="tinyhippos-injected" class="active-path" style="fill:#010100" data-old_color="#FFFEFE"/><g>
+	<path d="M112,6H12C5.4,6,0,11.4,0,18s5.4,12,12,12h100c6.6,0,12-5.4,12-12S118.6,6,112,6z" data-original="#000000" class="active-path" data-old_color="#FFFEFE"/>
+	<path d="M112,50H12C5.4,50,0,55.4,0,62c0,6.6,5.4,12,12,12h100c6.6,0,12-5.4,12-12C124,55.4,118.6,50,112,50z" data-original="#000000" class="active-path" data-old_color="#FFFEFE"/>
+	<path d="M112,94H12c-6.6,0-12,5.4-12,12s5.4,12,12,12h100c6.6,0,12-5.4,12-12S118.6,94,112,94z" data-original="#000000" class="active-path" data-old_color="#FFFEFE"/>
+</g></g> </svg>
+				</button>
+			</div>
+			<div id="header-menu" class="collapse navbar-collapse"><ul id="menu-navigation-menu" class="navbar-nav ml-auto"><li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-12" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-12 nav-item"><a title="Support Us" href="/donations" class="nav-link">Support Us</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-13" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-13 nav-item"><a title="Gift Vouchers" href="/vouchers" class="nav-link">Gift Vouchers</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-14" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-14 nav-item"><a title="Friends Club" href="/memberships" class="nav-link">Friends Club</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-18" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-18 nav-item"><a title="Login" href="/login" class="nav-link">Login</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-19" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-19 nav-item"><a href="https://middleback.countryarts.org.au/basket/" class="cart-btn mob-cart menu-basket-bg-color">
+	<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/cart.svg" alt=""><span>Basket: <strong><span class="price">$0.00</span></strong></span>
+</a></li>
+</ul></div>		</nav>
+	</div>
+	<a href="/basket" data-testid="basket-in-menu-bar" class="cart-btn desktop-view menu-basket-bg-color border-2 rounded py-2 px-3 d-flex align-items-center justify-content-center">
+		<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/cart.svg" alt="" class="mr-2">
+		<span class="text-white">Basket: <strong> <span class="price">$0.00</span></strong></span>
+	</a>
+
+	<input id="currentLanguage" type="hidden" value="en" />
+	<input id="defaultLanguage" type="hidden" value="en" />
+</header>
+
+
+
+	<div class="home-main-desktop-container">
+		<!--BANNER SECTION START-->
+
+
+<section class="banner-slider">
+  <div
+      id="home-data"
+      data-start-date=""
+      data-end-date=""
+  ></div>
+  <!--Slider Main Start-->
+<div id="carouselExampleControls" class="carousel slide" data-ride="carousel">
+	<div class="carousel-inner-no-content">
+			</div>
+	</div>
+<!--Slider Main End-->
+  <!--Search-main Start -->
+  <div class="container">
+    <div class="row">
+		<div class="col-lg-12">
+		
+<div class="main_search" style="">
+	<form action="/events" class="custom-form">
+		<div class="input-group mb-3 secondary-bg-color">
+	<input
+		data-testid="event-search-box"
+		type="text"
+		name="s"
+		id="s"
+		value=""
+		class="form-control"
+		placeholder="Search for events"
+		aria-label="Search for events"
+	       aria-describedby="basic-addon2">
+	<div class="input-group-append">
+		<span class="input-group-text secondary-border-color secondary-bg-color" id="basic-addon2">
+			<a data-testid="search-events-btn" href="#"> <img class="search-trigger" src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/search.svg" alt=""></a>
+		</span>
+	</div>
+</div>		<div class="row">
+														</div>
+	</form>
+</div>
+		</div>
+	</div>
+  </div>
+  <!--Search-main End -->
+</section>
+<!--BANNER SECTION END-->
+
+<!--Main Section Start-->
+
+<!--Main Section End-->
+<section class="main-cards">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-9">
+        
+<div class="row pd-c justify-content-left">
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/f9f4df1c-3d2b-4af0-b52f-c43cb0cb983a.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial					</small>
+					<h4 class="primary-color two-line-clamp">ASO in Whyalla 2027</h4>
+
+													<p class="three-line-clamp">
+      ASO in Whyalla
+    
+    
+      Middleback Theatre
+    
+    
+      Fri 18 Jun, 7.30pm
+    
+    
+      
+    
+    
+      Mozart&#8217;s The Impresario Overture bursts into life with theatrical flair. 
+      Korngold&#8217;s Dance in the Old Style looks back to an earlier age, while 
+      Debussy&#8217;s Sacred and Profane Dances weaves delicate harp melodies with 
+      the rich sound of the orchestra.
+    
+    
+      
+    
+    
+      Bystr&#246;m&#8217;s A Walk to Beethoven&#8217;s First Symphony begins with delicate, 
+      plucked strings, echoing the tentative opening of Beethoven&#8217;s own work. 
+      Musical ideas gradually emerge and pass through the orchestra before 
+      quietly fading away, leaving the way open for Beethoven himself.
+    
+    
+      
+    
+    
+      Beethoven begins his First Symphony with a series of unexpected chords 
+      before launching into a bright, fast-moving opening, with nimble violin 
+      melodies, playful woodwind exchanges and a bubbling finale.
+    
+    
+      
+    
+    
+      This concert has a touch of local with a special performance of a new 
+      work created through the ASO&#8217;s Compose with ASO project. Students from 
+      your local community have worked alongside ASO musicians to compose an 
+      original piece of music, which they&#8217;ll have the opportunity to hear 
+      performed live.
+    
+    
+      
+    
+    
+      For one night only, join us at Middleback Theatre for an evening of live 
+      orchestral music in Whyalla.
+    
+    
+      
+    
+    
+      Artists
+    
+    
+      
+    
+    
+      Leonard Weiss &#8211; Conductor
+    
+    
+      Jessica Fotinos &#8211; Harp
+    
+    
+      
+    
+    
+      Adelaide Symphony Orchestra
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20293"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/11/AD-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">Avengers: Doomsday</h4>
+
+													<p class="three-line-clamp">
+      Set fourteen months after the events of Thunderbolts (2025), Avengers: 
+      Doomsday sees the Avengers, Wakandans, Fantastic Four, and the original 
+      X-Men team up to face the formidable villain, Doctor Doom, played by 
+      Robert Downey Jr. in his villainous MCU debut.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 1</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20254"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/11/AD-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">Avengers: Doomsday</h4>
+
+													<p class="three-line-clamp">
+      Set fourteen months after the events of Thunderbolts (2025), Avengers: 
+      Doomsday sees the Avengers, Wakandans, Fantastic Four, and the original 
+      X-Men team up to face the formidable villain, Doctor Doom, played by 
+      Robert Downey Jr. in his villainous MCU debut.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 2</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20255"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/65c128fb-5189-4fa3-bdf5-7a7e93213e76.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Schools Show 					</small>
+					<h4 class="primary-color two-line-clamp">Creation Creation</h4>
+
+													<p class="three-line-clamp">
+      How did we get here? Are aliens real? And can anyone lick their own 
+      elbow?
+    
+    
+      
+    
+    
+      From the curious minds of humans aged 8 to 102 comes Creation Creation - 
+      a laught-out-loud theatre experience that dives into lifes biggest 
+      mysteries. Armed with cardboard boxes, ping pong balls and unstoppable 
+      ingenuity, two fearless creators build, battle and brawl their way to 
+      the edge of the universe and back.
+    
+    
+      Blending art, puppetry, mime and more, Creation Creation is a heartfelt 
+      and hilarious exploration of the questions that connect us all.
+    
+    
+      
+    
+    
+      Part comedy, part cosmic wonder.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20149"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/10/Hexed-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">Disney&#039;s Hexed</h4>
+
+													<p class="three-line-clamp">
+      In Walt Disney Animation Studios' all-new magical coming-of-age saga, 
+      &quot;Disney's Hexed,&quot; an impulsive and unconventional teenage girl named 
+      Billie (voiced by Hailee Steinfield) discovers secret magical abilities 
+      that, once unleashed, hurtle her into a spectacle-filled journey out of 
+      suburbia and into a vast witch realm called Hexe. Forced to team up with 
+      her cautious mother, Alice (voiced by Rashida Jones), they uncover 
+      family mysteries that could change the world of witches forever.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 1</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20221"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/10/Hexed-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">Disney&#039;s Hexed</h4>
+
+													<p class="three-line-clamp">
+      In Walt Disney Animation Studios' all-new magical coming-of-age saga, 
+      &quot;Disney's Hexed,&quot; an impulsive and unconventional teenage girl named 
+      Billie (voiced by Hailee Steinfield) discovers secret magical abilities 
+      that, once unleashed, hurtle her into a spectacle-filled journey out of 
+      suburbia and into a vast witch realm called Hexe. Forced to team up with 
+      her cautious mother, Alice (voiced by Rashida Jones), they uncover 
+      family mysteries that could change the world of witches forever.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 2</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20222"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/07/TRB-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial					</small>
+					<h4 class="primary-color two-line-clamp">Everly Brothers &amp; Friends and Roy Orbison</h4>
+
+													<p class="three-line-clamp">
+      CELEBRATING THE EVERLY BROTHERS AND ROY ORBISON'S
+    
+    
+      70TH ANNIVERSARY!
+    
+    
+      Australia&#8217;s #1 vocal duo, the much-loved Robertson Brothers, join forces 
+      with the internationally acclaimed Dean Bourne &#8212; the world&#8217;s greatest 
+      Roy Orbison tribute artist &#8212; and the Variety Show team for an 
+      unforgettable 2-hour audio-visual spectacular.
+    
+    
+      This unique concert also showcases the hits by The Beatles, The Hollies 
+      and Simon &amp; Garfunkel that were inspired and influenced by the Everly 
+      Brothers iconic songs and harmonies.
+    
+    
+      For the first time ever, you&#8217;ll experience the soaring harmonies of Phil 
+      and Don Everly and the haunting voice of Roy Orbison, brought to life 
+      with the powerful accompaniment of the Variety Show Digital Band and 
+      Orchestra through some of the greatest songs ever written.
+    
+    
+      &#8220;One Night, Two Icons, Endless Memories&quot;
+    
+    
+      .. A Musical Anniversary You Can&#8217;t Miss!
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20030"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/10/Focker_291.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">Focker In-Law</h4>
+
+													<p class="three-line-clamp">
+      This November, comedy icon and Emmy winner Ben Stiller and two-time 
+      Oscar&#174; winner Robert De Niro reunite, joined by Grammy Winner and Oscar&#174; 
+      nominee Ariana Grande, in Focker-in-law, a new chapter in the 
+      blockbuster Meet the Parents franchise.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 1</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20250"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/10/Focker_291.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">Focker In-Law</h4>
+
+													<p class="three-line-clamp">
+      This November, comedy icon and Emmy winner Ben Stiller and two-time 
+      Oscar&#174; winner Robert De Niro reunite, joined by Grammy Winner and Oscar&#174; 
+      nominee Ariana Grande, in Focker-in-law, a new chapter in the 
+      blockbuster Meet the Parents franchise.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 2</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20251"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/aa0a4232-b674-472e-934c-4fe681b7121b.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Country Arts SA Season					</small>
+					<h4 class="primary-color two-line-clamp">Glow Nations </h4>
+
+													<p class="three-line-clamp">
+      Let your imagination take flight at this glowing gathering inspired by 
+      the journeys of birds.
+    
+    
+      
+    
+    
+      From nests to beaches, skies to seas, Glow Nations: Where the Birds Go 
+      celebrates belonging, connection and the beauty of the places we call 
+      home.
+    
+    
+      
+    
+    
+      Beneath a luminous cloud and beside a shimmering lake of light, young 
+      theatregoers step into an immersive world where performers guide them to 
+      explore movement, sound and shared storytelling within the visually rich 
+      environment.
+    
+    
+      
+    
+    
+      Developed with First Nations and culturally diverse artists, and 
+      informed by education and biological science experts from Adelaide 
+      University, Glow Nations brings together culture, science and creativity 
+      to spark curiosity and imagination.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium Onstage</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20300"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/11/HTRAB-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">How to Rob a Bank</h4>
+
+													<p class="three-line-clamp">
+      In HOW TO ROB A BANK, a crew of social media-savvy bank robbers 
+      broadcasts their daring heists, unaware that their growing viral fame 
+      has put them in the crosshairs of a veteran FBI agent and a brilliant 
+      software engineer. Despite the unlikely duo closing in, the crime ring 
+      pushes past their limits, putting everything on the line for their 
+      beliefs - and their most ambitious heist yet.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 1</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20249"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/ed95fe49-43a2-4bea-a877-9bbcabd4cad7.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Country Arts SA Season					</small>
+					<h4 class="primary-color two-line-clamp">Jekyll &amp; Hyde </h4>
+
+													<p class="three-line-clamp">
+      Meet the most delightfully evil man alive, Mr Hyde. A man so evil he 
+      punches the cleaning lady, drop-kicks a precious kerer&#363; (puffin) and 
+      yells &#8216;shark&#8217; at the beach. Jekyll is a man who washes and separates his 
+      recycling AND puts it in the correct bin.
+    
+    
+      
+    
+    
+      Five hilarious performers tell the terrifying tale of Jekyll &amp; Hyde in a 
+      completely absurd, joyous and irreverent way. Thrilling, charming, 
+      playful and shockingly good comedy, they will make you laugh until it 
+      hurts.
+    
+    
+      
+    
+    
+      &#8220;So&#8230;funny I almost died laughing&#8221; &#8211; Metro Magazine
+    
+    
+      
+    
+    
+      
+    
+    
+      Pay What You Can
+    
+    
+      For this performance, you may choose your own ticket price.
+    
+    
+      We provide a guide price, but you can choose to pay less or more.
+    
+    
+      
+    
+    
+      A minimum ticket price of $15 applies.
+    
+    
+      
+    
+    
+      Pay What You Can is part of Country Arts SA's commitment to making 
+      participation in the arts easier. This model recognises that people's 
+      circumstances differ and gives audiences greater choice in how they 
+      attend and contribute.
+    
+    
+      
+    
+    
+      If you're able to pay more than the guide price, you'll help make the 
+      option to Pay What You Can available for more shows and more people.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium Onstage</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20280"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/037bfeea-a0f1-475f-9643-cc1406f1e61e.bmp" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Film					</small>
+					<h4 class="primary-color two-line-clamp">KUMARANGK: Sacred Women&#039;s Business</h4>
+
+													<p class="three-line-clamp">
+      Few events have exposed the fault lines of modern South Australia as 
+      profoundly as the Hindmarsh Island bridge affair. Combining 
+      extraordinary character interviews with richly textured archival footage 
+      from the 1980s and 1990s, KUMARANGK: Sacred Women's Business plunges 
+      back into the political frenzy that engulfed the state, as Ngarrindjeri 
+      women's sacred knowledge collided with powerful development interests, 
+      forcing the courts to grapple with questions they were never designed to 
+      answer. Revealing Kumarangk as a living place where birth, burial and 
+      ceremony are inseparable, the film restores humanity to a conflict too 
+      often reduced to politics and headlines, returning this defining chapter 
+      of South Australian history to the women who lived it.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20199"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+							<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/98ac5efe-a149-4735-9d47-31f1d7cd00ca.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Country Arts SA Season					</small>
+					<h4 class="primary-color two-line-clamp">Sincere Apologies</h4>
+
+													<p class="three-line-clamp">
+      Acclaimed theatre company Alternative Facts bring their quietly 
+      subversive participatory performance Sincere Apologies to South 
+      Australia.
+    
+    
+      This is a show about how we say sorry. Part theatrical, part social 
+      experiment, Sincere Apologies explores what it means to apologise in a 
+      world full of broken systems, failed relationships and bureaucratic 
+      disclaimers.
+    
+    
+      
+    
+    
+      
+    
+    
+      From one participatory performance to another. Directly following 
+      Sincere Apologies is the immersive role-playing game of Werevolves.
+    
+    
+      
+    
+    
+      Two shows, one night. Back to Back. Hop on over to the Werewolves page 
+      to book your seat.
+    
+    
+      
+    
+    
+      Pay What You Can
+    
+    
+      For this performance, you may choose your own ticket price.
+    
+    
+      We provide a guide price, but you can choose to pay less or more.
+    
+    
+      
+    
+    
+      A minimum ticket price of $15 applies.
+    
+    
+      
+    
+    
+      Pay What You Can is part of Country Arts SA's commitment to making 
+      participation in the arts easier. This model recognises that people's 
+      circumstances differ and gives audiences greater choice in how they 
+      attend and contribute.
+    
+    
+      
+    
+    
+      If you're able to pay more than the guide price, you'll help make the 
+      option to Pay What You Can available for more shows and more people.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium Onstage</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20272"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/98841e1d-6416-40ba-8a1f-16d3f8f80189.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Country Arts SA Season					</small>
+					<h4 class="primary-color two-line-clamp">Soundworks: Rob Edwards</h4>
+
+													<p class="three-line-clamp">
+      Set in a relaxed, onstage cabaret-style setting, Soundworks invites you 
+      to experience music up close. If you love the intimacy of an acoustic, 
+      stripped-down concert paired with authentic storytelling, you will feel 
+      right at home at Soundworks with Rob Edwards. His songs are deeply 
+      personal and his music moves between soul, blues and country delivered 
+      with a voice that can be as intimate as it is commanding. Pay What You 
+      Can For this performance, you may choose your own ticket price. We 
+      provide a guide price, but you can choose to pay less or more. A minimum 
+      ticket price of $15 applies. Pay What You Can is part of Country Arts 
+      SA's commitment to making participation in the arts easier. This model 
+      recognises that people's circumstances differ and gives audiences 
+      greater choice in how they attend and contribute. If you're able to pay 
+      more than the guide price, you'll help make the option to Pay What You 
+      Can available for more shows and more people.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium Onstage</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20267"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/10/No-Text-291-x-210-px.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial					</small>
+					<h4 class="primary-color two-line-clamp">Studio 64 by The 60 Four</h4>
+
+													<p class="three-line-clamp">
+      After a decade celebrating the music of the &#8217;60s and &#8217;70s, The 60 Four 
+      open the doors to Studio 64 - an electrifying new live show spanning 
+      SEVEN decades of unforgettable music.
+    
+    
+      For the first time, The 60 Four break beyond the musical era that gave 
+      the group their name.
+    
+    
+      
+    
+    
+      From Frankie Valli, The Bee Gees, Queen and Elton John to Michael 
+      Jackson, Robbie Williams, Backstreet Boys, Bruno Mars, John Farnham and 
+      beyond, four powerhouse voices and a sensational live band take on the 
+      songs that have defined generations.
+    
+    
+      
+    
+    
+      The harmonies, choreography, humour and live musicianship remain - but 
+      the songbook is now wide open.
+    
+    
+      
+    
+    
+      Formed in Adelaide in 2015 as four high-school students with a shared 
+      love of vocal harmony, the group has grown into an internationally 
+      touring live act.
+    
+    
+      
+    
+    
+      They&#8217;re the talk of the country. See why for yourself.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20181"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/703c7423-a5fb-4101-9d61-5ecc12f2f7c3.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Schools Show , Season Schools Show					</small>
+					<h4 class="primary-color two-line-clamp">The Childhood of the World</h4>
+
+													<p class="three-line-clamp">
+      The Childhood of the World
+    
+    
+      
+    
+    
+      By Jennifer Mills (inspired by the Brothers Grimm&#8217;s Hansel and Gretel)
+    
+    
+      
+    
+    
+      In a time of famine, siblings R&#233; and Crann are taken from their father 
+      under the guise of apprenticeships. But as they are carted away, they 
+      begin to suspect a darker destiny. Their escape finds them lost in a 
+      forest filled with danger and promise. Only by learning to read the 
+      wisdom found in their natural surroundings will they survive the 
+      perilous journey home.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium Onstage</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20184"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/161145aa-ebe6-4f63-9515-7579fdb3c89f.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Country Arts SA Season, Schools Show 					</small>
+					<h4 class="primary-color two-line-clamp">The Giants Garden</h4>
+
+													<p class="three-line-clamp">
+      While rowdy children climb joyfully in the branches of a hugr tree, Ida 
+      tends her quiet corner of nature with her friend, Quill the snail. The 
+      children scatter in fear when a giant claims the tree as their own, 
+      building a high wall to keep others out - separating Ida from Quill. As 
+      perpetual winter sets in, the children are horrified to hear the giant 
+      preparing to destroy the tree. Amid the sorrow, one small, courageous 
+      voice may hold the power to change their fate.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium Onstage</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20185"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/88732216-63e3-40c0-a00e-a2b576dc7841.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Schools Show , Season Schools Show, Programming					</small>
+					<h4 class="primary-color two-line-clamp">The Tree of Light </h4>
+
+													<p class="three-line-clamp">
+      It is the last day of the year 3099. The leader of the Moonfolk - an 
+      elder at the age of 12 - asks you to pause your ceaseless survival work 
+      to join her in the giant, hollow trunk of the last remaining tree on the 
+      Moon. She invites you to do something unthinkable - something your 
+      ancestors, the Earthkind, once had the luxury to do: listen to a story 
+      that might lead you on the long journey home.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium Onstage</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20186"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/4699cdd6-2a5f-46fa-8d85-92bec3b1fce9.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Country Arts SA Season					</small>
+					<h4 class="primary-color two-line-clamp">Werewolves</h4>
+
+													<p class="three-line-clamp">
+      As night falls on the town of Millers Hollow, there&#8217;s trouble afoot and 
+      werewolves are stalking the innocent villagers.
+    
+    
+      
+    
+    
+      In this immersive game of accusation, deceit and fun, an intimate room 
+      full of strangers are each given a card with their role and pitted 
+      against each other as they try to work together to weed out the 
+      werewolves and avoid lynching their own.
+    
+    
+      
+    
+    
+      Expert game master (and Undertaker of Millers Hollow) Nicholas Giles 
+      Phillips creates a dramatic sense of unease as he leads players through 
+      this cat and mouse game, calmly informing players of the latest victim 
+      of the werewolves&#8217; wrath.
+    
+    
+      
+    
+    
+      Start your night at the theatre with this game of cat and mouse and end 
+      with storytelling of a different kind at Sincere Apologies, from 7 pm.
+    
+    
+      Two shows, one night. Hop on over to ......(link) to find out more.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium Onstage</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20277"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/11/WBSLI-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Community					</small>
+					<h4 class="primary-color two-line-clamp">Whyalla Ballet School: Locked In</h4>
+
+													<p class="three-line-clamp">
+      Whyalla Ballet School proudly presents Locked In.
+    
+    
+      Don Quixote: Kitri's tale - To dream the impossible dream, that is my 
+      quest. Follow Kitri as she dances with friends and fairies through the 
+      streets of Barcelona.
+    
+    
+      Echoes of the Savannah - A modern dance homage to The Lion King Musical.
+    
+    
+      MJ the Musical - A tap tribute to the King of Pop's legacy.
+    
+    
+      Wet Side Story - Summer's on and we've gone surf crazy!
+    
+    
+      Showcasing local dancers aged three to adult, performing classical 
+      ballet, modern, jazz and tap dance.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20259"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/11/ZADTBOC-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">Zero A.D.: The Birth of Christ</h4>
+
+													<p class="three-line-clamp">
+      An empire in decay. A ruler consumed by fear. A star rising over 
+      Bethlehem. When Christ is born, Herod's terror erupts into the slaughter 
+      of the innocents, and Mary must protect the child promised to save the 
+      world. As violence spreads and hope flickers, the true battle begins-not 
+      for a throne, but for the soul of mankind.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 1</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20252"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/11/ZADTBOC-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">Zero A.D.: The Birth of Christ</h4>
+
+													<p class="three-line-clamp">
+      An empire in decay. A ruler consumed by fear. A star rising over 
+      Bethlehem. When Christ is born, Herod's terror erupts into the slaughter 
+      of the innocents, and Mary must protect the child promised to save the 
+      world. As violence spreads and hope flickers, the true battle begins-not 
+      for a throne, but for the soul of mankind.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 2</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20253"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+	</div>
+
+      </div>
+
+      <!--Section Filter Search Start-->
+      <div class="col-lg-3 desktop-version">
+	  
+<div class="via-box filter-button-container">
+    <a href="javascript:window.location.href=/^[^?]+/.exec(window.location.href)[0]">
+        <button data-testid="clear-filter" class="btn secondary-color secondary-border-color clear-filter">Clear Filters</button>
+    </a>
+
+    <button data-testid="apply-filter" class="btn btn-success secondary-bg-color secondary-border-color button-bg apply-filter">Show results</button>
+</div>
+
+
+			
+
+        <div class="filter-card">
+
+          <div class="calendar-wraper via-box">
+            <h3 class="via-title">Select Dates</h3>
+            <div class="datepicker" data-testid="datepicker">
+  <div id="datetimepicker2" data-date=""></div>
+</div>
+          </div>
+          <div class="via-box ">
+            <h3 class="via-title mb-3">Select Time</h3>
+            <div class="range-select ">
+              <input class="range_37" />
+            </div>
+          </div>
+		                              </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// Maintains scroll position after page refresh
+	document.addEventListener("DOMContentLoaded", function(event) {
+			var scrollpos = localStorage.getItem('scrollpos');
+			if (scrollpos) window.scrollTo(0, scrollpos);
+	});
+
+	window.onbeforeunload = function(e) {
+			localStorage.setItem('scrollpos', window.scrollY);
+	};
+</script>
+	</div>
+	<div class="home-main-mobile-container">
+		<!--BANNER SECTION START-->
+
+<script>
+// Maintains scroll position after page refresh
+	document.addEventListener("DOMContentLoaded", function(event) {
+			var scrollpos = localStorage.getItem('scrollpos');
+			if (scrollpos) window.scrollTo(0, scrollpos);
+	});
+
+	window.onbeforeunload = function(e) {
+			localStorage.setItem('scrollpos', window.scrollY);
+	};
+</script>
+
+<section class="banner-slider">
+  <div
+      id="home-data"
+      data-start-date=""
+      data-end-date=""
+  ></div>
+  <!--Slider Main Start-->
+<div id="carouselExampleControls" class="carousel slide" data-ride="carousel">
+	<div class="carousel-inner-no-content">
+			</div>
+	</div>
+<!--Slider Main End-->
+  <!--Search-main Start -->
+  <div class="container">
+    
+<div class="main_search" style="">
+	<form action="/events" class="custom-form">
+		<div class="input-group mb-3 secondary-bg-color">
+	<input
+		data-testid="event-search-box"
+		type="text"
+		name="s"
+		id="s"
+		value=""
+		class="form-control"
+		placeholder="Search for events"
+		aria-label="Search for events"
+	       aria-describedby="basic-addon2">
+	<div class="input-group-append">
+		<span class="input-group-text secondary-border-color secondary-bg-color" id="basic-addon2">
+			<a data-testid="search-events-btn" href="#"> <img class="search-trigger" src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/search.svg" alt=""></a>
+		</span>
+	</div>
+</div>		<div class="row">
+														</div>
+	</form>
+</div>
+  </div>
+  <!--Search-main End -->
+</section>
+<!--BANNER SECTION END-->
+
+<section id="digital-filters-mobile">
+
+		<div id="digital-filters-mobile-top-container">
+			<div id="home-page-menu-bars-filter-icon-mobile" class="container primary-color" alt="">
+					<svg width="16" height="18" viewBox="0 0 16 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+		<line x1="1" y1="1" x2="15" y2="1" stroke="#922a8d" stroke-width="2" stroke-linecap="round"/>
+		<line x1="5" y1="9" x2="15" y2="9" stroke="#922a8d" stroke-width="2" stroke-linecap="round"/>
+		<line x1="9" y1="17" x2="15" y2="17" stroke="#922a8d" stroke-width="2" stroke-linecap="round"/>
+	</svg>
+				<p class="filter-text">Filters</p>
+			</div>
+		</div>
+
+		
+	<div id="home-page-calendar-mobile-container">
+		<div class="display-none" id="home-page-calendar-mobile-wrapper-padding"></div>
+		
+	</div>
+
+	<div id="home-page-menu-bars-filter-mobile-container">
+		<div class="display-none" id="home-page-menu-bars-filter-mobile-wrapper-padding"></div>
+		<div class="filter-card display-none" id="home-page-menu-bars-filter-mobile-wrapper">
+			<div class="calendar-wraper via-box">
+				<div class="datepicker" data-testid="datepicker">
+  <div id="datetimepicker2-mobile" data-date=""></div>
+</div>
+			</div>
+			<div class="via-box ">
+				<h3 class="via-title mb-3">Select Time</h3>
+				<div class="range-select ">
+				<input class="range_37" />
+				</div>
+			</div>
+						<div class="via-box ">
+				<h3 class="via-title mb-3">I&#039;m looking for:</h3>
+							</div>
+			
+<div class="via-box filter-button-container">
+    <a href="javascript:window.location.href=/^[^?]+/.exec(window.location.href)[0]">
+        <button data-testid="clear-filter" class="btn secondary-color secondary-border-color clear-filter">Clear Filters</button>
+    </a>
+
+    <button data-testid="apply-filter" class="btn btn-success secondary-bg-color secondary-border-color button-bg apply-filter">Show results</button>
+</div>
+
+		</div>
+	</div>
+
+</section>
+
+<!--Main Section End-->
+<section class="main-cards">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-9">
+        
+<div class="row pd-c justify-content-left">
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/f9f4df1c-3d2b-4af0-b52f-c43cb0cb983a.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial					</small>
+					<h4 class="primary-color two-line-clamp">ASO in Whyalla 2027</h4>
+
+													<p class="three-line-clamp">
+      ASO in Whyalla
+    
+    
+      Middleback Theatre
+    
+    
+      Fri 18 Jun, 7.30pm
+    
+    
+      
+    
+    
+      Mozart&#8217;s The Impresario Overture bursts into life with theatrical flair. 
+      Korngold&#8217;s Dance in the Old Style looks back to an earlier age, while 
+      Debussy&#8217;s Sacred and Profane Dances weaves delicate harp melodies with 
+      the rich sound of the orchestra.
+    
+    
+      
+    
+    
+      Bystr&#246;m&#8217;s A Walk to Beethoven&#8217;s First Symphony begins with delicate, 
+      plucked strings, echoing the tentative opening of Beethoven&#8217;s own work. 
+      Musical ideas gradually emerge and pass through the orchestra before 
+      quietly fading away, leaving the way open for Beethoven himself.
+    
+    
+      
+    
+    
+      Beethoven begins his First Symphony with a series of unexpected chords 
+      before launching into a bright, fast-moving opening, with nimble violin 
+      melodies, playful woodwind exchanges and a bubbling finale.
+    
+    
+      
+    
+    
+      This concert has a touch of local with a special performance of a new 
+      work created through the ASO&#8217;s Compose with ASO project. Students from 
+      your local community have worked alongside ASO musicians to compose an 
+      original piece of music, which they&#8217;ll have the opportunity to hear 
+      performed live.
+    
+    
+      
+    
+    
+      For one night only, join us at Middleback Theatre for an evening of live 
+      orchestral music in Whyalla.
+    
+    
+      
+    
+    
+      Artists
+    
+    
+      
+    
+    
+      Leonard Weiss &#8211; Conductor
+    
+    
+      Jessica Fotinos &#8211; Harp
+    
+    
+      
+    
+    
+      Adelaide Symphony Orchestra
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20293"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/11/AD-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">Avengers: Doomsday</h4>
+
+													<p class="three-line-clamp">
+      Set fourteen months after the events of Thunderbolts (2025), Avengers: 
+      Doomsday sees the Avengers, Wakandans, Fantastic Four, and the original 
+      X-Men team up to face the formidable villain, Doctor Doom, played by 
+      Robert Downey Jr. in his villainous MCU debut.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 1</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20254"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/11/AD-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">Avengers: Doomsday</h4>
+
+													<p class="three-line-clamp">
+      Set fourteen months after the events of Thunderbolts (2025), Avengers: 
+      Doomsday sees the Avengers, Wakandans, Fantastic Four, and the original 
+      X-Men team up to face the formidable villain, Doctor Doom, played by 
+      Robert Downey Jr. in his villainous MCU debut.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 2</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20255"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/65c128fb-5189-4fa3-bdf5-7a7e93213e76.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Schools Show 					</small>
+					<h4 class="primary-color two-line-clamp">Creation Creation</h4>
+
+													<p class="three-line-clamp">
+      How did we get here? Are aliens real? And can anyone lick their own 
+      elbow?
+    
+    
+      
+    
+    
+      From the curious minds of humans aged 8 to 102 comes Creation Creation - 
+      a laught-out-loud theatre experience that dives into lifes biggest 
+      mysteries. Armed with cardboard boxes, ping pong balls and unstoppable 
+      ingenuity, two fearless creators build, battle and brawl their way to 
+      the edge of the universe and back.
+    
+    
+      Blending art, puppetry, mime and more, Creation Creation is a heartfelt 
+      and hilarious exploration of the questions that connect us all.
+    
+    
+      
+    
+    
+      Part comedy, part cosmic wonder.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20149"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/10/Hexed-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">Disney&#039;s Hexed</h4>
+
+													<p class="three-line-clamp">
+      In Walt Disney Animation Studios' all-new magical coming-of-age saga, 
+      &quot;Disney's Hexed,&quot; an impulsive and unconventional teenage girl named 
+      Billie (voiced by Hailee Steinfield) discovers secret magical abilities 
+      that, once unleashed, hurtle her into a spectacle-filled journey out of 
+      suburbia and into a vast witch realm called Hexe. Forced to team up with 
+      her cautious mother, Alice (voiced by Rashida Jones), they uncover 
+      family mysteries that could change the world of witches forever.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 1</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20221"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/10/Hexed-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">Disney&#039;s Hexed</h4>
+
+													<p class="three-line-clamp">
+      In Walt Disney Animation Studios' all-new magical coming-of-age saga, 
+      &quot;Disney's Hexed,&quot; an impulsive and unconventional teenage girl named 
+      Billie (voiced by Hailee Steinfield) discovers secret magical abilities 
+      that, once unleashed, hurtle her into a spectacle-filled journey out of 
+      suburbia and into a vast witch realm called Hexe. Forced to team up with 
+      her cautious mother, Alice (voiced by Rashida Jones), they uncover 
+      family mysteries that could change the world of witches forever.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 2</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20222"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/07/TRB-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial					</small>
+					<h4 class="primary-color two-line-clamp">Everly Brothers &amp; Friends and Roy Orbison</h4>
+
+													<p class="three-line-clamp">
+      CELEBRATING THE EVERLY BROTHERS AND ROY ORBISON'S
+    
+    
+      70TH ANNIVERSARY!
+    
+    
+      Australia&#8217;s #1 vocal duo, the much-loved Robertson Brothers, join forces 
+      with the internationally acclaimed Dean Bourne &#8212; the world&#8217;s greatest 
+      Roy Orbison tribute artist &#8212; and the Variety Show team for an 
+      unforgettable 2-hour audio-visual spectacular.
+    
+    
+      This unique concert also showcases the hits by The Beatles, The Hollies 
+      and Simon &amp; Garfunkel that were inspired and influenced by the Everly 
+      Brothers iconic songs and harmonies.
+    
+    
+      For the first time ever, you&#8217;ll experience the soaring harmonies of Phil 
+      and Don Everly and the haunting voice of Roy Orbison, brought to life 
+      with the powerful accompaniment of the Variety Show Digital Band and 
+      Orchestra through some of the greatest songs ever written.
+    
+    
+      &#8220;One Night, Two Icons, Endless Memories&quot;
+    
+    
+      .. A Musical Anniversary You Can&#8217;t Miss!
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20030"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/10/Focker_291.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">Focker In-Law</h4>
+
+													<p class="three-line-clamp">
+      This November, comedy icon and Emmy winner Ben Stiller and two-time 
+      Oscar&#174; winner Robert De Niro reunite, joined by Grammy Winner and Oscar&#174; 
+      nominee Ariana Grande, in Focker-in-law, a new chapter in the 
+      blockbuster Meet the Parents franchise.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 1</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20250"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/10/Focker_291.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">Focker In-Law</h4>
+
+													<p class="three-line-clamp">
+      This November, comedy icon and Emmy winner Ben Stiller and two-time 
+      Oscar&#174; winner Robert De Niro reunite, joined by Grammy Winner and Oscar&#174; 
+      nominee Ariana Grande, in Focker-in-law, a new chapter in the 
+      blockbuster Meet the Parents franchise.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 2</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20251"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/aa0a4232-b674-472e-934c-4fe681b7121b.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Country Arts SA Season					</small>
+					<h4 class="primary-color two-line-clamp">Glow Nations </h4>
+
+													<p class="three-line-clamp">
+      Let your imagination take flight at this glowing gathering inspired by 
+      the journeys of birds.
+    
+    
+      
+    
+    
+      From nests to beaches, skies to seas, Glow Nations: Where the Birds Go 
+      celebrates belonging, connection and the beauty of the places we call 
+      home.
+    
+    
+      
+    
+    
+      Beneath a luminous cloud and beside a shimmering lake of light, young 
+      theatregoers step into an immersive world where performers guide them to 
+      explore movement, sound and shared storytelling within the visually rich 
+      environment.
+    
+    
+      
+    
+    
+      Developed with First Nations and culturally diverse artists, and 
+      informed by education and biological science experts from Adelaide 
+      University, Glow Nations brings together culture, science and creativity 
+      to spark curiosity and imagination.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium Onstage</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20300"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/11/HTRAB-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">How to Rob a Bank</h4>
+
+													<p class="three-line-clamp">
+      In HOW TO ROB A BANK, a crew of social media-savvy bank robbers 
+      broadcasts their daring heists, unaware that their growing viral fame 
+      has put them in the crosshairs of a veteran FBI agent and a brilliant 
+      software engineer. Despite the unlikely duo closing in, the crime ring 
+      pushes past their limits, putting everything on the line for their 
+      beliefs - and their most ambitious heist yet.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 1</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20249"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/ed95fe49-43a2-4bea-a877-9bbcabd4cad7.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Country Arts SA Season					</small>
+					<h4 class="primary-color two-line-clamp">Jekyll &amp; Hyde </h4>
+
+													<p class="three-line-clamp">
+      Meet the most delightfully evil man alive, Mr Hyde. A man so evil he 
+      punches the cleaning lady, drop-kicks a precious kerer&#363; (puffin) and 
+      yells &#8216;shark&#8217; at the beach. Jekyll is a man who washes and separates his 
+      recycling AND puts it in the correct bin.
+    
+    
+      
+    
+    
+      Five hilarious performers tell the terrifying tale of Jekyll &amp; Hyde in a 
+      completely absurd, joyous and irreverent way. Thrilling, charming, 
+      playful and shockingly good comedy, they will make you laugh until it 
+      hurts.
+    
+    
+      
+    
+    
+      &#8220;So&#8230;funny I almost died laughing&#8221; &#8211; Metro Magazine
+    
+    
+      
+    
+    
+      
+    
+    
+      Pay What You Can
+    
+    
+      For this performance, you may choose your own ticket price.
+    
+    
+      We provide a guide price, but you can choose to pay less or more.
+    
+    
+      
+    
+    
+      A minimum ticket price of $15 applies.
+    
+    
+      
+    
+    
+      Pay What You Can is part of Country Arts SA's commitment to making 
+      participation in the arts easier. This model recognises that people's 
+      circumstances differ and gives audiences greater choice in how they 
+      attend and contribute.
+    
+    
+      
+    
+    
+      If you're able to pay more than the guide price, you'll help make the 
+      option to Pay What You Can available for more shows and more people.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium Onstage</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20280"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/037bfeea-a0f1-475f-9643-cc1406f1e61e.bmp" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Film					</small>
+					<h4 class="primary-color two-line-clamp">KUMARANGK: Sacred Women&#039;s Business</h4>
+
+													<p class="three-line-clamp">
+      Few events have exposed the fault lines of modern South Australia as 
+      profoundly as the Hindmarsh Island bridge affair. Combining 
+      extraordinary character interviews with richly textured archival footage 
+      from the 1980s and 1990s, KUMARANGK: Sacred Women's Business plunges 
+      back into the political frenzy that engulfed the state, as Ngarrindjeri 
+      women's sacred knowledge collided with powerful development interests, 
+      forcing the courts to grapple with questions they were never designed to 
+      answer. Revealing Kumarangk as a living place where birth, burial and 
+      ceremony are inseparable, the film restores humanity to a conflict too 
+      often reduced to politics and headlines, returning this defining chapter 
+      of South Australian history to the women who lived it.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20199"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+							<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/98ac5efe-a149-4735-9d47-31f1d7cd00ca.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Country Arts SA Season					</small>
+					<h4 class="primary-color two-line-clamp">Sincere Apologies</h4>
+
+													<p class="three-line-clamp">
+      Acclaimed theatre company Alternative Facts bring their quietly 
+      subversive participatory performance Sincere Apologies to South 
+      Australia.
+    
+    
+      This is a show about how we say sorry. Part theatrical, part social 
+      experiment, Sincere Apologies explores what it means to apologise in a 
+      world full of broken systems, failed relationships and bureaucratic 
+      disclaimers.
+    
+    
+      
+    
+    
+      
+    
+    
+      From one participatory performance to another. Directly following 
+      Sincere Apologies is the immersive role-playing game of Werevolves.
+    
+    
+      
+    
+    
+      Two shows, one night. Back to Back. Hop on over to the Werewolves page 
+      to book your seat.
+    
+    
+      
+    
+    
+      Pay What You Can
+    
+    
+      For this performance, you may choose your own ticket price.
+    
+    
+      We provide a guide price, but you can choose to pay less or more.
+    
+    
+      
+    
+    
+      A minimum ticket price of $15 applies.
+    
+    
+      
+    
+    
+      Pay What You Can is part of Country Arts SA's commitment to making 
+      participation in the arts easier. This model recognises that people's 
+      circumstances differ and gives audiences greater choice in how they 
+      attend and contribute.
+    
+    
+      
+    
+    
+      If you're able to pay more than the guide price, you'll help make the 
+      option to Pay What You Can available for more shows and more people.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium Onstage</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20272"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/98841e1d-6416-40ba-8a1f-16d3f8f80189.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Country Arts SA Season					</small>
+					<h4 class="primary-color two-line-clamp">Soundworks: Rob Edwards</h4>
+
+													<p class="three-line-clamp">
+      Set in a relaxed, onstage cabaret-style setting, Soundworks invites you 
+      to experience music up close. If you love the intimacy of an acoustic, 
+      stripped-down concert paired with authentic storytelling, you will feel 
+      right at home at Soundworks with Rob Edwards. His songs are deeply 
+      personal and his music moves between soul, blues and country delivered 
+      with a voice that can be as intimate as it is commanding. Pay What You 
+      Can For this performance, you may choose your own ticket price. We 
+      provide a guide price, but you can choose to pay less or more. A minimum 
+      ticket price of $15 applies. Pay What You Can is part of Country Arts 
+      SA's commitment to making participation in the arts easier. This model 
+      recognises that people's circumstances differ and gives audiences 
+      greater choice in how they attend and contribute. If you're able to pay 
+      more than the guide price, you'll help make the option to Pay What You 
+      Can available for more shows and more people.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium Onstage</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20267"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/10/No-Text-291-x-210-px.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial					</small>
+					<h4 class="primary-color two-line-clamp">Studio 64 by The 60 Four</h4>
+
+													<p class="three-line-clamp">
+      After a decade celebrating the music of the &#8217;60s and &#8217;70s, The 60 Four 
+      open the doors to Studio 64 - an electrifying new live show spanning 
+      SEVEN decades of unforgettable music.
+    
+    
+      For the first time, The 60 Four break beyond the musical era that gave 
+      the group their name.
+    
+    
+      
+    
+    
+      From Frankie Valli, The Bee Gees, Queen and Elton John to Michael 
+      Jackson, Robbie Williams, Backstreet Boys, Bruno Mars, John Farnham and 
+      beyond, four powerhouse voices and a sensational live band take on the 
+      songs that have defined generations.
+    
+    
+      
+    
+    
+      The harmonies, choreography, humour and live musicianship remain - but 
+      the songbook is now wide open.
+    
+    
+      
+    
+    
+      Formed in Adelaide in 2015 as four high-school students with a shared 
+      love of vocal harmony, the group has grown into an internationally 
+      touring live act.
+    
+    
+      
+    
+    
+      They&#8217;re the talk of the country. See why for yourself.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20181"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/703c7423-a5fb-4101-9d61-5ecc12f2f7c3.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Schools Show , Season Schools Show					</small>
+					<h4 class="primary-color two-line-clamp">The Childhood of the World</h4>
+
+													<p class="three-line-clamp">
+      The Childhood of the World
+    
+    
+      
+    
+    
+      By Jennifer Mills (inspired by the Brothers Grimm&#8217;s Hansel and Gretel)
+    
+    
+      
+    
+    
+      In a time of famine, siblings R&#233; and Crann are taken from their father 
+      under the guise of apprenticeships. But as they are carted away, they 
+      begin to suspect a darker destiny. Their escape finds them lost in a 
+      forest filled with danger and promise. Only by learning to read the 
+      wisdom found in their natural surroundings will they survive the 
+      perilous journey home.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium Onstage</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20184"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/161145aa-ebe6-4f63-9515-7579fdb3c89f.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Country Arts SA Season, Schools Show 					</small>
+					<h4 class="primary-color two-line-clamp">The Giants Garden</h4>
+
+													<p class="three-line-clamp">
+      While rowdy children climb joyfully in the branches of a hugr tree, Ida 
+      tends her quiet corner of nature with her friend, Quill the snail. The 
+      children scatter in fear when a giant claims the tree as their own, 
+      building a high wall to keep others out - separating Ida from Quill. As 
+      perpetual winter sets in, the children are horrified to hear the giant 
+      preparing to destroy the tree. Amid the sorrow, one small, courageous 
+      voice may hold the power to change their fate.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium Onstage</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20185"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/88732216-63e3-40c0-a00e-a2b576dc7841.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Schools Show , Season Schools Show, Programming					</small>
+					<h4 class="primary-color two-line-clamp">The Tree of Light </h4>
+
+													<p class="three-line-clamp">
+      It is the last day of the year 3099. The leader of the Moonfolk - an 
+      elder at the age of 12 - asks you to pause your ceaseless survival work 
+      to join her in the giant, hollow trunk of the last remaining tree on the 
+      Moon. She invites you to do something unthinkable - something your 
+      ancestors, the Earthkind, once had the luxury to do: listen to a story 
+      that might lead you on the long journey home.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium Onstage</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20186"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://casa.assets.red61.com.au/casa/4699cdd6-2a5f-46fa-8d85-92bec3b1fce9.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Country Arts SA Season					</small>
+					<h4 class="primary-color two-line-clamp">Werewolves</h4>
+
+													<p class="three-line-clamp">
+      As night falls on the town of Millers Hollow, there&#8217;s trouble afoot and 
+      werewolves are stalking the innocent villagers.
+    
+    
+      
+    
+    
+      In this immersive game of accusation, deceit and fun, an intimate room 
+      full of strangers are each given a card with their role and pitted 
+      against each other as they try to work together to weed out the 
+      werewolves and avoid lynching their own.
+    
+    
+      
+    
+    
+      Expert game master (and Undertaker of Millers Hollow) Nicholas Giles 
+      Phillips creates a dramatic sense of unease as he leads players through 
+      this cat and mouse game, calmly informing players of the latest victim 
+      of the werewolves&#8217; wrath.
+    
+    
+      
+    
+    
+      Start your night at the theatre with this game of cat and mouse and end 
+      with storytelling of a different kind at Sincere Apologies, from 7 pm.
+    
+    
+      Two shows, one night. Hop on over to ......(link) to find out more.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium Onstage</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20277"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/11/WBSLI-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Community					</small>
+					<h4 class="primary-color two-line-clamp">Whyalla Ballet School: Locked In</h4>
+
+													<p class="three-line-clamp">
+      Whyalla Ballet School proudly presents Locked In.
+    
+    
+      Don Quixote: Kitri's tale - To dream the impossible dream, that is my 
+      quest. Follow Kitri as she dances with friends and fairies through the 
+      streets of Barcelona.
+    
+    
+      Echoes of the Savannah - A modern dance homage to The Lion King Musical.
+    
+    
+      MJ the Musical - A tap tribute to the King of Pop's legacy.
+    
+    
+      Wet Side Story - Summer's on and we've gone surf crazy!
+    
+    
+      Showcasing local dancers aged three to adult, performing classical 
+      ballet, modern, jazz and tap dance.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Auditorium</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20259"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/11/ZADTBOC-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">Zero A.D.: The Birth of Christ</h4>
+
+													<p class="three-line-clamp">
+      An empire in decay. A ruler consumed by fear. A star rising over 
+      Bethlehem. When Christ is born, Herod's terror erupts into the slaughter 
+      of the innocents, and Mary must protect the child promised to save the 
+      world. As violence spreads and hope flickers, the true battle begins-not 
+      for a throne, but for the soul of mankind.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 1</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20252"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://countryarts.lbcdn.io/uploads/2026/11/ZADTBOC-Red61.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+						Commercial Film					</small>
+					<h4 class="primary-color two-line-clamp">Zero A.D.: The Birth of Christ</h4>
+
+													<p class="three-line-clamp">
+      An empire in decay. A ruler consumed by fear. A star rising over 
+      Bethlehem. When Christ is born, Herod's terror erupts into the slaughter 
+      of the innocents, and Mary must protect the child promised to save the 
+      world. As violence spreads and hope flickers, the true battle begins-not 
+      for a throne, but for the soul of mankind.
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">Middleback Arts Centre.</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://middleback.countryarts.org.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">Cinema 2</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/3191:20253"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+	</div>
+
+      </div>
+    </div>
+  </div>
+</section>
+	</div>
+
+
+	<!--Footer Start-->
+	<footer class="footer-bg-color">
+		<div class="container">
+			<div class="row subscribe-row align-items-center">
+				<div class="col-lg-5">
+									</div>
+				<div class="col-lg-7">
+									</div>
+			</div>
+		</div>
+	</footer>
+		<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/sites/8/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/red61/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+<script id="wp-hooks-js" src="https://middleback.countryarts.org.au/wp-includes/js/dist/hooks.min.js?ver=f0f188028580e8dc1255"></script>
+<script id="wp-i18n-js" src="https://middleback.countryarts.org.au/wp-includes/js/dist/i18n.min.js?ver=1dfe7db3940c23ea9216"></script>
+<script id="wp-i18n-js-after">
+wp.i18n.setLocaleData( { 'text direction\u0004ltr': [ 'ltr' ] } );
+//# sourceURL=wp-i18n-js-after
+</script>
+<script id="swv-js" src="https://middleback.countryarts.org.au/wp-content/plugins/contact-form-7/includes/swv/js/index.js?ver=6.2.1"></script>
+<script id="contact-form-7-js-translations">
+( function( domain, translations ) {
+	var localeData = translations.locale_data[ domain ] || translations.locale_data.messages;
+	localeData[""].domain = domain;
+	wp.i18n.setLocaleData( localeData, domain );
+} )( "contact-form-7", {"translation-revision-date":"2024-03-18 08:28:25+0000","generator":"GlotPress\/4.1.0","domain":"messages","locale_data":{"messages":{"":{"domain":"messages","plural-forms":"nplurals=2; plural=n != 1;","lang":"en_AU"},"Error:":["Error:"]}},"comment":{"reference":"includes\/js\/index.js"}} );
+//# sourceURL=contact-form-7-js-translations
+</script>
+<script id="contact-form-7-js-before">
+var wpcf7 = {
+    "api": {
+        "root": "https:\/\/middleback.countryarts.org.au\/wp-json\/",
+        "namespace": "contact-form-7\/v1"
+    }
+};
+//# sourceURL=contact-form-7-js-before
+</script>
+<script id="contact-form-7-js" src="https://middleback.countryarts.org.au/wp-content/plugins/contact-form-7/includes/js/index.js?ver=6.2.1"></script>
+<script id="underscore-js" src="https://middleback.countryarts.org.au/wp-includes/js/underscore.min.js?ver=1.13.8"></script>
+<script id="popper-js" src="https://middleback.countryarts.org.au/wp-content/themes/red61/assets/js/vendor/popper.min.js?ver=v26.11.1"></script>
+<script id="bootstrap-js" src="https://middleback.countryarts.org.au/wp-content/themes/red61/assets/js/vendor/bootstrap.min.js?ver=v26.11.1"></script>
+<script id="input-spinner-js" src="https://middleback.countryarts.org.au/wp-content/themes/red61/assets/js/vendor/bootstrap-input-spinner.js?ver=v26.11.1"></script>
+<script id="react-wordpress-connector-js" src="https://middleback.countryarts.org.au/wp-content/themes/red61/assets/js/vendor/react-wordpress-connector.js?ver=v26.11.1"></script>
+<script id="digital-react-player-js" src="https://red61-digital-react-player.s3.eu-west-2.amazonaws.com/react-player-embedded.js?ver=v26.11.1"></script>
+<script id="wp-emoji-settings" type="application/json">
+{"baseUrl":"https://s.w.org/images/core/emoji/17.0.2/72x72/","ext":".png","svgUrl":"https://s.w.org/images/core/emoji/17.0.2/svg/","svgExt":".svg","source":{"concatemoji":"https://middleback.countryarts.org.au/wp-includes/js/wp-emoji-release.min.js?ver=7.1.5"}}
+</script>
+<script type="module">
+/*! This file is auto-generated */
+var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof HTMLScriptElement))throw new Error("Element missing: "+e);const r=JSON.parse(t.text),s=(window._wpemojiSettings=r,"wpEmojiSettingsSupports"),o=["flag","emoji"];function i(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(s,JSON.stringify(t))}catch(e){}}function c(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0);const r=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);return t.every((e,t)=>e===r[t])}function p(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var n=e.getImageData(16,16,1,1);for(let e=0;e<n.data.length;e++)if(0!==n.data[e])return!1;return!0}function u(e,t,n,r){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!r(e,"\ud83e\u1fac8")}return!1}function f(e,t,n,r){let a;const s=(a="undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):document.createElement("canvas")).getContext("2d",{willReadFrequently:!0}),o=(s.textBaseline="top",s.font="600 32px Arial",{});return e.forEach(e=>{o[e]=t(s,e,n,r)}),o}function a(e){var t=document.createElement("script");t.src=e,t.defer=!0,document.head.appendChild(t)}r.supports={everything:!0,everythingExceptFlag:!0},new Promise(t=>{let n=function(){try{var e=JSON.parse(sessionStorage.getItem(s));if("object"==typeof e&&"number"==typeof e.timestamp&&(new Date).valueOf()<e.timestamp+604800&&"object"==typeof e.supportTests)return e.supportTests}catch(e){}return null}();if(!n){if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&URL.createObjectURL&&"undefined"!=typeof Blob)try{var e="postMessage("+f.toString()+"("+[JSON.stringify(o),u.toString(),c.toString(),p.toString()].join(",")+"));",r=new Blob([e],{type:"text/javascript"});const a=new Worker(URL.createObjectURL(r),{name:"wpTestEmojiSupports"});return void(a.onmessage=e=>{i(n=e.data),a.terminate(),t(n)})}catch(e){}i(n=f(o,u,c,p))}t(n)}).then(e=>{for(const n in e)r.supports[n]=e[n],r.supports.everything=r.supports.everything&&r.supports[n],"flag"!==n&&(r.supports.everythingExceptFlag=r.supports.everythingExceptFlag&&r.supports[n]);var t;r.supports.everythingExceptFlag=r.supports.everythingExceptFlag&&!r.supports.flag,r.supports.everything||((t=r.source||{}).concatemoji?a(t.concatemoji):t.wpemoji&&t.twemoji&&(a(t.twemoji),a(t.wpemoji)))});
+//# sourceURL=https://middleback.countryarts.org.au/wp-includes/js/wp-emoji-loader.min.js
+</script>
+		</body>
+</html>
