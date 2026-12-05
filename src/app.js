@@ -185,18 +185,18 @@ window.LL = (function () {
     // so a regional town works too, not just the big cities.
     let nearLoc = null, nearKm = 50;
     try { nearLoc = JSON.parse(localStorage.getItem('llLoc') || 'null'); nearKm = +(localStorage.getItem('llKm') || 50); } catch (e) {}
-    let nearOn = params.get('near') === '1' && !!nearLoc;
     const rad = x => x * Math.PI / 180;
     const kmTo = (a, b) => { const h = Math.sin(rad(a - nearLoc.lat) / 2) ** 2 + Math.cos(rad(nearLoc.lat)) * Math.cos(rad(a)) * Math.sin(rad(b - nearLoc.lon) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
-    const nearChip = document.createElement('button');
-    nearChip.type = 'button'; nearChip.className = 'bchip tog'; nearChip.setAttribute('aria-pressed', 'true');
-    if (nearOn) {
-      city.value = '';
-      nearChip.textContent = `Within ${nearKm} km of ${nearLoc.label || 'you'} ✕`;
-      nearChip.title = 'Show every city instead';
-      city.closest('label').after(nearChip);
-      nearChip.addEventListener('click', () => { nearOn = false; nearChip.remove(); shown = 80; render(); });
+    // It's a choice in the city box ("Within 25 km of Blackheath"), so the box always says what you're looking at.
+    const NEAR = '__near';
+    if (nearLoc) {
+      const o = document.createElement('option'); o.value = NEAR; o.textContent = `Within ${nearKm} km of ${nearLoc.label || 'you'}`;
+      city.insertBefore(o, city.options[1] || null);
+      if (params.get('near') === '1') city.value = NEAR;
     }
+    const nearKey = {};
+    const inPlace = (s, c) => !c || (c === NEAR ? s[15] != null && (nearKey[s[13]] ??= kmTo(s[15], s[16]) <= nearKm) : s[6] === c);
+    const placeName = c => c === NEAR ? 'near ' + esc(nearLoc.label || 'you') : 'in ' + esc(c);
     const AGE = {a: 'All ages', g: 'Under-18s with a parent', u: 'Usually all ages', 18: '18+'};
     let when = 'all', shown = 80, all = [], pics = {a: {}, v: {}};
     const pic = u => !u ? '' : u.startsWith('dz:') ? `https://cdn-images.dzcdn.net/images/artist/${u.slice(3)}/250x250-000000-80-0-0.jpg` : u;
@@ -219,7 +219,7 @@ window.LL = (function () {
     function paintStrip() {
       if (!strip || !strip.classList.contains('dstrip')) return;
       const c = city.value, n = {};
-      all.forEach(s => { if (!c || s[6] === c) n[s[0]] = (n[s[0]] || 0) + 1; });
+      all.forEach(s => { if (inPlace(s, c)) n[s[0]] = (n[s[0]] || 0) + 1; });
       let h = `<button data-when="all" aria-pressed="${when === 'all'}"><small>Any</small><b>All</b><small>time</small></button>`;
       for (let i = 0; i < 10; i++) {
         const dIso = addDays(i), [y, m, dd] = dIso.split('-').map(Number);
@@ -235,12 +235,12 @@ window.LL = (function () {
     function paintTonight(term, c, g) {
       if (!tonightEl) return;
       if (term || (when !== 'all' && when !== 'd:' + today)) { tonightEl.innerHTML = ''; return; }
-      const tn = all.filter(s => s[0] === today && (!c || s[6] === c) && (!g || s[12] === g));
+      const tn = all.filter(s => s[0] === today && inPlace(s, c) && (!g || s[12] === g));
       const ph = s => pics.a[s[3]] || pics.v[s[11]] ? 1 : 0;
       const top = tn.slice().sort((a, b) => ph(b) - ph(a)).slice(0, 8);
       if (!top.length) { tonightEl.innerHTML = ''; return; }
       const big = u => !u ? '' : u.startsWith('dz:') ? `https://cdn-images.dzcdn.net/images/artist/${u.slice(3)}/500x500-000000-80-0-0.jpg` : u;
-      tonightEl.innerHTML = `<div class="ghead"><h2>Tonight ${c ? 'in ' + esc(c) : 'around Australia'}</h2>${tn.length > top.length && when === 'all' ? `<button type="button" class="linkish" data-tonight>All ${tn.length} tonight →</button>` : ''}</div><div class="gcgrid">` +
+      tonightEl.innerHTML = `<div class="ghead"><h2>Tonight ${c ? placeName(c) : 'around Australia'}</h2>${tn.length > top.length && when === 'all' ? `<button type="button" class="linkish" data-tonight>All ${tn.length} tonight →</button>` : ''}</div><div class="gcgrid">` +
         top.map(s => { const u = big(pics.a[s[3]] || pics.v[s[11]]); const face = u ? `<span class="gcpic" style="background-image:url(&quot;${esc(u)}&quot;)"></span>` : LLPOSTER.big(s[2], s[12]);
           return `<a class="gcard" href="${esc(s[14] || (root + 'artists/' + s[3] + '.html'))}">${face}<span class="gcd"><b>${s[1] ? t12(s[1]) : 'Today'}</b></span>` +
             `<span class="gcin"><strong>${esc(s[2])}</strong><span>${esc(s[4])}, ${esc(s[5] && s[5] !== s[6] ? s[5] : s[6])}</span></span></a>`; }).join('') + '</div>';
@@ -251,9 +251,8 @@ window.LL = (function () {
       let lo = today, hi = '9999';
       if (when === 'week') hi = addDays(7); else if (when === 'month') hi = addDays(30); else if (when === 'weekend') [lo, hi] = weekend();
       else if (when.startsWith('d:')) lo = hi = when.slice(2);
-      const list = all.filter(s => s[0] >= lo && s[0] <= hi && (!c || s[6] === c) && (!g || s[12] === g) &&
+      const list = all.filter(s => s[0] >= lo && s[0] <= hi && inPlace(s, c) && (!g || s[12] === g) &&
         (!ageOn || ['a', 'g', 'u'].includes(s[21])) && (!freeOn || s[22] === 1) &&
-        (!nearOn || (s[15] != null && kmTo(s[15], s[16]) <= nearKm)) &&
         (!term || (s[2] + ' ' + s[4] + ' ' + s[5] + ' ' + s[6] + ' ' + s[8]).toLowerCase().includes(term)))
         .sort(LLRANK.byDayThenBest(LLRANK.context()));   // each day's best gigs first (see LLRANK)
       count.textContent = list.length ? `${list.length.toLocaleString()} ${list.length === 1 ? 'show' : 'shows'}` : 'No shows match. Try a different search or date.';
@@ -285,7 +284,7 @@ window.LL = (function () {
       when = b.dataset.when; shown = 80; render();
     });
     let t; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = 80; render(); }, 120); });
-    city.addEventListener('change', () => { shown = 80; if (city.value && window.LL) LL.setCity(city.value); if (city.value && nearOn) { nearOn = false; nearChip.remove(); } render(); });
+    city.addEventListener('change', () => { shown = 80; if (city.value && city.value !== NEAR && window.LL) LL.setCity(city.value); render(); });
     if (genre) genre.addEventListener('change', () => { shown = 80; LLRANK.bump('g', genre.value); render(); });
     if (fAge) fAge.addEventListener('click', () => { ageOn = !ageOn; fAge.setAttribute('aria-pressed', ageOn); shown = 80; render(); });
     if (fFree) fFree.addEventListener('click', () => { freeOn = !freeOn; fFree.setAttribute('aria-pressed', freeOn); shown = 80; render(); });
@@ -423,7 +422,7 @@ document.addEventListener("click", function (ev) {
       }
     }
     function setLoc(l) { l.city = nearestCity(l); saveLoc(l); if (l.city) { sel.value = l.city; LL.setCity(l.city); } box.hidden = true; btn.setAttribute('aria-expanded', 'false'); render(); }
-    btn.addEventListener('click', () => { box.hidden = !box.hidden; btn.setAttribute('aria-expanded', String(!box.hidden)); });
+    btn.addEventListener('click', () => { box.hidden = !box.hidden; btn.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden && loc) sel.value = ''; });
     // "📍 Gigs near me" in the top banner: jump down, and ask where you are if we don't know yet.
     document.querySelectorAll('[data-nearme]').forEach(a => a.addEventListener('click', e => {
       e.preventDefault();
@@ -432,7 +431,7 @@ document.addEventListener("click", function (ev) {
     }));
     if (location.hash === '#near' && !loc) { box.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
     km.addEventListener('change', () => { try { localStorage.setItem('llKm', km.value); } catch (e) {} render(); });
-    sel.addEventListener('change', () => { saveLoc(null); LL.setCity(sel.value); box.hidden = true; render(); });
+    sel.addEventListener('change', () => { if (!sel.value) return; saveLoc(null); LL.setCity(sel.value); box.hidden = true; render(); });
     $('locGps').addEventListener('click', () => {
       if (!navigator.geolocation) { msg.textContent = "Your browser can't share your location. Type your town instead."; return; }
       msg.textContent = 'Finding you…';
@@ -450,7 +449,7 @@ document.addEventListener("click", function (ev) {
     $('locForm').addEventListener('submit', async e => {
       e.preventDefault();
       const q = e.target.q.value.trim();
-      if (!q) return;
+      if (!q) { if (sel.value) sel.dispatchEvent(new Event('change')); else msg.textContent = 'Type a town or postcode, or pick a city.'; return; }
       msg.textContent = 'Looking that up…';
       try {
         const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=au&addressdetails=1&q=${encodeURIComponent(q)}`)).json();
