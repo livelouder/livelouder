@@ -371,12 +371,12 @@ window.MY = (function () {
   }
   // Saving needs an account. Signed out: open the sign-in box, remember what they tapped, and save it
   // for them as soon as they're signed in (see "pending" below).
-  function gate(el, pending, title) {
+  function gate(el, pending, title, text) {
     if (!window.ACC || ACC.user()) return false;
     let was = null; try { was = localStorage.getItem('llSignedIn'); } catch (e) {}
     if (was && !el.dataset.gated) { el.dataset.gated = '1'; ACC.session().then(u => { if (u) el.click(); else gate(el, pending, title); delete el.dataset.gated; }); return true; }
     try { localStorage.setItem('llPending', JSON.stringify(pending)); } catch (e) {}
-    ACC.open({title, text: 'Create a free account (or sign in) and we\'ll save it for you. Your gigs and records stay on all your devices, and you get a reminder before the show.'});
+    ACC.open({title, text: text || 'Create a free account (or sign in) and we\'ll save it for you. Your gigs and records stay on all your devices, and you get a reminder before the show.'});
     return true;
   }
   function toast(html) {
@@ -397,7 +397,8 @@ window.MY = (function () {
   document.addEventListener('click', ev => {
     const g = ev.target.closest('button.save[data-gig]'), a = ev.target.closest('button.saveartist');
     if (g) { let x0 = {}; try { x0 = JSON.parse(g.dataset.gig); } catch (e) {} if (gate(g, {k: 'gig', x: x0}, `Save ${x0.a || 'this gig'} to your gigs`)) return; }
-    if (a && gate(a, {k: 'artist', slug: a.dataset.artist, name: a.dataset.name}, `Follow ${a.dataset.name}`)) return;
+    if (a && gate(a, {k: 'artist', slug: a.dataset.artist, name: a.dataset.name}, `Follow ${a.dataset.name}`,
+      `Create a free account (or sign in) and we'll email you as soon as ${a.dataset.name} announces Australian dates, plus presale and on-sale times. No password needed.`)) return;
     if (g) {
       const x = JSON.parse(g.dataset.gig), had = !!st.gigs[x.id];
       if (had) delete st.gigs[x.id]; else st.gigs[x.id] = Object.assign(x, {going: false});
