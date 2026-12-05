@@ -136,4 +136,54 @@ def build(root, out, artists, slug, sorter, deezer_lookup, heathen, history, dee
         by[r[3]] = by.get(r[3], 0) + 1
     print(f"followable: {len(rows)} artists to follow without dates (Heathen {by.get('H', 0)}, past gigs and festivals {by.get('L', 0)}, "
           f"Discogs {by.get('D', 0) + by.get('A', 0)}); {sum(1 for v in cand.values() if v[0] not in dz)} names still to check on Deezer")
-    return rows
+    return rows, dz
+
+
+def deezer_albums(ids, root, budget=600, max_age_days=60):
+    """Each artist's albums on Deezer (title, cover, year, type, Deezer link), for the no-dates artist pages.
+    Cached in data/deezer_albums.json (kept between builds); new and stale ones are looked up a few hundred a build."""
+    import datetime as dt
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    p = Path(root) / "data" / "deezer_albums.json"
+    try:
+        cache = json.loads(p.read_text())
+    except Exception:
+        cache = {}
+    cut = (dt.date.today() - dt.timedelta(days=max_age_days)).isoformat()
+    todo = [str(i) for i in ids if i and (str(i) not in cache or cache[str(i)].get("c", "") < cut)][:budget]
+    gate, last, stop = threading.Lock(), [0.0], threading.Event()
+
+    def one(i):
+        if stop.is_set():
+            return
+        with gate:   # ~8 requests a second, under Deezer's limit
+            w = last[0] + 0.13 - time.time()
+            if w > 0:
+                time.sleep(w)
+            last[0] = time.time()
+        try:
+            req = urllib.request.Request(f"https://api.deezer.com/artist/{i}/albums?limit=60", headers={"User-Agent": UA})
+            body = json.loads(urllib.request.urlopen(req, timeout=15).read().decode())
+            if "error" in body:
+                time.sleep(5)
+                return
+            out, seen = [], set()
+            for a in body.get("data", []):
+                t = re.sub(r"\s*[\(\[](?:deluxe|remaster|expanded|anniversary|bonus|live|edition|version)[^\)\]]*[\)\]]", "", a.get("title", ""), flags=re.I).strip()
+                k = t.lower()
+                if not t or k in seen:
+                    continue
+                seen.add(k)
+                out.append([t, a.get("cover_medium", ""), (a.get("release_date") or "")[:4], a.get("record_type", ""), a.get("link", "")])
+            cache[i] = {"c": dt.date.today().isoformat(), "a": out}
+        except Exception as ex:
+            print("deezer albums: stopped", ex)
+            stop.set()
+
+    if todo:
+        with ThreadPoolExecutor(6) as ex:
+            list(ex.map(one, todo))
+        p.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")))
+        print(f"deezer albums: looked up {sum(1 for i in todo if i in cache)} of {len(todo)}")
+    return cache

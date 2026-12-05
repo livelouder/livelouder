@@ -2167,12 +2167,105 @@ HEATHEN_ALL = {}
 _hs = heathen_stock()
 if _hs is not None:
     (OUT / "data" / "heathen.json").write_text(json.dumps(_hs, ensure_ascii=False, separators=(",", ":")))
-# Artists people can follow before they have dates (no page until they announce): see src/followable.py.
+# Artists people can follow before they have dates: see src/followable.py.
 if not os.environ.get("NO_GEOCODE"):
     _hist = [x_["a"] for x_ in _arch.values()] + [n_ for f_ in fests for n_ in f_.get("headliners", []) + f_.get("lineup", [])] + [t_["artist"] for t_ in tours]
-    followable.build(ROOT, OUT, artists, slug, SORTER, feed.deezer_lookup, HEATHEN_ALL, _hist)
-elif not (OUT / "data" / "followable.json").exists():
-    (OUT / "data" / "followable.json").write_text("[]")
+    FOLLOW_ROWS, _fdz = followable.build(ROOT, OUT, artists, slug, SORTER, feed.deezer_lookup, HEATHEN_ALL, _hist)
+else:   # offline test builds: data/followable_test.json (not in git) stands in for the real list
+    _ft = ROOT / "data" / "followable_test.json"
+    FOLLOW_ROWS, _fdz = (json.loads(_ft.read_text()) if _ft.exists() else []), dz
+    (OUT / "data").mkdir(parents=True, exist_ok=True)
+    (OUT / "data" / "followable.json").write_text(json.dumps(FOLLOW_ROWS, ensure_ascii=False, separators=(",", ":")))
+
+# ---------------------------------------------------------------- artists with no dates yet
+# Every followable artist gets a page: Follow, email alerts, their top tracks, their records at Heathen,
+# their albums, and what they've done on Live Louder before. Google only gets the pages with real substance
+# (records at Heathen or a past Live Louder gig, plus music to hear), released in daily batches
+# (data/quiet_indexed.json, kept between builds) so the site doesn't suddenly grow by thousands of pages.
+QUIET_MAX, QUIET_BATCH = 15000, 150
+_qrows = [r_ for r_ in FOLLOW_ROWS if r_[1] not in artists][:QUIET_MAX]
+_qalb = followable.deezer_albums([(_fdz.get(r_[0]) or {}).get("id") for r_ in _qrows], ROOT, budget=0 if os.environ.get("NO_GEOCODE") else 600)
+_qnorm = lambda n_: re.sub(r"[^a-z0-9]", "", re.sub(r"^the\s+", "", n_.lower()).replace("&", "and"))
+_qstock = {}
+for x_ in (_hs or []):
+    _qstock.setdefault(_qnorm(x_[0]), []).append(x_)
+_qpast = {}
+for x_ in _arch.values():
+    if x_["d"] < TODAY_S:
+        _qpast.setdefault(slug(x_["a"]), []).append(x_)
+_qfest = {}
+for f_ in fests:
+    for n_ in f_.get("headliners", []) + f_.get("lineup", []):
+        _qfest.setdefault(slug(n_), []).append(f_)
+_qi_p = ROOT / "data" / "quiet_indexed.json"
+try: _qindexed = set(json.loads(_qi_p.read_text()))
+except Exception: _qindexed = set()
+QUIET_URLS, QUIET_ART, _q_new, _q_strong = [], {}, 0, 0
+for name_, k_, fans_, src_ in _qrows:
+    hit_ = _fdz.get(name_) or {}
+    pic_ = hit_.get("picture", "")
+    photo_ = pic_ if REAL_PIC.search(pic_ or "") and _dz_id(pic_) not in _dzb else ""
+    albums_ = ((_qalb.get(str(hit_.get("id"))) or {}).get("a") or [])[:12] if hit_.get("id") else []
+    stock_ = _qstock.get(_qnorm(name_), [])[:12]
+    past_ = sorted(_qpast.get(k_, []), key=lambda x: x["d"], reverse=True)[:8]
+    fest_ = _qfest.get(k_, [])[:4]
+    a_ = {"name": name_, "slug": k_, "photo": photo_, "gb": ""}
+    parts_ = []
+    if fest_:
+        parts_.append('<h2>On festival line-ups</h2><ul class="tips">' + "".join(
+            f'<li><a href="/festivals/{f["slug"]}.html">{e(f["name"])}</a>, {e(f["when"])}</li>' for f in fest_) + "</ul>")
+    if past_:
+        parts_.append(f'<h2>{e(name_)} on Live Louder before</h2><ul class="tips">' + "".join(
+            f'<li>{fmt(x["d"])}: <a href="/venues/{x["vs"]}.html">{e(x["v"])}</a>, {e(x["sub"] if x["sub"] and x["sub"] != x["c"] else x["c"])}</li>' for x in past_) + "</ul>")
+    if stock_:
+        parts_.append(f'<h2>{e(name_)} on vinyl</h2><p class="note">In stock now at <a href="https://heathenrecords.com.au" rel="noopener">Heathen Records</a>.</p><div class="recs">' + "".join(
+            f'<div class="rec">' + (f'<img src="{e(x[3])}" alt="{e(x[1])} cover" loading="lazy" width="150" height="150">' if x[3] else '<span class="rec-blank"></span>') +
+            f'<strong>{e(x[1])}</strong><span class="meta">{e(x[4])}</span>'
+            f'<a href="https://heathenrecords.com.au/products/{e(x[2])}?utm_source=livelouder&amp;utm_medium=artist&amp;utm_campaign=no-dates" rel="noopener">Get it ↗</a></div>' for x in stock_) + "</div>")
+    if albums_:
+        parts_.append(f'<h2>Albums</h2><div class="recs">' + "".join(
+            f'<div class="rec">' + (f'<img src="{e(x[1])}" alt="{e(x[0])} cover" loading="lazy" width="150" height="150">' if x[1] else '<span class="rec-blank"></span>') +
+            f'<strong>{e(x[0])}</strong><span class="meta">{e(x[2])}{" · " + e(x[3].upper() if x[3] == "ep" else x[3].title()) if x[3] and x[3] != "album" else ""}</span>'
+            f'<a href="{HEATHEN}{quote_plus(name_ + " " + x[0])}" rel="noopener">Find on vinyl ↗</a></div>' for x in albums_) + "</div>"
+            '<p class="note">Album information from Deezer.</p>')
+    q_ = quote_plus(name_)
+    player_ = (f'<iframe title="{e(name_)} top tracks" src="https://widget.deezer.com/widget/auto/artist/{hit_["id"]}/top_tracks" width="100%" height="300" '
+               f'frameborder="0" allow="encrypted-media; clipboard-write" loading="lazy"></iframe>') if hit_.get("id") else ""
+    listen_ = (f'<div class="card listen"><h3>Have a listen</h3>{player_}<div class="lrow"><a href="https://open.spotify.com/search/{quote(name_)}" rel="noopener">Spotify ↗</a>'
+               f'<a href="https://music.apple.com/au/search?term={q_}" rel="noopener">Apple Music ↗</a><a href="https://www.youtube.com/results?search_query={q_}" rel="noopener">YouTube ↗</a></div></div>')
+    form_ = (f'<form class="card follow" name="follow" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field">'
+             f'<h3>Hear first when {e(name_)} tour</h3><p>We\'ll email you when {e(name_)} announce Australian dates, and when presales and tickets go on sale.</p>'
+             f'<input type="hidden" name="form-name" value="follow"><input type="hidden" name="artist" value="{e(name_)}">'
+             f'<p hidden><label>Leave this empty <input name="bot-field"></label></p>'
+             f'<input type="email" name="email" required placeholder="Your email" aria-label="Email address"><button class="btn">Email me</button></form>')
+    _ph = re.sub(r"/1000x1000-", "/500x500-", photo_)
+    _hs2 = (f' hasph" style="--u:url(&quot;{e(_ph)}&quot;)"><span class="abg" aria-hidden="true"></span>' if _ph else f'" style="--h:{hue(name_)}">')
+    lead_ = (f'There are no Australian dates for {e(name_)} on Live Louder right now. '
+             f'Follow them and we\'ll tell you as soon as they announce a tour, with presale and on-sale times.')
+    body_ = (f'<section class="page-title artist{_hs2}<div class="wrap ahead"><div><h1>{e(name_)}</h1><p>No Australian dates yet</p>'
+             f'<button class="saveartist" id="follow" type="button" data-artist="{e(k_)}" data-name="{e(name_)}" aria-pressed="false"><span aria-hidden="true">♡</span> Follow</button></div>{art(a_, "art hart")}</div></section>'
+             f'<section class="band"><div class="wrap split"><div><p class="lead answer">{lead_}</p>{"".join(parts_)}'
+             f'<p class="note"><a href="/tours.html">See who is touring Australia now →</a></p></div>'
+             f'<aside class="side">{listen_}{form_}</aside></div></section>')
+    strong_ = bool(stock_ or past_ or fest_) and bool(player_ or albums_)
+    _q_strong += strong_
+    if strong_ and k_ not in _qindexed and _q_new < QUIET_BATCH:
+        _qindexed.add(k_); _q_new += 1
+    idx_ = strong_ and k_ in _qindexed
+    ld_ = {"@context": "https://schema.org", "@type": "MusicGroup", "name": name_, "url": f"{SITE}/artists/{k_}"}
+    if photo_: ld_["image"] = photo_
+    extra_ = f'<script type="application/ld+json">{json.dumps(ld_, ensure_ascii=False)}</script>' + ("" if idx_ else '<meta name="robots" content="noindex,follow">')
+    page(f"artists/{k_}.html", f"{name_}: Australian tour news, alerts & records | Live Louder",
+         f"No Australian dates for {name_} yet. Follow for tour and presale alerts" + (f", and get {name_} on vinyl." if stock_ else ", and have a listen."),
+         body_, "tours.html", extra_, photo_)
+    if idx_: QUIET_URLS.append(f"artists/{k_}.html")
+    QUIET_ART[k_] = [name_, photo_, "", "", "", 0]
+_qi_p.write_text(json.dumps(sorted(_qindexed)))
+print(f"no-dates artist pages: {len(_qrows)} made, {_q_strong} strong enough for Google, {len(QUIET_URLS)} released to Google ({_q_new} new today)")
+if QUIET_ART:   # so My gigs and profiles can show pictures and link to these pages too
+    _aj = json.loads((OUT / "data" / "artists.json").read_text())
+    _aj.update({k_: v_ for k_, v_ in QUIET_ART.items() if k_ not in _aj})
+    (OUT / "data" / "artists.json").write_text(json.dumps(_aj, separators=(",", ":")))
 (OUT / "data" / "releases.json").write_text(json.dumps([i for i in rels["items"] if i[0] == "2027" or i[0] >= TODAY_S], separators=(",", ":")))
 # Pictures for the reminder emails: the artist's best photo and up to 4 records, for artists playing in the next 10 days.
 _soon = (TODAY + dt.timedelta(days=10)).date().isoformat()
@@ -2420,7 +2513,7 @@ if(!v||!D){l.innerHTML='';n.textContent='';gg.innerHTML='';return}
 const w=v.split(' ');const out=[];for(const r of D){const t=r._n||(r._n=norm(r[1]));if(!w.every(x=>t.includes(x)))continue;let sc=t===v?0:t.startsWith(v)?1:(' '+t).includes(' '+w[0])?2:3;out.push([sc,rank[r[0]]??9,r])}
 out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const top=out.slice(0,60);
 n.textContent=out.length?(out.length+' result'+(out.length===1?'':'s')):'Nothing found.';
-l.innerHTML=top.map(([,,r])=>r[0]==='Follow'?'<li class="srf"><span class="srk">Artist</span><strong>'+esc(r[1])+'</strong><span class="srs">No Australian dates yet</span><button class="saveartist" type="button" data-artist="'+esc(r[2])+'" data-name="'+esc(r[1])+'" aria-pressed="false"><span aria-hidden="true">\u2661</span> Follow</button></li>':'<li><a href="'+esc(r[2])+'"><span class="srk">'+esc(r[0])+'</span><strong>'+esc(r[1])+'</strong><span class="srs">'+esc(r[3])+'</span></a></li>').join('');
+l.innerHTML=top.map(([,,r])=>r[0]==='Follow'?'<li class="srf"><span class="srk">Artist</span><a class="srfn" href="/artists/'+esc(r[2])+'"><strong>'+esc(r[1])+'</strong></a><span class="srs">No Australian dates yet</span><button class="saveartist" type="button" data-artist="'+esc(r[2])+'" data-name="'+esc(r[1])+'" aria-pressed="false"><span aria-hidden="true">\u2661</span> Follow</button></li>':'<li><a href="'+esc(r[2])+'"><span class="srk">'+esc(r[0])+'</span><strong>'+esc(r[1])+'</strong><span class="srs">'+esc(r[3])+'</span></a></li>').join('');
 if(window.MY&&MY.paint)MY.paint();
 gg.innerHTML='Looking for a gig on a date? <a href="/gigs/index.html?q='+encodeURIComponent(q.value)+'">Search the gig guide for \u201c'+esc(q.value)+'\u201d \u2192</a>'}
 q.value=new URLSearchParams(location.search).get('q')||'';q.addEventListener('input',run);
@@ -2489,7 +2582,7 @@ urls = ["", "news/", "gigs/", "on-sale.html", "this-weekend.html", "tours.html",
     + [f"news/{n['slug']}.html" for n in news] + [f"gigs/{slug(c)}.html" for c in MAIN_CITIES] + [f"gigs/{slug(c)}-this-weekend.html" for c in MAIN_CITIES] \
     + [f"festivals/{f['slug']}.html" for f in fests] + [f"artists/{a['slug']}.html" for a in artists.values() if a["kind"] != "event"] \
     + [f"venues/{k}.html" for k in venues] + [f"stories/{s['slug']}.html" for s in stories] \
-    + ["gigs/regional.html", "venues/", "artists/"] + [f"gigs/{t['slug']}.html" for t in towns.values()] + scene_urls + TOWN_WK_PAGES
+    + QUIET_URLS + ["gigs/regional.html", "venues/", "artists/"] + [f"gigs/{t['slug']}.html" for t in towns.values()] + scene_urls + TOWN_WK_PAGES
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                  + "".join(f"<url><loc>{clean_urls(SITE + '/' + u)}</loc><lastmod>{TODAY_S}</lastmod></url>" for u in dict.fromkeys(urls)) + "</urlset>")
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")

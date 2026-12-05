@@ -141,7 +141,7 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!hits.length) { folBox.hidden = true; return; }
       folBox.innerHTML = '<h2>No dates yet</h2><p class="note">Follow them and we\'ll tell you as soon as they announce Australian dates.</p><div class="folg">' +
         hits.map(function (x) {
-          return '<div class="folt">' + (window.LLPOSTER ? LLPOSTER.big(x.n, '') : '') + '<b>' + esc(x.n) + '</b>' +
+          return '<div class="folt"><a href="' + root + 'artists/' + esc(x.s) + '.html">' + (window.LLPOSTER ? LLPOSTER.big(x.n, '') : '') + '<b>' + esc(x.n) + '</b></a>' +
             '<button class="saveartist" type="button" data-artist="' + esc(x.s) + '" data-name="' + esc(x.n) + '" aria-pressed="false"><span aria-hidden="true">♡</span> Follow</button></div>';
         }).join('') + '</div>';
       folBox.hidden = false; none.hidden = true;
