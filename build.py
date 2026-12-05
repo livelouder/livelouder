@@ -2205,8 +2205,13 @@ for name_, k_, fans_, src_ in _qrows:
     hit_ = _fdz.get(name_) or {}
     pic_ = hit_.get("picture", "")
     photo_ = pic_ if REAL_PIC.search(pic_ or "") and _dz_id(pic_) not in _dzb else ""
-    albums_ = ((_qalb.get(str(hit_.get("id"))) or {}).get("a") or [])[:12] if hit_.get("id") else []
-    stock_ = _qstock.get(_qnorm(name_), [])[:12]
+    albums_ = [x for x in ((_qalb.get(str(hit_.get("id"))) or {}).get("a") or []) if hit_.get("id")
+               and not re.search(r"(?i)a ?cappella|instrumental|karaoke|commentary|remix|\blive\b|interview|sped up|slowed", x[0])]
+    albums_ = (sorted(albums_, key=lambda x: x[3] != "album")[:12])   # albums first, then EPs and singles
+    stock_, _seen_t = [], set()
+    for x_ in _qstock.get(_qnorm(name_), []):
+        if x_[1].lower() not in _seen_t and len(stock_) < 12:
+            _seen_t.add(x_[1].lower()); stock_.append(x_)
     past_ = sorted(_qpast.get(k_, []), key=lambda x: x["d"], reverse=True)[:8]
     fest_ = _qfest.get(k_, [])[:4]
     a_ = {"name": name_, "slug": k_, "photo": photo_, "gb": ""}
