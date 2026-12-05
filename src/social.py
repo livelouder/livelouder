@@ -472,7 +472,8 @@ def build(out, site, today, ctx):
             slides = [slide_hook("On sale this week", "Don't get stuck in the queue", "Tickets that drop this week. Save this so you don't miss them.", [r[2] for r in rows], page="1/3"),
                       slide_list("On sale this week", "Set your alarms", rows, "2/3"), slide_cta("Save this and set a reminder")]
             caption = ("⏰ Tickets that drop this week. SAVE this so you don't miss out.\n\n" + "\n".join(f"• {r[0]}: {r[1]}" for r in rows)
-                       + f"\n\nWhich one are you queuing for? 👇\n\nTimes and calendar reminders at livelouder.com.au/on-sale (link in bio).\n\n{TAGS['sale']}")
+                       + f"\n\nWhich one are you queuing for? 👇\n\nTimes and calendar reminders at livelouder.com.au/on-sale (link in bio).\n\n"
+                       + f"📬 Get the week's on-sales for your city every Thursday, free: livelouder.com.au/weekly\n\n{TAGS['sale']}")
             kind = "on-sale"
 
     elif wd == 2:  # Wednesday: Mick's picks
@@ -507,7 +508,8 @@ def build(out, site, today, ctx):
                 slides.append(slide_list("This weekend", c, rows, f"{i}/{n}"))
             slides.append(slide_cta("Send this to your gig crew"))
             caption = (f"Your weekend, sorted 🔥 The best gigs on {lab} in {', '.join(cities)}.\n\nSend this to whoever you're going out with 👀 "
-                       f"Every gig in your city at livelouder.com.au (link in bio).\n\n{TAGS['weekend']} " + " ".join("#" + c.lower().replace(" ", "") for c in cities))
+                       f"Every gig in your city at livelouder.com.au (link in bio).\n\n"
+                       f"📬 Want this in your inbox? Your city's gigs every Thursday, free: livelouder.com.au/weekly\n\n{TAGS['weekend']} " + " ".join("#" + c.lower().replace(" ", "") for c in cities))
             kind = "this-weekend"
 
     elif wd == 4:  # Friday: this or that?

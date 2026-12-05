@@ -629,7 +629,7 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
 <footer class="foot"><div class="wrap"><div><div class="wm">LIVE <span>LOUDER</span></div>
 <p>An independent Australian music site: news, gigs, tours, festivals, new vinyl and stories, made in the Blue Mountains, NSW.</p>
 <p>Dates change. Always check with the official ticket seller before you buy. Updated {UPDATED}.</p><p>{credit}</p></div>
-<div><p><a href="{r}gigs/index.html">Gig guide</a> · <a href="{r}this-weekend.html">This weekend</a> · <a href="{r}on-sale.html">On sale</a> · <a href="{r}tours.html">Tours</a> · <a href="{r}festivals/index.html">Festivals</a> · <a href="{r}genres/index.html">Genres</a> · <a href="{r}gigs/regional.html">Regional gigs</a> · <a href="{r}venues/index.html">Venues</a> · <a href="{r}artists/index.html">Artists A–Z</a> · <a href="{r}news/index.html">News</a> · <a href="{r}out-soon.html">Vinyl</a> · <a href="{r}most-wanted.html">Most wanted</a> · <a href="{r}stories/index.html">Stories</a> · <a href="{r}submit-a-gig.html">Submit a gig</a> · <a href="{r}about.html">About</a> · <a href="{r}how-we-work.html">How we work</a> · <a href="{r}contact.html">Contact</a> · <a href="{r}privacy.html">Privacy</a> · <a href="{r}search.html">Search</a></p>
+<div><p><a href="{r}gigs/index.html">Gig guide</a> · <a href="{r}this-weekend.html">This weekend</a> · <a href="{r}on-sale.html">On sale</a> · <a href="{r}tours.html">Tours</a> · <a href="{r}festivals/index.html">Festivals</a> · <a href="{r}genres/index.html">Genres</a> · <a href="{r}gigs/regional.html">Regional gigs</a> · <a href="{r}venues/index.html">Venues</a> · <a href="{r}artists/index.html">Artists A–Z</a> · <a href="{r}news/index.html">News</a> · <a href="{r}out-soon.html">Vinyl</a> · <a href="{r}most-wanted.html">Most wanted</a> · <a href="{r}stories/index.html">Stories</a> · <a href="{r}submit-a-gig.html">Submit a gig</a> · <a href="{r}about.html">About</a> · <a href="{r}how-we-work.html">How we work</a> · <a href="{r}weekly.html">Weekly email</a> · <a href="{r}contact.html">Contact</a> · <a href="{r}privacy.html">Privacy</a> · <a href="{r}search.html">Search</a></p>
 <p>Gigs by city: {cities}</p>
 <p>Records for the drive to the show: our friends at <a href="https://heathenrecords.com.au">Heathen Records</a>.</p>
 <p>© {TODAY.year} Live Louder</p></div></div></footer>
@@ -2314,6 +2314,19 @@ ct = """<section class="page-title"><div class="wrap"><h1>Contact</h1><p>Bands, 
 <h2>News, tours and releases</h2><p>Send tour announcements, festival line-ups and vinyl release news to the same address. Links to the official announcement help us move faster.</p>
 <h2>Privacy and your account</h2><p>See our <a href="/privacy.html">privacy page</a> for what we keep and how to delete it.</p>
 <p class="note">Live Louder is run from the Blue Mountains, NSW. See <a href="/about.html">About</a> and <a href="/how-we-work.html">How we work</a>.</p></div></section>"""
+_wk_opts = "".join(f"<option>{e(c)}</option>" for c in MAIN_CITIES)
+wkp = f"""<section class="page-title"><div class="wrap"><h1>Live Louder Weekly</h1><p>Your city's gigs in your inbox every Thursday morning. Free.</p></div></section>
+<section class="band"><div class="article">
+<p class="lead answer">Pick your city and every Thursday you'll get what's on there this week, the tours just announced for your city, the week's presales and on-sales, and what's out on vinyl. One email a week, free, and easy to unsubscribe.</p>
+<form name="newsletter" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" class="csign">
+<input type="hidden" name="form-name" value="newsletter"><p hidden><label>Leave this empty <input name="bot-field"></label></p>
+<div class="csign-t"><strong>Sign up for Live Louder Weekly</strong><span>Choose your city so you get your local edition.</span></div>
+<input type="email" name="email" required placeholder="Your email" aria-label="Email address">
+<select name="city" aria-label="Your city" style="min-height:44px;border-radius:6px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="">Your city</option>{_wk_opts}</select>
+<button>Sign me up</button></form>
+<h2>What's in it</h2><ul class="tips"><li>This week's gigs in your city, the big ones first</li><li>Tours just announced that are coming to your city</li><li>Presales and on-sale times, so you're not stuck in the queue</li><li>A gig pick and a record pick, plus the week's music news and new vinyl</li></ul>
+<p class="note">Not near a big city? Choose the closest one: each edition includes gigs in and around it. See <a href="/privacy.html">privacy</a> for how we look after your email.</p></div></section>"""
+page("weekly.html", "Live Louder Weekly: your city's gigs every Thursday | Live Louder", "Sign up free for Live Louder Weekly: your city's gigs this week, new tours, presales and on-sales, every Thursday morning.", wkp)
 page("contact.html", "Contact Live Louder", "How to contact Live Louder: add or fix a gig, send news and tour announcements, or ask about your account.", ct)
 
 hw = """<section class="page-title"><div class="wrap"><h1>How we work</h1><p>Where our gigs, news and record information come from, and how we keep it right.</p></div></section>
@@ -2417,7 +2430,7 @@ for icon in (ROOT / "src/icons").iterdir():
     "description": "Australian gigs, your friends, and your records in one place.", "background_color": "#141414", "theme_color": "#141414",
     "shortcuts": [{"name": "My gigs", "url": "/my-gigs.html"}, {"name": "Messages", "url": "/messages.html"}, {"name": "Gig guide", "url": "/gigs/index.html"}, {"name": "This weekend", "url": "/this-weekend.html"}],
     "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
-urls = ["", "news/", "gigs/", "on-sale.html", "this-weekend.html", "tours.html", "festivals/", "genres/", "out-soon.html", "most-wanted.html", "stories/", "submit-a-gig.html", "about.html", "privacy.html", "contact.html", "how-we-work.html"] \
+urls = ["", "news/", "gigs/", "on-sale.html", "this-weekend.html", "tours.html", "festivals/", "genres/", "out-soon.html", "most-wanted.html", "stories/", "submit-a-gig.html", "about.html", "privacy.html", "contact.html", "how-we-work.html", "weekly.html"] \
     + [f"genres/{slug(g)}.html" for g in GENRE_LIST] \
     + [gig_path(x)[1:] for x in shows] \
     + [f"news/{n['slug']}.html" for n in news] + [f"gigs/{slug(c)}.html" for c in MAIN_CITIES] + [f"gigs/{slug(c)}-this-weekend.html" for c in MAIN_CITIES] \
