@@ -57,6 +57,7 @@ document.addEventListener('DOMContentLoaded', function () {
       return '<article class="tc2">' + img + '<div class="tc2b"><h3><a href="' + root + 'artists/' + x.s + '.html">' + esc(x.n) + '</a></h3><p class="tc2t">' + esc(x.t) +
         '</p><p class="tc2d">' + when + (x.so ? '<span class="tc2so">Sold out</span>' : '') + '</p><p class="tc2m">' + esc(more) + '</p>' + btn + '</div></article>';
     };
+    var tjob = 0;
     var render = function () {
       var city = sel.value, text = q.value.trim().toLowerCase(), groups = {}, n = 0;
       T.forEach(function (x) {
@@ -69,15 +70,28 @@ document.addEventListener('DOMContentLoaded', function () {
         n++;
       });
       var keys = Object.keys(groups).sort();
+      // Month headings go in straight away; the cards are filled in a few at a time (one batch per frame),
+      // so the page stays tappable while ~200 tour cards are drawn.
+      var job = ++tjob, queue = [];
       list.innerHTML = keys.map(function (k) {
         var g = groups[k].sort(function (a, b) { return a.k < b.k ? -1 : a.k > b.k ? 1 : 0; });
-        return '<section class="tmon" id="m-' + k + '"><h2>' + mLabel(k) + '</h2><div class="tgrid">' + g.map(function (o) { return card(o.x, city); }).join('') + '</div></section>';
+        g.forEach(function (o) { queue.push([k, o]); });
+        return '<section class="tmon" id="m-' + k + '"><h2>' + mLabel(k) + '</h2><div class="tgrid" data-k="' + k + '"></div></section>';
       }).join('') || '<p class="note">No tours match. Try another city or search.</p>';
+      var grids = {}; list.querySelectorAll('.tgrid').forEach(function (el) { grids[el.dataset.k] = el; });
+      (function fill() {
+        if (job !== tjob) return;
+        var batch = queue.splice(0, 24), parts = {};
+        batch.forEach(function (it) { (parts[it[0]] = parts[it[0]] || []).push(card(it[1].x, city)); });
+        Object.keys(parts).forEach(function (k) { grids[k].insertAdjacentHTML('beforeend', parts[k].join('')); });
+        if (queue.length) requestAnimationFrame(fill);
+      })();
       months.innerHTML = keys.map(function (k) { return '<button type="button" data-k="' + k + '">' + mLabel(k, true) + '</button>'; }).join('');
       count.textContent = n + (n === 1 ? ' tour' : ' tours') + (city ? ' coming to ' + city : ' coming to Australia') + (city ? ' · we’ll remember your city' : '');
     };
     sel.addEventListener('change', function () { setCity(sel.value); render(); });
-    q.addEventListener('input', render);
+    var tqt = 0;
+    q.addEventListener('input', function () { clearTimeout(tqt); tqt = setTimeout(render, 150); });
     chipGroup(document.getElementById('tgen'), 'g', function (g) { genre = g; render(); });
     months.addEventListener('click', function (ev) {
       var b = ev.target.closest('button'); if (!b) return;

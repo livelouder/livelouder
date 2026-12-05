@@ -1213,7 +1213,7 @@ def gig_geo(s):
     c = CITY_CENTRE.get(s["suburb"]) or CITY_CENTRE.get(s["city"])
     return [c[0], c[1], 1] if c else [None, None, 0]
 (OUT / "gigs.json").write_text(json.dumps([[s["date"], s["time"], s["artist"], slug(s["artist"]), s["venue"], s["suburb"], s["city"], s["url"],
-                                           ", ".join(s["support"]), s["src"], gcal(s, s["artist"]), venue_slug(s),
+                                           ", ".join(s["support"]), s["src"], TZ.get(s["state"], ""), venue_slug(s),   # [10]: time zone; app.js builds the calendar link (was the full link: half the file)
                                            slug(artists[slug(s["artist"])]["gb"]) if artists.get(slug(s["artist"])) and artists[slug(s["artist"])]["gb"] else "", s["id"], gig_path(s)] + gig_geo(s) + [s.get("status", "")] for s in shows], separators=(",", ":")))
 
 # Pictures for the gig tiles (app.js): artist photo by artist slug, venue photo by venue slug. Deezer photos are
@@ -1514,7 +1514,7 @@ def venue_card(k, v, i):
     n_ = len(v["shows"])
     nxt = "".join(f'<span class="pcl">{d(x["date"]).strftime("%a %-d %b")} · {e(x["artist"])}</span>' for x in v["shows"][:2])
     grp = v["city"] if v["city"] in MAIN_CITIES else "Regional"
-    return (f'<a class="pc" href="/venues/{k}.html" data-c="{e(grp)}" data-n="{e((v["name"] + " " + v["suburb"] + " " + v["city"]).lower())}" data-s="{n_}">{face}'
+    return (f'<a class="pc"{" hidden" if i >= 48 else ""} href="/venues/{k}.html" data-c="{e(grp)}" data-n="{e((v["name"] + " " + v["suburb"] + " " + v["city"]).lower())}" data-s="{n_}">{face}'
             f'<span class="pcb"><strong>{e(v["name"])}</strong><span>{e(v["suburb"] if v["suburb"] != v["city"] else v["city"])}{", " + e(v["city"]) if grp == "Regional" and v["suburb"] != v["city"] else ""} · '
             f'<b>{n_} {"gig" if n_ == 1 else "gigs"}</b> coming up</span>{nxt}</span></a>')
 _vsorted = sorted(venues.items(), key=lambda kv: -len(kv[1]["shows"]))
@@ -2375,7 +2375,8 @@ for g in GENRE_LIST:
     body = (f'<section class="page-title"><div class="wrap"><h1>{e(g)} gigs</h1><p>{len(ga_list)} {"artist" if len(ga_list) == 1 else "artists"} '
             f'touring Australia, {len(gshows):,} {"show" if len(gshows) == 1 else "shows"} coming up.</p></div></section>'
             f'<section class="band"><div class="wrap"><h2>Who\'s touring</h2><div class="grid">{tcards}</div>'
-            f'<h2 style="margin-top:40px">Every {e(g.lower())} show</h2>{gig_list(gshows[:300])}'
+            f'<h2 style="margin-top:40px">Coming up: {e(g.lower())} shows</h2>{gig_list(gshows[:100])}'
+            + (f'<p><a class="btn" href="/gigs/index.html?genre={slug(g)}">See every {e(g.lower())} show in the gig guide →</a></p>' if len(gshows) > 100 else "") +
             f'<h2 style="margin-top:40px;font-size:26px">Other genres</h2><nav class="chips small">' + "".join(f'<a href="/genres/{slug(x)}.html">{e(x)}</a>' for x in others) + "</nav></div></section>")
     page(f"genres/{slug(g)}.html", f"{g} gigs and tours in Australia | Live Louder",
          f"Upcoming {g.lower()} gigs and tours in Australia: dates, venues and tickets, updated daily.", body, "genres/index.html")

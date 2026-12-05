@@ -1,6 +1,16 @@
 /* Festivals page: list on the left, map on the right (Leaflet + CARTO tiles).
    Moving the map filters the list to what's on screen; month chips filter both; state chips zoom. */
 (function () {
+  var el0 = document.getElementById('fmap');
+  if (!el0) return;
+  // Start the map only when it's about to come on screen: setting it up takes a phone a moment, and the list
+  // above it should be tappable straight away.
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); festMapStart(); } }, { rootMargin: '300px 0px' });
+    io.observe(el0);
+  } else festMapStart();
+})();
+function festMapStart() {
   var el = document.getElementById('fmap'), dataEl = document.getElementById('festdata');
   if (!el || !dataEl || !window.L) return;
   var fests = JSON.parse(dataEl.textContent), L = window.L;
@@ -98,4 +108,4 @@
     items[slug].addEventListener('mouseleave', function () { hi(slug, false); });
   });
   update();
-})();
+}

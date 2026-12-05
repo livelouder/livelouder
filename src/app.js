@@ -16,6 +16,25 @@ window.LLLINK = (() => {
 })();
 
 // Gig-poster artwork for acts with no photo, styled by genre (same rules as build.py's poster()).
+// Google Calendar link for a gig row from gigs.json (row[10] is the gig's time zone). Built here rather than stored
+// in gigs.json, which halves the file every gig page downloads.
+function calUrl(s) {
+  const p = n => String(n).padStart(2, '0'), [y, m, d] = s[0].split('-').map(Number);
+  const ymd = x => x.getUTCFullYear() + p(x.getUTCMonth() + 1) + p(x.getUTCDate());
+  let dates;
+  if (s[1]) {
+    const [h, mi] = s[1].split(':').map(Number), st = new Date(Date.UTC(y, m - 1, d, h, mi)), en = new Date(st.getTime() + 3 * 36e5);
+    const f = x => ymd(x) + 'T' + p(x.getUTCHours()) + p(x.getUTCMinutes()) + '00';
+    dates = f(st) + '/' + f(en);
+  } else {
+    const st = new Date(Date.UTC(y, m - 1, d));
+    dates = ymd(st) + '/' + ymd(new Date(st.getTime() + 864e5));
+  }
+  const q = {action: 'TEMPLATE', text: s[2] + ' live', dates, location: s[4] + ', ' + s[5], details: 'Tickets and info: ' + s[7]};
+  if (s[10] && s[1]) q.ctz = s[10];
+  return 'https://calendar.google.com/calendar/render?' + Object.keys(q).map(k => k + '=' + encodeURIComponent(q[k])).join('&');
+}
+
 window.LLPOSTER = (() => {
   const byGenre = {'rock': 'grit', 'metal-and-heavy': 'grit', 'punk': 'grit', 'country-and-folk': 'paper', 'soul-blues-and-jazz': 'paper',
     'electronic-and-dance': 'neon', 'hip-hop-and-randb': 'neon', 'pop': 'pop', 'indie-and-alternative': 'pop'};
@@ -164,7 +183,7 @@ window.LL = (function () {
           : LLPOSTER.small(s[2], s[12], gp);
         html += `<li class="gig th"><div class="gd"><b>${dd}</b><small>${months[m - 1]}</small></div>${th}<div class="gi"><a class="gname" href="${esc(s[14] || (root + 'artists/' + s[3] + '.html'))}">${esc(s[2])}</a>` +
           (s[8] ? `<span class="gsup">with ${esc(s[8])}</span>` : '') + `<span class="gw"><a class="vlink" href="${root}venues/${esc(s[11])}.html">${esc(s[4])}</a>, ${esc(s[6])} · ${day}${s[1] ? ' ' + esc(s[1]) : ''}</span></div>` +
-          `<div class="ga">${buy(s, gp)}<span class="ga2"><a class="cal" href="${esc(s[10])}" rel="noopener">+ Calendar</a>` +
+          `<div class="ga">${buy(s, gp)}<span class="ga2"><a class="cal" href="${esc(calUrl(s))}" rel="noopener">+ Calendar</a>` +
           `<button class="save" type="button" data-gig="${esc(JSON.stringify({id: s[13], d: s[0], tm: s[1], a: s[2], s: s[3], v: s[4], c: s[6], u: s[7], vs: s[11], p: s[14]}))}" aria-pressed="false" title="Save to My gigs" aria-label="Save to My gigs">♡</button></span></div></li>`;
       }
       out.innerHTML = html + (month ? '</ul>' : '');
@@ -483,7 +502,9 @@ window.MY = (function () {
     ['mouseenter', 'focusin', 'touchstart'].forEach(e => box.addEventListener(e, () => { paused = true; }, {passive: true}));
     ['mouseleave', 'focusout'].forEach(e => box.addEventListener(e, () => { paused = false; }));
     box.addEventListener('touchend', () => setTimeout(() => { paused = false; }, 4000), {passive: true});
-    jump(off); mark();
+    // Position the slider just before the first paint rather than while the script loads: measuring it here forced
+    // the whole homepage to be laid out mid-load, which was the biggest freeze on the homepage.
+    requestAnimationFrame(() => { jump(off); mark(); });
     addEventListener('resize', () => { jump(cur); });
     restart();
   }

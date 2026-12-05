@@ -101,12 +101,17 @@ document.addEventListener('DOMContentLoaded', () => {
       const t = q.value.trim().toLowerCase();
       const by = sortSel.value === 'n' ? (a, b) => a.dataset.n.localeCompare(b.dataset.n) : (a, b) => b.dataset.s - a.dataset.s;
       const ok = cards.filter(x => (!c || x.dataset.c === c) && (!t || x.dataset.n.includes(t))).sort(by);
-      cards.forEach(x => { x.hidden = true; });
-      ok.forEach((x, i) => { vcards.appendChild(x); x.hidden = i >= lim; });
+      // Only the shown cards are touched; moving all 1,000+ cards on every keystroke made phones stall.
+      const show = new Set(ok.slice(0, lim));
+      cards.forEach(x => { if (!show.has(x) && !x.hidden) x.hidden = true; });
+      const frag = document.createDocumentFragment();
+      ok.slice(0, lim).forEach(x => { x.hidden = false; frag.appendChild(x); });
+      vcards.prepend(frag);
       $('vcount').textContent = `${ok.length.toLocaleString()} ${ok.length === 1 ? 'venue' : 'venues'}${c ? ' in ' + (c === 'Regional' ? 'regional areas' : c) : ''}`;
       more.hidden = ok.length <= lim;
     }
-    q.addEventListener('input', () => { lim = PAGE; apply(); });
+    let vt = 0;
+    q.addEventListener('input', () => { clearTimeout(vt); vt = setTimeout(() => { lim = PAGE; apply(); }, 150); });
     sortSel.addEventListener('change', apply);
     chipGroup($('vcity'), 'c', v => { c = v; lim = PAGE; apply(); });
     more.addEventListener('click', () => { lim += PAGE * 2; apply(); });
