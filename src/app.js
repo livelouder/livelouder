@@ -560,3 +560,31 @@ document.addEventListener('DOMContentLoaded', () => {
   paint();
   document.addEventListener('acc', () => setTimeout(paint, 300));
 });
+// After someone saves a gig or follows an artist, offer the Thursday email once (not if they've signed up or said no).
+{
+  const KEY = 'llWeeklyAsk';
+  let st = ''; try { st = localStorage.getItem(KEY) || ''; } catch (e) {}
+  const show = () => {
+    if (st || document.querySelector('.lltoast')) return;
+    st = 'shown'; try { localStorage.setItem(KEY, 'shown'); } catch (e) {}
+    const city = (window.LL && (LL.city() || LL.guess())) || '';
+    const t = document.createElement('div'); t.className = 'lltoast'; t.setAttribute('role', 'dialog'); t.setAttribute('aria-label', 'Get gigs by email');
+    t.innerHTML = '<button class="llx" type="button" aria-label="No thanks">×</button><b>Want gigs like this every Thursday?</b>'
+      + '<p>' + (city ? 'What’s on in ' + city.replace(/[<>&"]/g, '') + ' this week' : 'What’s on near you') + ', new tours and on-sales. Free, easy to unsubscribe.</p>'
+      + '<form><input type="email" required placeholder="Your email" aria-label="Email address"><button>Sign me up</button></form>';
+    document.body.appendChild(t);
+    t.querySelector('.llx').onclick = () => { try { localStorage.setItem(KEY, 'no'); } catch (e) {} t.remove(); };
+    t.querySelector('form').onsubmit = async ev => {
+      ev.preventDefault();
+      const body = new URLSearchParams({ 'form-name': 'newsletter', email: t.querySelector('input').value, city });
+      try { await fetch('/', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body }); } catch (e) {}
+      try { localStorage.setItem(KEY, 'yes'); } catch (e) {}
+      t.innerHTML = '<b>You’re in.</b><p>Your first email arrives on Thursday.</p>'; setTimeout(() => t.remove(), 4000);
+    };
+  };
+  document.addEventListener('click', ev => {
+    const b = ev.target.closest('button.save, #follow, .saveartist');
+    if (b) setTimeout(() => { if (b.getAttribute('aria-pressed') === 'true') show(); }, 300);
+  });
+  document.addEventListener('submit', ev => { if (ev.target.matches('form[name="newsletter"]')) { try { localStorage.setItem(KEY, 'yes'); } catch (e) {} } }, true);
+}

@@ -340,10 +340,25 @@ def ics(a):
                   f"SUMMARY:{a['name']} live", f"LOCATION:{s['venue']}\\, {s['suburb']}", f"URL:{s['url']}", "END:VEVENT"]
     return "\r\n".join(lines + ["END:VCALENDAR"]) + "\r\n"
 
+def city_signup(city, place=""):
+    """A compact 'get this every Thursday' box for city, town and weekend pages."""
+    where = place or city
+    return (f'<form name="newsletter" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" class="csign">'
+            f'<input type="hidden" name="form-name" value="newsletter"><p hidden><label>Leave this empty <input name="bot-field"></label></p>'
+            f'<input type="hidden" name="city" value="{e(city)}">'
+            + (f'<div class="csign-t"><strong>{e(city)}\'s gigs in your inbox every Thursday</strong><span>What\'s on this week, new tours and on-sales. Free.</span></div>' if city == where else
+               f'<div class="csign-t"><strong>Gigs near {e(where)}, every Thursday</strong><span>The {e(city)} edition of Live Louder Weekly: what\'s on, new tours and on-sales. Free.</span></div>')
+            + f'<input type="email" name="email" required placeholder="Your email" aria-label="Email address"><button>Sign me up</button></form>')
+
+def nearest_city(centre):
+    if not centre: return MAIN_CITIES[0]
+    best = min(((c, _km(centre, CITY_CENTRE[c])) for c in MAIN_CITIES if CITY_CENTRE.get(c)), key=lambda x: x[1], default=(MAIN_CITIES[0], 0))
+    return best[0]
+
 def signup_band(r):
     opts = "".join(f"<option>{e(c)}</option>" for c in MAIN_CITIES)
-    return (f'<section class="band signup"><div class="wrap signwrap"><div><h2>Live Louder Weekly</h2><p>Every Thursday: what\'s been announced, '
-            f'what goes on sale, what\'s out on vinyl, and one good read. Free, and easy to unsubscribe.</p></div>'
+    return (f'<section class="band signup"><div class="wrap signwrap"><div><h2>Live Louder Weekly</h2><p>Every Thursday: what\'s on in your city this week, the tours just announced, '
+            f'what goes on sale, and what\'s out on vinyl. Free, and easy to unsubscribe.</p></div>'
             f'<form name="newsletter" method="POST" action="{r}thanks.html" data-netlify="true" netlify-honeypot="bot-field" class="sform">'
             f'<input type="hidden" name="form-name" value="newsletter"><p hidden><label>Leave this empty <input name="bot-field"></label></p>'
             f'<input type="email" name="email" required placeholder="Your email" aria-label="Email address">'
@@ -1220,7 +1235,7 @@ for c in MAIN_CITIES:
     city_lead = (f'<p class="lead answer">There are {len(cs):,} upcoming gigs in and around {e(c)} on Live Louder, {_n7} of them in the next seven days.'
                  + (f' The busiest venues right now are {e(", ".join(_top3[:-1]))} and {e(_top3[-1])}.' if len(_top3) > 1 else "") + "</p>")
     body = f"""<section class="page-title"><div class="wrap"><h1>Gigs in {e(c)}</h1><p>{len(cs):,} upcoming shows in and around {e(c)}, soonest first.</p></div></section>
-<section class="band"><div class="wrap">{city_lead}<p><a class="btn" href="/gigs/{slug(c)}-this-weekend.html">What\'s on in {e(c)} this weekend →</a></p>{chips(c)}{vchips}<div style="height:10px"></div>{gig_list(cs[:150], show_city=False)}{more_link}<p class="note">Playing in {e(c)}? <a href="/submit-a-gig.html">Add your gig →</a></p></div></section>"""
+<section class="band"><div class="wrap">{city_lead}{city_signup(c)}<p><a class="btn" href="/gigs/{slug(c)}-this-weekend.html">What\'s on in {e(c)} this weekend →</a></p>{chips(c)}{vchips}<div style="height:10px"></div>{gig_list(cs[:150], show_city=False)}{more_link}<p class="note">Playing in {e(c)}? <a href="/submit-a-gig.html">Add your gig →</a></p></div></section>"""
     PLACE = (CITY_CENTRE.get(c), CITY_STATE.get(c, ""))
     page(f"gigs/{slug(c)}.html", f"Gigs in {c}: concerts and live music | Live Louder",
          f"Upcoming gigs and concerts in {c}, updated daily: dates, venues and tickets.", body, "gigs/index.html")
@@ -1262,7 +1277,7 @@ for tn, t in towns.items():
         near_list = f'<h2>Within an hour or so of {e(tn)}</h2><p class="note">Gigs within about 80 km, soonest first.</p><ul class="gigs">{rows}</ul>'
     st = t["state"]
     body = f"""<section class="page-title"><div class="wrap"><h1>Gigs in {e(tn)}</h1><p>{len(t["shows"])} upcoming {"show" if len(t["shows"]) == 1 else "shows"} in {e(tn)}{", " + e(st) if st else ""}, plus gigs nearby. Updated daily.</p></div></section>
-<section class="band"><div class="wrap split"><div>{town_lead(tn, t)}{f'<p><a class="btn" href="/gigs/{t["slug"]}-this-weekend.html">This weekend in {e(tn)} →</a></p>' if len(t["shows"]) >= TOWN_WK_MIN else ""}{gig_list(t["shows"], show_city=False)}{near_list}</div>
+<section class="band"><div class="wrap split"><div>{town_lead(tn, t)}{city_signup(nearest_city(t.get("centre")), tn)}{f'<p><a class="btn" href="/gigs/{t["slug"]}-this-weekend.html">This weekend in {e(tn)} →</a></p>' if len(t["shows"]) >= TOWN_WK_MIN else ""}{gig_list(t["shows"], show_city=False)}{near_list}</div>
 <aside class="side">{venue_form(tn, st, f"Missing a venue in {tn}?", f"Tell us where the bands play in and around {tn} and we'll add their gigs.")}
 <div class="card"><h3>Playing in {e(tn)}?</h3><p>Add your show to the guide. It's free.</p><a class="btn" href="/submit-a-gig.html">Submit a gig</a></div></aside></div></section>"""
     PLACE = (t.get("centre"), t.get("state", ""))
@@ -1326,7 +1341,7 @@ for c in MAIN_CITIES:
     _per = ", ".join(f'{sum(1 for s in ws if s["date"] == dd.isoformat())} on {dd.strftime("%A")}' for dd in wk_days)
     _wlead = (f'<p class="lead answer">{len(ws)} {"gig" if len(ws) == 1 else "gigs"} in {e(c)} this weekend ({e(wk_label)}): {_per}.{pick_txt}</p>' if ws else "")
     body = (f'<section class="page-title"><div class="wrap"><h1>This weekend in {e(c)}</h1><p>{len(ws)} {"gig" if len(ws) == 1 else "gigs"} on {e(wk_label)}.{pick_txt}</p></div></section>'
-            f'<section class="band" style="padding-bottom:0"><div class="wrap">{_wlead}</div></section>'
+            f'<section class="band" style="padding-bottom:0"><div class="wrap">{_wlead}{city_signup(c)}</div></section>'
             f'<section class="band"><div class="wrap">{days_html}'
             f'<p class="note" style="margin-top:28px"><a href="/gigs/{slug(c)}.html">All upcoming gigs in {e(c)} →</a><br>Other cities this weekend: {others}</p></div></section>')
     PLACE = (CITY_CENTRE.get(c), CITY_STATE.get(c, ""))
@@ -1351,7 +1366,7 @@ for tn, t in towns.items():
                  + (f' The next gig is {e(nxt[0]["artist"])} at {e(nxt[0]["venue"])} on {fmt(nxt[0]["date"], True, False)}.' if nxt else "") + "</p>")
     after_ = f'<h2 style="margin-top:34px">Coming up after this weekend</h2>{gig_list(nxt, show_city=False)}' if nxt else ""
     body = (f'<section class="page-title"><div class="wrap"><h1>This weekend in {e(tn)}</h1><p>{len(ws)} {"gig" if len(ws) == 1 else "gigs"} on {e(wk_label)}.</p></div></section>'
-            f'<section class="band"><div class="wrap">{lead_}{days_html}{after_}'
+            f'<section class="band"><div class="wrap">{lead_}{city_signup(nearest_city(t.get("centre")), tn)}{days_html}{after_}'
             f'<p class="note" style="margin-top:28px"><a href="/gigs/{t["slug"]}.html">All upcoming gigs in {e(tn)} →</a> · <a href="/gigs/regional.html">Regional gigs</a></p></div></section>')
     PLACE = (t.get("centre"), t.get("state", ""))
     page(f"gigs/{t['slug']}-this-weekend.html", f"Gigs in {tn} this weekend ({wk_label}) | Live Louder",
@@ -2404,7 +2419,7 @@ urls = ["", "news/", "gigs/", "on-sale.html", "this-weekend.html", "tours.html",
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                  + "".join(f"<url><loc>{clean_urls(SITE + '/' + u)}</loc><lastmod>{TODAY_S}</lastmod></url>" for u in dict.fromkeys(urls)) + "</urlset>")
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-weekly_mail, alert_mail = emails.build(OUT, SITE, TODAY.date(), tours, shows, tm, artists, news, stories, fests, rels, slug, REL_DG, pick, upcoming_sales, SC.mail())
+weekly_mail, alert_mail = emails.build(OUT, SITE, TODAY.date(), tours, shows, tm, artists, news, stories, fests, rels, slug, REL_DG, pick, upcoming_sales, SC.mail(), MAIN_CITIES)
 social_post = social.build(OUT, SITE, TODAY.date(), {
     "tours": tours, "shows": shows, "artists": artists, "news": news, "stories": stories, "rels": rels, "rel_dg": REL_DG,
     "pick": pick, "upcoming_sales": upcoming_sales, "gotw": gotw, "wanted": wanted, "slug": slug, "curated": curated,

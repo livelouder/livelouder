@@ -139,7 +139,7 @@ def _sale_when(x):
     return f'{x["when"].strftime("%a %-d %b")}, {t} Sydney time'
 
 
-def build(out, site, today, tours, shows, tm, artists, news, stories, fests, rels, slug, rel_dg=None, pick=None, sales=None, scene=None):
+def build(out, site, today, tours, shows, tm, artists, news, stories, fests, rels, slug, rel_dg=None, pick=None, sales=None, scene=None, cities=None):
     sales = sales or []
     rel_dg = rel_dg or {}
     today_s = today.isoformat()
@@ -148,124 +148,143 @@ def build(out, site, today, tours, shows, tm, artists, news, stories, fests, rel
     link = lambda p: f"{site}/{p}"
     photo = lambda name: (artists.get(slug(name)) or {}).get("photo", "")
 
-    # ------------------------------------------------ weekly
-    fresh = [t for t in tours if t.get("added", "") >= week_ago]
-    fresh = sorted(fresh or tours, key=lambda t: t.get("added", ""), reverse=True)[:5]
-    week = []
-    for s_ in shows:
-        if s_["date"] < week_end and s_["artist"] not in [w["artist"] for w in week]:
-            week.append(s_)
-    week = week[:8]
-    onsale = {}
-    for s_ in tm:
-        if s_.get("onsale") and today_s < s_["onsale"][:10] <= week_end:
-            onsale.setdefault(s_["artist"], s_)
-    recent_news = [n for n in news if n["date"] >= week_ago][:4] or news[:3]
-    rel_end = (today + dt.timedelta(days=10)).isoformat()
-    vinyl = [i for i in rels["items"] if today_s <= i[0] <= rel_end][:6]
-    read = sorted(stories, key=lambda s_: s_["date"], reverse=True)[:1]
+    # ------------------------------------------------ weekly (a national edition, plus one per city)
+    def make_weekly(city=None):
+        fresh = [t for t in tours if t.get("added", "") >= week_ago]
+        fresh = sorted(fresh or tours, key=lambda t: t.get("added", ""), reverse=True)
+        if city:  # tours coming to this city first
+            fresh = [t for t in fresh if any(x[1] == city for x in t["dates"])] + [t for t in fresh if not any(x[1] == city for x in t["dates"])]
+        fresh = fresh[:5]
+        week = []
+        for s_ in shows:
+            if s_["date"] < week_end and (not city or s_["city"] == city) and s_["artist"] not in [w["artist"] for w in week]:
+                week.append(s_)
+        week = week[:12 if city else 8]
+        onsale = {}
+        for s_ in tm:
+            if s_.get("onsale") and today_s < s_["onsale"][:10] <= week_end and (not city or s_["city"] == city):
+                onsale.setdefault(s_["artist"], s_)
+        recent_news = [n for n in news if n["date"] >= week_ago][:4] or news[:3]
+        rel_end = (today + dt.timedelta(days=10)).isoformat()
+        vinyl = [i for i in rels["items"] if today_s <= i[0] <= rel_end][:6]
+        read = sorted(stories, key=lambda s_: s_["date"], reverse=True)[:1]
 
-    rows = (f'<tr><td style="padding:28px 32px 0;{FONT};font-size:17px;line-height:1.55;color:{INK}">'
-            f'Here\'s your week in live music: the tours just announced, the gigs worth leaving the house for, and the records worth owning.</td></tr>')
-    if pick:
-        g_, r_ = pick.get("gig") or {}, pick.get("record") or {}
-        rows += _section("From Mick", "This week's picks")
-        if g_:
-            rows += _feature(_img(photo(g_["artist"]), g_["artist"], 96, 96, g_["artist"]), g_["artist"], link(f"artists/{slug(g_['artist'])}.html"),
-                             "Gig pick" + (f" · {_fmt(g_['date'])}, {g_.get('venue', '')}, {g_.get('city', '')}" if g_.get("date") else ""), "", "Dates & tickets")
-            rows += f'<tr><td style="padding:0 32px 6px 144px;{FONT};font-size:15px;line-height:1.55;color:{INK}">{e(g_["text"])}</td></tr>'
-        if r_:
-            hit = (rel_dg.get(f"{r_['artist']}|{r_['title']}") or {}).get("hit") or {}
-            rows += _feature(_img(hit.get("cover", ""), r_["title"], 96, 96, r_["artist"]), f"{r_['artist']} – {r_['title']}",
-                             HEATHEN + quote_plus(f"{r_['artist']} {r_['title']}"), "Record pick", "", "Find it on vinyl")
-            rows += f'<tr><td style="padding:0 32px 6px 144px;{FONT};font-size:15px;line-height:1.55;color:{INK}">{e(r_["text"])}</td></tr>'
-        rows += f'<tr><td style="padding:4px 32px 0 144px;{FONT};font-size:15px;font-weight:bold;color:{RED}">— Mick</td></tr>'
-    if fresh:
-        rows += _section("Just announced", "New tours")
-        for t in fresh:
-            cities = ", ".join(sorted({x[1] for x in t["dates"]}))
-            first = f"From {_fmt(t['dates'][0][0])}" if t["dates"] else ""
-            rows += _feature(_img(photo(t["artist"]), t["artist"], 96, 96, t["artist"]), t["artist"],
-                             link(f"artists/{slug(t['artist'])}.html"), t["tour"], " · ".join(x for x in (first, cities) if x))
-    if recent_news:
-        rows += _section("In the news", "What you missed")
-        for n in recent_news:
-            rows += (f'<tr><td style="padding:8px 32px"><span style="{FONT};display:inline-block;background:{RED};color:#fff;font-size:10px;font-weight:bold;'
-                     f'letter-spacing:1px;text-transform:uppercase;padding:3px 7px;border-radius:3px">{e(n.get("tag", "News"))}</span>'
-                     f'<div style="margin-top:5px"><a href="{link("news/" + n["slug"] + ".html")}" style="{FONT};font-size:16px;font-weight:bold;line-height:1.35;color:{INK};text-decoration:none">{e(n["title"])}</a></div></td></tr>')
-    if week:
-        rows += _section("On this week", "Gigs worth leaving the house for")
-        rows += _datelist([(str(dt.date.fromisoformat(s_["date"]).day), dt.date.fromisoformat(s_["date"]).strftime("%b"), s_["artist"],
-                            f"{s_['venue']}, {s_['city']}", link(f"artists/{slug(s_['artist'])}.html")) for s_ in week])
-    wk_sales = [x for x in sales if x["when"].date() <= today + dt.timedelta(days=7)]
-    if wk_sales:
-        wk_sales = sorted(wk_sales, key=lambda x: (x["kind"] != "Presale", x["when"]))[:8]
-        rows += _section("Set a reminder", "Presales and on-sales this week")
-        rows += _datelist([(str(x["when"].day), x["when"].strftime("%b"), f'{x["artist"]}: {_sale_label(x)}',
-                            f'{_sale_when(x)} · {", ".join(x["cities"][:4])}', link("on-sale.html")) for x in sorted(wk_sales, key=lambda x: x["when"])])
-    elif onsale:
-        rows += _section("Set a reminder", "Tickets on sale this week")
-        rows += _datelist([(str(dt.date.fromisoformat(s_["onsale"][:10]).day), dt.date.fromisoformat(s_["onsale"][:10]).strftime("%b"), s_["artist"],
-                            f"{s_['city']} · show {_fmt(s_['date'])}", link(f"artists/{slug(s_['artist'])}.html"))
-                           for s_ in sorted(onsale.values(), key=lambda x: x["onsale"])[:6]])
-    scene = scene or {}
-    if scene.get("otw"):
-        o = scene["otw"]
-        rows += _section("Scene", f"Ones to Watch: {o['month']}")
-        for p_ in o["picks"]:
-            rows += _feature(_img(photo(p_["artist"]), p_["artist"], 96, 96, p_["artist"]), p_["artist"], link(f"artists/{p_['slug']}.html"), p_["why"], "")
-        rows += f'<tr><td style="padding:6px 32px"><a href="{link("scene/ones-to-watch.html")}" style="{FONT};font-size:13px;font-weight:bold;color:{RED};text-decoration:none">The full list →</a></td></tr>'
-    if scene.get("tours"):
-        rows += _section("Scene", "Small rooms, big tours")
-        rows += _datelist([(str(dt.date.fromisoformat(t["first"]).day), dt.date.fromisoformat(t["first"]).strftime("%b"), t["artist"],
-                            (t["badge"] + " · " if t["badge"] else "") + f'{t["n"]} dates · ' + ", ".join(t["cities"]), link(f"artists/{t['slug']}.html")) for t in scene["tours"]])
-        rows += f'<tr><td style="padding:6px 32px"><a href="{link("scene/index.html")}" style="{FONT};font-size:13px;font-weight:bold;color:{RED};text-decoration:none">More on Scene →</a></td></tr>'
-    if fests:
-        rows += _section("Festival watch", "Plan ahead")
-        for f in fests:
-            places = ", ".join(x[1] for x in f["dates"])
-            rows += (f'<tr><td style="padding:6px 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{INK};border-radius:8px"><tr>'
-                     f'<td style="padding:16px 18px"><a href="{link("festivals/" + f["slug"] + ".html")}" style="{HEAD};font-size:22px;color:#fff;text-decoration:none;text-transform:uppercase">{e(f["name"])}</a>'
-                     f'<div style="{FONT};font-size:13px;color:#ffb3a6;margin-top:4px;font-weight:bold">{e(f["when"])} · {e(places)}</div>'
-                     f'<div style="{FONT};font-size:13px;color:#d6d6d6;margin-top:4px">{e(", ".join(f["headliners"][:4]))} and more</div></td></tr></table></td></tr>')
-    if vinyl:
-        rows += _section("Out on vinyl", "New records coming")
-        cells = []
-        for dd, a, t, fm in vinyl:
-            hit = (rel_dg.get(f"{a}|{t}") or {}).get("hit") or {}
-            href = HEATHEN + quote_plus(f"{a} {t}")
-            cells.append(f'<td width="33%" valign="top" style="padding:6px"><a href="{href}">{_img(hit.get("cover", ""), a + " " + t, 164, 164, a)}</a>'
-                         f'<div style="{FONT};font-size:11px;font-weight:bold;color:{RED};text-transform:uppercase;letter-spacing:1px;margin-top:8px">{e(_fmt(dd))}</div>'
-                         f'<div style="{FONT};font-size:14px;font-weight:bold;color:{INK};margin-top:2px">{e(a)}</div>'
-                         f'<div style="{FONT};font-size:13px;color:{MUTED}">{e(t)}</div></td>')
-        grid = ""
-        for i in range(0, len(cells), 3):
-            row = cells[i:i + 3] + ['<td width="33%"></td>'] * (3 - len(cells[i:i + 3]))
-            grid += "<tr>" + "".join(row) + "</tr>"
-        rows += f'<tr><td style="padding:4px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{grid}</table></td></tr>'
-        rows += f'<tr><td style="padding:6px 32px"><a href="{link("out-soon.html")}" style="{FONT};font-size:13px;font-weight:bold;color:{RED};text-decoration:none">All upcoming vinyl →</a></td></tr>'
-    if read:
-        r = read[0]
-        rows += _section("One good read", "This week's story")
-        href = link("stories/" + r["slug"] + ".html")
-        rows += (f'<tr><td style="padding:8px 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{PAPER};border-radius:8px"><tr>'
-                 f'<td width="150" valign="top" style="width:150px;padding:16px 0 16px 16px"><a href="{href}">{_img(photo(r.get("artist", "")), r["title"], 150, 150, r.get("artist") or r["title"])}</a></td>'
-                 f'<td valign="middle" style="padding:16px 18px">'
-                 f'<a href="{href}" style="{HEAD};font-size:22px;line-height:1.15;color:{INK};text-decoration:none;text-transform:uppercase">{e(r["title"])}</a>'
-                 f'<div style="{FONT};font-size:14px;line-height:1.5;color:{MUTED};margin-top:6px">{e(r["dek"])}</div>'
-                 f'<div style="margin-top:8px"><a href="{href}" style="{FONT};font-size:13px;font-weight:bold;color:{RED};text-decoration:none">Read it →</a></div>'
-                 f'</td></tr></table></td></tr>')
-    rows += (f'<tr><td align="center" style="padding:34px 32px 6px;background:#fff">'
-             f'<div style="{HEAD};font-size:28px;color:{INK};text-transform:uppercase;margin-bottom:14px">What\'s on near you?</div>'
-             f'{_button("Find a gig near you", link("gigs/index.html"))}</td></tr>')
+        rows = (f'<tr><td style="padding:28px 32px 0;{FONT};font-size:17px;line-height:1.55;color:{INK}">' +
+                (f'Here\'s your week in live music in {e(city)}: what\'s on this week, the tours just announced for {e(city)}, and the records worth owning.</td></tr>' if city else
+                 f'Here\'s your week in live music: the tours just announced, the gigs worth leaving the house for, and the records worth owning.</td></tr>'))
+        if pick:
+            g_, r_ = pick.get("gig") or {}, pick.get("record") or {}
+            rows += _section("From Mick", "This week's picks")
+            if g_:
+                rows += _feature(_img(photo(g_["artist"]), g_["artist"], 96, 96, g_["artist"]), g_["artist"], link(f"artists/{slug(g_['artist'])}.html"),
+                                 "Gig pick" + (f" · {_fmt(g_['date'])}, {g_.get('venue', '')}, {g_.get('city', '')}" if g_.get("date") else ""), "", "Dates & tickets")
+                rows += f'<tr><td style="padding:0 32px 6px 144px;{FONT};font-size:15px;line-height:1.55;color:{INK}">{e(g_["text"])}</td></tr>'
+            if r_:
+                hit = (rel_dg.get(f"{r_['artist']}|{r_['title']}") or {}).get("hit") or {}
+                rows += _feature(_img(hit.get("cover", ""), r_["title"], 96, 96, r_["artist"]), f"{r_['artist']} – {r_['title']}",
+                                 HEATHEN + quote_plus(f"{r_['artist']} {r_['title']}"), "Record pick", "", "Find it on vinyl")
+                rows += f'<tr><td style="padding:0 32px 6px 144px;{FONT};font-size:15px;line-height:1.55;color:{INK}">{e(r_["text"])}</td></tr>'
+            rows += f'<tr><td style="padding:4px 32px 0 144px;{FONT};font-size:15px;font-weight:bold;color:{RED}">— Mick</td></tr>'
+        if fresh:
+            rows += _section("Just announced", "New tours")
+            for t in fresh:
+                cities = ", ".join(sorted({x[1] for x in t["dates"]}))
+                first = f"From {_fmt(t['dates'][0][0])}" if t["dates"] else ""
+                rows += _feature(_img(photo(t["artist"]), t["artist"], 96, 96, t["artist"]), t["artist"],
+                                 link(f"artists/{slug(t['artist'])}.html"), t["tour"], " · ".join(x for x in (first, cities) if x))
+        if recent_news:
+            rows += _section("In the news", "What you missed")
+            for n in recent_news:
+                rows += (f'<tr><td style="padding:8px 32px"><span style="{FONT};display:inline-block;background:{RED};color:#fff;font-size:10px;font-weight:bold;'
+                         f'letter-spacing:1px;text-transform:uppercase;padding:3px 7px;border-radius:3px">{e(n.get("tag", "News"))}</span>'
+                         f'<div style="margin-top:5px"><a href="{link("news/" + n["slug"] + ".html")}" style="{FONT};font-size:16px;font-weight:bold;line-height:1.35;color:{INK};text-decoration:none">{e(n["title"])}</a></div></td></tr>')
+        if week:
+            rows += _section("On this week", f"Gigs in {city} this week" if city else "Gigs worth leaving the house for")
+            rows += _datelist([(str(dt.date.fromisoformat(s_["date"]).day), dt.date.fromisoformat(s_["date"]).strftime("%b"), s_["artist"],
+                                f"{s_['venue']}, {s_['city']}", link(f"artists/{slug(s_['artist'])}.html")) for s_ in week])
+            if city:
+                rows += f'<tr><td style="padding:6px 32px"><a href="{link("gigs/" + slug(city) + "-this-weekend.html")}" style="{FONT};font-size:13px;font-weight:bold;color:{RED};text-decoration:none">Everything on in {e(city)} this weekend →</a></td></tr>'
+        wk_sales = [x for x in sales if x["when"].date() <= today + dt.timedelta(days=7) and (not city or city in x["cities"])]
+        if wk_sales:
+            wk_sales = sorted(wk_sales, key=lambda x: (x["kind"] != "Presale", x["when"]))[:8]
+            rows += _section("Set a reminder", "Presales and on-sales this week")
+            rows += _datelist([(str(x["when"].day), x["when"].strftime("%b"), f'{x["artist"]}: {_sale_label(x)}',
+                                f'{_sale_when(x)} · {", ".join(x["cities"][:4])}', link("on-sale.html")) for x in sorted(wk_sales, key=lambda x: x["when"])])
+        elif onsale:
+            rows += _section("Set a reminder", "Tickets on sale this week")
+            rows += _datelist([(str(dt.date.fromisoformat(s_["onsale"][:10]).day), dt.date.fromisoformat(s_["onsale"][:10]).strftime("%b"), s_["artist"],
+                                f"{s_['city']} · show {_fmt(s_['date'])}", link(f"artists/{slug(s_['artist'])}.html"))
+                               for s_ in sorted(onsale.values(), key=lambda x: x["onsale"])[:6]])
+        sc_ = scene or {}
+        if sc_.get("otw"):
+            o = sc_["otw"]
+            rows += _section("Scene", f"Ones to Watch: {o['month']}")
+            for p_ in o["picks"]:
+                rows += _feature(_img(photo(p_["artist"]), p_["artist"], 96, 96, p_["artist"]), p_["artist"], link(f"artists/{p_['slug']}.html"), p_["why"], "")
+            rows += f'<tr><td style="padding:6px 32px"><a href="{link("scene/ones-to-watch.html")}" style="{FONT};font-size:13px;font-weight:bold;color:{RED};text-decoration:none">The full list →</a></td></tr>'
+        if sc_.get("tours"):
+            rows += _section("Scene", "Small rooms, big tours")
+            rows += _datelist([(str(dt.date.fromisoformat(t["first"]).day), dt.date.fromisoformat(t["first"]).strftime("%b"), t["artist"],
+                                (t["badge"] + " · " if t["badge"] else "") + f'{t["n"]} dates · ' + ", ".join(t["cities"]), link(f"artists/{t['slug']}.html")) for t in sc_["tours"]])
+            rows += f'<tr><td style="padding:6px 32px"><a href="{link("scene/index.html")}" style="{FONT};font-size:13px;font-weight:bold;color:{RED};text-decoration:none">More on Scene →</a></td></tr>'
+        if fests:
+            rows += _section("Festival watch", "Plan ahead")
+            for f in fests:
+                places = ", ".join(x[1] for x in f["dates"])
+                rows += (f'<tr><td style="padding:6px 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{INK};border-radius:8px"><tr>'
+                         f'<td style="padding:16px 18px"><a href="{link("festivals/" + f["slug"] + ".html")}" style="{HEAD};font-size:22px;color:#fff;text-decoration:none;text-transform:uppercase">{e(f["name"])}</a>'
+                         f'<div style="{FONT};font-size:13px;color:#ffb3a6;margin-top:4px;font-weight:bold">{e(f["when"])} · {e(places)}</div>'
+                         f'<div style="{FONT};font-size:13px;color:#d6d6d6;margin-top:4px">{e(", ".join(f["headliners"][:4]))} and more</div></td></tr></table></td></tr>')
+        if vinyl:
+            rows += _section("Out on vinyl", "New records coming")
+            cells = []
+            for dd, a, t, fm in vinyl:
+                hit = (rel_dg.get(f"{a}|{t}") or {}).get("hit") or {}
+                href = HEATHEN + quote_plus(f"{a} {t}")
+                cells.append(f'<td width="33%" valign="top" style="padding:6px"><a href="{href}">{_img(hit.get("cover", ""), a + " " + t, 164, 164, a)}</a>'
+                             f'<div style="{FONT};font-size:11px;font-weight:bold;color:{RED};text-transform:uppercase;letter-spacing:1px;margin-top:8px">{e(_fmt(dd))}</div>'
+                             f'<div style="{FONT};font-size:14px;font-weight:bold;color:{INK};margin-top:2px">{e(a)}</div>'
+                             f'<div style="{FONT};font-size:13px;color:{MUTED}">{e(t)}</div></td>')
+            grid = ""
+            for i in range(0, len(cells), 3):
+                row = cells[i:i + 3] + ['<td width="33%"></td>'] * (3 - len(cells[i:i + 3]))
+                grid += "<tr>" + "".join(row) + "</tr>"
+            rows += f'<tr><td style="padding:4px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">{grid}</table></td></tr>'
+            rows += f'<tr><td style="padding:6px 32px"><a href="{link("out-soon.html")}" style="{FONT};font-size:13px;font-weight:bold;color:{RED};text-decoration:none">All upcoming vinyl →</a></td></tr>'
+        if read:
+            r = read[0]
+            rows += _section("One good read", "This week's story")
+            href = link("stories/" + r["slug"] + ".html")
+            rows += (f'<tr><td style="padding:8px 32px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{PAPER};border-radius:8px"><tr>'
+                     f'<td width="150" valign="top" style="width:150px;padding:16px 0 16px 16px"><a href="{href}">{_img(photo(r.get("artist", "")), r["title"], 150, 150, r.get("artist") or r["title"])}</a></td>'
+                     f'<td valign="middle" style="padding:16px 18px">'
+                     f'<a href="{href}" style="{HEAD};font-size:22px;line-height:1.15;color:{INK};text-decoration:none;text-transform:uppercase">{e(r["title"])}</a>'
+                     f'<div style="{FONT};font-size:14px;line-height:1.5;color:{MUTED};margin-top:6px">{e(r["dek"])}</div>'
+                     f'<div style="margin-top:8px"><a href="{href}" style="{FONT};font-size:13px;font-weight:bold;color:{RED};text-decoration:none">Read it →</a></div>'
+                     f'</td></tr></table></td></tr>')
+        rows += (f'<tr><td align="center" style="padding:34px 32px 6px;background:#fff">'
+                 f'<div style="{HEAD};font-size:28px;color:{INK};text-transform:uppercase;margin-bottom:14px">What\'s on near you?</div>'
+                 f'{_button(f"All gigs in {city}" if city else "Find a gig near you", link("gigs/" + slug(city) + ".html") if city else link("gigs/index.html"))}</td></tr>')
 
-    headline = [t["artist"] for t in fresh] or [s_["artist"] for s_ in week]
-    subject = f"This week: {_names(headline)} hit the road" if headline else "This week on Live Louder"
-    preview = "New tours, the week's big gigs, festival news and what's out on vinyl."
-    iso = today.isocalendar()
-    kicker = f"Week of {today.day} {today.strftime('%b')}"
-    weekly = {"key": f"weekly-{iso[0]}-W{iso[1]:02d}", "subject": subject, "preview": preview,
-              "html": _track(_wrap(rows, preview, site, kicker), "weekly"), "built": today_s}
+        headline = [t["artist"] for t in fresh] or [s_["artist"] for s_ in week]
+        if city:
+            def _pop(s_):
+                a_ = artists.get(slug(s_["artist"])) or {}
+                return (bool(a_.get("photo")), len(a_.get("shows", [])))
+            clean_ = [s_ for s_ in week if not re.search(r"\b(fuck|shit|cunt)", s_["artist"], re.I)]
+            here = [s_["artist"] for s_ in sorted(clean_, key=_pop, reverse=True)][:3] or headline
+            subject = f"{city} this week: {_names(here)}" if here else f"This week in {city}"
+        else:
+            subject = f"This week: {_names(headline)} hit the road" if headline else "This week on Live Louder"
+        preview = (f"What's on in {city} this week, new tours, on-sales and what's out on vinyl." if city else "New tours, the week's big gigs, festival news and what's out on vinyl.")
+        iso = today.isocalendar()
+        kicker = f"Week of {today.day} {today.strftime('%b')}"
+        return {"key": f"weekly-{iso[0]}-W{iso[1]:02d}" + (f"-{slug(city)}" if city else ""), "subject": subject, "preview": preview,
+                "html": _track(_wrap(rows, preview, site, (city + " · " + kicker) if city else kicker), "weekly-" + slug(city) if city else "weekly"), "built": today_s, "city": city or ""}
+
+    weekly = make_weekly()
+    weekly["editions"] = [make_weekly(c) for c in (cities or [])]
+
 
     # ------------------------------------------------ artist alerts
     alerts = {}
@@ -321,6 +340,8 @@ def build(out, site, today, tours, shows, tm, artists, news, stories, fests, rel
     (d / "alerts.json").write_text(json.dumps({"built": today_s, "alerts": alert_list}))
     page = lambda h: f'<!doctype html><html><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Email preview</title></head><body style="margin:0">{h}</body></html>'
     (d / "weekly-preview.html").write_text(page(weekly["html"]))
+    for ed in weekly.get("editions", []):
+        (d / f"weekly-preview-{slug(ed['city'])}.html").write_text(page(ed["html"]))
     if alert_list:
         (d / "alert-preview.html").write_text(page(alert_list[0]["html"]))
     return weekly, alert_list

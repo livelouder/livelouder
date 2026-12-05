@@ -85,7 +85,7 @@ export async function usedKeys() {
 }
 
 // Creates the broadcast. Sends in two minutes when auto-send is on, otherwise saves a draft.
-export async function broadcast({ subject, preview, html, description, tagIds }) {
+export async function broadcast({ subject, preview, html, description, tagIds, filter }) {
   const send_at = autoSend() ? new Date(Date.now() + 2 * 60 * 1000).toISOString() : null;
   const r = await kit("/broadcasts", {
     method: "POST",
@@ -96,7 +96,7 @@ export async function broadcast({ subject, preview, html, description, tagIds })
       description,
       public: false,
       send_at,
-      subscriber_filter: [{ all: [{ type: "tag", ids: tagIds }] }],
+      subscriber_filter: filter || [{ all: [{ type: "tag", ids: tagIds }] }],
     },
   });
   return { id: r.broadcast?.id, sent: Boolean(send_at) };
