@@ -2440,7 +2440,10 @@ urls = ["", "news/", "gigs/", "on-sale.html", "this-weekend.html", "tours.html",
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                  + "".join(f"<url><loc>{clean_urls(SITE + '/' + u)}</loc><lastmod>{TODAY_S}</lastmod></url>" for u in dict.fromkeys(urls)) + "</urlset>")
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
-weekly_mail, alert_mail = emails.build(OUT, SITE, TODAY.date(), tours, shows, tm, artists, news, stories, fests, rels, slug, REL_DG, pick, upcoming_sales, SC.mail(), MAIN_CITIES)
+weekly_mail, alert_mail = emails.build(OUT, SITE, TODAY.date(), tours, shows, tm, artists, news, stories, fests, rels, slug, REL_DG, pick, upcoming_sales, SC.mail(), MAIN_CITIES,
+    wanted=wanted, vote_link=(json.loads((ROOT / "data/vote_link.json").read_text()) if (ROOT / "data/vote_link.json").exists() else {}),
+    weekly_picks=(json.loads((ROOT / "data/weekly_picks.json").read_text()) if (ROOT / "data/weekly_picks.json").exists() else {}),
+    vote_pair=social.vote_pair, curated=set(curated))
 social_post = social.build(OUT, SITE, TODAY.date(), {
     "tours": tours, "shows": shows, "artists": artists, "news": news, "stories": stories, "rels": rels, "rel_dg": REL_DG,
     "pick": pick, "upcoming_sales": upcoming_sales, "gotw": gotw, "wanted": wanted, "slug": slug, "curated": curated,

@@ -139,7 +139,8 @@ def _sale_when(x):
     return f'{x["when"].strftime("%a %-d %b")}, {t} Sydney time'
 
 
-def build(out, site, today, tours, shows, tm, artists, news, stories, fests, rels, slug, rel_dg=None, pick=None, sales=None, scene=None, cities=None):
+def build(out, site, today, tours, shows, tm, artists, news, stories, fests, rels, slug, rel_dg=None, pick=None, sales=None, scene=None, cities=None,
+          wanted=None, vote_link=None, weekly_picks=None, vote_pair=None, curated=()):
     sales = sales or []
     rel_dg = rel_dg or {}
     today_s = today.isoformat()
@@ -282,8 +283,9 @@ def build(out, site, today, tours, shows, tm, artists, news, stories, fests, rel
         return {"key": f"weekly-{iso[0]}-W{iso[1]:02d}" + (f"-{slug(city)}" if city else ""), "subject": subject, "preview": preview,
                 "html": _track(_wrap(rows, preview, site, (city + " · " + kicker) if city else kicker), "weekly-" + slug(city) if city else "weekly"), "built": today_s, "city": city or ""}
 
-    weekly = make_weekly()
-    weekly["editions"] = [make_weekly(c) for c in (cities or [])]
+    v2 = lambda c=None: build_weekly_v2(site, today, shows, tours, artists, slug, sales, pick, rel_dg, wanted, vote_link, weekly_picks, c, vote_pair, curated)
+    weekly = v2()
+    weekly["editions"] = [v2(c) for c in (cities or [])]
 
 
     # ------------------------------------------------ artist alerts
@@ -345,3 +347,166 @@ def build(out, site, today, tours, shows, tm, artists, news, stories, fests, rel
     if alert_list:
         (d / "alert-preview.html").write_text(page(alert_list[0]["html"]))
     return weekly, alert_list
+
+
+# ------------------------------------------------ Live Louder Weekly, v2 (Dec 2026): short, picked, visual
+# One edition per city plus a national one. Top to bottom: photo strip + "Your week, sorted.", a short note in Mick's
+# voice, 3 gigs worth your night (picked by taste in data/weekly_picks.json, written by the Wednesday weekly-picks task;
+# picked from the data if that's missing), "Get in early" on-sales, the week's biggest new tour, the record pick,
+# the Instagram vote (same pair as Wednesday's post), and one button to the city's weekend page.
+def _crop(site, u, w, h):
+    """Deezer photos are square; Netlify's image service crops them to a banner so every email app shows them right."""
+    if not u: return ""
+    if "dzcdn.net" in u:
+        from urllib.parse import quote
+        return f"{site}/.netlify/images?url={quote(u, safe='')}&w={w}&h={h}&fit=cover&position=top&fm=jpg&q=75"
+    return u
+
+
+def _btn(text, href, bg=None, fg="#fff"):
+    return (f'<a href="{e(href)}" style="display:inline-block;background:{bg or RED};color:{fg};{FONT};font-size:15px;font-weight:bold;'
+            f'text-decoration:none;padding:12px 20px;border-radius:6px">{e(text)}</a>')
+
+
+def _kick(t, c=None):
+    return f'<div style="{FONT};font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:{c or RED};margin-bottom:6px">{t}</div>'
+
+
+def build_weekly_v2(site, today, shows, tours, artists, slug, sales, pick, rel_dg, wanted, vote_link, picks_file, city=None, vote_pair=None, curated=()):
+    link = lambda p: f"{site}/{p}"
+    a_of = lambda n: artists.get(slug(n)) or {}
+    photo = lambda n: a_of(n).get("photo", "")
+    week_end = (today + dt.timedelta(days=7)).isoformat()
+    today_s = today.isoformat()
+    week_ago = (today - dt.timedelta(days=7)).isoformat()
+    iso = today.isocalendar()
+    wkey = f"{iso[0]}-W{iso[1]:02d}"
+    mine = [s for s in shows if today_s <= s["date"] < week_end and (not city or s["city"] == city)]
+    written = {}
+    if (picks_file or {}).get("week") == wkey:
+        written = (picks_file.get("cities") or {}).get(city or "national") or {}
+
+    # --- 3 gigs: the written picks if they match real gigs this week, else picked from the data
+    gigs = []
+    for p_ in written.get("picks", [])[:3]:
+        s_ = next((s for s in (mine if city else [s for s in shows if today_s <= s["date"] < week_end])
+                   if slug(s["artist"]) == slug(p_.get("artist", "")) and s["date"] == p_.get("date")), None)
+        if s_: gigs.append((s_, p_.get("line", "")))
+    if len(gigs) < 3:
+        used = {slug(g[0]["artist"]) for g in gigs}
+        pool = [s for s in (mine if city else [s for s in shows if today_s <= s["date"] < week_end]) if slug(s["artist"]) not in used]
+        pool.sort(key=lambda s: (not photo(s["artist"]), slug(s["artist"]) not in curated, -len(a_of(s["artist"]).get("shows", [])), s["date"]))
+        for s_ in pool:
+            if len(gigs) >= 3: break
+            if slug(s_["artist"]) in {slug(g[0]["artist"]) for g in gigs}: continue
+            bio = (a_of(s_["artist"]).get("bio") or "").split(". ")[0].strip()
+            gigs.append((s_, (bio + ".") if bio and len(bio) < 160 else ""))
+    # --- on-sales this week for this city (general on-sale first, one per act)
+    ons, seen = [], set()
+    for x in sorted([x for x in sales if x["when"].date() <= today + dt.timedelta(days=7) and (not city or city in x["cities"])],
+                    key=lambda x: (x["kind"] == "Presale", x["when"])):
+        if x["artist"] in seen: continue
+        seen.add(x["artist"]); ons.append(x)
+    ons = sorted(ons[:3], key=lambda x: x["when"])
+    # --- the big one: the biggest tour announced in the last week (coming to this city, if there's one)
+    fresh = [t for t in tours if t.get("added", "") >= week_ago and t["dates"] and photo(t["artist"])]
+    if city and any(any(d[1] == city for d in t["dates"]) for t in fresh):
+        fresh = [t for t in fresh if any(d[1] == city for d in t["dates"])]
+    fresh.sort(key=lambda t: (-len(t["dates"]), slug(t["artist"]) not in curated))
+    big = fresh[0] if fresh else None
+    if big and ons and len(ons) > 1 and big["artist"] == ons[0]["artist"]: pass
+
+    where = city or "Australia"
+    hdr_pics = [photo(g[0]["artist"]) for g in gigs][:3]
+    rows = ""
+    if len(hdr_pics) == 3:
+        rows += ('<tr><td style="padding:0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
+                 + "".join(f'<td width="33%" style="padding:0"><img src="{e(_crop(site, u, 400, 380))}" alt="" width="200" style="display:block;width:100%;height:auto;border:0"></td>' for u in hdr_pics)
+                 + '</tr></table></td></tr>')
+    bits = [f"{len(gigs)} gigs worth your night"] + ([f"{len(ons)} on-sale{'s' if len(ons) != 1 else ''} to beat the queue"] if ons else []) + (["1 record"] if (pick or {}).get("record") else [])
+    rows += (f'<tr><td style="background:{INK};padding:20px 24px 24px"><div style="{HEAD};font-size:44px;line-height:1;color:#fff">Your week, <span style="color:{RED}">sorted.</span></div>'
+             f'<div style="{FONT};font-size:15px;color:#c9c5bd;margin-top:8px">{" · ".join(bits)}</div></td></tr>')
+    if written.get("note"):
+        rows += (f'<tr><td style="padding:26px 24px 4px"><div style="{FONT};font-size:17px;line-height:1.6;color:{INK}">{e(written["note"])}</div>'
+                 f'<div style="{FONT};font-size:16px;font-weight:bold;color:{RED};margin-top:10px">— Mick</div></td></tr>')
+    if gigs:
+        rows += f'<tr><td style="padding:26px 24px 4px">{_kick("Worth your night")}<div style="{HEAD};font-size:30px;color:{INK}">{len(gigs)} gigs this week</div></td></tr>'
+        for i, (s_, line) in enumerate(gigs, 1):
+            d0 = dt.date.fromisoformat(s_["date"])
+            when = d0.strftime("%a %-d %b") + (f", {dt.datetime.strptime(s_['time'], '%H:%M').strftime('%-I:%M%p').lower().replace(':00', '')}" if s_.get("time") else "")
+            href = link(f"gig/{slug(s_['id'])}.html") if s_.get("id") else link(f"artists/{slug(s_['artist'])}.html")
+            tix = s_.get("url") or href
+            img = _crop(site, photo(s_["artist"]), 1104, 560)
+            rows += (f'<tr><td style="padding:14px 24px 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{INK};border-radius:10px;overflow:hidden">'
+                     + (f'<tr><td style="padding:0"><a href="{e(href)}"><img src="{e(img)}" alt="{e(s_["artist"])}" width="552" style="display:block;width:100%;height:auto;border:0;border-radius:10px 10px 0 0"></a></td></tr>' if img else "")
+                     + f'<tr><td style="padding:18px 20px 20px"><div style="{FONT};font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#ff8f7a">{i:02d} · {e(when)}</div>'
+                     f'<a href="{e(href)}" style="{HEAD};font-size:34px;line-height:1.05;color:#fff;text-decoration:none;display:block;margin:6px 0 4px">{e(s_["artist"])}</a>'
+                     f'<div style="{FONT};font-size:14px;color:#c9c5bd;margin-bottom:10px">{e(s_["venue"])}{", " + e(s_.get("suburb") or s_["city"]) if (s_.get("suburb") or s_["city"]) not in s_["venue"] else ""}</div>'
+                     + (f'<div style="{FONT};font-size:16px;line-height:1.5;color:#f6f5f2;margin-bottom:16px">{e(line)}</div>' if line else "")
+                     + f'{_btn("Tickets", tix)}</td></tr></table></td></tr>')
+        n_all = len(mine) if city else len([s for s in shows if today_s <= s["date"] < week_end])
+        rows += (f'<tr><td align="center" style="padding:8px 24px 26px"><a href="{link("gigs/" + slug(city) + ".html" if city else "gigs/index.html")}" '
+                 f'style="{FONT};font-size:15px;font-weight:bold;color:{RED};text-decoration:none">All {n_all:,} gigs {"in " + e(city) if city else "around Australia"} this week →</a></td></tr>')
+    if ons:
+        when0 = ons[0]["when"]
+        same = all(x["when"] == when0 for x in ons)
+        head = (f'Set your alarm: {when0.strftime("%A")}, {when0.strftime("%-I:%M%p").lower().replace(":00", "")}' if same else "Set your alarms")
+        lines = ""
+        for x in ons:
+            t_ = x["when"].strftime("%a %-I:%M%p").lower().replace(":00", "")
+            t_ = t_[0].upper() + t_[1:]
+            lines += (f'<tr><td style="padding:9px 0;border-top:1px solid #f2dc8f"><a href="{e(x.get("url") or link("on-sale.html"))}" style="color:{INK};text-decoration:none"><b>{e(x["artist"])}</b></a>'
+                      f'<br><span style="color:#6b5a1e">{e(_sale_label(x))}</span></td><td align="right" style="padding:9px 0;border-top:1px solid #f2dc8f;white-space:nowrap"><b>{e(t_)}</b></td></tr>')
+        rows += (f'<tr><td style="padding:0 24px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#fff3cd;border-radius:10px;border:2px solid #f2c94c"><tr><td style="padding:18px 20px">'
+                 f'{_kick("⏰ Get in early", "#8a6100")}<div style="{HEAD};font-size:26px;color:{INK};margin:0 0 10px">{e(head)}</div>'
+                 f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="{FONT};font-size:15px;color:{INK}">{lines}</table>'
+                 f'<div style="margin-top:12px">{_btn("Set reminders", link("on-sale.html"), INK)}</div><div style="{FONT};font-size:12px;color:#6b5a1e;margin-top:8px">Times are Sydney time.</div></td></tr></table></td></tr>')
+    if big:
+        ds = [d for d in big["dates"] if not city or d[1] == city] or big["dates"]
+        d0 = ds[0]
+        line = (f'{e(big.get("tour") or "Australian tour")}. {len(big["dates"])} {"date" if len(big["dates"]) == 1 else "dates"} around the country, '
+                f'{"including " + e(d0[2]) + " on " + dt.date.fromisoformat(d0[0]).strftime("%-d %B %Y") if city else "starting " + dt.date.fromisoformat(big["dates"][0][0]).strftime("%-d %B %Y")}.')
+        rows += (f'<tr><td style="padding:0 24px 26px">{_kick("The big one")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
+                 f'<td width="44%" valign="top" style="padding-right:14px"><a href="{link("artists/" + slug(big["artist"]) + ".html")}"><img src="{e(_crop(site, photo(big["artist"]), 480, 440))}" alt="{e(big["artist"])}" width="230" style="display:block;width:100%;height:auto;border-radius:10px;border:0"></a></td>'
+                 f'<td valign="top"><div style="{HEAD};font-size:30px;line-height:1.05;color:{INK}">{e(big["artist"])} {"is coming to " + e(city) if city else "is touring"}</div>'
+                 f'<div style="{FONT};font-size:15px;line-height:1.5;color:{INK};margin:8px 0 12px">{line}</div>'
+                 f'<a href="{link("artists/" + slug(big["artist"]) + ".html")}" style="{FONT};font-size:15px;font-weight:bold;color:{RED};text-decoration:none">All the dates →</a></td></tr></table></td></tr>')
+    r_ = (pick or {}).get("record") or {}
+    if r_:
+        hit = (rel_dg.get(f"{r_['artist']}|{r_['title']}") or {}).get("hit") or {}
+        href = HEATHEN + quote_plus(f"{r_['artist']} {r_['title']}")
+        txt = r_.get("text", "")
+        txt = txt if len(txt) < 180 else txt[:170].rsplit(" ", 1)[0] + "…"
+        rows += (f'<tr><td style="padding:0 24px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{PAPER};border-radius:10px"><tr>'
+                 f'<td width="140" valign="top" style="padding:16px"><a href="{href}">{_img(hit.get("cover", ""), r_["title"], 120, 120, r_["artist"])}</a></td>'
+                 f'<td valign="top" style="padding:16px 18px 16px 0">{_kick("One for the record player")}'
+                 f'<div style="{HEAD};font-size:24px;line-height:1.05;color:{INK}">{e(r_["artist"])} – {e(r_["title"])}</div>'
+                 f'<div style="{FONT};font-size:14px;line-height:1.5;color:{INK};margin:6px 0 10px">{e(txt)}</div>'
+                 f'<a href="{href}" style="{FONT};font-size:14px;font-weight:bold;color:{RED};text-decoration:none">Find it on vinyl →</a></td></tr></table></td></tr>')
+    pair = vote_pair(wanted, today) if (vote_pair and wanted) else None
+    if pair:
+        a, b = pair
+        vurl = vote_link.get("url") if (vote_link or {}).get("week") == wkey else "https://www.instagram.com/livelouderau/"
+        cell = lambda n, x, bg: (f'<td width="48%" align="center" valign="top" style="background:{bg};border-radius:8px;padding:14px 8px">'
+                                 + (f'<img src="{e(x["thumb"])}" alt="" width="110" height="110" style="display:block;margin:0 auto 10px;width:110px;height:110px;border-radius:6px;border:0">' if x.get("thumb") else "")
+                                 + f'<div style="{HEAD};font-size:20px;line-height:1.1;color:#fff">{n} · {e(x["title"])}</div><div style="{FONT};font-size:13px;color:#f1ddd8">{e(x["artist"])} · {x["year"]}</div></td>')
+        rows += (f'<tr><td style="padding:0 24px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{INK};border-radius:10px"><tr><td align="center" style="padding:18px 20px">'
+                 f'{_kick("This or that", "#ff8f7a")}<div style="{HEAD};font-size:26px;color:#fff;margin:0 0 12px">Only one goes on the turntable</div>'
+                 f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{cell(1, a, RED)}<td width="4%"></td>{cell(2, b, "#2a2a2a")}</tr></table>'
+                 f'<div style="margin-top:14px">{_btn("Vote on Instagram →", vurl, "#fff", INK)}</div>'
+                 f'<div style="{FONT};font-size:13px;color:#c9c5bd;margin-top:8px">Comment 1 or 2 on our post</div></td></tr></table></td></tr>')
+    wk_href = link(f"gigs/{slug(city)}-this-weekend.html") if city else link("this-weekend.html")
+    rows += f'<tr><td align="center" style="padding:4px 24px 30px">{_btn(f"Everything on in {where} this weekend" if city else "Everything on this weekend", wk_href)}</td></tr>'
+    if city:
+        rows += (f'<tr><td align="center" style="padding:0 24px 6px;{FONT};font-size:12px;color:{MUTED}">You\'re getting the {e(city)} edition. '
+                 f'<a href="{link("weekly.html")}" style="color:{MUTED}">Change city</a></td></tr>')
+
+    lead = [g[0]["artist"] for g in gigs][:2]
+    if city:
+        subject = f"{city} this week: " + (" and ".join(lead) if lead else "your gigs") + (f", plus {ons[0]['artist']} tickets" if ons else "")
+    else:
+        subject = "This week: " + (" and ".join(lead) if lead else "your gigs") + (f", plus {big['artist']} is touring" if big else "")
+    preview = (written.get("note") or " · ".join(bits))[:140]
+    kicker = f"{city + ' · ' if city else ''}Week of {today.day} {today.strftime('%b')}"
+    return {"key": f"weekly-{wkey}" + (f"-{slug(city)}" if city else ""), "subject": subject, "preview": preview,
+            "html": _track(_wrap(rows, preview, site, kicker), "weekly-" + slug(city) if city else "weekly"), "built": today_s, "city": city or ""}
