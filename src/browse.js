@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', function () {
   var top = document.querySelector('.top');
   var setH = function () { if (top) document.documentElement.style.setProperty('--hh', top.offsetHeight + 'px'); };
   setH(); window.addEventListener('resize', setH);
+  // The header can change height after load (fonts arriving, the menu wrapping), so keep the bar's offset in step.
+  if (top && window.ResizeObserver) new ResizeObserver(setH).observe(top);
   var thisYear = new Date().getFullYear();
   var D = function (s) { return new Date(s + 'T12:00:00'); };
   var dShort = function (s) { return D(s).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }); };
@@ -94,16 +96,21 @@ document.addEventListener('DOMContentLoaded', function () {
     var nearBtn = azbar.querySelector('[data-f="near"]');
     var nearCity = function () { return getCity() || (window.LL && window.LL.guess()) || ''; };
     if (nearCity()) nearBtn.textContent = '📍 ' + nearCity(); else nearBtn.hidden = true;
+    // Read each tile's details once (reading them on every keystroke made typing laggy on phones).
+    var fold = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9 ]+/g, ''); };
+    var T = tiles.map(function (t) { return { el: t, n: fold(t.dataset.n), nx: t.dataset.next, tour: t.dataset.tour === '1', c: '|' + t.dataset.c + '|', g: t.dataset.g, k: t.dataset.k, hid: false }; });
     var apply = function () {
-      var text = aq.value.trim().toLowerCase(), city = nearCity(), n = 0;
-      tiles.forEach(function (t) {
-        var ok = true, nx = t.dataset.next;
-        if (text && t.dataset.n.indexOf(text) < 0) ok = false;
+      var text = fold(aq.value.trim()), city = nearCity(), n = 0;
+      T.forEach(function (x) {
+        var ok = true, nx = x.nx;
+        if (text && x.n.indexOf(text) < 0) ok = false;
         if (ok && mode === 'soon') ok = !!nx && nx >= today && nx <= soon;
-        if (ok && mode === 'tour') ok = t.dataset.tour === '1';
-        if (ok && mode === 'near') ok = !!city && ('|' + t.dataset.c + '|').indexOf('|' + city + '|') >= 0;
-        if (ok && ag) ok = t.dataset.g === ag;
-        t.hidden = !ok; if (ok) n++;
+        if (ok && mode === 'tour') ok = x.tour;
+        if (ok && mode === 'trib') ok = x.k === 'tribute';
+        if (ok && mode === 'near') ok = !!city && x.c.indexOf('|' + city + '|') >= 0;
+        if (ok && ag) ok = x.g === ag;
+        if (x.hid === ok) { x.hid = !ok; x.el.hidden = !ok; }  // only touch tiles that change
+        if (ok) n++;
       });
       secs.forEach(function (s) { s.hidden = !s.querySelector('.azt:not([hidden])'); });
       azbar.querySelectorAll('.azl a').forEach(function (a) { var s = document.querySelector(a.getAttribute('href')); a.classList.toggle('off', !s || s.hidden); });
@@ -115,8 +122,34 @@ document.addEventListener('DOMContentLoaded', function () {
       azbar.querySelectorAll('#azf button').forEach(function (x) { x.classList.toggle('on', x === b); });
       mode = b.dataset.f || ''; ag = b.dataset.g || '';
       if (b.dataset.g) mode = '';
-      apply();
+      run();
     });
-    aq.addEventListener('input', apply);
+    // Artists with no Australian dates yet (no page until they announce): searchable here, with a Follow button.
+    var folBox = document.getElementById('azfol'), fol = null, folWant = '';
+    var showFol = function () {
+      var text = fold(aq.value.trim());
+      if (text.length < 2 || mode || ag || !folBox) { if (folBox) folBox.hidden = true; return; }
+      if (!fol) {
+        folWant = text;
+        if (fol === null) { fol = false; fetch(root + 'data/followable.json').then(function (r) { return r.json(); }).catch(function () { return []; })
+          .then(function (j) { fol = j.map(function (r) { return { n: r[0], s: r[1], f: fold(r[0]) }; }); if (folWant) showFol(); }); }
+        return;
+      }
+      var hits = fol.filter(function (x) { return x.f.indexOf(text) >= 0; });
+      hits.sort(function (a, b) { return (b.f.indexOf(text) === 0) - (a.f.indexOf(text) === 0); });   // starts-with first, then most popular
+      hits = hits.slice(0, 24);
+      if (!hits.length) { folBox.hidden = true; return; }
+      folBox.innerHTML = '<h2>No dates yet</h2><p class="note">Follow them and we\'ll tell you as soon as they announce Australian dates.</p><div class="folg">' +
+        hits.map(function (x) {
+          return '<div class="folt">' + (window.LLPOSTER ? LLPOSTER.big(x.n, '') : '') + '<b>' + esc(x.n) + '</b>' +
+            '<button class="saveartist" type="button" data-artist="' + esc(x.s) + '" data-name="' + esc(x.n) + '" aria-pressed="false"><span aria-hidden="true">♡</span> Follow</button></div>';
+        }).join('') + '</div>';
+      folBox.hidden = false; none.hidden = true;
+      acount.innerHTML = esc(acount.textContent) + ' · <a href="#azfol">' + hits.length + (hits.length === 24 ? '+' : '') + ' with no dates yet ↓</a>';
+      if (window.MY && MY.paint) MY.paint();
+    };
+    var run = function () { apply(); showFol(); };
+    var tmr = 0;
+    aq.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(run, 120); });
   }
 });

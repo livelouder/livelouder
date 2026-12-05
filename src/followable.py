@@ -1,0 +1,139 @@
+"""Followable artists: acts people can follow on Live Louder before they have any Australian dates.
+
+They get no page of their own (thousands of empty pages would look thin to Google). They show up in the
+Artists A-Z search and the site search with a Follow button, and the moment one of them announces a gig
+the normal artist page appears and followers get told (see new_dates() and the alerts feed in build.py).
+
+Where the names come from, best first:
+  1. Heathen Records: every artist in the shop's catalogue, in stock or not (read by heathen_stock() in build.py)
+  2. Live Louder's own history: artists from the past year's gigs, festival line-ups and tours
+  3. Discogs: artists with widely collected records (community "have" counts), worldwide and Australian.
+     Discogs is only used to choose names; nothing from Discogs is shown, so its display rules don't apply.
+Names from 2 and 3 must match an artist on Deezer with enough fans, which keeps out typos and show names.
+
+Lookups are spread over several builds and kept between builds in data/followable_cache.json
+(netlify/plugins/keep-cache), so a build only spends a minute or two on this.
+"""
+import json
+import os
+import re
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+UA = "LiveLouder/1.0 (+https://livelouder.com.au)"
+DISCOGS_PER_BUILD = 60           # Discogs allows 60 requests a minute with a token
+DISCOGS_HAVE_WORLD = 2500        # a release this many Discogs users own = an artist people look for
+DISCOGS_HAVE_AU = 200            # lower bar for Australian pressings
+FANS_MIN = {"heathen": 0, "history": 300, "discogs": 3000, "discogs_au": 300}
+SKIP = re.compile(r"^(various|various artists|soundtrack|original (?:soundtrack|cast|motion picture)|ost|unknown artist|no artist|"
+                  r"cast recording|the cast of|studio cast|london symphony orchestra)\b", re.I)
+GENRES = ["Rock", "Electronic", "Hip Hop", "Pop", "Funk / Soul", "Jazz", "Folk, World, & Country", "Blues", "Reggae", "Latin", "Stage & Screen"]
+
+
+def _clean(n):
+    n = re.sub(r"\s*\(\d+\)$", "", (n or "").strip()).rstrip("*").strip()
+    return re.sub(r"\s+", " ", n)
+
+
+def _discogs_plan():
+    """The Discogs searches to work through, a few each build: top-owned vinyl per genre and year, plus Australian pressings."""
+    plan = []
+    for y in range(2026, 1959, -1):
+        plan.append(("au", y, ""))
+        for g in GENRES:
+            plan.append(("world", y, g))
+    return plan
+
+
+def discogs_names(cache, budget=DISCOGS_PER_BUILD):
+    token = os.environ.get("DISCOGS_TOKEN", "").strip()
+    found = cache.setdefault("discogs", {})          # name -> [max have, "au"|"world"]
+    done = cache.setdefault("discogs_done", [])      # plan keys already searched
+    if not token:
+        return found
+    auth = {"Authorization": f"Discogs token={token}", "User-Agent": UA, "Accept": "application/json"}
+    todo = [p for p in _discogs_plan() if "|".join(map(str, p)) not in set(done)]
+    n = 0
+    for scope, y, g in todo:
+        if n >= budget:
+            break
+        q = {"type": "release", "format": "Vinyl", "year": y, "per_page": 100, "sort": "have", "sort_order": "desc"}
+        if scope == "au":
+            q["country"] = "Australia"
+        else:
+            q["genre"] = g
+        try:
+            req = urllib.request.Request("https://api.discogs.com/database/search?" + urllib.parse.urlencode(q), headers=auth)
+            res = json.loads(urllib.request.urlopen(req, timeout=20).read()).get("results", [])
+        except Exception as ex:
+            print("followable: discogs stopped:", ex)
+            break
+        n += 1
+        bar = DISCOGS_HAVE_AU if scope == "au" else DISCOGS_HAVE_WORLD
+        for r in res:
+            have = (r.get("community") or {}).get("have", 0)
+            title = r.get("title", "")
+            if have < bar or " - " not in title:
+                continue
+            for name in re.split(r"\s+(?:&|/|,)\s+(?=[A-Z])", _clean(title.split(" - ")[0])):
+                name = _clean(name)
+                if not name or SKIP.search(name):
+                    continue
+                prev = found.get(name, [0, scope])
+                found[name] = [max(prev[0], have), "au" if "au" in (scope, prev[1]) else "world"]
+        done.append("|".join(map(str, (scope, y, g))))
+        time.sleep(1.05)
+    print(f"followable: discogs searched {n} more ({len(done)} of {len(_discogs_plan())} done), {len(found)} names so far")
+    return found
+
+
+def build(root, out, artists, slug, sorter, deezer_lookup, heathen, history, deezer_budget=1000):
+    """Writes out/data/followable.json: [[name, slug, fans, source], ...] for followable acts with no dates right now."""
+    root = Path(root)
+    cp = root / "data" / "followable_cache.json"
+    try:
+        cache = json.loads(cp.read_text())
+    except Exception:
+        cache = {}
+    dg = discogs_names(cache)
+    cand = {}   # slug -> [name, source]
+    def add(n, src):
+        n = sorter.tidy(_clean(n))
+        if not n or len(n) > 60 or SKIP.search(n) or sorter.kind_of(n) == "event":
+            return
+        k = slug(n)
+        if k and k not in cand:
+            cand[k] = [n, src]
+    for n in sorted(heathen, key=lambda x: -heathen[x]):
+        add(n, "heathen")
+    for n in history:
+        add(n, "history")
+    for n, (have, scope) in sorted(dg.items(), key=lambda kv: -kv[1][0]):
+        add(n, "discogs_au" if scope == "au" else "discogs")
+    # Deezer check (cached; new names are spread over builds)
+    need = [v[0] for k, v in cand.items() if v[1] != "heathen" and k not in artists]
+    dz = deezer_lookup([v[0] for v in cand.values() if v[1] == "heathen"] + need, root, limit=deezer_budget)
+    rows = []
+    for k, (n, src) in cand.items():
+        if k in artists and artists[k].get("shows"):
+            continue     # already has a page with dates
+        hit = dz.get(n)
+        fans = (hit or {}).get("fans", 0) if hit else 0
+        if src != "heathen":
+            if n not in dz:
+                continue                  # not checked yet: comes in on a later build
+            if not hit or fans < FANS_MIN[src]:
+                continue
+        rows.append([n, k, fans, {"heathen": "H", "history": "L", "discogs": "D", "discogs_au": "A"}[src]])
+    rows.sort(key=lambda r: -r[2])
+    cp.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")))
+    (Path(out) / "data").mkdir(parents=True, exist_ok=True)
+    (Path(out) / "data" / "followable.json").write_text(json.dumps(rows, ensure_ascii=False, separators=(",", ":")))
+    by = {}
+    for r in rows:
+        by[r[3]] = by.get(r[3], 0) + 1
+    print(f"followable: {len(rows)} artists to follow without dates (Heathen {by.get('H', 0)}, past gigs and festivals {by.get('L', 0)}, "
+          f"Discogs {by.get('D', 0) + by.get('A', 0)}); {sum(1 for v in cand.values() if v[0] not in dz)} names still to check on Deezer")
+    return rows

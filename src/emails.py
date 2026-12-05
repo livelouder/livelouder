@@ -140,7 +140,7 @@ def _sale_when(x):
 
 
 def build(out, site, today, tours, shows, tm, artists, news, stories, fests, rels, slug, rel_dg=None, pick=None, sales=None, scene=None, cities=None,
-          wanted=None, vote_link=None, weekly_picks=None, vote_pair=None, curated=()):
+          wanted=None, vote_link=None, weekly_picks=None, vote_pair=None, curated=(), new_dates=None):
     sales = sales or []
     rel_dg = rel_dg or {}
     today_s = today.isoformat()
@@ -303,6 +303,11 @@ def build(out, site, today, tours, shows, tm, artists, news, stories, fests, rel
             add(t["artist"], f"tour:{slug(t['artist'])}:{t['added']}",
                 _datelist([(str(dt.date.fromisoformat(x[0]).day), dt.date.fromisoformat(x[0]).strftime("%b"), x[2], x[1],
                             link(f"artists/{slug(t['artist'])}.html")) for x in t["dates"][:10]]))
+    # Artists who had no dates and now do (including artists people followed before they had a page).
+    for x in new_dates or []:
+        add(x["artist"], f"dates:{slug(x['artist'])}:{x['added']}",
+            _datelist([(str(dt.date.fromisoformat(s_["date"]).day), dt.date.fromisoformat(s_["date"]).strftime("%b"), s_["venue"], s_["city"],
+                        link(f"artists/{slug(x['artist'])}.html")) for s_ in x["shows"][:10]]))
     for n in news:
         if n["date"] >= soon and n.get("artist"):
             add(n["artist"], f"news:{n['slug']}",

@@ -11,7 +11,7 @@ Content:
 
 Run: python3 build.py   (Netlify runs this on every deploy)
 """
-import os, json, html, re, shutil, sys, hashlib, datetime as dt
+import os, json, html, re, shutil, sys, hashlib, unicodedata, datetime as dt
 from pathlib import Path
 from urllib.parse import quote_plus, quote
 
@@ -22,6 +22,8 @@ import emails  # noqa: E402
 import extras  # noqa: E402
 import social  # noqa: E402
 import scene  # noqa: E402
+import artist_clean  # noqa: E402
+import followable  # noqa: E402
 
 OUT = ROOT / "site"
 SITE = "https://livelouder.com.au"
@@ -169,6 +171,10 @@ for x in found:
         n_found += 1
     except Exception as ex:
         print("gigs_found: skipped a row", ex)
+# Show names that aren't artists ("A Christmas Concert", "NYE 2026") are sorted out here; see src/artist_clean.py.
+SORTER = artist_clean.Sorter(ROOT)
+ART_KIND = SORTER.apply(shows, slug)
+print("artist names: {renamed} tidied, {merged} merged, {event} events, {tribute} tribute acts".format(**SORTER.counts))
 _past_src = [s for s in shows if s["date"] < TODAY_S and s.get("id")]
 shows = [s for s in shows if s["date"] >= TODAY_S]
 shows.sort(key=lambda s: (s["date"], s["time"] or "99", s["artist"].lower()))
@@ -184,6 +190,7 @@ for k, t in curated.items():
     artists.setdefault(k, {"name": t["artist"], "slug": k, "shows": [], "image": "", "genre": t.get("genre", "")})
 for a in artists.values():
     a["tour"] = curated.get(a["slug"])
+    a["kind"] = ART_KIND.get(a["slug"]) or SORTER.kind_of(a["name"])
     a["cities"] = sorted({s["city"] for s in a["shows"]})
     a["genre"] = a["genre"] or (a["tour"] or {}).get("genre", "")
 
@@ -191,7 +198,7 @@ for a in artists.values():
 # Every artist with a gig gets looked up (touring acts first, then busiest first). Only new names are looked up,
 # and the results are kept between builds (netlify/plugins/keep-cache), so each artist is checked once.
 ranked = [a["name"] for a in artists.values() if a["tour"]] + \
-         [a["name"] for a in sorted(artists.values(), key=lambda a: -len(a["shows"])) if not a["tour"]]
+         [a["name"] for a in sorted(artists.values(), key=lambda a: -len(a["shows"])) if not a["tour"] and a["kind"] != "event"]
 _fest_acts = [n for f in fests for n in (f.get("headliners", []) + f.get("lineup", []))[:12]]
 dz = feed.deezer_lookup(ranked + [n for n in dict.fromkeys(_fest_acts) if n not in set(ranked)], ROOT, limit=None)
 REAL_PIC = re.compile(r"/images/artist/[0-9a-f]{20,}/")  # Deezer's blank placeholder has no picture id
@@ -1788,7 +1795,7 @@ def artist_related(a):
     if a.get("gb"):
         for b in BY_GB.get(a["gb"], []):
             if b["slug"] != me and my_months & {x["date"][:7] for x in b["shows"][:12]}: score[b["slug"]] = score.get(b["slug"], 0) + 1
-    picks = [artists[k_] for k_, v_ in sorted(score.items(), key=lambda kv: -kv[1]) if k_ != me and k_ in artists and artists[k_].get("shows")][:8]
+    picks = [artists[k_] for k_, v_ in sorted(score.items(), key=lambda kv: -kv[1]) if k_ != me and k_ in artists and artists[k_].get("shows") and artists[k_]["kind"] != "event"][:8]
     if picks:
         out += ('<h2>If you like ' + e(a["name"]) + '</h2><div class="htiles simtiles">' + "".join(
             tile(f'/artists/{b["slug"]}.html', b["name"], when_span(b["shows"]) + " · " + (", ".join(b.get("cities", [])[:2]) or ""), b.get("photo", ""), name=b["name"], gb=b.get("gb", ""))
@@ -1796,7 +1803,7 @@ def artist_related(a):
     return out
 BY_GB = {}
 for a_ in artists.values():
-    if a_.get("gb") and a_.get("shows"): BY_GB.setdefault(a_["gb"], []).append(a_)
+    if a_.get("gb") and a_.get("shows") and a_["kind"] != "event": BY_GB.setdefault(a_["gb"], []).append(a_)
 for _l in BY_GB.values(): _l.sort(key=lambda a_: -len(a_["shows"]))
 for _k in BY_GB: BY_GB[_k] = BY_GB[_k][:300]
 
@@ -1805,6 +1812,9 @@ for a in artists.values():
     t = a["tour"]
     sh = a["shows"]
     title_tour = (t["tour"] if t and t["tour"] not in ("Australian tour",) else "Australian tour") + (f" {d(sh[0]['date']).year}" if sh else "")
+    is_ev = a["kind"] == "event"   # a show name, not an artist: no follow, hidden from search engines
+    if is_ev:
+        title_tour = "Event"
     head = f'<p class="sup">With {e(t["support"])}</p>' if t and t.get("support") else ""
     note = f'<p class="tnote">{e(t["note"])}</p>' if t and t.get("note") else ""
     src = ""
@@ -1826,6 +1836,8 @@ for a in artists.values():
               f'<a href="https://music.apple.com/au/search?term={q}" rel="noopener">Apple Music ↗</a>'
               f'<a href="https://www.youtube.com/results?search_query={q}+live" rel="noopener">YouTube ↗</a></div>'
               + ("" if a.get("setlist") else f'<p class="setl"><a href="https://www.setlist.fm/search?query={q}" rel="noopener">What they\'ve been playing: recent setlists on setlist.fm ↗</a></p>') + '</div>')
+    if is_ev:
+        listen = ""
     setlist_html = ""
     sl = a.get("setlist")
     if sl:
@@ -1850,7 +1862,7 @@ for a in artists.values():
                       f'<a href="{hq}" rel="noopener">Find on vinyl ↗</a>{addb}</div>')
         records_html = (f'<h2>Essential records</h2><div class="recs">{cards}</div>'
                         f'<p class="note">Record data from <a href="{e(dg.get("url") or "https://www.discogs.com")}" rel="noopener">Discogs ↗</a></p>')
-    follow = (f'<form class="card follow" name="follow" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field">'
+    follow = "" if is_ev else (f'<form class="card follow" name="follow" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field">'
               f'<h3>Never miss {e(a["name"])} tickets</h3><p>Get presale alerts: we\'ll email you when new Australian dates are announced, and when presales and tickets go on sale.</p>'
               f'<input type="hidden" name="form-name" value="follow"><input type="hidden" name="artist" value="{e(a["name"])}">'
               f'<p hidden><label>Leave this empty <input name="bot-field"></label></p>'
@@ -1864,21 +1876,23 @@ for a in artists.values():
     vinyl = HEATHEN + quote_plus(a["name"].split(" & ")[0])
     _ph = re.sub(r"/1000x1000-", "/500x500-", a.get("photo", ""))
     _hs = (f' hasph" style="--u:url(&quot;{e(_ph)}&quot;)"><span class="abg" aria-hidden="true"></span>' if _ph else f'" style="--h:{hue(a["name"])}">')
-    body = f"""<section class="page-title artist{_hs}<div class="wrap ahead"><div><h1>{e(a['name'])}</h1><p>{e(title_tour)}{genre}</p><button class="saveartist" id="follow" type="button" data-artist="{e(a['slug'])}" data-name="{e(a['name'])}" aria-pressed="false"><span aria-hidden="true">♡</span> Follow</button>{SC.badge(a)}{cd}</div>{art(a, 'art hart')}</div></section>
+    body = f"""<section class="page-title artist{_hs}<div class="wrap ahead"><div><h1>{e(a['name'])}</h1><p>{e(title_tour)}{" · Tribute act" if a["kind"] == "tribute" else ""}{genre}</p>{"" if is_ev else f'<button class="saveartist" id="follow" type="button" data-artist="{e(a["slug"])}" data-name="{e(a["name"])}" aria-pressed="false"><span aria-hidden="true">♡</span> Follow</button>'}{SC.badge(a)}{cd}</div>{art(a, 'art hart')}</div></section>
 <section class="band"><div class="wrap split"><div>{head}{note}
 <h2>{len(sh)} {'show' if len(sh) == 1 else 'shows'} in Australia</h2>{dates_html}{tour_map(a['cities'])}{setlist_html}{records_html}{artist_related(a)}</div>
 <aside class="side">{listen}{follow}<div class="card"><h3>Before the show</h3><a class="btn" href="{vinyl}" rel="noopener">Find {e(a['name'])} on vinyl ↗</a>{cal}{src}</div>{extra_cards}</aside></div></section>"""
     desc = (f"{a['name']} {title_tour}: dates, venues and tickets for " + ", ".join(a["cities"]) + ".") if sh else f"{a['name']} Australian tour news."
     jsonld = [event_ld(s, f"{a['name']} live at {s['venue']}", a.get("photo", "")) for s in sh[:20]]
     extra = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/")}</script>' if jsonld else ""
-    page(f"artists/{a['slug']}.html", f"{a['name']} {title_tour}: dates & tickets | Live Louder", desc, body, "tours.html", extra, a.get("photo", ""))
+    if is_ev:
+        extra += '<meta name="robots" content="noindex,follow">'
+    page(f"artists/{a['slug']}.html", f"{a['name']}{'' if is_ev else ' ' + title_tour}: dates & tickets | Live Louder", desc, body, "tours.html", extra, a.get("photo", ""))
     if sh:
         (OUT / "artists" / f"{a['slug']}.ics").write_text(ics(a))
 
 # Artists A–Z: every artist page linked from one list.
 _letters = {}
-for a in sorted(artists.values(), key=lambda a: re.sub(r"^the\s+", "", a["name"].lower())):
-    ch = re.sub(r"^the\s+", "", a["name"].lower())[:1].upper()
+for a in sorted((a for a in artists.values() if a["kind"] != "event"), key=lambda a: re.sub(r"^the\s+", "", a["name"].lower())):
+    ch = unicodedata.normalize("NFKD", re.sub(r"^the\s+", "", a["name"].lower()).replace("ł", "l").replace("ø", "o"))[:1].upper()
     _letters.setdefault(ch if ch.isalpha() else "#", []).append(a)
 _order = sorted(_letters, key=lambda x: (x == "#", x))
 _soon = (dt.date.fromisoformat(TODAY_S) + dt.timedelta(days=30)).isoformat()
@@ -1889,20 +1903,23 @@ def aztile(a):
     pic = (f'<span class="azp"><img src="{e(ph)}" alt="" loading="lazy"></span>' if ph
            else poster(a["name"], a.get("gb", ""), "azp", "span"))
     badge = f'<em>{len(sh)} shows</em>' if len(sh) > 2 else ""
+    trib = '<i class="aztrib">Tribute</i>' if a["kind"] == "tribute" else ""
     nxt = f'<small>Next: {d(nx["date"]).strftime("%-d %b")} · {e(nx["city"])}</small>' if nx else '<small>No dates yet</small>'
     cities = "|".join(dict.fromkeys(s_["city"] for s_ in sh))
     return (f'<a class="azt" href="/artists/{a["slug"]}.html" data-n="{e(a["name"].lower())}" data-g="{e(a.get("gb", ""))}" '
-            f'data-next="{nx["date"] if nx else ""}" data-c="{e(cities)}" data-tour="{1 if a.get("tour") else 0}">'
-            f'<span class="azw">{pic}{badge}</span><b>{e(a["name"])}</b>{nxt}</a>')
-_azgen = [g for g, _ in GENRES if any(a.get("gb") == g for a in artists.values())]
-_azsecs = "".join(f'<section class="azsec" id="l-{slug(L) or "num"}" data-l="{e(L)}"><h2>{e(L)}</h2><div class="azg">{"".join(aztile(a) for a in _letters[L])}</div></section>' for L in _order)
+            f'data-next="{nx["date"] if nx else ""}" data-c="{e(cities)}" data-tour="{1 if a.get("tour") else 0}" data-k="{a["kind"]}">'
+            f'<span class="azw">{pic}{badge}{trib}</span><b>{e(a["name"])}</b>{nxt}</a>')
+_azgen = [g for g, _ in GENRES if any(a.get("gb") == g and a["kind"] != "event" for a in artists.values())]
+_az_n = sum(len(v) for v in _letters.values())
+_azsecs = "".join(f'<section class="azsec" id="l-{slug(L) or "num"}" data-l="{e(L)}" style="contain-intrinsic-size:auto {90 + 245 * -(-len(_letters[L]) // 6)}px"><h2>{e(L)}</h2><div class="azg">{"".join(aztile(a) for a in _letters[L])}</div></section>' for L in _order)
 page("artists/index.html", "Artists A–Z: tour dates and upcoming gigs in Australia | Live Louder",
-     f"{len(artists):,} artists with Australian tour dates and gigs, from A to Z.",
-     f"""<section class="page-title"><div class="wrap"><h1>Artists A–Z</h1><p>Every artist with a gig or tour coming up in Australia.</p></div></section>
-<div class="bbar" id="azbar" data-soon="{_soon}"><div class="wrap brow"><input id="azq" class="bsearch" type="search" placeholder="Search {len(artists):,} artists" aria-label="Search artists">
-<div class="bchips" id="azf" role="group" aria-label="Show"><button type="button" class="on" data-f="">Everyone</button><button type="button" data-f="soon">Playing soon</button><button type="button" data-f="tour">Touring now</button><button type="button" data-f="near">📍 Near me</button>{"".join(f'<button type="button" data-g="{e(g)}">{e(g)}</button>' for g in _azgen)}</div></div>
+     f"{_az_n:,} artists with Australian tour dates and gigs, from A to Z.",
+     f"""<section class="page-title"><div class="wrap"><h1>Artists A–Z</h1><p>Every artist with a gig or tour coming up in Australia. Search for anyone else to follow them before they announce dates.</p></div></section>
+<div class="bbar" id="azbar" data-soon="{_soon}"><div class="wrap brow"><input id="azq" class="bsearch" type="search" placeholder="Search {_az_n:,} artists" aria-label="Search artists">
+<div class="bchips" id="azf" role="group" aria-label="Show"><button type="button" class="on" data-f="">Everyone</button><button type="button" data-f="soon">Playing soon</button><button type="button" data-f="tour">Touring now</button><button type="button" data-f="trib">Tribute acts</button><button type="button" data-f="near">📍 Near me</button>{"".join(f'<button type="button" data-g="{e(g)}">{e(g)}</button>' for g in _azgen)}</div></div>
 <div class="wrap brow"><nav class="azl" aria-label="Jump to letter">{"".join(f'<a href="#l-{slug(L) or "num"}">{e(L)}</a>' for L in _order)}</nav></div></div>
-<section class="band tband"><div class="wrap"><p class="bcount" id="azcount" aria-live="polite">{len(artists):,} artists</p>{_azsecs}
+<section class="band tband"><div class="wrap"><p class="bcount" id="azcount" aria-live="polite">{_az_n:,} artists</p>{_azsecs}
+<div id="azfol" class="azfol" hidden></div>
 <p class="note" id="aznone" hidden>No artists match. Try a different search or filter.</p></div></section>""", "artists/index.html",
      extra_head='<script src="/browse.js" defer></script>')
 
@@ -2126,6 +2143,9 @@ def heathen_stock():
             if not ps:
                 break
             for x in ps:
+                _hp = re.split(r"\s+[–-]\s+", x.get("title", ""), 1)
+                if len(_hp) == 2 and re.search(r'LP|EP|Vinyl|Single|Box|7"|10"|12"', x.get("product_type", "") or "", re.I):
+                    HEATHEN_ALL[_hp[0].strip()] = HEATHEN_ALL.get(_hp[0].strip(), 0) + 1   # whole catalogue, for followable artists
                 if not any(v.get("available") for v in x.get("variants") or []):
                     continue
                 if not re.search(r'LP|EP|Vinyl|Single|Box|7"|10"|12"', x.get("product_type", "") or "", re.I):
@@ -2143,9 +2163,16 @@ def heathen_stock():
         return out or None
     print(f"heathen stock: {len(out)} records in stock")
     return out
+HEATHEN_ALL = {}
 _hs = heathen_stock()
 if _hs is not None:
     (OUT / "data" / "heathen.json").write_text(json.dumps(_hs, ensure_ascii=False, separators=(",", ":")))
+# Artists people can follow before they have dates (no page until they announce): see src/followable.py.
+if not os.environ.get("NO_GEOCODE"):
+    _hist = [x_["a"] for x_ in _arch.values()] + [n_ for f_ in fests for n_ in f_.get("headliners", []) + f_.get("lineup", [])] + [t_["artist"] for t_ in tours]
+    followable.build(ROOT, OUT, artists, slug, SORTER, feed.deezer_lookup, HEATHEN_ALL, _hist)
+elif not (OUT / "data" / "followable.json").exists():
+    (OUT / "data" / "followable.json").write_text("[]")
 (OUT / "data" / "releases.json").write_text(json.dumps([i for i in rels["items"] if i[0] == "2027" or i[0] >= TODAY_S], separators=(",", ":")))
 # Pictures for the reminder emails: the artist's best photo and up to 4 records, for artists playing in the next 10 days.
 _soon = (TODAY + dt.timedelta(days=10)).date().isoformat()
@@ -2282,6 +2309,29 @@ pv = """<section class="page-title"><div class="wrap"><h1>Privacy</h1><p>What we
 <p class="note">Last updated 27 November 2026.</p></div></section>"""
 page("privacy.html", "Privacy | Live Louder", "What Live Louder collects, why, and how to delete it.", pv)
 
+# Artists who had no dates and now do: followers get told (artist alert emails and the daily reminders).
+# data/artists_seen.json (kept between builds) records, per artist, when this run of dates started and when we last saw any.
+# The first build without the file just records everyone, so nobody gets a flood of old news.
+_seen_p = ROOT / "data" / "artists_seen.json"
+try: _seen = json.loads(_seen_p.read_text())
+except Exception: _seen = None
+_fresh_cut, _gap_cut = (TODAY.date() - dt.timedelta(days=3)).isoformat(), (TODAY.date() - dt.timedelta(days=30)).isoformat()
+_baseline = _seen is None
+_seen = _seen or {}
+NEW_DATES = []
+for a_ in artists.values():
+    if not a_["shows"] or a_["kind"] == "event":
+        continue
+    first_, last_ = _seen.get(a_["slug"], ["", ""])
+    if not last_ or last_ < _gap_cut:
+        first_ = "0000-00-00" if _baseline else TODAY_S
+    _seen[a_["slug"]] = [first_, TODAY_S]
+    if first_ >= _fresh_cut and not (a_["tour"] and a_["tour"].get("added", "") >= _fresh_cut):   # new tours already alert
+        NEW_DATES.append({"artist": a_["name"], "slug": a_["slug"], "added": first_, "shows": a_["shows"], "cities": a_["cities"]})
+_seen = {k_: v_ for k_, v_ in _seen.items() if v_[1] >= (TODAY.date() - dt.timedelta(days=400)).isoformat()}
+_seen_p.write_text(json.dumps(_seen, separators=(",", ":")))
+print(f"new dates: {len(NEW_DATES)} artists with fresh dates after none" + (" (first run: recorded everyone)" if _baseline else ""))
+
 # Data for the daily reminder emails (netlify/functions/reminders.mjs): presales and on-sales, and newly announced tours.
 (OUT / "data").mkdir(parents=True, exist_ok=True)
 def _pic(name):
@@ -2293,7 +2343,9 @@ def _pic(name):
                "cities": x["cities"][:6], "url": x["url"], "img": _pic(x["artist"])} for x in upcoming_sales],
     "tours": [{"artist": t["artist"], "slug": slug(t["artist"]), "tour": t["tour"], "added": t.get("added", ""),
                "cities": sorted({x[1] for x in t["dates"]}), "first": t["dates"][0][0] if t["dates"] else "", "img": _pic(t["artist"])}
-              for t in tours if t.get("added", "") >= (TODAY.date() - dt.timedelta(days=3)).isoformat()]}, separators=(",", ":")))
+              for t in tours if t.get("added", "") >= (TODAY.date() - dt.timedelta(days=3)).isoformat()]
+             + [{"artist": x["artist"], "slug": x["slug"], "tour": "New Australian dates", "added": x["added"], "cities": x["cities"],
+                 "first": x["shows"][0]["date"], "img": _pic(x["artist"])} for x in NEW_DATES]}, separators=(",", ":")))
 
 # ---------------------------------------------------------------- about, thanks, 404, assets, sitemap
 ab = """<section class="page-title"><div class="wrap"><h1>About</h1></div></section><section class="band"><div class="article">
@@ -2341,7 +2393,7 @@ page("how-we-work.html", "How Live Louder works: sources, independence and corre
 
 _srch = []
 for a_ in artists.values():
-    if a_.get("shows"): _srch.append(["Artist", a_["name"], f'/artists/{a_["slug"]}.html', f'{len(a_["shows"])} upcoming'])
+    if a_.get("shows") and a_["kind"] != "event": _srch.append(["Artist", a_["name"], f'/artists/{a_["slug"]}.html', f'{len(a_["shows"])} upcoming'])
 for k_, v_ in venues.items():
     _srch.append(["Venue", v_["name"], f"/venues/{k_}.html", v_["city"]])
 for f_ in fests:
@@ -2355,23 +2407,24 @@ for g_ in GENRE_LIST:
 for n_ in news[:200]:
     _srch.append(["News", n_["title"], f'/news/{n_["slug"]}.html', fmt(n_["date"], False)])
 (OUT / "data" / "search.json").write_text(json.dumps([[t_, n_, re.sub(r"(?:index)?\.html$", "", u_), x_] for t_, n_, u_, x_ in _srch], ensure_ascii=False, separators=(",", ":")))
-sp = """<section class="page-title"><div class="wrap"><h1>Search</h1><p>Artists, venues, towns, festivals, genres and news.</p></div></section>
+sp = """<section class="page-title"><div class="wrap"><h1>Search</h1><p>Artists, venues, towns, festivals, genres and news. Artists with no dates yet can be followed from here.</p></div></section>
 <section class="band"><div class="wrap narrow"><form class="srform" action="/search.html" role="search"><input type="search" id="srq" name="q" placeholder="Search artists, venues, towns, festivals" aria-label="Search Live Louder" autofocus></form>
 <p class="note" id="srn" aria-live="polite"></p><ol class="srlist" id="srl"></ol>
 <p class="note" id="srgig"></p></div></section>
 <script>(function(){const q=document.getElementById('srq'),l=document.getElementById('srl'),n=document.getElementById('srn'),gg=document.getElementById('srgig');let D=null;
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,'and').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const rank={Artist:0,City:1,Venue:2,Festival:3,Town:4,Genre:5,News:6};
+const rank={Artist:0,City:1,Venue:2,Festival:3,Town:4,Genre:5,Follow:6,News:7};
 function run(){const v=norm(q.value);history.replaceState(null,'',v?'?q='+encodeURIComponent(q.value):location.pathname);
 if(!v||!D){l.innerHTML='';n.textContent='';gg.innerHTML='';return}
 const w=v.split(' ');const out=[];for(const r of D){const t=r._n||(r._n=norm(r[1]));if(!w.every(x=>t.includes(x)))continue;let sc=t===v?0:t.startsWith(v)?1:(' '+t).includes(' '+w[0])?2:3;out.push([sc,rank[r[0]]??9,r])}
 out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const top=out.slice(0,60);
 n.textContent=out.length?(out.length+' result'+(out.length===1?'':'s')):'Nothing found.';
-l.innerHTML=top.map(([,,r])=>'<li><a href="'+esc(r[2])+'"><span class="srk">'+esc(r[0])+'</span><strong>'+esc(r[1])+'</strong><span class="srs">'+esc(r[3])+'</span></a></li>').join('');
+l.innerHTML=top.map(([,,r])=>r[0]==='Follow'?'<li class="srf"><span class="srk">Artist</span><strong>'+esc(r[1])+'</strong><span class="srs">No Australian dates yet</span><button class="saveartist" type="button" data-artist="'+esc(r[2])+'" data-name="'+esc(r[1])+'" aria-pressed="false"><span aria-hidden="true">\u2661</span> Follow</button></li>':'<li><a href="'+esc(r[2])+'"><span class="srk">'+esc(r[0])+'</span><strong>'+esc(r[1])+'</strong><span class="srs">'+esc(r[3])+'</span></a></li>').join('');
+if(window.MY&&MY.paint)MY.paint();
 gg.innerHTML='Looking for a gig on a date? <a href="/gigs/index.html?q='+encodeURIComponent(q.value)+'">Search the gig guide for \u201c'+esc(q.value)+'\u201d \u2192</a>'}
 q.value=new URLSearchParams(location.search).get('q')||'';q.addEventListener('input',run);
-fetch('/data/search.json').then(r=>r.json()).then(j=>{D=j;run()});})();</script>"""
+Promise.all([fetch('/data/search.json').then(r=>r.json()),fetch('/data/followable.json').then(r=>r.json()).catch(()=>[])]).then(([j,f])=>{const has=new Set(j.filter(r=>r[0]==='Artist').map(r=>r[2].split('/').pop()));D=j.concat(f.filter(x=>!has.has(x[1])).map(x=>['Follow',x[0],x[1],'']));run()});})();</script>"""
 page("search.html", "Search | Live Louder", "Search Live Louder for artists, venues, towns, festivals, genres and news.", sp, extra_head='<meta name="robots" content="noindex,follow">')
 
 (OUT / "llms.txt").write_text(clean_urls(f"""# Live Louder
@@ -2434,7 +2487,7 @@ urls = ["", "news/", "gigs/", "on-sale.html", "this-weekend.html", "tours.html",
     + [f"genres/{slug(g)}.html" for g in GENRE_LIST] \
     + [gig_path(x)[1:] for x in shows] \
     + [f"news/{n['slug']}.html" for n in news] + [f"gigs/{slug(c)}.html" for c in MAIN_CITIES] + [f"gigs/{slug(c)}-this-weekend.html" for c in MAIN_CITIES] \
-    + [f"festivals/{f['slug']}.html" for f in fests] + [f"artists/{a['slug']}.html" for a in artists.values()] \
+    + [f"festivals/{f['slug']}.html" for f in fests] + [f"artists/{a['slug']}.html" for a in artists.values() if a["kind"] != "event"] \
     + [f"venues/{k}.html" for k in venues] + [f"stories/{s['slug']}.html" for s in stories] \
     + ["gigs/regional.html", "venues/", "artists/"] + [f"gigs/{t['slug']}.html" for t in towns.values()] + scene_urls + TOWN_WK_PAGES
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
@@ -2443,7 +2496,7 @@ urls = ["", "news/", "gigs/", "on-sale.html", "this-weekend.html", "tours.html",
 weekly_mail, alert_mail = emails.build(OUT, SITE, TODAY.date(), tours, shows, tm, artists, news, stories, fests, rels, slug, REL_DG, pick, upcoming_sales, SC.mail(), MAIN_CITIES,
     wanted=wanted, vote_link=(json.loads((ROOT / "data/vote_link.json").read_text()) if (ROOT / "data/vote_link.json").exists() else {}),
     weekly_picks=(json.loads((ROOT / "data/weekly_picks.json").read_text()) if (ROOT / "data/weekly_picks.json").exists() else {}),
-    vote_pair=social.vote_pair, curated=set(curated))
+    vote_pair=social.vote_pair, curated=set(curated), new_dates=NEW_DATES)
 social_post = social.build(OUT, SITE, TODAY.date(), {
     "tours": tours, "shows": shows, "artists": artists, "news": news, "stories": stories, "rels": rels, "rel_dg": REL_DG,
     "pick": pick, "upcoming_sales": upcoming_sales, "gotw": gotw, "wanted": wanted, "slug": slug, "curated": curated,

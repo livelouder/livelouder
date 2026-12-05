@@ -321,7 +321,9 @@ document.addEventListener('DOMContentLoaded', function () {
   function artistTile(slug, name, extra) {
     const a = arts[slug], following = !!MY.get().artists[slug];
     const next = a && a[3] ? `${esc(a[4])} · ${esc(dparts(a[3]).dt.toLocaleDateString('en-AU', {day: 'numeric', month: 'short'}))}${a[5] > 1 ? ` · ${a[5]} shows` : ''}` : 'No Australian dates yet';
-    return `<div class="atile"><a href="${root}artists/${esc(slug)}.html">${art(slug, name, 'aph')}<strong>${esc(name)}</strong></a>
+    // Artists with no Australian dates have no page yet (they get one when dates are announced).
+    const href = a ? `${root}artists/${esc(slug)}.html` : `${root}search.html?q=${encodeURIComponent(name)}`;
+    return `<div class="atile"><a href="${href}">${art(slug, name, 'aph')}<strong>${esc(name)}</strong></a>
       <span class="anext${a && a[3] ? ' on' : ''}">${extra || next}</span>
       <button class="saveartist" type="button" data-artist="${esc(slug)}" data-name="${esc(name)}" aria-pressed="${following}">${following ? '♥ Following' : '♡ Follow'}</button></div>`;
   }
@@ -528,7 +530,7 @@ document.addEventListener('DOMContentLoaded', function () {
       side += sideBox('Your record collection', `<p class="note" style="margin-top:0">Add the records you own and we'll tell you when those artists tour.</p><a class="btn sm" href="#records">+ Add records</a>`);
     }
     const fa = Object.entries(MY.get().artists);
-    if (fa.length) side += sideBox('Artists you follow', `<div class="sarts">${fa.slice(0, 8).map(([sl, n]) => `<a href="${root}artists/${esc(sl)}.html" title="${esc(n)}">${art(sl, n, 'aph sm')}</a>`).join('')}</div>`, '<a href="#artists">All →</a>');
+    if (fa.length) side += sideBox('Artists you follow', `<div class="sarts">${fa.slice(0, 8).map(([sl, n]) => `<a href="${arts[sl] ? `${root}artists/${esc(sl)}.html` : `${root}search.html?q=${encodeURIComponent(n)}`}" title="${esc(n)}">${art(sl, n, 'aph sm')}</a>`).join('')}</div>`, '<a href="#artists">All →</a>');
     return h + `<div class="pgrid2"><div class="pmain">${main}</div><aside class="pside">${side}</aside></div>`;
   }
   function gigsTab() {
