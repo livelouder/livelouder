@@ -175,6 +175,24 @@ for x in found:
 # Show names that aren't artists ("A Christmas Concert", "NYE 2026") are sorted out here; see src/artist_clean.py.
 SORTER = artist_clean.Sorter(ROOT)
 ART_KIND = SORTER.apply(shows, slug)
+# The same gig can arrive twice (two sources, or two spellings that the tidy-up above has now merged). Keep one per
+# artist, venue, day and start time; drop a copy with no time when the same gig is also listed with one.
+_gk = lambda s_: (slug(s_["artist"]), slug(s_["venue"] + "-" + s_["city"]), s_["date"])
+_seen_g, _kept, _first, DUP_GIGS = {}, [], {}, []   # DUP_GIGS: (dropped show, kept show) for redirects
+for s_ in shows:
+    k_ = _gk(s_) + ((s_.get("time") or "").strip(),)
+    if k_ not in _seen_g:
+        _seen_g[k_] = s_; _kept.append(s_)
+        if k_[3]: _first.setdefault(k_[:3], s_)
+    else:
+        DUP_GIGS.append((s_, _seen_g[k_]))
+_timed = {k_[:3] for k_ in _seen_g if k_[3]}
+_n0 = len(shows)
+shows[:] = [s_ for s_ in _kept if (s_.get("time") or "").strip() or _gk(s_) not in _timed]
+DUP_GIGS += [(s_, _first[_gk(s_)]) for s_ in _kept if not (s_.get("time") or "").strip() and _gk(s_) in _timed]
+print(f"duplicate gigs removed: {_n0 - len(shows)}")
+SESSIONS = {}   # several sessions on one day (festival-style time slots): their pages put the time in the title
+for s_ in shows: SESSIONS[_gk(s_)] = SESSIONS.get(_gk(s_), 0) + 1
 print("artist names: {renamed} tidied, {merged} merged, {event} events, {tribute} tribute acts".format(**SORTER.counts))
 _past_src = [s for s in shows if s["date"] < TODAY_S and s.get("id")]
 shows = [s for s in shows if s["date"] >= TODAY_S]
@@ -1707,7 +1725,8 @@ for s in shows:
 {gig_before_you_go(s)}{before}{more}{gig_also_venue(s, v)}{gig_similar(s, a)}</div>
 <aside class="side"><div class="card"><h3 style="margin-top:0">The venue</h3><p><a href="/venues/{venue_slug(s)}.html"><b>{e(s["venue"])}</b></a><br>{e(s["suburb"] or s["city"])}, {e(s.get("state", ""))}</p>{venue_map(v, small=True) if v else ""}
 <p><a href="/venues/{venue_slug(s)}.html">Venue guide and more gigs →</a></p></div></aside></div></section>"""
-    page(gig_path(s)[1:], f'{s["artist"]} at {s["venue"]}, {s["city"]} – {fmt(s["date"], False)} | Tickets | Live Louder',
+    _sess = f' {s["time"]}' if SESSIONS.get(_gk(s), 0) > 1 and s.get("time") else ""
+    page(gig_path(s)[1:], f'{s["artist"]} at {s["venue"]}, {s["city"]} – {fmt(s["date"], False)}{_sess} | Tickets | Live Louder',
          f'{s["artist"]} live at {s["venue"]}, {s["city"]} on {fmt(s["date"])}. Tickets, times, prices and venue info.', body, "gigs/index.html", _taste_meta(s), pic or photo)
 
 # ---------------------------------------------------------------- finished gigs
@@ -2720,6 +2739,9 @@ urls = ["", "news/", "gigs/", "on-sale.html", "presales.html", "this-weekend.htm
     + QUIET_URLS + [f"artists/browse/{_lslug(L)}.html" for L in _order] + ["gigs/regional.html", "venues/", "artists/"] + [f"gigs/{t['slug']}.html" for t in towns.values()] + scene_urls + TOWN_WK_PAGES
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                  + "".join(f"<url><loc>{clean_urls(SITE + '/' + u)}</loc><lastmod>{TODAY_S}</lastmod></url>" for u in dict.fromkeys(urls)) + "</urlset>")
+# Gigs that turned out to be duplicates send anyone (or Google) to the copy that was kept.
+(OUT / "_redirects").write_text("".join(f"{gig_path(a_)}  {gig_path(b_)}  301\n{gig_path(a_)[:-5]}  {gig_path(b_)[:-5]}  301\n"
+                                       for a_, b_ in DUP_GIGS if a_.get("id") and b_.get("id") and gig_path(a_) != gig_path(b_)))
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
 weekly_mail, alert_mail = emails.build(OUT, SITE, TODAY.date(), tours, shows, tm, artists, news, stories, fests, rels, slug, REL_DG, pick, upcoming_sales, SC.mail(), MAIN_CITIES,
     wanted=wanted, vote_link=(json.loads((ROOT / "data/vote_link.json").read_text()) if (ROOT / "data/vote_link.json").exists() else {}),
