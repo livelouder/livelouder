@@ -1242,7 +1242,7 @@ def rel_tile(i):
 t_rel = [rel_tile(i) for i in rel_rows]
 near_html = (f'<section class="hrow" id="near"><div class="wrap"><div class="hrh"><h2>Gigs near you</h2>'
              f'<button class="locbtn" id="nearLoc" type="button" aria-expanded="false" aria-controls="locBox">📍 <span id="nearWhere">{e(near_c)}</span> <small>Change</small></button>'
-             f'<select id="nearKm" aria-label="How far you\'ll travel" hidden>{km_opts}</select><a id="nearAll" href="/gigs/{slug(near_c)}.html">See all →</a></div>'
+             f'<select id="nearKm" aria-label="How far you\'ll travel" hidden>{km_opts}</select><a id="nearAll" href="/gigs/index.html?city={quote(near_c)}">See all →</a></div>'
              f'<div class="locbox" id="locBox" hidden><button class="btn" id="locGps" type="button">📍 Use my location</button>'
              f'<form id="locForm" class="locform"><input name="q" placeholder="Or type your town or postcode, e.g. Blackheath" aria-label="Your town or postcode" autocomplete="address-level2"><button class="btn ghost">Set</button></form>'
              f'<label class="citypick"><span>or a city</span><select id="nearCity" aria-label="Your city">{city_opts_near}</select></label>'

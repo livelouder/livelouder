@@ -350,7 +350,7 @@ document.addEventListener("click", function (ev) {
       const o = [...sel.options].find(x => x.value === c) || sel.options[0];
       document.querySelectorAll('#near .nc').forEach(x => x.textContent = o.value);
       $('nearWk').href = `${root}gigs/${o.dataset.slug}-this-weekend.html`;
-      $('nearAll').href = `${root}gigs/${o.dataset.slug}.html`;
+      $('nearAll').href = `${root}gigs/index.html?city=${encodeURIComponent(o.value)}`;   // the main gig guide, set to this city
     }
     function render() {
       km.hidden = !loc;
