@@ -64,3 +64,14 @@ jobs:
         run: python3 scripts/social/post.py ${{ inputs.check_only && '--check' || '' }}
         env:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+
+      - name: Save the vote post link for Thursday's email
+        if: ${{ !inputs.sample_reel && !inputs.check_only && always() }}
+        run: |
+          [ -f /tmp/vote_link.json ] || exit 0
+          cd /tmp && rm -rf vl && git clone -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" vl && cd vl
+          cp /tmp/vote_link.json data/vote_link.json
+          git add data/vote_link.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "Vote post link for this week's email [skip netlify] [skip ci]"
+          for i in 1 2 3; do git push -q && break; git pull -q --rebase; done

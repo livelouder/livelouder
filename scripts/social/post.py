@@ -226,6 +226,18 @@ def main():
             failed = True
             results.append(f"{name}: FAILED - {e}")
 
+    # Wednesday's "this or that" vote: save the Instagram post's address so Thursday's email can link to it
+    if post.get("kind") == "this-or-that" and ig and not check:
+        try:
+            recent = graph(f"{ig}/media", {"fields": "id,caption,timestamp,permalink", "limit": "5"}, "GET").get("data", [])
+            hit = next((m for m in recent if same_post(m.get("caption"), post["caption"], m.get("timestamp"))), None)
+            if hit and hit.get("permalink"):
+                d = date.fromisoformat(today).isocalendar()
+                Path("/tmp/vote_link.json").write_text(json.dumps({"week": f"{d[0]}-W{d[1]:02d}", "date": today, "url": hit["permalink"]}))
+                results.append(f"Vote post link saved for Thursday's email: {hit['permalink']}")
+        except Exception as e:
+            results.append(f"Vote post link not saved ({e}); the email will link to the profile instead")
+
     report = "\n".join(results)
     print(report)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")

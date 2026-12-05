@@ -14,9 +14,9 @@ the posting job turns it into a 9:16 video with music and posts that instead of 
 Rotation (Sydney day of week), unless data/social_queue.json has a post for today:
   Mon  Tours that just dropped ("which one are you buying?")
   Tue  Tickets on sale this week ("save this")
-  Wed  Mick's picks
+  Wed  This or that? (two albums from touring artists, comment 1 or 2; linked from Thursday's email)
   Thu  This weekend in your city ("send to your gig crew")
-  Fri  This or that? (two albums from touring artists, comment 1 or 2)
+  Fri  Mick's picks
   Sat  Albums turning 30/25/20 this year (nostalgia), or new on vinyl
   Sun  Most wanted records / story of the week
 """
@@ -424,6 +424,21 @@ def _reel(kicker, big, sub, photos, scenes, cta_main, cta_sub="Follow @liveloude
             "scenes": sc[:6], "cta": {"main": cta_main, "sub": cta_sub}}
 
 
+def vote_pair(wanted, day):
+    """This week's "this or that" pair (two loved records from artists touring Australia). The same pair all week,
+    so Wednesday's Instagram vote post and Thursday's Live Louder Weekly email match."""
+    ws = [w for w in wanted if w.get("thumb")] or list(wanted)
+    if len(ws) < 2: return None
+    iso = day.isocalendar()
+    start = (iso[0] * 53 + iso[1]) % len(ws)
+    order = ws[start:] + ws[:start]
+    for a in order:
+        for b in order:
+            if a["artist"] != b["artist"] and abs(a["year"] - b["year"]) <= 12:
+                return a, b
+    return None
+
+
 def build(out, site, today, ctx):
     """ctx: dict with tours, shows, artists, news, stories, rels, rel_dg, pick, upcoming_sales, gotw, wanted, slug, curated, main_cities, wk_days"""
     if Image is None:
@@ -476,7 +491,7 @@ def build(out, site, today, ctx):
                        + f"📬 Get the week's on-sales for your city every Thursday, free: livelouder.com.au/weekly\n\n{TAGS['sale']}")
             kind = "on-sale"
 
-    elif wd == 2:  # Wednesday: Mick's picks
+    elif wd == 4:  # Friday: Mick's picks
         p = ctx["pick"]
         if p:
             g, r = p.get("gig") or {}, p.get("record") or {}
@@ -491,6 +506,24 @@ def build(out, site, today, ctx):
             caption = (f"What I'd spend my money on this week 🎸💿\n\nGig: {g.get('artist', '')}" + (f" ({_fmt(g['date'])}, {g.get('city', '')})" if g.get("date") else "")
                        + f"\nRecord: {r.get('artist', '')} – {r.get('title', '')}\n\nWhat's yours? Drop it below 👇 — Mick\n\n{TAGS['picks']}")
             kind = "picks"
+
+    elif wd == 2:  # Wednesday: this or that? (the same vote is in Thursday's email, which links here)
+        pair = vote_pair(ctx["wanted"], today)
+        if pair:
+            a, b = pair
+            slides = [slide_vs("This or that", (a["title"], f"{a['artist']} · {a['year']}", a.get("thumb", ""), a["artist"]),
+                               (b["title"], f"{b['artist']} · {b['year']}", b.get("thumb", ""), b["artist"])),
+                      slide_cta("Only one goes on the turntable. Which one?", "Comment 1 or 2. Both artists are touring Australia soon.")]
+            caption = (f"This or that? 👇 Comment 1 or 2.\n\n1. {a['artist']} – {a['title']} ({a['year']})\n2. {b['artist']} – {b['title']} ({b['year']})\n\n"
+                       f"Both are touring Australia soon. Dates at livelouder.com.au (link in bio).\n\n"
+                       f"📬 Your city's gigs every Thursday, free: livelouder.com.au/weekly\n\n{TAGS['vs']}")
+            kind = "this-or-that"
+        elif ctx["gotw"]:
+            g = ctx["gotw"]
+            slides = [slide_photo("Gig of the week", f"{_fmt(g['date'])} · {g['city']}", g["artist"], [f"{g['venue']}, {g['city']}"], photo(g["artist"]), g["artist"]),
+                      slide_cta("Tag who you'd take")]
+            caption = f"Gig of the week: {g['artist']} at {g['venue']}, {g['city']} ({_fmt(g['date'])}) 🎤\n\nTag who you'd take 👇\n\n{TAGS['tours']}"
+            kind = "gig-of-the-week"
 
     elif wd == 3:  # Thursday: this weekend (send-bait)
         days = [x.isoformat() for x in ctx["wk_days"]]
@@ -511,32 +544,6 @@ def build(out, site, today, ctx):
                        f"Every gig in your city at livelouder.com.au (link in bio).\n\n"
                        f"📬 Want this in your inbox? Your city's gigs every Thursday, free: livelouder.com.au/weekly\n\n{TAGS['weekend']} " + " ".join("#" + c.lower().replace(" ", "") for c in cities))
             kind = "this-weekend"
-
-    elif wd == 4:  # Friday: this or that?
-        wanted = [w for w in ctx["wanted"] if w.get("thumb")] or ctx["wanted"]
-        pair = None
-        for a in wanted:
-            for b in wanted:
-                if a["artist"] != b["artist"] and abs(a["year"] - b["year"]) <= 12 and (a["title"], b["title"]) != (b["title"], a["title"]):
-                    pair = (a, b)
-                    break
-            if pair:
-                break
-        if pair:
-            a, b = pair
-            pick_i = (today.toordinal() // 7) % max(1, len(wanted) - 1)
-            slides = [slide_vs("This or that", (a["title"], f"{a['artist']} · {a['year']}", a.get("thumb", ""), a["artist"]),
-                               (b["title"], f"{b['artist']} · {b['year']}", b.get("thumb", ""), b["artist"])),
-                      slide_cta("Only one goes on the turntable. Which one?", "Comment 1 or 2. Both artists are touring Australia soon.")]
-            caption = (f"This or that? 👇 Comment 1 or 2.\n\n1. {a['artist']} – {a['title']} ({a['year']})\n2. {b['artist']} – {b['title']} ({b['year']})\n\n"
-                       f"Both are touring Australia soon. Dates at livelouder.com.au (link in bio).\n\n{TAGS['vs']}")
-            kind = "this-or-that"
-        elif ctx["gotw"]:
-            g = ctx["gotw"]
-            slides = [slide_photo("Gig of the week", f"{_fmt(g['date'])} · {g['city']}", g["artist"], [f"{g['venue']}, {g['city']}"], photo(g["artist"]), g["artist"]),
-                      slide_cta("Tag who you'd take")]
-            caption = f"Gig of the week: {g['artist']} at {g['venue']}, {g['city']} ({_fmt(g['date'])}) 🎤\n\nTag who you'd take 👇\n\n{TAGS['tours']}"
-            kind = "gig-of-the-week"
 
     elif wd == 5:  # Saturday: nostalgia, else new vinyl
         yr = today.year
