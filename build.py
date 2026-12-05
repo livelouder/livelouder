@@ -61,6 +61,9 @@ def plain(h): return re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", h)).strip()
 tours = json.loads((ROOT / "data/tours.json").read_text())
 rels = json.loads((ROOT / "data/releases.json").read_text())
 stories = json.loads((ROOT / "data/stories.json").read_text())
+# A story with "publish_on" in the future is a draft: it gets a hidden preview page (not linked, not in Google) until that date.
+held_stories = [x for x in stories if x.get("publish_on", "") > dt.date.today().isoformat()]
+stories = [x for x in stories if x not in held_stories]
 news = sorted(json.loads((ROOT / "data/news.json").read_text()), key=lambda n: n["date"], reverse=True)
 fests = json.loads((ROOT / "data/festivals.json").read_text())
 picks_all = json.loads((ROOT / "data/picks.json").read_text()) if (ROOT / "data/picks.json").exists() else []
@@ -2242,6 +2245,11 @@ for s in stories:
 <p class="note">{fmt(s['date'], False)}</p>{s['body']}{link}
 <p class="note"><a href="{vinyl}" rel="noopener">Find {e(s.get('artist', ''))} on vinyl at Heathen Records ↗</a></p></article></section>"""
     page(f"stories/{s['slug']}.html", f"{s['title']} | Live Louder", s["dek"], body, "stories/index.html", "", (a or {}).get("photo", ""))
+
+for s in held_stories:
+    body = f"""<section class="band"><article class="article"><p class="note" style="background:#fff3cd;color:#5a4500;padding:10px 14px;border-radius:6px"><b>Draft preview.</b> This story goes live on {fmt(s['publish_on'], False)}. Only people with this link can see it.</p>
+<h1>{e(s['title'])}</h1><p class="dek">{e(s['dek'])}</p>{s['body']}</article></section>"""
+    page(f"stories/{s['slug']}.html", f"{s['title']} | Live Louder", s["dek"], body, "stories/index.html", '<meta name="robots" content="noindex,nofollow">')
 
 scene_urls = SC.render()
 
