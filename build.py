@@ -1911,17 +1911,39 @@ def aztile(a):
             f'<span class="azw">{pic}{badge}{trib}</span><b>{e(a["name"])}</b>{nxt}</a>')
 _azgen = [g for g, _ in GENRES if any(a.get("gb") == g and a["kind"] != "event" for a in artists.values())]
 _az_n = sum(len(v) for v in _letters.values())
-_azsecs = "".join(f'<section class="azsec" id="l-{slug(L) or "num"}" data-l="{e(L)}" style="contain-intrinsic-size:auto {90 + 245 * -(-len(_letters[L]) // 6)}px"><h2>{e(L)}</h2><div class="azg">{"".join(aztile(a) for a in _letters[L])}</div></section>' for L in _order)
+# The A–Z used to send every tile in the page (1 MB, 2,400+ tiles), which froze phones for seconds and queued up taps.
+# Now the page sends the first few tiles plus a small data file (data/az.json), and browse.js draws tiles as you scroll.
+# Each letter also has a plain list page (artists/browse/<letter>.html) so search engines still reach every artist.
+def _azrow(a):
+    sh = a["shows"]
+    return [a["slug"], a["name"], small_photo(a.get("photo", ""), "250x250"), poster_style(a["name"], a.get("gb", "")), hue(a["name"]),
+            a.get("gb", ""), sh[0]["date"] if sh else "", sh[0]["city"] if sh else "", "|".join(dict.fromkeys(s_["city"] for s_ in sh)),
+            1 if a.get("tour") else 0, a["kind"][0], len(sh)]
+_azrows = [_azrow(a) for L in _order for a in _letters[L]]
+(OUT / "data").mkdir(parents=True, exist_ok=True)
+(OUT / "data" / "az.json").write_text(json.dumps({"order": _order, "n": [len(_letters[L]) for L in _order], "rows": _azrows}, ensure_ascii=False, separators=(",", ":")))
+_lslug = lambda L: (slug(L) or "num")
+_first = "".join(aztile(a) for a in _letters[_order[0]][:24]) if _order else ""
 page("artists/index.html", "Artists A–Z: tour dates and upcoming gigs in Australia | Live Louder",
      f"{_az_n:,} artists with Australian tour dates and gigs, from A to Z.",
      f"""<section class="page-title"><div class="wrap"><h1>Artists A–Z</h1><p>Every artist with a gig or tour coming up in Australia. Search for anyone else to follow them before they announce dates.</p></div></section>
 <div class="bbar" id="azbar" data-soon="{_soon}"><div class="wrap brow"><input id="azq" class="bsearch" type="search" placeholder="Search {_az_n:,} artists" aria-label="Search artists">
 <div class="bchips" id="azf" role="group" aria-label="Show"><button type="button" class="on" data-f="">Everyone</button><button type="button" data-f="soon">Playing soon</button><button type="button" data-f="tour">Touring now</button><button type="button" data-f="trib">Tribute acts</button><button type="button" data-f="near">📍 Near me</button>{"".join(f'<button type="button" data-g="{e(g)}">{e(g)}</button>' for g in _azgen)}</div></div>
-<div class="wrap brow"><nav class="azl" aria-label="Jump to letter">{"".join(f'<a href="#l-{slug(L) or "num"}">{e(L)}</a>' for L in _order)}</nav></div></div>
-<section class="band tband"><div class="wrap"><p class="bcount" id="azcount" aria-live="polite">{_az_n:,} artists</p>{_azsecs}
+<div class="wrap brow"><nav class="azl" aria-label="Artists by letter"><a href="/artists/" data-l="" class="on">All</a>{"".join(f'<a href="/artists/browse/{_lslug(L)}.html" data-l="{e(L)}">{e(L)}</a>' for L in _order)}</nav></div></div>
+<section class="band tband"><div class="wrap"><p class="bcount" id="azcount" aria-live="polite">{_az_n:,} artists</p>
+<div id="azlist"><section class="azsec"><h2>{e(_order[0]) if _order else ""}</h2><div class="azg">{_first}</div></section></div>
+<div id="azmore" class="azmore" aria-hidden="true"></div>
 <div id="azfol" class="azfol" hidden></div>
 <p class="note" id="aznone" hidden>No artists match. Try a different search or filter.</p></div></section>""", "artists/index.html",
      extra_head='<script src="/browse.js" defer></script>')
+for L in _order:
+    _lis = "".join(f'<li><a href="/artists/{a["slug"]}.html">{e(a["name"])}</a>'
+                   + (f' <span class="note">{fmt(a["shows"][0]["date"], False)}, {e(a["shows"][0]["city"])}</span>' if a["shows"] else "") + "</li>" for a in _letters[L])
+    _nav = " ".join(f'<a href="/artists/browse/{_lslug(x)}.html"{" aria-current=page" if x == L else ""}>{e(x)}</a>' for x in _order)
+    page(f"artists/browse/{_lslug(L)}.html", f"Artists starting with {L}: Australian tour dates and gigs | Live Louder",
+         f"{len(_letters[L])} artists starting with {L} with gigs or tours coming up in Australia.",
+         f"""<section class="page-title"><div class="wrap"><h1>Artists: {e(L)}</h1><p>{len(_letters[L])} artists with gigs or tours coming up in Australia. <a href="/artists/">Back to Artists A–Z</a></p></div></section>
+<section class="band"><div class="wrap"><p class="azlnav">{_nav}</p><ul class="azlist">{_lis}</ul></div></section>""", "artists/index.html")
 
 # ---------------------------------------------------------------- tours
 def tour_block(t):
@@ -2587,7 +2609,7 @@ urls = ["", "news/", "gigs/", "on-sale.html", "this-weekend.html", "tours.html",
     + [f"news/{n['slug']}.html" for n in news] + [f"gigs/{slug(c)}.html" for c in MAIN_CITIES] + [f"gigs/{slug(c)}-this-weekend.html" for c in MAIN_CITIES] \
     + [f"festivals/{f['slug']}.html" for f in fests] + [f"artists/{a['slug']}.html" for a in artists.values() if a["kind"] != "event"] \
     + [f"venues/{k}.html" for k in venues] + [f"stories/{s['slug']}.html" for s in stories] \
-    + QUIET_URLS + ["gigs/regional.html", "venues/", "artists/"] + [f"gigs/{t['slug']}.html" for t in towns.values()] + scene_urls + TOWN_WK_PAGES
+    + QUIET_URLS + [f"artists/browse/{_lslug(L)}.html" for L in _order] + ["gigs/regional.html", "venues/", "artists/"] + [f"gigs/{t['slug']}.html" for t in towns.values()] + scene_urls + TOWN_WK_PAGES
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                  + "".join(f"<url><loc>{clean_urls(SITE + '/' + u)}</loc><lastmod>{TODAY_S}</lastmod></url>" for u in dict.fromkeys(urls)) + "</urlset>")
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")

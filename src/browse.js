@@ -88,47 +88,94 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   /* ---------------- Artists A–Z ---------------- */
+  // The page arrives with only the first few tiles; the rest come from data/az.json and are drawn in batches as you
+  // scroll, so the page can be tapped straight away (drawing 2,400 tiles up front froze phones for seconds).
   var azbar = document.getElementById('azbar');
   if (azbar) {
-    var tiles = [].slice.call(document.querySelectorAll('.azt')), secs = [].slice.call(document.querySelectorAll('.azsec'));
     var aq = document.getElementById('azq'), acount = document.getElementById('azcount'), none = document.getElementById('aznone');
-    var soon = azbar.dataset.soon, today = new Date().toISOString().slice(0, 10), mode = '', ag = '';
+    var list = document.getElementById('azlist'), more = document.getElementById('azmore'), lnav = azbar.querySelector('.azl');
+    var soon = azbar.dataset.soon, today = new Date().toISOString().slice(0, 10), mode = '', ag = '', letter = '';
     var nearBtn = azbar.querySelector('[data-f="near"]');
     var nearCity = function () { return getCity() || (window.LL && window.LL.guess()) || ''; };
     if (nearCity()) nearBtn.textContent = '📍 ' + nearCity(); else nearBtn.hidden = true;
-    // Read each tile's details once (reading them on every keystroke made typing laggy on phones).
-    var fold = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9 ]+/g, ''); };
-    var T = tiles.map(function (t) { return { el: t, n: fold(t.dataset.n), nx: t.dataset.next, tour: t.dataset.tour === '1', c: '|' + t.dataset.c + '|', g: t.dataset.g, k: t.dataset.k, hid: false }; });
-    var apply = function () {
-      var text = fold(aq.value.trim()), city = nearCity(), n = 0;
-      T.forEach(function (x) {
-        var ok = true, nx = x.nx;
-        if (text && x.n.indexOf(text) < 0) ok = false;
-        if (ok && mode === 'soon') ok = !!nx && nx >= today && nx <= soon;
-        if (ok && mode === 'tour') ok = x.tour;
-        if (ok && mode === 'trib') ok = x.k === 'tribute';
-        if (ok && mode === 'near') ok = !!city && x.c.indexOf('|' + city + '|') >= 0;
-        if (ok && ag) ok = x.g === ag;
-        if (x.hid === ok) { x.hid = !ok; x.el.hidden = !ok; }  // only touch tiles that change
-        if (ok) n++;
-      });
-      secs.forEach(function (s) { s.hidden = !s.querySelector('.azt:not([hidden])'); });
-      azbar.querySelectorAll('.azl a').forEach(function (a) { var s = document.querySelector(a.getAttribute('href')); a.classList.toggle('off', !s || s.hidden); });
-      acount.textContent = n.toLocaleString() + (n === 1 ? ' artist' : ' artists') + (mode === 'near' && city ? ' playing ' + city : '');
-      none.hidden = n > 0;
+    var fold = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9 ]+/g, ''); };
+    var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var dsh = function (iso) { var p = iso.split('-'); return (+p[2]) + ' ' + MON[+p[1] - 1]; };
+    var R = null, cur = [], shown = 0, lastL = null, grid = null, CHUNK = 48;
+    // row: [slug, name, photo, poster style, hue, genre, next date, next city, cities, touring, kind, shows]
+    var tile = function (x) {
+      var r = x.r, n = r[1].length;
+      var pic = r[2] ? '<span class="azp"><img src="' + esc(r[2]) + '" alt="" loading="lazy"></span>'
+        : '<span class="azp poster ps ps-' + r[3] + ' pl-' + (n <= 9 ? 's' : n <= 18 ? 'm' : n <= 30 ? 'l' : 'xl') + '" style="--h:' + r[4] + '" aria-hidden="true"><span class="pn">' + esc(r[1]) + '</span><span class="plive">Live</span></span>';
+      return '<a class="azt" href="' + root + 'artists/' + r[0] + '.html"><span class="azw">' + pic + (r[11] > 2 ? '<em>' + r[11] + ' shows</em>' : '') +
+        (r[10] === 't' ? '<i class="aztrib">Tribute</i>' : '') + '</span><b>' + esc(r[1]) + '</b><small>' + (r[6] ? 'Next: ' + dsh(r[6]) + ' · ' + esc(r[7]) : 'No dates yet') + '</small></a>';
     };
-    azbar.querySelector('#azf').addEventListener('click', function (ev) {
-      var b = ev.target.closest('button'); if (!b) return;
-      azbar.querySelectorAll('#azf button').forEach(function (x) { x.classList.toggle('on', x === b); });
-      mode = b.dataset.f || ''; ag = b.dataset.g || '';
-      if (b.dataset.g) mode = '';
-      run();
+    var draw = function () {
+      var end = Math.min(cur.length, shown + CHUNK), html = '';
+      var flush = function () { if (html && grid) grid.insertAdjacentHTML('beforeend', html); html = ''; };
+      for (var i = shown; i < end; i++) {
+        var x = cur[i];
+        if (x.L !== lastL) {
+          flush();
+          var sec = document.createElement('section'); sec.className = 'azsec';
+          sec.innerHTML = '<h2>' + esc(x.L) + '</h2><div class="azg"></div>';
+          list.appendChild(sec); grid = sec.lastChild; lastL = x.L;
+        }
+        html += tile(x);
+      }
+      flush(); shown = end;
+    };
+    var apply = function () {
+      if (!R) return;
+      var text = fold(aq.value.trim()), city = nearCity();
+      cur = R.filter(function (x) {
+        if (letter && x.L !== letter) return false;
+        if (text && x.n.indexOf(text) < 0) return false;
+        if (mode === 'soon' && !(x.r[6] && x.r[6] >= today && x.r[6] <= soon)) return false;
+        if (mode === 'tour' && !x.r[9]) return false;
+        if (mode === 'trib' && x.r[10] !== 't') return false;
+        if (mode === 'near' && !(city && x.c.indexOf('|' + city + '|') >= 0)) return false;
+        if (ag && x.r[5] !== ag) return false;
+        return true;
+      });
+      list.innerHTML = ''; shown = 0; lastL = null; grid = null;
+      draw(); pump();
+      var n = cur.length;
+      acount.textContent = n.toLocaleString() + (n === 1 ? ' artist' : ' artists') + (letter ? ' starting with ' + letter : '') + (mode === 'near' && city ? ' playing ' + city : '');
+      none.hidden = n > 0;
+      showFol();
+    };
+    // Keep drawing batches while the end of the list is near the screen (one batch per frame, so taps still get through).
+    var pumping = false;
+    var pump = function () {
+      if (pumping) return; pumping = true;
+      requestAnimationFrame(function step() {
+        if (R && shown < cur.length && more.getBoundingClientRect().top < innerHeight + 1500) { draw(); requestAnimationFrame(step); }
+        else pumping = false;
+      });
+    };
+    window.addEventListener('scroll', pump, { passive: true });
+    fetch(root + 'data/az.json').then(function (r) { return r.json(); }).then(function (d) {
+      R = []; var k = 0;
+      d.order.forEach(function (L, li) { for (var m = 0; m < d.n[li]; m++, k++) { var r = d.rows[k]; R.push({ r: r, L: L, n: fold(r[1]), c: '|' + r[8] + '|' }); } });
+      apply();
     });
-    // Artists with no Australian dates yet (no page until they announce): searchable here, with a Follow button.
+    // Letters: show just that letter (the links also work without the script, as plain list pages).
+    lnav.addEventListener('click', function (ev) {
+      var a = ev.target.closest('a[data-l]'); if (!a || !R) return;
+      ev.preventDefault();
+      letter = a.dataset.l;
+      lnav.querySelectorAll('a').forEach(function (x) { x.classList.toggle('on', x === a); });
+      apply();
+      var y = acount.getBoundingClientRect().top + window.pageYOffset - (azbar.offsetHeight + (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--hh')) || 60) + 10);
+      if (window.pageYOffset > y) window.scrollTo(0, y);
+    });
+
+    // Artists with no Australian dates yet (no gigs, but a page): searchable here, with a Follow button.
     var folBox = document.getElementById('azfol'), fol = null, folWant = '';
-    var showFol = function () {
+    function showFol() {
       var text = fold(aq.value.trim());
-      if (text.length < 2 || mode || ag || !folBox) { if (folBox) folBox.hidden = true; return; }
+      if (text.length < 2 || mode || ag || letter || !folBox) { if (folBox) folBox.hidden = true; return; }
       if (!fol) {
         folWant = text;
         if (fol === null) { fol = false; fetch(root + 'data/followable.json').then(function (r) { return r.json(); }).catch(function () { return []; })
@@ -136,7 +183,7 @@ document.addEventListener('DOMContentLoaded', function () {
         return;
       }
       var hits = fol.filter(function (x) { return x.f.indexOf(text) >= 0; });
-      hits.sort(function (a, b) { return (b.f.indexOf(text) === 0) - (a.f.indexOf(text) === 0); });   // starts-with first, then most popular
+      hits.sort(function (a, b) { return (b.f.indexOf(text) === 0) - (a.f.indexOf(text) === 0); });
       hits = hits.slice(0, 24);
       if (!hits.length) { folBox.hidden = true; return; }
       folBox.innerHTML = '<h2>No dates yet</h2><p class="note">Follow them and we\'ll tell you as soon as they announce Australian dates.</p><div class="folg">' +
@@ -147,9 +194,15 @@ document.addEventListener('DOMContentLoaded', function () {
       folBox.hidden = false; none.hidden = true;
       acount.innerHTML = esc(acount.textContent) + ' · <a href="#azfol">' + hits.length + (hits.length === 24 ? '+' : '') + ' with no dates yet ↓</a>';
       if (window.MY && MY.paint) MY.paint();
-    };
-    var run = function () { apply(); showFol(); };
+    }
+    azbar.querySelector('#azf').addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b) return;
+      azbar.querySelectorAll('#azf button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      mode = b.dataset.f || ''; ag = b.dataset.g || '';
+      if (b.dataset.g) mode = '';
+      apply();
+    });
     var tmr = 0;
-    aq.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(run, 120); });
+    aq.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(apply, 150); });
   }
 });
