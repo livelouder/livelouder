@@ -292,17 +292,28 @@ SC = scene.Scene(globals())  # Scene section: small-room tours, on the rise, lab
 have_feed = bool(tm)
 
 # ---------------------------------------------------------------- helpers
-NAV = [("Gigs", "gigs/index.html"), ("Tours & festivals", "tours.html"), ("News", "news/index.html"), ("Vinyl", "out-soon.html")]
+NAV = [("Gigs", "gigs/index.html"), ("Tours", "tours.html"), ("Festivals", "festivals/index.html"), ("News", "news/index.html"), ("Vinyl", "out-soon.html")]
 # Pages that live under each menu item (for highlighting the menu, and the small sub-menu under the header).
 NAV_GROUP = {"this-weekend.html": "gigs/index.html", "on-sale.html": "gigs/index.html", "genres/index.html": "gigs/index.html",
              "gigs/regional.html": "gigs/index.html", "venues/index.html": "gigs/index.html", "submit-a-gig.html": "gigs/index.html",
-             "festivals/index.html": "tours.html", "artists/index.html": "tours.html", "most-wanted.html": "out-soon.html", "stories/index.html": "news/index.html",
-             "scene/index.html": "news/index.html"}
-SUBNAV = {"gigs/index.html": [("Gig guide", "gigs/index.html"), ("📍 Near me", "index.html#near"), ("This weekend", "this-weekend.html"), ("Regional", "gigs/regional.html"),
+             "artists/index.html": "tours.html", "scene/tours.html": "tours.html", "most-wanted.html": "out-soon.html", "picks.html": "out-soon.html",
+             "stories/index.html": "news/index.html", "scene/index.html": "news/index.html", "scene/ones-to-watch.html": "news/index.html",
+             "scene/labels/index.html": "news/index.html"}
+SUBNAV = {"gigs/index.html": [("Gig guide", "gigs/index.html"), ("Near me", "index.html#near"), ("This weekend", "this-weekend.html"), ("Regional", "gigs/regional.html"),
                               ("Venues", "venues/index.html"), ("On sale soon", "on-sale.html"), ("Genres", "genres/index.html"), ("Submit a gig", "submit-a-gig.html")],
-          "tours.html": [("Tours", "tours.html"), ("Festivals", "festivals/index.html"), ("Artists A–Z", "artists/index.html")],
+          "tours.html": [("All tours", "tours.html"), ("Small-room tours", "scene/tours.html"), ("Artists A–Z", "artists/index.html")],
+          "festivals/index.html": [("Festival map and guides", "festivals/index.html"), ("Regional gigs", "gigs/regional.html")],
           "out-soon.html": [("Out soon on vinyl", "out-soon.html"), ("Most wanted", "most-wanted.html"), ("Mick's picks", "picks.html")],
-          "news/index.html": [("News", "news/index.html"), ("Stories", "stories/index.html"), ("Scene", "scene/index.html")]}
+          "news/index.html": [("News", "news/index.html"), ("Stories", "stories/index.html"), ("Scene", "scene/index.html"), ("Ones to Watch", "scene/ones-to-watch.html"), ("Labels", "scene/labels/index.html")]}
+# The drop-down under each header item: the ways people actually look for things.
+NAV_DROP = {"gigs/index.html": [("Gig guide", "gigs/index.html"), ("Near me", "index.html#near"), ("This weekend", "this-weekend.html"), ("Sydney", "gigs/sydney.html"),
+                                ("Melbourne", "gigs/melbourne.html"), ("Brisbane", "gigs/brisbane.html"), ("Regional towns", "gigs/regional.html"),
+                                ("Venues", "venues/index.html"), ("Genres", "genres/index.html"), ("On sale soon", "on-sale.html")],
+            "tours.html": [("All tours", "tours.html"), ("Small-room tours", "scene/tours.html"), ("Artists A–Z", "artists/index.html")],
+            "festivals/index.html": [("All festivals", "festivals/index.html")],
+            "news/index.html": [("Latest news", "news/index.html"), ("Stories", "stories/index.html"), ("Scene", "scene/index.html"),
+                                ("Ones to Watch", "scene/ones-to-watch.html"), ("Labels", "scene/labels/index.html")],
+            "out-soon.html": [("Out soon", "out-soon.html"), ("Most wanted", "most-wanted.html"), ("Mick's picks", "picks.html")]}
 
 def gcal(s, a_name):
     day = d(s["date"])
@@ -441,6 +452,36 @@ def row_default():
         _ROW_DEFAULT = out_
     return _ROW_DEFAULT
 
+def event_ld(s, name=None, image=""):
+    from zoneinfo import ZoneInfo
+    tz = {"WA": "Australia/Perth", "SA": "Australia/Adelaide", "NT": "Australia/Darwin", "QLD": "Australia/Brisbane", "VIC": "Australia/Melbourne",
+          "TAS": "Australia/Hobart", "ACT": "Australia/Sydney"}.get(s.get("state", ""), "Australia/Sydney")
+    start = s["date"]
+    if s["time"]:
+        start = dt.datetime.fromisoformat(f'{s["date"]}T{s["time"]}').replace(tzinfo=ZoneInfo(tz)).isoformat()
+    town = s["suburb"] or s["city"]
+    offer = {"@type": "Offer", "url": s["url"], "availability": "https://schema.org/InStock", "priceCurrency": "AUD", "validFrom": (s.get("onsale") or TODAY.isoformat())[:10]}
+    m = re.search(r"\d+(?:\.\d+)?", str(s.get("price") or ""))
+    if m:
+        offer["price"] = m.group(0)
+    ld = {"@context": "https://schema.org", "@type": "MusicEvent", "name": name or f'{s["artist"]} at {s["venue"]}',
+          "description": f'{s["artist"]} live at {s["venue"]}, {town}' + (f' with {", ".join(s["support"][:3])}' if s.get("support") else "") + f' on {d(s["date"]).strftime("%-d %B %Y")}. Tickets and details on Live Louder.',
+          "startDate": start, "endDate": s["date"], "eventStatus": "https://schema.org/EventScheduled",
+          "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+          "location": {"@type": "Place", "name": s["venue"], "address": {"@type": "PostalAddress", "addressLocality": town, "addressRegion": s.get("state", ""), "addressCountry": "AU"}},
+          "performer": [{"@type": "MusicGroup", "name": s["artist"]}] + [{"@type": "MusicGroup", "name": x} for x in (s.get("support") or [])],
+          "organizer": {"@type": "Organization", "name": s["venue"]},
+          "image": [image or "https://livelouder.com.au/og-default.png"], "offers": offer, "url": "https://livelouder.com.au" + gig_path(s)}
+    return ld
+
+# Simple line icons (instead of emoji, which look different on every phone)
+def _ico(path_, w=16): return f'<svg class="ico" viewBox="0 0 24 24" width="{w}" height="{w}" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{path_}</svg>'
+ICON_PIN = _ico('<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>')
+ICON_HEART = _ico('<path d="M12 20s-7-4.4-9-9a4.8 4.8 0 0 1 9-3 4.8 4.8 0 0 1 9 3c-2 4.6-9 9-9 9z"/>')
+ICON_CHAT = _ico('<path d="M4 5h16v11H9l-5 4z"/>')
+ICON_FRIENDS = _ico('<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.6 3.5 6"/>')
+ICON_GEAR = _ico('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>')
+
 def banner(path, body):
     """Opening tag + picture layer for the page-title banner, or None to leave it plain."""
     dz = lambda u: re.sub(r"/1000x1000-", "/500x500-", u)
@@ -479,6 +520,36 @@ def banner(path, body):
         return None  # these have their own heroes
     return photo(CROWDS[hue(path) % len(CROWDS)], "", "center 40%")
 
+
+# A picture for link previews (Facebook, WhatsApp, X): the page's own image, else the first photo on it, else the Live Louder card.
+OG_PIC = re.compile(r'https://(?:cdn-images\.dzcdn\.net/images/(?:artist|cover)/[0-9a-f]+/(?:1000x1000|500x500)-[^"&\s)]+|i\.discogs\.com/[^"&\s)]+|images\.unsplash\.com/photo-[^"&\s)]+)')
+CRUMB_SECTION = {"gig": ("Gigs", "gigs/"), "gigs": ("Gigs", "gigs/"), "venues": ("Venues", "venues/"), "artists": ("Artists", "artists/"),
+                 "festivals": ("Festivals", "festivals/"), "news": ("News", "news/"), "genres": ("Genres", "genres/"), "scene": ("Scene", "scene/"),
+                 "stories": ("Stories", "stories/")}
+ORG_LD = {"@type": "Organization", "@id": "https://livelouder.com.au/#org", "name": "Live Louder", "url": "https://livelouder.com.au/",
+          "logo": "https://livelouder.com.au/icon-512.png", "email": "hello@livelouder.com.au",
+          "description": "An independent Australian music site: gigs near you, tours, festivals, music news and new vinyl.",
+          "founder": {"@type": "Person", "name": "Mick Wells", "url": "https://livelouder.com.au/about.html"},
+          "address": {"@type": "PostalAddress", "addressRegion": "NSW", "addressLocality": "Blue Mountains", "addressCountry": "AU"}}
+def site_ld(path, title, canon):
+    """Who we are (on the homepage and About), plus breadcrumbs on inside pages, for Google and AI tools."""
+    items = []
+    if path in ("index.html", "about.html"):
+        items.append(ORG_LD)
+        items.append({"@type": "WebSite", "@id": "https://livelouder.com.au/#site", "name": "Live Louder", "url": "https://livelouder.com.au/",
+                      "inLanguage": "en-AU", "publisher": {"@id": "https://livelouder.com.au/#org"},
+                      "potentialAction": {"@type": "SearchAction", "target": "https://livelouder.com.au/search.html?q={q}", "query-input": "required name=q"}})
+    seg = path.split("/")[0] if "/" in path else ""
+    if path != "index.html" and path != "404.html":
+        crumbs = [("Home", SITE + "/")]
+        if seg in CRUMB_SECTION and not path.endswith(CRUMB_SECTION[seg][1] + "index.html") and path != CRUMB_SECTION[seg][1] + "index.html":
+            crumbs.append((CRUMB_SECTION[seg][0], SITE + "/" + CRUMB_SECTION[seg][1]))
+        name = re.split(r" \| | – ", title)[0].strip()
+        crumbs.append((name, canon))
+        items.append({"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": n, "item": u} for i, (n, u) in enumerate(crumbs)]})
+    if not items: return ""
+    return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": items}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+
 def page(path, title, desc, body, active=None, extra_head="", image=""):
     global PLACE
     if '<section class="page-title">' in body:
@@ -490,14 +561,23 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
     # The "not found" page can be shown at any address (e.g. /artists/typo.html), so its links must start from the root.
     r = "/" if path == "404.html" else "../" * path.count("/")
     group = NAV_GROUP.get(active, active)
-    nav = "".join(f'<a href="{r}{h}"{" aria-current=page" if h == group else ""}>{e(n)}</a>' for n, h in NAV)
+    nav = "".join(
+        f'<div class="nd"><a class="ndt" href="{r}{h}"{" aria-current=page" if h == group else ""}>{e(n)}</a>'
+        + (f'<div class="ndm">' + "".join(f'<a href="{r}{h2}">{e(n2)}</a>' for n2, h2 in NAV_DROP[h]) + '</div>' if len(NAV_DROP.get(h, [])) > 1 else "")
+        + '</div>' for n, h in NAV)
     subnav = ""
     if group in SUBNAV:
         subnav = ('<nav class="subnav" aria-label="In this section"><div class="wrap">' + "".join(
             f'<a href="{r}{h}"{" aria-current=page" if h in (path, active) else ""}>{e(n)}</a>' for n, h in SUBNAV[group]) + '</div></nav>')
     canon = SITE + "/" + ("" if path == "index.html" else path.replace("index.html", ""))
     body = body.replace('href="/', 'href="' + r).replace('src="/', 'src="' + r).replace('action="/', 'action="' + r)
-    og_img = f'<meta property="og:image" content="{e(image)}">' if image.startswith("http") else ""
+    if not image.startswith("http"):
+        m_ = OG_PIC.search(body)
+        image = (m_.group(0).replace("&amp;", "&") if m_ else SITE + "/og-default.png")
+        if "images.unsplash.com" in image and "?" not in image: image += "?w=1200&q=70"
+    og_img = (f'<meta property="og:image" content="{e(image)}"><meta property="og:type" content="{"article" if path.startswith(("news/", "stories/")) and not path.endswith("index.html") else "website"}">'
+              f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{e(image)}">')
+    og_img += site_ld(path, title, canon)
     credit = "Event data from Ticketmaster. Music previews from Deezer." if have_feed else "Music previews from Deezer."
     cities = " · ".join(f'<a href="{r}gigs/{slug(c)}.html">{e(c)}</a>' for c in MAIN_CITIES[:8]) + f' · <a href="{r}gigs/regional.html">Regional</a>'
     doc = f"""<!DOCTYPE html>
@@ -506,30 +586,31 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon}">
 <meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:site_name" content="Live Louder"><meta property="og:url" content="{canon}">{og_img}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="alternate" type="application/rss+xml" title="Live Louder news" href="{SITE}/news/feed.xml">
 <link rel="icon" href="{r}favicon.ico" sizes="48x48"><link rel="icon" href="{r}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{r}apple-touch-icon.png"><link rel="manifest" href="{r}site.webmanifest"><meta name="theme-color" content="#141414">
 <link rel="stylesheet" href="{r}style.css">{extra_head}</head><body data-root="{r}">
 <header class="top"><div class="wrap"><a class="wm" href="{r}index.html">LIVE <span>LOUDER</span></a>
 <a class="mylink" href="{r}my-gigs.html" data-signin><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sign in</span></a>
-<a class="msglink" href="{r}messages.html" hidden aria-label="Messages" title="Messages"><span aria-hidden="true">💬</span><span class="msgcount" hidden></span></a>
+<a class="msglink" href="{r}messages.html" hidden aria-label="Messages" title="Messages">{ICON_CHAT}<span class="msgcount" hidden></span></a>
 <div class="meav" hidden><button type="button" class="meavbtn" aria-haspopup="true" aria-expanded="false" aria-label="Your account"><span class="meimg"></span><span class="mecaret" aria-hidden="true">▾</span></button>
 <div class="memenu" hidden><a class="memh" href="{r}my-gigs.html"><span class="meimg"></span><span><strong class="mename">You</strong><small>View your profile</small></span></a>
-<a href="{r}my-gigs.html#gigs"><span>♥ Saved gigs</span><span class="mycount" hidden></span></a><a href="{r}messages.html"><span>💬 Messages</span><span class="msgcount" hidden></span></a>
-<a href="{r}my-gigs.html#friends"><span>👥 Friends</span></a><a href="{r}my-gigs.html#settings"><span>⚙ Settings</span></a><button type="button" data-signout><span>Sign out</span></button></div></div>
+<a href="{r}my-gigs.html#gigs"><span>{ICON_HEART} Saved gigs</span><span class="mycount" hidden></span></a><a href="{r}messages.html"><span>{ICON_CHAT} Messages</span><span class="msgcount" hidden></span></a>
+<a href="{r}my-gigs.html#friends"><span>{ICON_FRIENDS} Friends</span></a><a href="{r}my-gigs.html#settings"><span>{ICON_GEAR} Settings</span></a><button type="button" data-signout><span>Sign out</span></button></div></div>
 <button class="menu" type="button" aria-expanded="false" aria-controls="mainnav"><span aria-hidden="true">☰</span> Menu</button><nav id="mainnav" aria-label="Main">{nav}<button class="installbtn" type="button" hidden>📲 Get the app</button></nav>
-<form class="hsearch" action="{r}gigs/index.html" role="search"><input type="search" name="q" placeholder="Search gigs" aria-label="Search gigs"></form></div></header>{subnav}
+<form class="hsearch" action="{r}search.html" role="search"><input type="search" name="q" placeholder="Search artists, venues, towns" aria-label="Search Live Louder"></form></div></header>{subnav}
 <main>{body}</main>
 {signup_band(r)}
 <footer class="foot"><div class="wrap"><div><div class="wm">LIVE <span>LOUDER</span></div>
 <p>An independent Australian music site: news, gigs, tours, festivals, new vinyl and stories, made in the Blue Mountains, NSW.</p>
 <p>Dates change. Always check with the official ticket seller before you buy. Updated {UPDATED}.</p><p>{credit}</p></div>
-<div><p><a href="{r}gigs/index.html">Gig guide</a> · <a href="{r}this-weekend.html">This weekend</a> · <a href="{r}on-sale.html">On sale</a> · <a href="{r}tours.html">Tours</a> · <a href="{r}festivals/index.html">Festivals</a> · <a href="{r}genres/index.html">Genres</a> · <a href="{r}gigs/regional.html">Regional gigs</a> · <a href="{r}venues/index.html">Venues</a> · <a href="{r}artists/index.html">Artists A–Z</a> · <a href="{r}news/index.html">News</a> · <a href="{r}out-soon.html">Vinyl</a> · <a href="{r}most-wanted.html">Most wanted</a> · <a href="{r}stories/index.html">Stories</a> · <a href="{r}submit-a-gig.html">Submit a gig</a> · <a href="{r}about.html">About</a> · <a href="{r}privacy.html">Privacy</a></p>
+<div><p><a href="{r}gigs/index.html">Gig guide</a> · <a href="{r}this-weekend.html">This weekend</a> · <a href="{r}on-sale.html">On sale</a> · <a href="{r}tours.html">Tours</a> · <a href="{r}festivals/index.html">Festivals</a> · <a href="{r}genres/index.html">Genres</a> · <a href="{r}gigs/regional.html">Regional gigs</a> · <a href="{r}venues/index.html">Venues</a> · <a href="{r}artists/index.html">Artists A–Z</a> · <a href="{r}news/index.html">News</a> · <a href="{r}out-soon.html">Vinyl</a> · <a href="{r}most-wanted.html">Most wanted</a> · <a href="{r}stories/index.html">Stories</a> · <a href="{r}submit-a-gig.html">Submit a gig</a> · <a href="{r}about.html">About</a> · <a href="{r}how-we-work.html">How we work</a> · <a href="{r}contact.html">Contact</a> · <a href="{r}privacy.html">Privacy</a> · <a href="{r}search.html">Search</a></p>
 <p>Gigs by city: {cities}</p>
 <p>Records for the drive to the show: our friends at <a href="https://heathenrecords.com.au">Heathen Records</a>.</p>
 <p>© {TODAY.year} Live Louder</p></div></div></footer>
 <script src="{r}app.js" defer></script><script src="{r}account.js" defer></script><script src="{r}friends.js" defer></script></body></html>"""
+    doc = doc.replace("📍", ICON_PIN)
     doc = HEATHEN_LINK.sub(lambda m: _utm(m, "site"), doc)
     doc = EXT_LINK.sub(_new_tab, doc)
     p = OUT / path
@@ -588,7 +669,7 @@ def gthumb(s):
     a_ = artists.get(slug(s["artist"])) or {}
     u_ = re.sub(r"/1000x1000-", "/250x250-", a_.get("photo") or big_img(a_) or (vguides.get(venue_slug(s)) or {}).get("photo", ""))
     if u_:
-        return f'<a class="gth" href="{gig_path(s)}" tabindex="-1" aria-hidden="true"><img src="{e(u_)}" alt="" loading="lazy" width="58" height="58"></a>'
+        return f'<a class="gth" href="{gig_path(s)}" tabindex="-1" aria-hidden="true"><img src="{e(u_)}" alt="{e(s["artist"])}" loading="lazy" width="58" height="58"></a>'
     ini = "".join(w[0] for w in re.findall(r"[A-Za-z0-9]+", s["artist"])[:2]).upper()
     return (f'<a class="gth poster ps ps-{poster_style(s["artist"], a_.get("gb", ""))}" href="{gig_path(s)}" tabindex="-1" aria-hidden="true" '
             f'style="--h:{hue(s["artist"])}"><span class="pn">{e(ini)}</span></a>')
@@ -902,12 +983,13 @@ def collage(names, n, cls):
     pics = list(dict.fromkeys(pics))
     if not pics:
         return ""
-    cells = "".join(f'<span style="background-image:url(&quot;{e(small_photo(pics[i % len(pics)]))}&quot;)"></span>' for i in range(n))
+    sz = "250x250" if cls == "htcol" else "500x500"
+    cells = "".join(f'<img src="{e(small_photo(pics[i % len(pics)], sz))}" alt="" loading="lazy" decoding="async">' for i in range(n))
     return f'<span class="{cls}">{cells}</span>'
 
 def tile(href, title, sub, img="", inner="", name="", gb=""):
     if img:
-        pic_ = f'<span class="htim" style="background-image:url(&quot;{e(small_photo(img))}&quot;)">{inner}</span>'
+        pic_ = f'<span class="htim"><img class="hti" src="{e(small_photo(img))}" alt="{e(title)}" loading="lazy" decoding="async">{inner}</span>'
     elif inner:
         pic_ = f'<span class="htim">{inner}</span>'
     else:
@@ -926,6 +1008,7 @@ def when_span(ss):
     return f'{first.day} {first.strftime("%b")}' if len(ss) == 1 else f'{first.day} {first.strftime("%b")} – {last.day} {last.strftime("%b")}'
 
 # ---- the banner
+_HSLIDE_N = 0
 def hslide(kind, title, line, href, cta, bg="", collage_names=None, cover=""):
     ext = ' rel="noopener"' if href.startswith("http") else ""
     if cover:
@@ -934,7 +1017,11 @@ def hslide(kind, title, line, href, cta, bg="", collage_names=None, cover=""):
     elif collage_names:
         back = collage(collage_names, 8, "hmcol") or f'<span class="hmbg plain" style="--h:{hue(title)}"></span>'
     elif bg:
-        back = f'<span class="hmbg" style="background-image:url(&quot;{e(bg)}&quot;)"></span>'
+        global _HSLIDE_N
+        _HSLIDE_N += 1
+        load_ = 'fetchpriority="high"' if _HSLIDE_N == 1 else 'loading="lazy"'
+        srcset_ = (f' srcset="{e(small_photo(bg))} 500w, {e(bg)} 1000w" sizes="100vw"' if "/1000x1000-" in bg else "")
+        back = f'<img class="hmbg" src="{e(bg)}"{srcset_} alt="" {load_} decoding="async">'
     else:
         back = f'<span class="hmbg plain" style="--h:{hue(title)}"></span>'
     return (f'<a class="hxs" href="{e(href)}"{ext}>{back}<span class="hmsh" aria-hidden="true"></span>'
@@ -1018,7 +1105,7 @@ near_html = (f'<section class="hrow" id="near"><div class="wrap"><div class="hrh
              f'<a id="nearWk" hidden href="/gigs/{slug(near_c)}-this-weekend.html"><span class="nc">{e(near_c)}</span></a></div></section>')
 home = f"""{hero_x}
 <section class="hsbar"><div class="wrap"><h1 class="vh">Live Louder: every gig in Australia, the tours, festivals, news and records</h1>
-<form class="hsform" action="/gigs/index.html" role="search"><input type="search" name="q" placeholder="Search artists, venues or towns" aria-label="Search gigs"></form>
+<form class="hsform" action="/search.html" role="search"><input type="search" name="q" placeholder="Search artists, venues or towns" aria-label="Search Live Louder"></form>
 <nav class="hslinks" aria-label="Quick links"><a href="/gigs/index.html">Gig guide</a><a href="/this-weekend.html">This weekend</a><a href="/on-sale.html">On sale</a><a href="/my-gigs.html">My gigs</a></nav></div></section>
 {near_html}
 <section class="band ffeedband" id="ffeed" hidden></section>
@@ -1052,9 +1139,14 @@ for n in news:
     more = "".join(news_card(m) for m in [m for m in news if m is not n][:4])
     src_name = n.get("sourceName", "original report")
     body = f"""<section class="band"><div class="wrap split"><article class="article" style="margin:0"><span class="ntag">{e(n['tag'])}</span><h1>{e(n['title'])}</h1>
-<p class="note">{fmt(n['date'], False)}</p>{n['body']}<p class="note">Source: <a href="{e(n['source'])}" rel="noopener">{e(src_name)} ↗</a></p></article>{side}</div></section>
+<p class="note byline">Live Louder news desk · edited by <a href="/about.html">Mick Wells</a> · {fmt(n['date'], False)} · <a href="/how-we-work.html">How we work</a></p>{n['body']}<p class="note">Source: <a href="{e(n['source'])}" rel="noopener">{e(src_name)} ↗</a></p></article>{side}</div></section>
 <section class="band" style="padding-top:0"><div class="wrap"><h2>More news</h2><div class="nlist cols">{more}</div></div></section>"""
-    jsonld = {"@context": "https://schema.org", "@type": "NewsArticle", "headline": n["title"], "datePublished": n["date"], "publisher": {"@type": "Organization", "name": "Live Louder"}}
+    jsonld = {"@context": "https://schema.org", "@type": "NewsArticle", "headline": n["title"], "datePublished": n["date"], "dateModified": n.get("updated", n["date"]),
+              "mainEntityOfPage": f"{SITE}/news/{n['slug']}.html", "isBasedOn": n.get("source", ""),
+              "author": {"@type": "Organization", "name": "Live Louder", "url": SITE + "/"},
+              "editor": {"@type": "Person", "name": "Mick Wells", "url": SITE + "/about.html"},
+              "publisher": {"@type": "Organization", "name": "Live Louder", "url": SITE + "/", "logo": {"@type": "ImageObject", "url": SITE + "/icon-512.png"}}}
+    if (a or {}).get("photo"): jsonld["image"] = [a["photo"]]
     page(f"news/{n['slug']}.html", f"{n['title']} | Live Louder", plain(n["body"])[:155], body, "news/index.html",
          f'<script type="application/ld+json">{json.dumps(jsonld)}</script>', (a or {}).get("photo", ""))
 items = ""
@@ -1110,9 +1202,14 @@ for c in MAIN_CITIES:
         counts[venue_slug(s)] = (s["venue"], counts.get(venue_slug(s), ("", 0))[1] + 1)
     cv = sorted(counts.items(), key=lambda kv: -kv[1][1])[:12]
     vchips = ('<h2 style="margin-top:28px;font-size:26px">Venues</h2><nav class="chips small">' + "".join(f'<a href="/venues/{k}.html">{e(v[0])}</a>' for k, v in cv) + "</nav>") if cv else ""
-    more_link = f'<p class="note">Showing the next 400. <a href="/gigs/index.html?city={quote_plus(c)}">See them all in the gig guide</a>.</p>' if len(cs) > 400 else ""
+    more_link = f'<p class="note">Showing the next 150. <a href="/gigs/index.html?city={quote_plus(c)}">See them all in the gig guide</a>.</p>' if len(cs) > 150 else ""
+    _wk7 = (TODAY.date() + dt.timedelta(days=7)).isoformat()
+    _n7 = sum(1 for s in cs if s["date"] <= _wk7)
+    _top3 = [v[0] for k, v in cv[:3]]
+    city_lead = (f'<p class="lead answer">There are {len(cs):,} upcoming gigs in and around {e(c)} on Live Louder, {_n7} of them in the next seven days.'
+                 + (f' The busiest venues right now are {e(", ".join(_top3[:-1]))} and {e(_top3[-1])}.' if len(_top3) > 1 else "") + "</p>")
     body = f"""<section class="page-title"><div class="wrap"><h1>Gigs in {e(c)}</h1><p>{len(cs):,} upcoming shows in and around {e(c)}, soonest first.</p></div></section>
-<section class="band"><div class="wrap"><p><a class="btn" href="/gigs/{slug(c)}-this-weekend.html">What\'s on in {e(c)} this weekend →</a></p>{chips(c)}{vchips}<div style="height:10px"></div>{gig_list(cs[:400], show_city=False)}{more_link}<p class="note">Playing in {e(c)}? <a href="/submit-a-gig.html">Add your gig →</a></p></div></section>"""
+<section class="band"><div class="wrap">{city_lead}<p><a class="btn" href="/gigs/{slug(c)}-this-weekend.html">What\'s on in {e(c)} this weekend →</a></p>{chips(c)}{vchips}<div style="height:10px"></div>{gig_list(cs[:150], show_city=False)}{more_link}<p class="note">Playing in {e(c)}? <a href="/submit-a-gig.html">Add your gig →</a></p></div></section>"""
     PLACE = (CITY_CENTRE.get(c), CITY_STATE.get(c, ""))
     page(f"gigs/{slug(c)}.html", f"Gigs in {c}: concerts and live music | Live Louder",
          f"Upcoming gigs and concerts in {c}, updated daily: dates, venues and tickets.", body, "gigs/index.html")
@@ -1206,12 +1303,18 @@ for c in MAIN_CITIES:
     if not days_html:
         days_html = f'<p class="lead">Nothing listed for {e(c)} this weekend yet. <a href="/gigs/{slug(c)}.html">See all upcoming gigs in {e(c)}</a>.</p>'
     others = " · ".join(f'<a href="/gigs/{slug(x)}-this-weekend.html">{e(x)}</a>' for x in MAIN_CITIES if x != c)
+    _per = ", ".join(f'{sum(1 for s in ws if s["date"] == dd.isoformat())} on {dd.strftime("%A")}' for dd in wk_days)
+    _wlead = (f'<p class="lead answer">{len(ws)} {"gig" if len(ws) == 1 else "gigs"} in {e(c)} this weekend ({e(wk_label)}): {_per}.{pick_txt}</p>' if ws else "")
     body = (f'<section class="page-title"><div class="wrap"><h1>This weekend in {e(c)}</h1><p>{len(ws)} {"gig" if len(ws) == 1 else "gigs"} on {e(wk_label)}.{pick_txt}</p></div></section>'
+            f'<section class="band" style="padding-bottom:0"><div class="wrap">{_wlead}</div></section>'
             f'<section class="band"><div class="wrap">{days_html}'
             f'<p class="note" style="margin-top:28px"><a href="/gigs/{slug(c)}.html">All upcoming gigs in {e(c)} →</a><br>Other cities this weekend: {others}</p></div></section>')
     PLACE = (CITY_CENTRE.get(c), CITY_STATE.get(c, ""))
     page(f"gigs/{slug(c)}-this-weekend.html", f"Gigs in {c} this weekend ({wk_label}) | Live Louder",
-         f"What's on in {c} this weekend, {wk_label}: every gig and concert by day, with venues and tickets.", body, "this-weekend.html")
+         f"What's on in {c} this weekend, {wk_label}: every gig and concert by day, with venues and tickets.", body, "this-weekend.html",
+         ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "ItemList", "name": f"Gigs in {c} this weekend ({wk_label})",
+          "itemListElement": [{"@type": "ListItem", "position": i_ + 1, "item": {k_: v_ for k_, v_ in event_ld(s_).items() if k_ != "@context"}} for i_, s_ in enumerate(ws[:25])]},
+          ensure_ascii=False).replace("</", "<\\/") + "</script>") if ws else "")
 wk_cards = "".join(f'<a class="fcard" href="/gigs/{slug(c)}-this-weekend.html"><span class="ntag">This weekend</span><h3>{e(c)}</h3>'
                    f'<p>{weekend_counts[c]} {"gig" if weekend_counts[c] == 1 else "gigs"}</p></a>' for c in MAIN_CITIES)
 twp = (f'<section class="page-title"><div class="wrap"><h1>This weekend</h1><p>What\'s on around Australia, {e(wk_label)}.</p></div></section>'
@@ -1261,6 +1364,15 @@ def venue_map(v, small=False):
     return (f'<div class="vmap{" small" if small else ""}">{photo}<iframe title="Map of {e(v["name"])}" src="{embed}" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>'
             f'<div class="vmapbar"><a class="btn" href="https://www.google.com/maps/dir/?api=1&amp;destination={dest}" rel="noopener" data-tk="directions" {trk_}>Directions ↗</a>{site_btn}{near}</div></div>')
 
+def venue_lead(v, loc):
+    """One plain sentence that answers 'what's on at this venue' before anything else (for readers, Google and AI answers)."""
+    ss = v["shows"]
+    if not ss: return ""
+    nxt = ss[0]
+    more = f", then {e(ss[1]['artist'])} on {fmt(ss[1]['date'], True, False)}" if len(ss) > 1 else ""
+    return (f'<p class="lead answer">{e(v["name"])} in {loc} has {len(ss)} upcoming {"gig" if len(ss) == 1 else "gigs"} on Live Louder. '
+            f'Next up is {e(nxt["artist"])} on {fmt(nxt["date"], True, False)}{more}.</p>')
+
 for k, v in venues.items():
     loc = e(v["city"]) if v["suburb"] == v["city"] else f'{e(v["suburb"])}, {e(v["city"])}'
     n = len(v["shows"])
@@ -1283,12 +1395,22 @@ for k, v in venues.items():
     vdesc = (f"Going to {v['name']} in {v['city']}? Getting there, bag and age rules, and every upcoming gig." if g
              else f"Upcoming concerts and gigs at {v['name']} in {v['city']}: dates and tickets.")
     body = f"""<section class="page-title"><div class="wrap"><h1>{e(v['name'])}</h1><p>{loc} · {n} upcoming {'show' if n == 1 else 'shows'}</p></div></section>
-<section class="band"><div class="wrap">{venue_map(v)}
+<section class="band"><div class="wrap">{venue_lead(v, loc)}{venue_map(v)}
 <p><a href="/gigs/{slug(v['city'])}.html">More gigs in {e(v['city'])}</a>{f' · <a href="/gigs/{slug(v["city"])}-this-weekend.html">This weekend in {e(v["city"])}</a>' if v['city'] in MAIN_CITIES else ' · <a href="/gigs/regional.html">More regional gigs</a>'} · <a href="/venues/index.html">All venues</a></p>
 {guide}<h2>Upcoming gigs</h2>{gig_list(v['shows'], show_city=False)}</div></section>"""
     _g = next((gig_geo(x) for x in v["shows"] if gig_geo(x)[0] is not None), [])
     PLACE = ((_g[0], _g[1]) if _g else CITY_CENTRE.get(v["suburb"]) or CITY_CENTRE.get(v["city"]), v.get("state") or CITY_STATE.get(v["city"], ""))
-    page(f"venues/{k}.html", vtitle + " | Live Louder", vdesc, body, "gigs/index.html")
+    _addr = {"@type": "PostalAddress", "addressLocality": v["suburb"], "addressRegion": v.get("state") or CITY_STATE.get(v["city"], ""), "addressCountry": "AU"}
+    if g.get("address"): _addr["streetAddress"] = g["address"]
+    _vld = {"@context": "https://schema.org", "@type": "MusicVenue", "name": v["name"], "url": f"{SITE}/venues/{k}.html", "address": _addr}
+    if _g: _vld["geo"] = {"@type": "GeoCoordinates", "latitude": _g[0], "longitude": _g[1]}
+    if g.get("photo"): _vld["image"] = g["photo"]
+    _cap = re.search(r"\d[\d,]*", str(g.get("capacity", "")))
+    if _cap: _vld["maximumAttendeeCapacity"] = int(_cap.group(0).replace(",", ""))
+    _vld["event"] = [event_ld(x) for x in v["shows"][:10]]
+    for _ev in _vld["event"]: _ev.pop("@context", None)
+    _vhead = '<script type="application/ld+json">' + json.dumps(_vld, ensure_ascii=False).replace("</", "<\\/") + "</script>"
+    page(f"venues/{k}.html", vtitle + " | Live Louder", vdesc, body, "gigs/index.html", _vhead, g.get("photo", ""))
 (OUT / "data").mkdir(parents=True, exist_ok=True)
 (OUT / "data" / "venues.json").write_text(json.dumps(sorted(
     [{"slug": k, "name": v["name"], "suburb": v["suburb"], "city": v["city"], "shows": len(v["shows"]),
@@ -1339,29 +1461,48 @@ page("venues/index.html", "Live music venues in Australia: every venue's gig gui
 <div style="max-width:720px;margin-top:32px">{venue_form(title="Missing a venue?", intro="Tell us the venues that put on bands near you, and we'll add their gigs.")}</div></div></section>""", "venues/index.html",
      extra_head='<script src="/gigsui.js" defer></script>')
 
+
+# ---- extra help on each gig page, so it's worth landing on from Google
+def gig_answer(s):
+    town = s["suburb"] if s["suburb"] and s["suburb"] != s["city"] else s["city"]
+    t = f' at {s["time"]}' if s["time"] else ""
+    seller = link_host(s["url"]) if link_kind(s["url"]) in ("tickets", "resale") else ""
+    sup = f', with {", ".join(s["support"][:3])} supporting' if s.get("support") else ""
+    tail = (f' Tickets are through {e(seller)}' + (f', from {e(s["price"])} at last check.' if s.get("price") else '.')) if seller else ""
+    return (f'<p class="lead answer">See {e(s["artist"])} live at {e(s["venue"])} in {e(town)} on {d(s["date"]).strftime("%A %-d %B %Y")}{e(t)}{e(sup)}.{tail}</p>')
+
+def gig_before_you_go(s):
+    g = vguides.get(venue_slug(s)) or {}
+    rows = ""
+    for key, lab in (("age", "Age rules"), ("getting_there", "Getting there"), ("bags", "Bags"), ("capacity", "Capacity")):
+        if g.get(key): rows += f"<dt>{lab}</dt><dd>{e(g[key])}</dd>"
+    if not rows: return ""
+    return (f'<h2>Before you go</h2><dl class="vfacts">{rows}</dl>'
+            f'<p class="note">From our <a href="/venues/{venue_slug(s)}.html">{e(s["venue"])} guide</a>. Venue rules change, so check before you go.</p>')
+
+def gig_also_venue(s, v):
+    xs = [x for x in (v or {}).get("shows", []) if x["id"] != s["id"]][:6]
+    if not xs: return ""
+    return f'<h2>Also at {e(s["venue"])}</h2>{gig_list(xs, show_city=False)}<p><a href="/venues/{venue_slug(s)}.html">Every gig at {e(s["venue"])} →</a></p>'
+
+def gig_similar(s, a):
+    gb = (a or {}).get("gb", "")
+    if not gb: return ""
+    lim = (d(s["date"]) + dt.timedelta(days=30)).isoformat()
+    xs = []
+    for x in SHOWS_BY_CITY.get(s["city"], []):
+        if x["id"] == s["id"] or x["artist"] == s["artist"] or x["date"] > lim: continue
+        if (artists.get(slug(x["artist"])) or {}).get("gb") == gb: xs.append(x)
+        if len(xs) >= 6: break
+    if not xs: return ""
+    return f'<h2>More {e(gb.lower())} in {e(s["city"])}</h2>{gig_list(xs)}<p><a href="/genres/{slug(gb)}.html">All {e(gb.lower())} gigs →</a></p>'
+
+SHOWS_BY_CITY = {}
+for _s in shows:
+    if _s["date"] >= TODAY_S: SHOWS_BY_CITY.setdefault(_s["city"], []).append(_s)
+
 # ---------------------------------------------------------------- one page per gig (tickets, price, venue, map)
 # Full schema.org MusicEvent for Google (all the recommended fields, so Search Console stays happy).
-def event_ld(s, name=None, image=""):
-    from zoneinfo import ZoneInfo
-    tz = {"WA": "Australia/Perth", "SA": "Australia/Adelaide", "NT": "Australia/Darwin", "QLD": "Australia/Brisbane", "VIC": "Australia/Melbourne",
-          "TAS": "Australia/Hobart", "ACT": "Australia/Sydney"}.get(s.get("state", ""), "Australia/Sydney")
-    start = s["date"]
-    if s["time"]:
-        start = dt.datetime.fromisoformat(f'{s["date"]}T{s["time"]}').replace(tzinfo=ZoneInfo(tz)).isoformat()
-    town = s["suburb"] or s["city"]
-    offer = {"@type": "Offer", "url": s["url"], "availability": "https://schema.org/InStock", "priceCurrency": "AUD", "validFrom": (s.get("onsale") or TODAY.isoformat())[:10]}
-    m = re.search(r"\d+(?:\.\d+)?", str(s.get("price") or ""))
-    if m:
-        offer["price"] = m.group(0)
-    ld = {"@context": "https://schema.org", "@type": "MusicEvent", "name": name or f'{s["artist"]} at {s["venue"]}',
-          "description": f'{s["artist"]} live at {s["venue"]}, {town}' + (f' with {", ".join(s["support"][:3])}' if s.get("support") else "") + f' on {d(s["date"]).strftime("%-d %B %Y")}. Tickets and details on Live Louder.',
-          "startDate": start, "endDate": s["date"], "eventStatus": "https://schema.org/EventScheduled",
-          "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-          "location": {"@type": "Place", "name": s["venue"], "address": {"@type": "PostalAddress", "addressLocality": town, "addressRegion": s.get("state", ""), "addressCountry": "AU"}},
-          "performer": [{"@type": "MusicGroup", "name": s["artist"]}] + [{"@type": "MusicGroup", "name": x} for x in (s.get("support") or [])],
-          "organizer": {"@type": "Organization", "name": s["venue"]},
-          "image": [image or "https://livelouder.com.au/icon-512.png"], "offers": offer, "url": "https://livelouder.com.au" + gig_path(s)}
-    return ld
 
 for s in shows:
     a = artists.get(slug(s["artist"])) or {}
@@ -1427,13 +1568,13 @@ for s in shows:
 <p class="note gp-src">{src_note}</p></div>
 {f'<img class="gp-photo" src="{e(photo)}" alt="{e(s["artist"])}">' if photo else ""}</div></section>
 <section class="band"><div class="wrap split"><div>
-{f'<p class="lead">{e(a["bio"])}</p>' if a.get("bio") else ""}
+{gig_answer(s)}{f'<p class="lead">{e(a["bio"])}</p>' if a.get("bio") else ""}
 <p><a class="btn ghost" href="/artists/{slug(s["artist"])}.html">All about {e(s["artist"])} →</a></p>
-{before}{more}</div>
+{gig_before_you_go(s)}{before}{more}{gig_also_venue(s, v)}{gig_similar(s, a)}</div>
 <aside class="side"><div class="card"><h3 style="margin-top:0">The venue</h3><p><a href="/venues/{venue_slug(s)}.html"><b>{e(s["venue"])}</b></a><br>{e(s["suburb"] or s["city"])}, {e(s.get("state", ""))}</p>{venue_map(v, small=True) if v else ""}
 <p><a href="/venues/{venue_slug(s)}.html">Venue guide and more gigs →</a></p></div></aside></div></section>"""
     page(gig_path(s)[1:], f'{s["artist"]} at {s["venue"]}, {s["city"]} – {fmt(s["date"], False)} | Tickets | Live Louder',
-         f'{s["artist"]} live at {s["venue"]}, {s["city"]} on {fmt(s["date"])}. Tickets, times, prices and venue info.', body, "gigs/index.html")
+         f'{s["artist"]} live at {s["venue"]}, {s["city"]} on {fmt(s["date"])}. Tickets, times, prices and venue info.', body, "gigs/index.html", "", pic or photo)
 
 # ---------------------------------------------------------------- festivals
 # Festival map: every festival site gets a pin. Positions: data/places.json (hand-checked towns), the metro
@@ -1461,12 +1602,16 @@ for f in sorted(fests, key=lambda f: min(x[0] for x in f["dates"])):
     first_ = min(x[0] for x in f["dates"])
     fest_pts.append({"slug": f["slug"], "name": f["name"], "when": f["when"], "first": first_, "last": max(x[0] for x in f["dates"]),
                      "places": pl, "head": f.get("headliners", [])[:4]})
+def fest_thumb(f):
+    src_ = next((x for x in (FEST_BY_SLUG.get(f["slug"], {}).get("headliners", []) + FEST_BY_SLUG.get(f["slug"], {}).get("lineup", []))[:12] if photo_of(x)), "")
+    return f'<img class="fxp" src="{e(small_photo(photo_of(src_), "250x250"))}" alt="" loading="lazy" decoding="async" width="56" height="56">' if src_ else ""
+FEST_BY_SLUG = {f_["slug"]: f_ for f_ in fests}
 def fest_item(f):
     d0 = d(f["first"])
     towns = ", ".join(dict.fromkeys(p_["town"] for p_ in f["places"]))
     hl = (f'<span class="fxh">{e(", ".join(f["head"]))}</span>') if f["head"] else '<span class="fxh">Line-up to be announced</span>'
     return (f'<li class="fxi" data-slug="{f["slug"]}" data-m="{f["first"][:7]}"><a href="/festivals/{f["slug"]}.html">'
-            f'<span class="fxd"><b>{d0.day}</b>{d0.strftime("%b")}</span><span class="fxt"><strong>{e(f["name"])}</strong>'
+            f'<span class="fxd"><b>{d0.day}</b>{d0.strftime("%b")}</span>{fest_thumb(f)}<span class="fxt"><strong>{e(f["name"])}</strong>'
             f'<span class="fxw">{e(f["when"])} · {e(towns)}</span>{hl}</span></a>'
             f'<button type="button" class="fxpin" aria-label="Show {e(f["name"])} on the map" title="Show on map">📍</button></li>')
 _fjson = json.dumps(fest_pts, ensure_ascii=False).replace("</", "<\\/")
@@ -1500,8 +1645,20 @@ for f in fests:
 <h2>Good to know</h2><ul class="tips">{tips}</ul>
 {fest_btn(f)}<p class="note">Line-up and dates from the festival announcement (<a href="{e(f['source'])}" rel="noopener" data-tk="info" data-artist="{e(f['name'])}">source ↗</a>). Always check the official festival site before you go.</p></div>
 <aside class="side">{countdown(first[0], first[1])}{tour_map([x[1] for x in f['dates']])}</aside></div></section>"""
+    _fd = sorted(f["dates"])
+    _places = [{"@type": "Place", "name": v_, "address": {"@type": "PostalAddress", "addressLocality": c_, "addressCountry": "AU"}} for _, c_, v_, _x in _fd]
+    _fpic = next((photo_of(n_) for n_ in f["headliners"] + f["lineup"] if photo_of(n_)), "")
+    _fld = {"@context": "https://schema.org", "@type": "Festival", "name": f["name"], "description": f.get("intro", "")[:300],
+            "startDate": _fd[0][0], "endDate": _fd[-1][0], "eventStatus": "https://schema.org/EventScheduled",
+            "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+            "location": _places[0] if len(_places) == 1 else _places,
+            "performer": [{"@type": "MusicGroup", "name": n_} for n_ in (f["headliners"] + f["lineup"])[:40]],
+            "image": [_fpic or SITE + "/og-default.png"], "url": f"{SITE}/festivals/{f['slug']}.html"}
+    if f.get("tickets") or f.get("source"):
+        _fld["offers"] = {"@type": "Offer", "url": f.get("tickets") or f.get("source"), "availability": "https://schema.org/InStock", "priceCurrency": "AUD"}
+    _fh = '<script type="application/ld+json">' + json.dumps(_fld, ensure_ascii=False).replace("</", "<\\/") + "</script>"
     page(f"festivals/{f['slug']}.html", f"{f['name']}: line-up, dates and guide | Live Louder",
-         f"{f['name']} guide: full line-up, dates, venues and tips. {f['when']}.", body, "festivals/index.html")
+         f"{f['name']} guide: full line-up, dates, venues and tips. {f['when']}.", body, "festivals/index.html", _fh, _fpic)
 
 # ---------------------------------------------------------------- artist pages
 for a in artists.values():
@@ -1651,7 +1808,7 @@ for t in big:
 def _dshort(x):
     return d(x).strftime("%-d %b")
 def tcard(x):
-    img = (f'<a class="tc2i" href="/artists/{x["s"]}.html" style="background-image:url(&quot;{e(x["p"])}&quot;)" aria-hidden="true" tabindex="-1"></a>' if x["p"]
+    img = (f'<a class="tc2i" href="/artists/{x["s"]}.html" aria-hidden="true" tabindex="-1"><img src="{e(small_photo(x["p"]))}" alt="{e(x["n"])}" loading="lazy" decoding="async"></a>' if x["p"]
            else f'<a class="tc2i tc2n" href="/artists/{x["s"]}.html" aria-hidden="true" tabindex="-1">{poster(x["n"], x["g"])}</a>')
     cs = list(dict.fromkeys(r[1] for r in x["d"]))
     if x["d"]:
@@ -2002,6 +2159,95 @@ ab = """<section class="page-title"><div class="wrap"><h1>About</h1></div></sect
 <p>Every week I pick one gig and one record worth your time. You'll find them on the homepage and in the Live Louder Weekly. If you've got a tour, a release or a tip I should know about, email me at <a href="mailto:hello@livelouder.com.au">hello@livelouder.com.au</a>.</p>
 <p>Where we link to records, that link usually goes to Heathen Records. That's how the site pays its way.</p></div></section>"""
 page("about.html", "About Live Louder", "Live Louder is an independent Australian music site: news, gigs, tours, festivals, new vinyl and stories.", ab)
+
+# ---- Contact, How we work, site search and llms.txt (trust and findability)
+ct = """<section class="page-title"><div class="wrap"><h1>Contact</h1><p>Bands, venues, labels, promoters and readers: here's how to reach us.</p></div></section>
+<section class="band"><div class="article">
+<p class="lead answer">Email <a href="mailto:hello@livelouder.com.au">hello@livelouder.com.au</a> for anything to do with Live Louder. We read everything and usually reply within a couple of days.</p>
+<h2>Add or fix a gig</h2><p>Use <a href="/submit-a-gig.html">Submit a gig</a> to add a show. If a date, time, venue or ticket link is wrong, email us the page address and what needs changing and we'll fix it, usually the same day.</p>
+<h2>Venues</h2><p>Missing venue, wrong address, or a gig guide page we should be reading? Email us, or use the venue form on any <a href="/gigs/regional.html">regional gigs</a> page.</p>
+<h2>News, tours and releases</h2><p>Send tour announcements, festival line-ups and vinyl release news to the same address. Links to the official announcement help us move faster.</p>
+<h2>Privacy and your account</h2><p>See our <a href="/privacy.html">privacy page</a> for what we keep and how to delete it.</p>
+<p class="note">Live Louder is run from the Blue Mountains, NSW. See <a href="/about.html">About</a> and <a href="/how-we-work.html">How we work</a>.</p></div></section>"""
+page("contact.html", "Contact Live Louder", "How to contact Live Louder: add or fix a gig, send news and tour announcements, or ask about your account.", ct)
+
+hw = """<section class="page-title"><div class="wrap"><h1>How we work</h1><p>Where our gigs, news and record information come from, and how we keep it right.</p></div></section>
+<section class="band"><div class="article">
+<p class="lead answer">Live Louder is an independent Australian music site. The gig guide is gathered automatically from venues and official ticket sellers and rebuilt every day; news briefs summarise official announcements and other outlets' reporting and always link to the original.</p>
+<h2>The gig guide</h2><p>We collect gigs from venue websites and official ticket sellers across Australia, several times a day, and match them to venues and artists. Every gig links to the seller we found it on. Dates and times can change, so always check with the official seller before you buy.</p>
+<h2>News and stories</h2><p>News briefs are written by the Live Louder news desk from official announcements and other music outlets, with a link to the source on every story. They're edited by <a href="/about.html">Mick Wells</a>. Longer stories and the weekly gig and record picks are Mick's own.</p>
+<h2>Records and artist information</h2><p>Release information comes from <a href="https://www.discogs.com/" rel="noopener">Discogs</a> (Data provided by Discogs; Live Louder is not affiliated with Discogs), artist photos and music previews from Deezer, and maps from OpenStreetMap.</p>
+<h2>Independence and money</h2><p>Live Louder isn't owned by any ticket seller, promoter or label, and nobody pays to be listed in the gig guide. Record links usually go to <a href="https://heathenrecords.com.au">Heathen Records</a>, Mick's record store, which is how the site pays its way. If we ever earn a commission from a ticket link, we'll say so on the page.</p>
+<h2>Corrections</h2><p>If something's wrong, email <a href="mailto:hello@livelouder.com.au">hello@livelouder.com.au</a> with the page address. We fix gig details as soon as we can, and we update news stories with the date of the change.</p></div></section>"""
+page("how-we-work.html", "How Live Louder works: sources, independence and corrections", "Where Live Louder's gigs, news and record information come from, how often it updates, who runs it, and how to report a mistake.", hw)
+
+_srch = []
+for a_ in artists.values():
+    if a_.get("shows"): _srch.append(["Artist", a_["name"], f'/artists/{a_["slug"]}.html', f'{len(a_["shows"])} upcoming'])
+for k_, v_ in venues.items():
+    _srch.append(["Venue", v_["name"], f"/venues/{k_}.html", v_["city"]])
+for f_ in fests:
+    _srch.append(["Festival", f_["name"], f'/festivals/{f_["slug"]}.html', f_.get("when", "")])
+for c_ in MAIN_CITIES:
+    _srch.append(["City", c_, f"/gigs/{slug(c_)}.html", "Gig guide"])
+for t_ in _tlist:
+    _srch.append(["Town", t_["name"], f'/gigs/{t_["slug"]}.html', t_.get("state", "")])
+for g_ in GENRE_LIST:
+    _srch.append(["Genre", g_, f"/genres/{slug(g_)}.html", "Gigs and tours"])
+for n_ in news[:200]:
+    _srch.append(["News", n_["title"], f'/news/{n_["slug"]}.html', fmt(n_["date"], False)])
+(OUT / "data" / "search.json").write_text(json.dumps(_srch, ensure_ascii=False, separators=(",", ":")))
+sp = """<section class="page-title"><div class="wrap"><h1>Search</h1><p>Artists, venues, towns, festivals, genres and news.</p></div></section>
+<section class="band"><div class="wrap narrow"><form class="srform" action="/search.html" role="search"><input type="search" id="srq" name="q" placeholder="Search artists, venues, towns, festivals" aria-label="Search Live Louder" autofocus></form>
+<p class="note" id="srn" aria-live="polite"></p><ol class="srlist" id="srl"></ol>
+<p class="note" id="srgig"></p></div></section>
+<script>(function(){const q=document.getElementById('srq'),l=document.getElementById('srl'),n=document.getElementById('srn'),gg=document.getElementById('srgig');let D=null;
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/&/g,'and').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rank={Artist:0,City:1,Venue:2,Festival:3,Town:4,Genre:5,News:6};
+function run(){const v=norm(q.value);history.replaceState(null,'',v?'?q='+encodeURIComponent(q.value):location.pathname);
+if(!v||!D){l.innerHTML='';n.textContent='';gg.innerHTML='';return}
+const w=v.split(' ');const out=[];for(const r of D){const t=r._n||(r._n=norm(r[1]));if(!w.every(x=>t.includes(x)))continue;let sc=t===v?0:t.startsWith(v)?1:(' '+t).includes(' '+w[0])?2:3;out.push([sc,rank[r[0]]??9,r])}
+out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const top=out.slice(0,60);
+n.textContent=out.length?(out.length+' result'+(out.length===1?'':'s')):'Nothing found.';
+l.innerHTML=top.map(([,,r])=>'<li><a href="'+esc(r[2])+'"><span class="srk">'+esc(r[0])+'</span><strong>'+esc(r[1])+'</strong><span class="srs">'+esc(r[3])+'</span></a></li>').join('');
+gg.innerHTML='Looking for a gig on a date? <a href="/gigs/index.html?q='+encodeURIComponent(q.value)+'">Search the gig guide for \u201c'+esc(q.value)+'\u201d \u2192</a>'}
+q.value=new URLSearchParams(location.search).get('q')||'';q.addEventListener('input',run);
+fetch('/data/search.json').then(r=>r.json()).then(j=>{D=j;run()});})();</script>"""
+page("search.html", "Search | Live Louder", "Search Live Louder for artists, venues, towns, festivals, genres and news.", sp, extra_head='<meta name="robots" content="noindex,follow">')
+
+(OUT / "llms.txt").write_text(f"""# Live Louder
+
+> Live Louder (livelouder.com.au) is an independent Australian music site: a daily-updated gig guide for every state and many regional towns, national tours, music festivals, Australian music news, up-and-coming bands, and new vinyl releases. Run by Mick Wells in the Blue Mountains, NSW.
+
+Gig data is gathered from venues and official ticket sellers and rebuilt every day. Every gig page links to the official ticket seller. Last updated {UPDATED}.
+
+## Gig guides
+- [Gig guide, all of Australia]({SITE}/gigs/): every upcoming gig, searchable by city, date and genre
+- [This weekend in Australia]({SITE}/this-weekend.html): gigs this Friday to Sunday, by city
+""" + "".join(f"- [Gigs in {c_}]({SITE}/gigs/{slug(c_)}.html) and [{c_} this weekend]({SITE}/gigs/{slug(c_)}-this-weekend.html)\n" for c_ in MAIN_CITIES) + f"""- [Regional gigs]({SITE}/gigs/regional.html): gigs in regional towns across Australia
+- [Venues]({SITE}/venues/): every live music venue we list, with upcoming gigs and venue guides
+- [Genres]({SITE}/genres/)
+
+## Tours and festivals
+- [Australian tours]({SITE}/tours.html): every artist touring Australia, by month
+- [Music festivals]({SITE}/festivals/): line-ups, dates and guides
+- [Artists A to Z]({SITE}/artists/)
+
+## News and scene
+- [Australian music news]({SITE}/news/): updated daily ([RSS]({SITE}/news/feed.xml))
+- [Scene]({SITE}/scene/): up-and-coming Australian bands, labels and small-room tours
+- [Stories]({SITE}/stories/)
+
+## Vinyl
+- [Out soon on vinyl]({SITE}/out-soon.html)
+- [Most wanted records]({SITE}/most-wanted.html)
+
+## About
+- [About Live Louder]({SITE}/about.html)
+- [How we work: sources and corrections]({SITE}/how-we-work.html)
+- [Contact]({SITE}/contact.html)
+""")
 page("thanks.html", "Thanks | Live Louder", "Thanks for signing up.",
      '<section class="page-title"><div class="wrap"><h1>You\'re in</h1><p>Thanks! We\'ll be in touch. In the meantime, <a style="color:#fff" href="/gigs/index.html">find a gig</a> or catch up on the <a style="color:#fff" href="/news/index.html">latest news</a>.</p></div></section>')
 page("404.html", "Page not found | Live Louder", "Page not found.",
@@ -2026,7 +2272,7 @@ for icon in (ROOT / "src/icons").iterdir():
     "description": "Australian gigs, your friends, and your records in one place.", "background_color": "#141414", "theme_color": "#141414",
     "shortcuts": [{"name": "My gigs", "url": "/my-gigs.html"}, {"name": "Messages", "url": "/messages.html"}, {"name": "Gig guide", "url": "/gigs/index.html"}, {"name": "This weekend", "url": "/this-weekend.html"}],
     "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
-urls = ["", "news/", "gigs/", "on-sale.html", "this-weekend.html", "tours.html", "festivals/", "genres/", "out-soon.html", "most-wanted.html", "stories/", "submit-a-gig.html", "about.html", "privacy.html"] \
+urls = ["", "news/", "gigs/", "on-sale.html", "this-weekend.html", "tours.html", "festivals/", "genres/", "out-soon.html", "most-wanted.html", "stories/", "submit-a-gig.html", "about.html", "privacy.html", "contact.html", "how-we-work.html"] \
     + [f"genres/{slug(g)}.html" for g in GENRE_LIST] \
     + [gig_path(x)[1:] for x in shows] \
     + [f"news/{n['slug']}.html" for n in news] + [f"gigs/{slug(c)}.html" for c in MAIN_CITIES] + [f"gigs/{slug(c)}-this-weekend.html" for c in MAIN_CITIES] \
