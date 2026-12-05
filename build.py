@@ -19,6 +19,7 @@ ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT / "src"))
 import feed  # noqa: E402
 import presales  # noqa: E402
+import gigfacts  # noqa: E402
 import emails  # noqa: E402
 import extras  # noqa: E402
 import social  # noqa: E402
@@ -293,6 +294,61 @@ for a in artists.values():
                 votes[b] = votes.get(b, 0) + n
         g = max(votes, key=votes.get) if votes else ""
     a["gb"] = g
+    a["gb_src"] = "data" if g else ""
+# About half the gigs (mostly local acts) had no genre, so they were missing from genre pages, filters and the picks.
+# Fill the gaps, most reliable first: Last.fm tags, a clear genre word in the act's name, the acts they share bills
+# with, then what the venue mostly hosts. Guessed genres (bills, venue) are used for browsing but not shown on the
+# artist's page as fact.
+_need = [a for a in artists.values() if not a["gb"] and a["shows"] and a["kind"] != "event"]
+_lf = followable.lastfm_tags([a["name"] for a in sorted(_need, key=lambda a: -len(a["shows"]))], ROOT,
+                             budget=0 if os.environ.get("NO_GEOCODE") else 800)
+_NAME_RX = re.compile(r"\b(jazz|blues|country|folk|bluegrass|metal|punk|hip ?hop|techno|reggae|soul|funk|swing|big band|rockabilly|grunge)\b", re.I)
+_NAME_MAP = {"reggae": "Soul, blues & jazz", "swing": "Soul, blues & jazz", "big band": "Soul, blues & jazz", "rockabilly": "Rock"}
+for a in _need:
+    votes = {}
+    for tag, n in ((_lf.get(a["name"]) or {}).get("t") or []):
+        b = genre_bucket(tag)
+        if b: votes[b] = votes.get(b, 0) + max(n, 1)
+    if votes:
+        a["gb"], a["gb_src"] = max(votes, key=votes.get), "lastfm"; continue
+    m = _NAME_RX.search(a["name"])
+    if m:
+        w = m.group(1).lower()
+        a["gb"], a["gb_src"] = _NAME_MAP.get(w) or genre_bucket(w), "name"
+# share a bill with acts of a known genre
+_bill = {}
+for s_ in shows:
+    names_ = [s_["artist"]] + list(s_.get("support") or [])
+    for x_ in names_:
+        for y_ in names_:
+            if x_ != y_: _bill.setdefault(slug(x_), []).append(slug(y_))
+for a in _need:
+    if a["gb"]: continue
+    votes = {}
+    for k_ in _bill.get(a["slug"], []):
+        g_ = (artists.get(k_) or {}).get("gb")
+        if g_ and (artists.get(k_) or {}).get("gb_src") in ("data", "lastfm", "name"): votes[g_] = votes.get(g_, 0) + 1
+    if votes: a["gb"], a["gb_src"] = max(votes, key=votes.get), "bill"
+# what their venues mostly host (only venues with a clear lean: 4+ known acts, 60%+ one genre)
+_vg = {}
+for a in artists.values():
+    if a["gb"] and a["gb_src"] in ("data", "lastfm", "name"):
+        for s_ in a["shows"]: _vg.setdefault(slug(s_["venue"] + "-" + s_["city"]), {}).setdefault(a["gb"], set()).add(a["slug"])
+_vlean = {}
+for v_, d_ in _vg.items():
+    tot_ = sum(len(x) for x in d_.values()); g_, xs_ = max(d_.items(), key=lambda kv: len(kv[1]))
+    if tot_ >= 4 and len(xs_) / tot_ >= 0.6: _vlean[v_] = g_
+for a in _need:
+    if a["gb"]: continue
+    votes = {}
+    for s_ in a["shows"]:
+        g_ = _vlean.get(slug(s_["venue"] + "-" + s_["city"]))
+        if g_: votes[g_] = votes.get(g_, 0) + 1
+    if votes: a["gb"], a["gb_src"] = max(votes, key=votes.get), "venue"
+_gsrc = {}
+for a in artists.values():
+    if a["shows"] and a["kind"] != "event": _gsrc[a["gb_src"] or "none"] = _gsrc.get(a["gb_src"] or "none", 0) + 1
+print("artist genres by source:", _gsrc)
 GENRE_HUE = {g: (i * 41 + 8) % 360 for i, (g, _) in enumerate(GENRES)}
 GENRE_LIST = [g for g, _ in GENRES if any(a["gb"] == g and a["shows"] for a in artists.values())]
 
@@ -740,7 +796,9 @@ def gig_row(s, show_artist=True, show_city=True, more=None):
               f'data-city="{e(s["city"])}"')
     tu_ = add_utm(s["url"])
     if s.get("status") == "sold out":
-        buy_ = f'<span class="tag soldout">Sold out</span><a href="{e(tu_)}" rel="noopener"{track_}>{"Resale" if kind_ == "resale" else "Waitlist / resale"} ↗</a>'
+        _rs = gigfacts.resale_for(s["url"])
+        buy_ = (f'<span class="tag soldout">Sold out</span><a href="{e(_rs["url"] if _rs else tu_)}" rel="noopener"{track_}>{e(_rs["name"]) if _rs else ("Resale" if kind_ == "resale" else "Waitlist / resale")} ↗</a>'
+                f'<a class="safe" href="/safe-tickets.html">Buying safely →</a>')
     elif kind_ == "tickets":
         buy_ = f'<a href="{e(tu_)}" rel="noopener"{track_}>Tickets ↗</a>'
     elif kind_ == "resale":
@@ -1253,6 +1311,8 @@ gg = f"""<section class="page-title"><div class="wrap"><h1>Gig guide</h1><p>Ever
 <div class="bbar" id="gbar"><div class="wrap brow"><label class="bcity"><span aria-hidden="true">📍</span><select id="city" aria-label="City"><option value="">All cities</option>{city_opts}</select></label>
 <input id="q" class="bsearch" type="search" placeholder="Search artists, venues or suburbs" aria-label="Search">
 <select id="genre" class="bsel" aria-label="Genre"><option value="">All genres</option>{"".join(f'<option value="{slug(g)}">{e(g)}</option>' for g in GENRE_LIST)}</select>
+<button type="button" class="bchip tog" id="fAge" aria-pressed="false" title="All-ages shows, and venues where under-18s can come with a parent">Under-18s welcome</button>
+<button type="button" class="bchip tog" id="fFree" aria-pressed="false">Free</button>
 <a class="bchip" href="/this-weekend.html">This weekend →</a></div>
 <div class="wrap brow"><div class="filters dstrip" role="group" aria-label="When"><button data-when="all" aria-pressed="true"><small>Any</small><b>All</b><small>time</small></button></div></div></div>
 <section class="band tband"><div class="wrap" id="guide"><div id="tonight"></div>
@@ -1285,7 +1345,7 @@ def gig_score(s):
     sc = 25 + min(40, 6 * _m.log10(fans + 1))
     if a.get("tour"): sc += 18
     sc += min(9, 3 * (len(a.get("cities") or []) - 1))
-    if s.get("status") == "soldout": sc += 4
+    if s.get("status") == "sold out": sc += 4
     if s.get("support"): sc += 2
     k = a.get("kind", "artist")
     if k == "tribute": sc -= 22
@@ -1295,7 +1355,9 @@ def gig_score(s):
 (OUT / "gigs.json").write_text(json.dumps([[s["date"], s["time"], s["artist"], slug(s["artist"]), s["venue"], s["suburb"], s["city"], s["url"],
                                            ", ".join(s["support"]), s["src"], TZ.get(s["state"], ""), venue_slug(s),   # [10]: time zone; app.js builds the calendar link (was the full link: half the file)
                                            slug(artists[slug(s["artist"])]["gb"]) if artists.get(slug(s["artist"])) and artists[slug(s["artist"])]["gb"] else "", s["id"], gig_path(s)] + gig_geo(s) + [s.get("status", ""), gig_score(s),   # [19] score
-                                           ((artists.get(slug(s["artist"])) or {}).get("kind") or "artist")[0]] for s in shows], separators=(",", ":")))   # [20] a/t/e
+                                           ((artists.get(slug(s["artist"])) or {}).get("kind") or "artist")[0],   # [20] a/t/e
+                                           gigfacts.age_of(s, (vguides.get(venue_slug(s)) or {}).get("age", "")), 1 if gigfacts.is_free(s) else 0]   # [21] age [22] free
+                                          for s in shows], separators=(",", ":")))
 
 
 # Pictures for the gig tiles (app.js): artist photo by artist slug, venue photo by venue slug. Deezer photos are
@@ -1329,8 +1391,8 @@ for c in MAIN_CITIES:
     body = f"""<section class="page-title"><div class="wrap"><h1>Gigs in {e(c)}</h1><p>{len(cs):,} upcoming shows in and around {e(c)}, soonest first.</p></div></section>
 <section class="band"><div class="wrap">{city_lead}{city_signup(c)}<p><a class="btn" href="/gigs/{slug(c)}-this-weekend.html">What\'s on in {e(c)} this weekend →</a></p>{chips(c)}{vchips}<div style="height:10px"></div>{gig_list(cs[:150], show_city=False)}{more_link}<p class="note">Playing in {e(c)}? <a href="/submit-a-gig.html">Add your gig →</a></p></div></section>"""
     PLACE = (CITY_CENTRE.get(c), CITY_STATE.get(c, ""))
-    page(f"gigs/{slug(c)}.html", f"Gigs in {c}: concerts and live music | Live Louder",
-         f"Upcoming gigs and concerts in {c}, updated daily: dates, venues and tickets.", body, "gigs/index.html")
+    page(f"gigs/{slug(c)}.html", f"{c} gig guide: gigs this week & upcoming concerts | Live Louder",
+         f"The {c} gig guide: {len(cs):,} upcoming gigs and concerts, updated daily. What's on this week, this weekend, every venue, and tickets.", body, "gigs/index.html")
 
 # ---------------------------------------------------------------- regional towns: a page for every town with gigs
 towns = {}
@@ -1545,9 +1607,12 @@ for k, v in venues.items():
         intro = f'<p class="lead">{e(g["intro"])}</p>' if g.get("intro") else ""
         guide = (f'<div class="card vguide"><h2 style="margin-top:0">Before you go</h2>{intro}<dl class="vfacts">{rows}</dl>{tips}'
                  f'<p class="note">Checked {e(fmt(g["checked"], False)) if g.get("checked") else "recently"}. Venue rules change, so check the venue\'s website before you go. {srcs}</p></div>')
-    vtitle = f"{v['name']}, {v['city']}: gig guide, " + ("bag policy, getting there and upcoming shows" if g else "upcoming gigs")
-    vdesc = (f"Going to {v['name']} in {v['city']}? Getting there, bag and age rules, and every upcoming gig." if g
-             else f"Upcoming concerts and gigs at {v['name']} in {v['city']}: dates and tickets.")
+    # Titles use the words people search: "<venue> upcoming events", "what's on at <venue>", "<venue> gigs".
+    _vnext = ", ".join(dict.fromkeys(x["artist"] for x in v["shows"][:3]))
+    vtitle = f"{v['name']}, {v['city']}: what's on & upcoming events"   # short enough not to be cut off in Google
+    vdesc = ((f"What's on at {v['name']} in {v['city']}: {n} upcoming {'gig' if n == 1 else 'gigs'}" + (f", including {_vnext}" if _vnext else "") + ". "
+              + ("Getting there, bag and age rules, and tickets." if g else "Dates and tickets."))
+             if n else f"What's on at {v['name']} in {v['city']}: upcoming events and gigs, with dates and tickets.")
     body = f"""<section class="page-title"><div class="wrap"><h1>{e(v['name'])}</h1><p>{loc} · {n} upcoming {'show' if n == 1 else 'shows'}</p></div></section>
 <section class="band"><div class="wrap">{venue_lead(v, loc)}{venue_map(v)}
 <p><a href="/gigs/{slug(v['city'])}.html">More gigs in {e(v['city'])}</a>{f' · <a href="/gigs/{slug(v["city"])}-this-weekend.html">This weekend in {e(v["city"])}</a>' if v['city'] in MAIN_CITIES else ' · <a href="/gigs/regional.html">More regional gigs</a>'} · <a href="/venues/index.html">All venues</a></p>
@@ -1628,11 +1693,29 @@ def gig_answer(s):
 def gig_before_you_go(s):
     g = vguides.get(venue_slug(s)) or {}
     rows = ""
+    # Age and price, when we know them (src/gigfacts.py); anything not from the listing says so.
+    ag_ = gigfacts.age_of(s, g.get("age", ""))
+    if ag_ in ("a", "18") and not g.get("age"):
+        rows += f"<dt>Age</dt><dd>{gigfacts.AGE_LABEL[ag_]} (from the listing).</dd>"
+    elif ag_ == "u":
+        rows += f"<dt>Age</dt><dd>Usually all ages at this kind of venue. Check the ticket page to be sure.</dd>"
+    if gigfacts.is_free(s):
+        rows += "<dt>Price</dt><dd>Free entry (from the listing).</dd>"
     for key, lab in (("age", "Age rules"), ("getting_there", "Getting there"), ("bags", "Bags"), ("capacity", "Capacity")):
         if g.get(key): rows += f"<dt>{lab}</dt><dd>{e(g[key])}</dd>"
     if not rows: return ""
     return (f'<h2>Before you go</h2><dl class="vfacts">{rows}</dl>'
-            f'<p class="note">From our <a href="/venues/{venue_slug(s)}.html">{e(s["venue"])} guide</a>. Venue rules change, so check before you go.</p>')
+            + (f'<p class="note">From our <a href="/venues/{venue_slug(s)}.html">{e(s["venue"])} guide</a>. Venue rules change, so check before you go.</p>' if g else ""))
+
+def gig_resale(s):
+    """Sold out: where to get a ticket safely (the seller's official resale) and what to avoid."""
+    if s.get("status") != "sold out": return ""
+    r_ = gigfacts.resale_for(s["url"])
+    first = (f'<p><b>Safest:</b> {e(r_["name"])}. {e(r_["how"])}</p><p><a class="btn" href="{e(r_["url"])}" rel="noopener">Find resale tickets on {e(r_["name"])} ↗</a></p>' if r_
+             else '<p><b>Safest:</b> the official ticket seller\'s own resale or waitlist, linked from the ticket page.</p>')
+    return (f'<div class="card resale"><h2 style="margin-top:0">Sold out: getting a ticket safely</h2>{first}'
+            '<p>Avoid tickets offered in social media posts or comments: it\'s the most common ticket scam in Australia. In some states it\'s also illegal to resell above the original price plus 10%.</p>'
+            '<p><a href="/safe-tickets.html">How to buy resale tickets safely →</a></p></div>')
 
 def gig_also_venue(s, v):
     xs, more = one_per_artist([x for x in (v or {}).get("shows", []) if x["artist"] != s["artist"]], 6)   # their own other nights are under "More dates"
@@ -1720,7 +1803,7 @@ for s in shows:
 <p class="note gp-src">{src_note}</p></div>
 {f'<img class="gp-photo" src="{e(photo)}" alt="{e(s["artist"])}">' if photo else ""}</div></section>
 <section class="band"><div class="wrap split"><div>
-{gig_answer(s)}{f'<p class="lead">{e(a["bio"])}</p>' if a.get("bio") else ""}
+{gig_resale(s)}{gig_answer(s)}{f'<p class="lead">{e(a["bio"])}</p>' if a.get("bio") else ""}
 <p><a class="btn ghost" href="/artists/{slug(s["artist"])}.html">All about {e(s["artist"])} →</a></p>
 {gig_before_you_go(s)}{before}{more}{gig_also_venue(s, v)}{gig_similar(s, a)}</div>
 <aside class="side"><div class="card"><h3 style="margin-top:0">The venue</h3><p><a href="/venues/{venue_slug(s)}.html"><b>{e(s["venue"])}</b></a><br>{e(s["suburb"] or s["city"])}, {e(s.get("state", ""))}</p>{venue_map(v, small=True) if v else ""}
@@ -1848,8 +1931,11 @@ for f in fests:
     if f.get("tickets") or f.get("source"):
         _fld["offers"] = {"@type": "Offer", "url": f.get("tickets") or f.get("source"), "availability": "https://schema.org/InStock", "priceCurrency": "AUD"}
     _fh = '<script type="application/ld+json">' + json.dumps(_fld, ensure_ascii=False).replace("</", "<\\/") + "</script>"
-    page(f"festivals/{f['slug']}.html", f"{f['name']}: line-up, dates and guide | Live Louder",
-         f"{f['name']} guide: full line-up, dates, venues and tips. {f['when']}.", body, "festivals/index.html", _fh, _fpic)
+    _fcities = ", ".join(dict.fromkeys(x[1] for x in f["dates"]))
+    _fwhen = (fmt(f["dates"][0][0], False) + ("" if len(f["dates"]) == 1 else " – " + fmt(f["dates"][-1][0], False))) if f["dates"] else f["when"]
+    page(f"festivals/{f['slug']}.html", f"{f['name']} tickets, line-up & dates ({_fwhen}) | Live Louder",
+         f"{f['name']}: {_fwhen}" + (f" in {_fcities}" if _fcities else "") + ". Full line-up" + (f" headlined by {', '.join(f['headliners'][:3])}" if f.get('headliners') else "")
+         + ", tickets, venues and tips.", body, "festivals/index.html", _fh, _fpic)
 
 
 # ---- links between artists: who they share bills and festivals with, and who's like them on the road
@@ -1965,7 +2051,8 @@ for a in artists.values():
     extra_cards = "".join(story_card(s) for s in stories if slug(s.get("artist", "")) == a["slug"]) + \
         "".join(news_card(n) for n in [n for n in news if slug(n.get("artist", "")) == a["slug"]][:3])
     cd = countdown(sh[0]["date"], f'{sh[0]["venue"]}, {sh[0]["city"]}') if sh else ""
-    genre = f' · <a class="glink" href="/genres/{slug(a["gb"])}.html">{e(a["gb"])}</a>' if a["gb"] else (" · " + e(a["genre"]) if a["genre"] else "")
+    genre = (f' · <a class="glink" href="/genres/{slug(a["gb"])}.html">{e(a["gb"])}</a>' if a["gb"] and a.get("gb_src") in ("data", "lastfm", "name")
+             else (" · " + e(a["genre"]) if a["genre"] else ""))
     dates_html = gig_list(sh, show_artist=False) if sh else '<p class="note">Dates to be announced. Check the tour announcement.</p>'
     cal = f'<a class="btn ghost" href="/artists/{a["slug"]}.ics">Add all dates to calendar</a>' if sh else ""
     vinyl = HEATHEN + quote_plus(a["name"].split(" & ")[0])
@@ -2205,6 +2292,24 @@ osp = (f'<section class="page-title"><div class="wrap"><h1>On sale</h1><p>Presal
        + (f'<div class="ghead"><h2 id="announced" class="osh">Just announced</h2><a href="/tours.html">All tours →</a></div><div class="tgrid">{_ann_html}</div>' if _ann_html else "")
        + (f'<h2 id="soldout" class="osh">Sold out</h2><p class="note">The official seller says these are sold out. Tap through for the waitlist or official resale.</p>{gig_list(_so)}' if _so else "")
        + '</div></section>')
+# Buying resale tickets safely (linked from every sold-out gig).
+_rsx = "".join(f'<li><b><a href="{e(u_ or "#")}" rel="noopener">{e(n_)}</a></b>: {e(h_)}</li>' for _, n_, u_, h_ in gigfacts.RESALE if u_) + \
+       '<li><b>Ticketmaster Resale</b>: resale tickets show on the show\'s own Ticketmaster page. Ticketmaster checks every resale ticket.</li>'
+_sfaq = [("Is it legal to resell a ticket?", "Usually yes, at a fair price. In New South Wales and for declared events in other states (including Victoria, Queensland and Western Australia), reselling for more than the original price plus 10% is against the law."),
+         ("Where do most ticket scams happen?", "On social media: a post or message, often from a hacked account of someone you know, offering tickets 'at cost' because they can't go. Once you pay, the tickets never arrive."),
+         ("Will a ticket from an unofficial resale site get me in?", "Not always. Venues can cancel tickets that break the ticket's resale conditions, and box office staff can't help with tickets bought elsewhere."),
+         ("What if I've been scammed?", "Contact your bank straight away, report it to the platform where you saw it, and report it to Scamwatch (scamwatch.gov.au).")]
+_sld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q_, "acceptedAnswer": {"@type": "Answer", "text": a_}} for q_, a_ in _sfaq]}
+page("safe-tickets.html", "Sold out? How to buy resale tickets safely in Australia | Live Louder",
+     "Gig sold out? Where to find official resale tickets (Ticketek Marketplace, Ticketmaster Resale, Tixel), Australia's resale price rules, and how to avoid ticket scams.",
+     f"""<section class="page-title"><div class="wrap"><h1>Buying resale tickets safely</h1><p>Sold out isn't always the end. Here's how to get a real ticket at a fair price.</p></div></section>
+<section class="band"><div class="article"><p class="lead answer">If a gig is sold out, use the ticket seller's own resale. Tickets there are checked, so the one you buy is the one that gets you in, and prices are capped or close to the original. Never pay for tickets offered in social media posts or messages.</p>
+<h2>Official resale</h2><ul class="tips">{_rsx}</ul><p class="note">Not sure who the official seller is? It's the ticket link on the gig's page here, or on the venue's or promoter's website.</p>
+<h2>Good to know</h2>{"".join(f"<h3>{e(q_)}</h3><p>{e(a_)}</p>" for q_, a_ in _sfaq)}
+<p class="note">Checked against Ticketek, Ticketmaster, Tixel, NSW Government and Scamwatch information in December 2026. This is general information, not legal advice.</p>
+<p><a class="btn" href="/on-sale.html">See what's going on sale →</a></p></div></section>""", "on-sale.html",
+     f'<script type="application/ld+json">{json.dumps(_sld, ensure_ascii=False)}</script>')
+
 # How presales work in Australia: one section per kind of presale (src/presales.py), linked from every presale.
 _pg = [g for g in presales.GUIDE]
 _pnow = {}
@@ -2730,7 +2835,7 @@ for icon in (ROOT / "src/icons").iterdir():
     "description": "Australian gigs, your friends, and your records in one place.", "background_color": "#141414", "theme_color": "#141414",
     "shortcuts": [{"name": "My gigs", "url": "/my-gigs.html"}, {"name": "Messages", "url": "/messages.html"}, {"name": "Gig guide", "url": "/gigs/index.html"}, {"name": "This weekend", "url": "/this-weekend.html"}],
     "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
-urls = ["", "news/", "gigs/", "on-sale.html", "presales.html", "this-weekend.html", "tours.html", "festivals/", "genres/", "out-soon.html", "most-wanted.html", "stories/", "submit-a-gig.html", "about.html", "privacy.html", "contact.html", "how-we-work.html", "weekly.html"] \
+urls = ["", "news/", "gigs/", "on-sale.html", "presales.html", "safe-tickets.html", "this-weekend.html", "tours.html", "festivals/", "genres/", "out-soon.html", "most-wanted.html", "stories/", "submit-a-gig.html", "about.html", "privacy.html", "contact.html", "how-we-work.html", "weekly.html"] \
     + [f"genres/{slug(g)}.html" for g in GENRE_LIST] \
     + [gig_path(x)[1:] for x in shows] \
     + [f"news/{n['slug']}.html" for n in news] + [f"gigs/{slug(c)}.html" for c in MAIN_CITIES] + [f"gigs/{slug(c)}-this-weekend.html" for c in MAIN_CITIES] \

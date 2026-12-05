@@ -176,6 +176,11 @@ window.LL = (function () {
     q.value = params.get('q') || ''; if (params.get('city')) city.value = params.get('city');
     else if (!params.get('q') && window.LL && LL.city() && [...city.options].some(o => o.value === LL.city())) city.value = LL.city();
     if (genre && params.get('genre')) genre.value = params.get('genre');
+    // Under-18s welcome / Free (gigs.json row[21] age code, row[22] free; see src/gigfacts.py)
+    const fAge = document.getElementById('fAge'), fFree = document.getElementById('fFree');
+    let ageOn = params.get('age') === '1', freeOn = params.get('free') === '1';
+    if (fAge) fAge.setAttribute('aria-pressed', ageOn); if (fFree) fFree.setAttribute('aria-pressed', freeOn);
+    const AGE = {a: 'All ages', g: 'Under-18s with a parent', u: 'Usually all ages', 18: '18+'};
     let when = 'all', shown = 80, all = [], pics = {a: {}, v: {}};
     const pic = u => !u ? '' : u.startsWith('dz:') ? `https://cdn-images.dzcdn.net/images/artist/${u.slice(3)}/250x250-000000-80-0-0.jpg` : u;
     const hueOf = n => { let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
@@ -230,6 +235,7 @@ window.LL = (function () {
       if (when === 'week') hi = addDays(7); else if (when === 'month') hi = addDays(30); else if (when === 'weekend') [lo, hi] = weekend();
       else if (when.startsWith('d:')) lo = hi = when.slice(2);
       const list = all.filter(s => s[0] >= lo && s[0] <= hi && (!c || s[6] === c) && (!g || s[12] === g) &&
+        (!ageOn || ['a', 'g', 'u'].includes(s[21])) && (!freeOn || s[22] === 1) &&
         (!term || (s[2] + ' ' + s[4] + ' ' + s[5] + ' ' + s[6] + ' ' + s[8]).toLowerCase().includes(term)))
         .sort(LLRANK.byDayThenBest(LLRANK.context()));   // each day's best gigs first (see LLRANK)
       count.textContent = list.length ? `${list.length.toLocaleString()} ${list.length === 1 ? 'show' : 'shows'}` : 'No shows match. Try a different search or date.';
@@ -246,7 +252,8 @@ window.LL = (function () {
         const th = u ? `<a class="gth" href="${gp}" tabindex="-1" aria-hidden="true"><img src="${esc(u)}" alt="" loading="lazy" width="58" height="58"></a>`
           : LLPOSTER.small(s[2], s[12], gp);
         html += `<li class="gig th"><div class="gd"><b>${dd}</b><small>${months[m - 1]}</small></div>${th}<div class="gi"><a class="gname" href="${esc(s[14] || (root + 'artists/' + s[3] + '.html'))}">${esc(s[2])}</a>` +
-          (s[8] ? `<span class="gsup">with ${esc(s[8])}</span>` : '') + `<span class="gw"><a class="vlink" href="${root}venues/${esc(s[11])}.html">${esc(s[4])}</a>, ${esc(s[6])} · ${day}${s[1] ? ' ' + esc(s[1]) : ''}</span></div>` +
+          (s[8] ? `<span class="gsup">with ${esc(s[8])}</span>` : '') + `<span class="gw"><a class="vlink" href="${root}venues/${esc(s[11])}.html">${esc(s[4])}</a>, ${esc(s[6])} · ${day}${s[1] ? ' ' + esc(s[1]) : ''}</span>` +
+          ((s[22] === 1 ? '<span class="tag free">Free</span>' : '') + (s[21] && (ageOn || s[21] !== 'u') ? `<span class="tag age age-${esc(s[21])}" title="${s[21] === 'u' || s[21] === 'g' ? 'From the venue, not the listing. Check the ticket page.' : 'From the listing'}">${AGE[s[21]]}</span>` : '')) + `</div>` +
           `<div class="ga">${buy(s, gp)}<span class="ga2"><a class="cal" href="${esc(calUrl(s))}" rel="noopener">+ Calendar</a>` +
           `<button class="save" type="button" data-gig="${esc(JSON.stringify({id: s[13], d: s[0], tm: s[1], a: s[2], s: s[3], v: s[4], c: s[6], u: s[7], vs: s[11], p: s[14]}))}" aria-pressed="false" title="Save to My gigs" aria-label="Save to My gigs">♡</button></span></div></li>`;
       }
@@ -262,6 +269,8 @@ window.LL = (function () {
     let t; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = 80; render(); }, 120); });
     city.addEventListener('change', () => { shown = 80; if (city.value && window.LL) LL.setCity(city.value); render(); });
     if (genre) genre.addEventListener('change', () => { shown = 80; LLRANK.bump('g', genre.value); render(); });
+    if (fAge) fAge.addEventListener('click', () => { ageOn = !ageOn; fAge.setAttribute('aria-pressed', ageOn); shown = 80; render(); });
+    if (fFree) fFree.addEventListener('click', () => { freeOn = !freeOn; fFree.setAttribute('aria-pressed', freeOn); shown = 80; render(); });
     more.addEventListener('click', () => { shown += 120; render(); });
     Promise.all([fetch(root + 'gigs.json').then(r => r.json()), fetch(root + 'data/pics.json').then(r => r.json()).catch(() => null)])
       .then(([d, p]) => { all = d; if (p) pics = p; render(); if (LLRANK.knows()) LLRANK.loadRel().then(render); })

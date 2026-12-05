@@ -229,3 +229,46 @@ def deezer_related(ids, root, budget=600, max_age_days=60):
         p.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")))
         print(f"deezer related: looked up {sum(1 for i in todo if i in cache)} of {len(todo)}")
     return cache
+
+
+def lastfm_tags(names, root, budget=800, max_age_days=90):
+    """Last.fm's top tags for each artist (used to work out a genre when the gig data has none).
+    Needs LASTFM_API_KEY (Netlify). Cached in data/lastfm_tags.json (kept between builds), a few hundred a build."""
+    import datetime as dt
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    key = re.sub(r"[^A-Za-z0-9]", "", os.environ.get("LASTFM_API_KEY", ""))
+    p = Path(root) / "data" / "lastfm_tags.json"
+    try:
+        cache = json.loads(p.read_text())
+    except Exception:
+        cache = {}
+    if not key:
+        return cache
+    cut = (dt.date.today() - dt.timedelta(days=max_age_days)).isoformat()
+    todo = [n for n in dict.fromkeys(names) if n and (n not in cache or cache[n].get("c", "") < cut)][:budget]
+    gate, last, stop = threading.Lock(), [0.0], threading.Event()
+
+    def one(n):
+        if stop.is_set():
+            return
+        with gate:   # Last.fm asks for no more than about 5 a second
+            w = last[0] + 0.22 - time.time()
+            if w > 0:
+                time.sleep(w)
+            last[0] = time.time()
+        try:
+            q = urllib.parse.urlencode({"method": "artist.gettoptags", "artist": n, "autocorrect": 1, "api_key": key, "format": "json"})
+            body = json.loads(urllib.request.urlopen(urllib.request.Request("https://ws.audioscrobbler.com/2.0/?" + q, headers={"User-Agent": UA}), timeout=15).read().decode())
+            tags = [[t.get("name", ""), int(t.get("count", 0) or 0)] for t in (body.get("toptags") or {}).get("tag", [])[:10]]
+            cache[n] = {"c": dt.date.today().isoformat(), "t": tags}
+        except Exception as ex:
+            print("lastfm tags: stopped", ex)
+            stop.set()
+
+    if todo:
+        with ThreadPoolExecutor(4) as ex:
+            list(ex.map(one, todo))
+        p.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")))
+        print(f"lastfm tags: looked up {sum(1 for n in todo if n in cache)} of {len(todo)}")
+    return cache
