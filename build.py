@@ -705,7 +705,9 @@ def gthumb(s):
     return (f'<a class="gth poster ps ps-{poster_style(s["artist"], a_.get("gb", ""))}" href="{gig_path(s)}" tabindex="-1" aria-hidden="true" '
             f'style="--h:{hue(s["artist"])}"><span class="pn">{e(ini)}</span></a>')
 
-def gig_row(s, show_artist=True, show_city=True):
+def gig_row(s, show_artist=True, show_city=True, more=None):
+    """more: (how many other shows this artist has in the list it came from, their other cities or None).
+    Used by one_per_artist() lists, so a touring act gets one row with '+3 more dates' instead of four rows."""
     who = f'<a class="gname" href="{gig_path(s)}">{e(s["artist"])}</a>' if show_artist else ""
     sup = f'<span class="gsup">with {e(", ".join(s["support"]))}</span>' if s["support"] and show_artist else ""
     where = f'<a class="vlink" href="/venues/{venue_slug(s)}.html">{e(s["venue"])}</a>' + (", " + e(s["city"]) if show_city else "")
@@ -730,17 +732,44 @@ def gig_row(s, show_artist=True, show_city=True):
                        "c": s["city"], "u": s["url"], "vs": venue_slug(s), "p": gig_path(s)}, separators=(",", ":"))
     save = f'<button class="save" type="button" data-gig="{e(snap)}" aria-pressed="false" title="Save to My gigs" aria-label="Save to My gigs">♡</button>'
     return (f'<li class="gig{" th" if show_artist else ""}" data-date="{s["date"]}" data-city="{e(s["city"])}"><a class="gd" href="{gig_path(s)}" aria-label="Gig details"><b>{d(s["date"]).day}</b>'
-            f'<small>{d(s["date"]).strftime("%b")}</small></a>{gthumb(s) if show_artist else ""}<div class="gi">{who}{sup}<span class="gw">{where}{t}</span>{sale}</div>'
+            f'<small>{d(s["date"]).strftime("%b")}</small></a>{gthumb(s) if show_artist else ""}<div class="gi">{who}{sup}<span class="gw">{where}{t}</span>{sale}{_more_link(s, more)}</div>'
             f'<div class="ga">{buy_}<span class="ga2"><a class="cal" href="{e(gcal(s, s["artist"]))}" rel="noopener">+ Calendar</a>{save}</span></div></li>')
 
-def gig_list(items, **kw):
+def _more_link(s, more):
+    if not more or more[0] < 1: return ""
+    n, cities = more
+    where_ = f': {", ".join(cities[:4])}{" and more" if len(cities) > 4 else ""}' if cities else ""
+    return f'<a class="gmore" href="/artists/{slug(s["artist"])}.html">+{n} more {"date" if n == 1 else "dates"}{e(where_)} →</a>'
+
+def one_per_artist(xs, limit=None, cities=False):
+    """Keeps each artist's first show only (xs should be in date order) and counts the rest, for lists of picks
+    where four rows of the same act would crowd everything else out. Returns (shows, {slug: (more, other cities)})."""
+    first, rest = {}, {}
+    for x in xs:
+        k = slug(x["artist"])
+        if k not in first: first[k] = x
+        else: rest.setdefault(k, []).append(x)
+    out = list(first.values())[:limit] if limit else list(first.values())
+    more = {}
+    for x in out:
+        r = rest.get(slug(x["artist"]), [])
+        cs = [c for c in dict.fromkeys(y["city"] for y in r) if c != x["city"]] if cities else None
+        more[slug(x["artist"])] = (len(r), cs)
+    return out, more
+
+def _g1(xs):
+    """Genre pages: the next 100 acts, one row each, with their other cities."""
+    out, more = one_per_artist(xs, 100, cities=True)
+    return out, more
+
+def gig_list(items, more=None, **kw):
     out, month = "", None
     for s in items:
         m = d(s["date"]).strftime("%B %Y")
         if m != month:
             out += ("</ul>" if month else "") + f'<h3 class="month">{m}</h3><ul class="gigs">'
             month = m
-        out += gig_row(s, **kw)
+        out += gig_row(s, more=(more or {}).get(slug(s["artist"])), **kw)
     return out + ("</ul>" if month else '<p class="note">No upcoming shows listed right now.</p>')
 
 def chips(cur=None):
@@ -1310,7 +1339,9 @@ for tn, t in towns.items():
     near.sort(key=lambda x: (x[0]["date"], x[1]))
     near_list = ""
     if near:
-        rows = "".join(gig_row(x).replace('<span class="gw">', f'<span class="gw"><b class="kmtag">{round(k / 5) * 5 if k >= 10 else round(k)} km</b> ', 1) for x, k in near[:40])
+        _km_of = {id(x): k for x, k in near}
+        _nx, _nm = one_per_artist([x for x, _ in near], 40)
+        rows = "".join(gig_row(x, more=_nm.get(slug(x["artist"]))).replace('<span class="gw">', f'<span class="gw"><b class="kmtag">{round(_km_of[id(x)] / 5) * 5 if _km_of[id(x)] >= 10 else round(_km_of[id(x)])} km</b> ', 1) for x in _nx)
         near_list = f'<h2>Within an hour or so of {e(tn)}</h2><p class="note">Gigs within about 80 km, soonest first.</p><ul class="gigs">{rows}</ul>'
     st = t["state"]
     body = f"""<section class="page-title"><div class="wrap"><h1>Gigs in {e(tn)}</h1><p>{len(t["shows"])} upcoming {"show" if len(t["shows"]) == 1 else "shows"} in {e(tn)}{", " + e(st) if st else ""}, plus gigs nearby. Updated daily.</p></div></section>
@@ -1394,14 +1425,14 @@ for tn, t in towns.items():
     for dd in wk_days:
         ds = [s for s in ws if s["date"] == dd.isoformat()]
         if ds: days_html += f'<h2 style="font-size:30px;margin-top:30px">{dd.strftime("%A %-d %B")}</h2>{gig_list(ds, show_city=False)}'
-    nxt = [s for s in t["shows"] if s["date"] > wk_iso[-1]][:10]
+    nxt, _nmore = one_per_artist([s for s in t["shows"] if s["date"] > wk_iso[-1]], 10)
     if ws:
         _per = ", ".join(f'{sum(1 for s in ws if s["date"] == dd.isoformat())} on {dd.strftime("%A")}' for dd in wk_days)
         lead_ = f'<p class="lead answer">{len(ws)} {"gig" if len(ws) == 1 else "gigs"} in {e(tn)} this weekend ({e(wk_label)}): {_per}.</p>'
     else:
         lead_ = (f'<p class="lead answer">Nothing is listed in {e(tn)} this weekend ({e(wk_label)}) yet.'
                  + (f' The next gig is {e(nxt[0]["artist"])} at {e(nxt[0]["venue"])} on {fmt(nxt[0]["date"], True, False)}.' if nxt else "") + "</p>")
-    after_ = f'<h2 style="margin-top:34px">Coming up after this weekend</h2>{gig_list(nxt, show_city=False)}' if nxt else ""
+    after_ = f'<h2 style="margin-top:34px">Coming up after this weekend</h2>{gig_list(nxt, more=_nmore, show_city=False)}' if nxt else ""
     body = (f'<section class="page-title"><div class="wrap"><h1>This weekend in {e(tn)}</h1><p>{len(ws)} {"gig" if len(ws) == 1 else "gigs"} on {e(wk_label)}.</p></div></section>'
             f'<section class="band"><div class="wrap">{lead_}{city_signup(nearest_city(t.get("centre")), tn)}{days_html}{after_}'
             f'<p class="note" style="margin-top:28px"><a href="/gigs/{t["slug"]}.html">All upcoming gigs in {e(tn)} →</a> · <a href="/gigs/regional.html">Regional gigs</a></p></div></section>')
@@ -1578,21 +1609,19 @@ def gig_before_you_go(s):
             f'<p class="note">From our <a href="/venues/{venue_slug(s)}.html">{e(s["venue"])} guide</a>. Venue rules change, so check before you go.</p>')
 
 def gig_also_venue(s, v):
-    xs = [x for x in (v or {}).get("shows", []) if x["id"] != s["id"]][:6]
+    xs, more = one_per_artist([x for x in (v or {}).get("shows", []) if x["artist"] != s["artist"]], 6)   # their own other nights are under "More dates"
     if not xs: return ""
-    return f'<h2>Also at {e(s["venue"])}</h2>{gig_list(xs, show_city=False)}<p><a href="/venues/{venue_slug(s)}.html">Every gig at {e(s["venue"])} →</a></p>'
+    return f'<h2>Also at {e(s["venue"])}</h2>{gig_list(xs, more=more, show_city=False)}<p><a href="/venues/{venue_slug(s)}.html">Every gig at {e(s["venue"])} →</a></p>'
 
 def gig_similar(s, a):
     gb = (a or {}).get("gb", "")
     if not gb: return ""
     lim = (d(s["date"]) + dt.timedelta(days=30)).isoformat()
-    xs = []
-    for x in SHOWS_BY_CITY.get(s["city"], []):
-        if x["id"] == s["id"] or x["artist"] == s["artist"] or x["date"] > lim: continue
-        if (artists.get(slug(x["artist"])) or {}).get("gb") == gb: xs.append(x)
-        if len(xs) >= 6: break
+    xs = [x for x in SHOWS_BY_CITY.get(s["city"], []) if x["id"] != s["id"] and x["artist"] != s["artist"] and x["date"] <= lim
+          and (artists.get(slug(x["artist"])) or {}).get("gb") == gb]
+    xs, more = one_per_artist(xs, 6)
     if not xs: return ""
-    return f'<h2>More {e(gb.lower())} in {e(s["city"])}</h2>{gig_list(xs)}<p><a href="/genres/{slug(gb)}.html">All {e(gb.lower())} gigs →</a></p>'
+    return f'<h2>More {e(gb.lower())} in {e(s["city"])}</h2>{gig_list(xs, more=more)}<p><a href="/genres/{slug(gb)}.html">All {e(gb.lower())} gigs →</a></p>'
 
 SHOWS_BY_CITY = {}
 for _s in shows:
@@ -2416,7 +2445,7 @@ for g in GENRE_LIST:
     body = (f'<section class="page-title"><div class="wrap"><h1>{e(g)} gigs</h1><p>{len(ga_list)} {"artist" if len(ga_list) == 1 else "artists"} '
             f'touring Australia, {len(gshows):,} {"show" if len(gshows) == 1 else "shows"} coming up.</p></div></section>'
             f'<section class="band"><div class="wrap"><h2>Who\'s touring</h2><div class="grid">{tcards}</div>'
-            f'<h2 style="margin-top:40px">Coming up: {e(g.lower())} shows</h2>{gig_list(gshows[:100])}'
+            f'<h2 style="margin-top:40px">Coming up: {e(g.lower())} shows</h2>{gig_list(*_g1(gshows))}'
             + (f'<p><a class="btn" href="/gigs/index.html?genre={slug(g)}">See every {e(g.lower())} show in the gig guide →</a></p>' if len(gshows) > 100 else "") +
             f'<h2 style="margin-top:40px;font-size:26px">Other genres</h2><nav class="chips small">' + "".join(f'<a href="/genres/{slug(x)}.html">{e(x)}</a>' for x in others) + "</nav></div></section>")
     page(f"genres/{slug(g)}.html", f"{g} gigs and tours in Australia | Live Louder",
