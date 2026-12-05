@@ -523,6 +523,10 @@ def banner(path, body):
     return photo(CROWDS[hue(path) % len(CROWDS)], "", "center 40%")
 
 
+# Clean web addresses: every page is served at /page and /page.html; the short one is the official address everywhere.
+_ABS_HTML = re.compile(r'(https://livelouder\.com\.au/[^"\s<>\)\]]*?)(?:index\.html|\.html)(?=[#?"\s<>\)\]]|$)')
+def clean_urls(t): return _ABS_HTML.sub(lambda m: m.group(1), t)
+
 # A picture for link previews (Facebook, WhatsApp, X): the page's own image, else the first photo on it, else the Live Louder card.
 OG_PIC = re.compile(r'https://(?:cdn-images\.dzcdn\.net/images/(?:artist|cover)/[0-9a-f]+/(?:1000x1000|500x500)-[^"&\s)]+|i\.discogs\.com/[^"&\s)]+|images\.unsplash\.com/photo-[^"&\s)]+)')
 CRUMB_SECTION = {"gig": ("Gigs", "gigs/"), "gigs": ("Gigs", "gigs/"), "venues": ("Venues", "venues/"), "artists": ("Artists", "artists/"),
@@ -571,7 +575,7 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
     if group in SUBNAV:
         subnav = ('<nav class="subnav" aria-label="In this section"><div class="wrap">' + "".join(
             f'<a href="{r}{h}"{" aria-current=page" if h in (path, active) else ""}>{e(n)}</a>' for n, h in SUBNAV[group]) + '</div></nav>')
-    canon = SITE + "/" + ("" if path == "index.html" else path.replace("index.html", ""))
+    canon = clean_urls(SITE + "/" + ("" if path == "index.html" else path))
     body = body.replace('href="/', 'href="' + r).replace('src="/', 'src="' + r).replace('action="/', 'action="' + r)
     if not image.startswith("http"):
         m_ = OG_PIC.search(body)
@@ -612,7 +616,7 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
 <p>Records for the drive to the show: our friends at <a href="https://heathenrecords.com.au">Heathen Records</a>.</p>
 <p>© {TODAY.year} Live Louder</p></div></div></footer>
 <script src="{r}app.js" defer></script><script src="{r}account.js" defer></script><script src="{r}friends.js" defer></script></body></html>"""
-    doc = doc.replace("📍", ICON_PIN)
+    doc = clean_urls(doc.replace("📍", ICON_PIN))
     doc = HEATHEN_LINK.sub(lambda m: _utm(m, "site"), doc)
     doc = EXT_LINK.sub(_new_tab, doc)
     p = OUT / path
@@ -1161,7 +1165,7 @@ for n in news[:30]:
     pub = d(n["date"]).strftime("%a, %d %b %Y") + " 06:00:00 +1000"
     items += (f"<item><title>{e(n['title'])}</title><link>{SITE}/news/{n['slug']}.html</link><guid>{SITE}/news/{n['slug']}.html</guid>"
               f"<pubDate>{pub}</pubDate><description>{e(plain(n['body']))}</description></item>")
-(OUT / "news" / "feed.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Live Louder news</title><link>{SITE}/news/</link><description>Australian music news</description>{items}</channel></rss>')
+(OUT / "news" / "feed.xml").write_text(clean_urls(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Live Louder news</title><link>{SITE}/news/</link><description>Australian music news</description>{items}</channel></rss>'))
 
 # ---------------------------------------------------------------- gig guide
 city_opts = "".join(f"<option>{e(c)}</option>" for c in MAIN_CITIES)
@@ -2314,7 +2318,7 @@ for g_ in GENRE_LIST:
     _srch.append(["Genre", g_, f"/genres/{slug(g_)}.html", "Gigs and tours"])
 for n_ in news[:200]:
     _srch.append(["News", n_["title"], f'/news/{n_["slug"]}.html', fmt(n_["date"], False)])
-(OUT / "data" / "search.json").write_text(json.dumps(_srch, ensure_ascii=False, separators=(",", ":")))
+(OUT / "data" / "search.json").write_text(json.dumps([[t_, n_, re.sub(r"(?:index)?\.html$", "", u_), x_] for t_, n_, u_, x_ in _srch], ensure_ascii=False, separators=(",", ":")))
 sp = """<section class="page-title"><div class="wrap"><h1>Search</h1><p>Artists, venues, towns, festivals, genres and news.</p></div></section>
 <section class="band"><div class="wrap narrow"><form class="srform" action="/search.html" role="search"><input type="search" id="srq" name="q" placeholder="Search artists, venues, towns, festivals" aria-label="Search Live Louder" autofocus></form>
 <p class="note" id="srn" aria-live="polite"></p><ol class="srlist" id="srl"></ol>
@@ -2334,7 +2338,7 @@ q.value=new URLSearchParams(location.search).get('q')||'';q.addEventListener('in
 fetch('/data/search.json').then(r=>r.json()).then(j=>{D=j;run()});})();</script>"""
 page("search.html", "Search | Live Louder", "Search Live Louder for artists, venues, towns, festivals, genres and news.", sp, extra_head='<meta name="robots" content="noindex,follow">')
 
-(OUT / "llms.txt").write_text(f"""# Live Louder
+(OUT / "llms.txt").write_text(clean_urls(f"""# Live Louder
 
 > Live Louder (livelouder.com.au) is an independent Australian music site: a daily-updated gig guide for every state and many regional towns, national tours, music festivals, Australian music news, up-and-coming bands, and new vinyl releases. Run by Mick Wells in the Blue Mountains, NSW.
 
@@ -2365,7 +2369,7 @@ Gig data is gathered from venues and official ticket sellers and rebuilt every d
 - [About Live Louder]({SITE}/about.html)
 - [How we work: sources and corrections]({SITE}/how-we-work.html)
 - [Contact]({SITE}/contact.html)
-""")
+"""))
 page("thanks.html", "Thanks | Live Louder", "Thanks for signing up.",
      '<section class="page-title"><div class="wrap"><h1>You\'re in</h1><p>Thanks! We\'ll be in touch. In the meantime, <a style="color:#fff" href="/gigs/index.html">find a gig</a> or catch up on the <a style="color:#fff" href="/news/index.html">latest news</a>.</p></div></section>')
 page("404.html", "Page not found | Live Louder", "Page not found.",
@@ -2398,7 +2402,7 @@ urls = ["", "news/", "gigs/", "on-sale.html", "this-weekend.html", "tours.html",
     + [f"venues/{k}.html" for k in venues] + [f"stories/{s['slug']}.html" for s in stories] \
     + ["gigs/regional.html", "venues/", "artists/"] + [f"gigs/{t['slug']}.html" for t in towns.values()] + scene_urls + TOWN_WK_PAGES
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
-                                 + "".join(f"<url><loc>{SITE}/{u}</loc><lastmod>{TODAY_S}</lastmod></url>" for u in urls) + "</urlset>")
+                                 + "".join(f"<url><loc>{clean_urls(SITE + '/' + u)}</loc><lastmod>{TODAY_S}</lastmod></url>" for u in dict.fromkeys(urls)) + "</urlset>")
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
 weekly_mail, alert_mail = emails.build(OUT, SITE, TODAY.date(), tours, shows, tm, artists, news, stories, fests, rels, slug, REL_DG, pick, upcoming_sales, SC.mail())
 social_post = social.build(OUT, SITE, TODAY.date(), {
