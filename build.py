@@ -166,6 +166,7 @@ for x in found:
         n_found += 1
     except Exception as ex:
         print("gigs_found: skipped a row", ex)
+_past_src = [s for s in shows if s["date"] < TODAY_S and s.get("id")]
 shows = [s for s in shows if s["date"] >= TODAY_S]
 shows.sort(key=lambda s: (s["date"], s["time"] or "99", s["artist"].lower()))
 
@@ -373,7 +374,8 @@ def _new_tab(m):
 # Google Analytics 4 (property "Live Louder"). Also sends a few named events: ticket clicks, saved gigs, followed artists, form sends.
 GA_ID = "G-236J3ZHG27"
 GA_HEAD = ("" if not GA_ID else
-    f'<script async src="https://www.googletagmanager.com/gtag/js?id={GA_ID}"></script>'
+    # Google Analytics loads just after the page has finished, so it doesn't slow the first picture down (events queue up until then).
+    f'<script>addEventListener("load",function(){{setTimeout(function(){{var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id={GA_ID}";document.head.appendChild(s)}},800)}})</script>'
     "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());"
     f"gtag('config','{GA_ID}');"
     "document.addEventListener('click',function(ev){try{var t=ev.target.closest('a,button');if(!t)return;"
@@ -1019,9 +1021,11 @@ def hslide(kind, title, line, href, cta, bg="", collage_names=None, cover=""):
     elif bg:
         global _HSLIDE_N
         _HSLIDE_N += 1
-        load_ = 'fetchpriority="high"' if _HSLIDE_N == 1 else 'loading="lazy"'
-        srcset_ = (f' srcset="{e(small_photo(bg))} 500w, {e(bg)} 1000w" sizes="100vw"' if "/1000x1000-" in bg else "")
-        back = f'<img class="hmbg" src="{e(bg)}"{srcset_} alt="" {load_} decoding="async">'
+        srcset_ = (f'srcset="{e(small_photo(bg))} 500w, {e(bg)} 1000w" sizes="100vw"' if "/1000x1000-" in bg else "")
+        if _HSLIDE_N == 1:
+            back = f'<img class="hmbg" src="{e(bg)}" {srcset_} alt="" fetchpriority="high" decoding="async">'
+        else:  # later slides wait until the page has loaded (see the small script after the banner)
+            back = f'<img class="hmbg" data-src="{e(bg)}" {srcset_.replace("srcset=", "data-srcset=")} alt="" decoding="async">'
     else:
         back = f'<span class="hmbg plain" style="--h:{hue(title)}"></span>'
     return (f'<a class="hxs" href="{e(href)}"{ext}>{back}<span class="hmsh" aria-hidden="true"></span>'
@@ -1076,7 +1080,8 @@ elif rel_cov:
 dots = "".join(f'<button type="button" class="cdot" data-i="{i}" aria-label="Show slide {i + 1}"></button>' for i in range(len(slides)))
 hero_x = (f'<section class="hx full" aria-roledescription="carousel" aria-label="Featured"><div class="hxtrack">{"".join(slides)}</div>'
           f'<button type="button" class="hxgo prev" data-hx="-1" aria-label="Previous">‹</button><button type="button" class="hxgo next" data-hx="1" aria-label="Next">›</button>'
-          f'<div class="cdots">{dots}</div></section>') if slides else ""
+          f'<div class="cdots">{dots}</div></section>'
+          '<script>addEventListener("load",function(){document.querySelectorAll("img.hmbg[data-src]").forEach(function(i){if(i.dataset.srcset)i.srcset=i.dataset.srcset;i.src=i.dataset.src})})</script>') if slides else ""
 
 # ---- rows of tiles
 t_just = [tile(f'/artists/{a_["slug"]}.html', a_["name"], f'From {fmt(a_["shows"][0]["date"], True, False)}', photo_of(a_["name"]), name=a_["name"], gb=a_.get("gb", ""))
@@ -1116,7 +1121,9 @@ home = f"""{hero_x}
 {hrow("Out on vinyl", "/out-soon.html", t_rel)}
 <div class="hgap"></div>"""
 page("index.html", "Live Louder | Every gig near you, your mates' gigs, and the records to match",
-     "Find gigs near you anywhere in Australia, see what your friends are going to, and keep your record collection. Tours, presales, news and new vinyl.", home)
+     "Find gigs near you anywhere in Australia, see what your friends are going to, and keep your record collection. Tours, presales, news and new vinyl.", home,
+     extra_head=(lambda m_: '<link rel="preconnect" href="https://cdn-images.dzcdn.net">' + (f'<link rel="preload" as="image" href="{m_.group(1)}" imagesrcset="{m_.group(2)}" imagesizes="100vw" fetchpriority="high">' if m_ else ""))(
+         re.search(r'<img class="hmbg" src="([^"]+)" srcset="([^"]+)" sizes="100vw" alt="" fetchpriority="high"', home)))
 # Mick's picks get their own page now that the homepage is simpler
 if picks_html:
     page("picks.html", "Mick's picks: this week's gig and record | Live Louder", "This week's gig pick and record pick from Live Louder.",
@@ -1223,6 +1230,15 @@ for s_ in shows:
     g = gig_geo(s_)
     if g[0] is not None: t["pts"].append(g[:2])
     if not t["state"] and s_.get("state"): t["state"] = s_["state"]
+TOWN_WK_PAGES = []
+TOWN_WK_MIN = 8   # towns with at least this many upcoming gigs get their own "this weekend" page
+def town_lead(tn, t):
+    ss = t["shows"]
+    if not ss: return ""
+    vs = list(dict.fromkeys(x["venue"] for x in ss))[:3]
+    vtxt = (f' Venues with gigs coming up include {e(", ".join(vs[:-1]))} and {e(vs[-1])}.' if len(vs) > 1 else f' Most of them are at {e(vs[0])}.')
+    return (f'<p class="lead answer">There are {len(ss)} upcoming {"gig" if len(ss) == 1 else "gigs"} in {e(tn)} on Live Louder. '
+            f'Next up is {e(ss[0]["artist"])} at {e(ss[0]["venue"])} on {fmt(ss[0]["date"], True, False)}.{vtxt}</p>')
 for tn, t in towns.items():
     t["slug"] = slug(tn) if slug(tn) not in {slug(c) for c in MAIN_CITIES} else slug(tn) + "-" + slug(t["state"] or "au")
     c = CITY_CENTRE.get(tn) or ((sum(p[0] for p in t["pts"]) / len(t["pts"]), sum(p[1] for p in t["pts"]) / len(t["pts"])) if t["pts"] else None)
@@ -1242,7 +1258,7 @@ for tn, t in towns.items():
         near_list = f'<h2>Within an hour or so of {e(tn)}</h2><p class="note">Gigs within about 80 km, soonest first.</p><ul class="gigs">{rows}</ul>'
     st = t["state"]
     body = f"""<section class="page-title"><div class="wrap"><h1>Gigs in {e(tn)}</h1><p>{len(t["shows"])} upcoming {"show" if len(t["shows"]) == 1 else "shows"} in {e(tn)}{", " + e(st) if st else ""}, plus gigs nearby. Updated daily.</p></div></section>
-<section class="band"><div class="wrap split"><div>{gig_list(t["shows"], show_city=False)}{near_list}</div>
+<section class="band"><div class="wrap split"><div>{town_lead(tn, t)}{f'<p><a class="btn" href="/gigs/{t["slug"]}-this-weekend.html">This weekend in {e(tn)} →</a></p>' if len(t["shows"]) >= TOWN_WK_MIN else ""}{gig_list(t["shows"], show_city=False)}{near_list}</div>
 <aside class="side">{venue_form(tn, st, f"Missing a venue in {tn}?", f"Tell us where the bands play in and around {tn} and we'll add their gigs.")}
 <div class="card"><h3>Playing in {e(tn)}?</h3><p>Add your show to the guide. It's free.</p><a class="btn" href="/submit-a-gig.html">Submit a gig</a></div></aside></div></section>"""
     PLACE = (t.get("centre"), t.get("state", ""))
@@ -1315,6 +1331,31 @@ for c in MAIN_CITIES:
          ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "ItemList", "name": f"Gigs in {c} this weekend ({wk_label})",
           "itemListElement": [{"@type": "ListItem", "position": i_ + 1, "item": {k_: v_ for k_, v_ in event_ld(s_).items() if k_ != "@context"}} for i_, s_ in enumerate(ws[:25])]},
           ensure_ascii=False).replace("</", "<\\/") + "</script>") if ws else "")
+for tn, t in towns.items():
+    if len(t["shows"]) < TOWN_WK_MIN: continue
+    ws = [s for s in t["shows"] if s["date"] in wk_iso]
+    days_html = ""
+    for dd in wk_days:
+        ds = [s for s in ws if s["date"] == dd.isoformat()]
+        if ds: days_html += f'<h2 style="font-size:30px;margin-top:30px">{dd.strftime("%A %-d %B")}</h2>{gig_list(ds, show_city=False)}'
+    nxt = [s for s in t["shows"] if s["date"] > wk_iso[-1]][:10]
+    if ws:
+        _per = ", ".join(f'{sum(1 for s in ws if s["date"] == dd.isoformat())} on {dd.strftime("%A")}' for dd in wk_days)
+        lead_ = f'<p class="lead answer">{len(ws)} {"gig" if len(ws) == 1 else "gigs"} in {e(tn)} this weekend ({e(wk_label)}): {_per}.</p>'
+    else:
+        lead_ = (f'<p class="lead answer">Nothing is listed in {e(tn)} this weekend ({e(wk_label)}) yet.'
+                 + (f' The next gig is {e(nxt[0]["artist"])} at {e(nxt[0]["venue"])} on {fmt(nxt[0]["date"], True, False)}.' if nxt else "") + "</p>")
+    after_ = f'<h2 style="margin-top:34px">Coming up after this weekend</h2>{gig_list(nxt, show_city=False)}' if nxt else ""
+    body = (f'<section class="page-title"><div class="wrap"><h1>This weekend in {e(tn)}</h1><p>{len(ws)} {"gig" if len(ws) == 1 else "gigs"} on {e(wk_label)}.</p></div></section>'
+            f'<section class="band"><div class="wrap">{lead_}{days_html}{after_}'
+            f'<p class="note" style="margin-top:28px"><a href="/gigs/{t["slug"]}.html">All upcoming gigs in {e(tn)} →</a> · <a href="/gigs/regional.html">Regional gigs</a></p></div></section>')
+    PLACE = (t.get("centre"), t.get("state", ""))
+    page(f"gigs/{t['slug']}-this-weekend.html", f"Gigs in {tn} this weekend ({wk_label}) | Live Louder",
+         f"What's on in {tn} this weekend, {wk_label}: every gig by day, with venues and tickets.", body, "this-weekend.html",
+         ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "ItemList", "name": f"Gigs in {tn} this weekend ({wk_label})",
+          "itemListElement": [{"@type": "ListItem", "position": i_ + 1, "item": {k_: v_ for k_, v_ in event_ld(s_).items() if k_ != "@context"}} for i_, s_ in enumerate(ws[:25])]},
+          ensure_ascii=False).replace("</", "<\\/") + "</script>") if ws else "")
+    TOWN_WK_PAGES.append(f"gigs/{t['slug']}-this-weekend.html")
 wk_cards = "".join(f'<a class="fcard" href="/gigs/{slug(c)}-this-weekend.html"><span class="ntag">This weekend</span><h3>{e(c)}</h3>'
                    f'<p>{weekend_counts[c]} {"gig" if weekend_counts[c] == 1 else "gigs"}</p></a>' for c in MAIN_CITIES)
 twp = (f'<section class="page-title"><div class="wrap"><h1>This weekend</h1><p>What\'s on around Australia, {e(wk_label)}.</p></div></section>'
@@ -1576,6 +1617,38 @@ for s in shows:
     page(gig_path(s)[1:], f'{s["artist"]} at {s["venue"]}, {s["city"]} – {fmt(s["date"], False)} | Tickets | Live Louder',
          f'{s["artist"]} live at {s["venue"]}, {s["city"]} on {fmt(s["date"])}. Tickets, times, prices and venue info.', body, "gigs/index.html", "", pic or photo)
 
+# ---------------------------------------------------------------- finished gigs
+# A gig page stays up for a year after the show, marked as finished and pointing to the artist's next dates and the venue's
+# next gigs, so links people (and Google) found keep working. Kept out of Google's index: the live page is what matters.
+_arch_p = ROOT / "data" / "gig_archive.json"
+try: _arch = json.loads(_arch_p.read_text())
+except Exception: _arch = {}
+for s_ in _past_src + shows:
+    _arch[gig_path(s_)] = {"a": s_["artist"], "v": s_["venue"], "vs": venue_slug(s_), "c": s_["city"], "sub": s_.get("suburb") or "",
+                           "st": s_.get("state", ""), "d": s_["date"], "t": s_.get("time") or ""}
+_live_paths = {gig_path(s_) for s_ in shows}
+_cut = (TODAY.date() - dt.timedelta(days=365)).isoformat()
+_arch = {k_: v_ for k_, v_ in _arch.items() if v_["d"] >= _cut}
+_arch_p.write_text(json.dumps(_arch, ensure_ascii=False, separators=(",", ":")))
+n_past = 0
+for path_, x in _arch.items():
+    if path_ in _live_paths or x["d"] >= TODAY_S: continue
+    a = artists.get(slug(x["a"])) or {}
+    v = venues.get(x["vs"]) or {}
+    town = x["sub"] if x["sub"] and x["sub"] != x["c"] else x["c"]
+    nxt = a.get("shows") or []
+    art_bit = (f'<h2>{e(x["a"])}\'s next dates</h2>{gig_list(nxt[:20])}' if nxt else
+               f'<p>{e(x["a"])} has no upcoming dates on Live Louder right now. ' + (f'<a href="/artists/{a["slug"]}.html">See {e(x["a"])} on Live Louder</a> to follow them for new tour dates.</p>' if a else "</p>"))
+    ven_bit = (f'<h2>Next at {e(x["v"])}</h2>{gig_list(v["shows"][:8], show_city=False)}<p><a href="/venues/{x["vs"]}.html">Every gig at {e(x["v"])} →</a></p>' if v.get("shows") else "")
+    body = (f'<section class="page-title"><div class="wrap"><span class="ntag">Finished</span><h1>{e(x["a"])}</h1><p>{e(x["v"])}, {e(town)} · {fmt(x["d"])}</p></div></section>'
+            f'<section class="band"><div class="wrap"><p class="lead answer">This gig has finished: {e(x["a"])} played {e(x["v"])} in {e(town)} on {d(x["d"]).strftime("%A %-d %B %Y")}.</p>'
+            f'{art_bit}{ven_bit}<p class="note"><a href="/gigs/{slug(x["c"])}.html">More gigs in {e(x["c"])} →</a></p></div></section>')
+    page(path_[1:], f'{x["a"]} at {x["v"]}, {x["c"]} – {fmt(x["d"], False)} (finished) | Live Louder',
+         f'{x["a"]} played {x["v"]}, {x["c"]} on {fmt(x["d"])}. See their next dates and what\'s next at the venue.', body, "gigs/index.html",
+         '<meta name="robots" content="noindex,follow">', a.get("photo", ""))
+    n_past += 1
+print(f"finished gig pages: {n_past}")
+
 # ---------------------------------------------------------------- festivals
 # Festival map: every festival site gets a pin. Positions: data/places.json (hand-checked towns), the metro
 # centres, a venue we already know, else an OpenStreetMap lookup on the live build (cached in data/geo.json).
@@ -1629,6 +1702,12 @@ fl = f"""<section class="page-title"><div class="wrap"><h1>Festivals</h1><p>Line
 <script id="festdata" type="application/json">{_fjson}</script>"""
 page("festivals/index.html", "Australian music festivals: map, line-ups and guides | Live Louder", "Map of Australia's music festivals with line-ups, dates, venues and tips, from the big ones to small regional weekenders.", fl, "festivals/index.html",
      extra_head='<link rel="stylesheet" href="/vendor/leaflet/leaflet.css"><script src="/vendor/leaflet/leaflet.js" defer></script><script src="/festmap.js" defer></script>')
+def fest_more(f):
+    m0 = min(x[0] for x in f["dates"])[:7]
+    xs = [g for g in fests if g is not f and g.get("dates") and g["dates"][-1][0] >= TODAY_S and min(x[0] for x in g["dates"])[:7] == m0][:6]
+    if not xs: return ""
+    return (f'<h2>More festivals in {dt.date(int(m0[:4]), int(m0[5:]), 1).strftime("%B %Y")}</h2><ul class="tips">'
+            + "".join(f'<li><a href="/festivals/{g["slug"]}.html">{e(g["name"])}</a>, {e(g["when"])}</li>' for g in xs) + '</ul><p><a href="/festivals/index.html">All festivals →</a></p>')
 def ln(n):
     a = artists.get(slug(n))
     return f'<a href="/artists/{a["slug"]}.html">{e(n)}</a>' if a else e(n)
@@ -1643,7 +1722,7 @@ for f in fests:
 <h2>Dates and venues</h2><table class="ftable"><tbody>{rows}</tbody></table>
 <h2>Line-up</h2><p class="headliners">{heads}</p><p class="lineup">{lineup}</p>
 <h2>Good to know</h2><ul class="tips">{tips}</ul>
-{fest_btn(f)}<p class="note">Line-up and dates from the festival announcement (<a href="{e(f['source'])}" rel="noopener" data-tk="info" data-artist="{e(f['name'])}">source ↗</a>). Always check the official festival site before you go.</p></div>
+{fest_btn(f)}<p class="note">Line-up and dates from the festival announcement (<a href="{e(f['source'])}" rel="noopener" data-tk="info" data-artist="{e(f['name'])}">source ↗</a>). Always check the official festival site before you go.</p>{fest_more(f)}</div>
 <aside class="side">{countdown(first[0], first[1])}{tour_map([x[1] for x in f['dates']])}</aside></div></section>"""
     _fd = sorted(f["dates"])
     _places = [{"@type": "Place", "name": v_, "address": {"@type": "PostalAddress", "addressLocality": c_, "addressCountry": "AU"}} for _, c_, v_, _x in _fd]
@@ -1659,6 +1738,45 @@ for f in fests:
     _fh = '<script type="application/ld+json">' + json.dumps(_fld, ensure_ascii=False).replace("</", "<\\/") + "</script>"
     page(f"festivals/{f['slug']}.html", f"{f['name']}: line-up, dates and guide | Live Louder",
          f"{f['name']} guide: full line-up, dates, venues and tips. {f['when']}.", body, "festivals/index.html", _fh, _fpic)
+
+
+# ---- links between artists: who they share bills and festivals with, and who's like them on the road
+FEST_OF = {}
+for f_ in fests:
+    if f_.get("dates") and f_["dates"][-1][0] >= TODAY_S:
+        for n_ in f_["headliners"] + f_["lineup"]: FEST_OF.setdefault(slug(n_), []).append(f_)
+COBILL = {}
+for s_ in shows:
+    names_ = [s_["artist"]] + list(s_.get("support") or [])
+    for x_ in names_:
+        for y_ in names_:
+            if x_ != y_: COBILL.setdefault(slug(x_), {}).setdefault(slug(y_), 0); COBILL[slug(x_)][slug(y_)] += 1
+def artist_related(a):
+    me = a["slug"]
+    out = ""
+    fs = list({f_["slug"]: f_ for f_ in FEST_OF.get(me, [])}.values())
+    if fs:
+        out += ('<h2>At festivals</h2><ul class="tips">' + "".join(
+            f'<li><a href="/festivals/{f_["slug"]}.html">{e(f_["name"])}</a>, {e(f_["when"])}</li>' for f_ in fs[:6]) + "</ul>")
+    score = {}
+    for k_, n_ in COBILL.get(me, {}).items(): score[k_] = score.get(k_, 0) + 3 * n_
+    for f_ in fs:
+        for n_ in f_["headliners"] + f_["lineup"]: score[slug(n_)] = score.get(slug(n_), 0) + 2
+    my_months = {x["date"][:7] for x in a.get("shows", [])}
+    if a.get("gb"):
+        for b in BY_GB.get(a["gb"], []):
+            if b["slug"] != me and my_months & {x["date"][:7] for x in b["shows"][:12]}: score[b["slug"]] = score.get(b["slug"], 0) + 1
+    picks = [artists[k_] for k_, v_ in sorted(score.items(), key=lambda kv: -kv[1]) if k_ != me and k_ in artists and artists[k_].get("shows")][:8]
+    if picks:
+        out += ('<h2>If you like ' + e(a["name"]) + '</h2><div class="htiles simtiles">' + "".join(
+            tile(f'/artists/{b["slug"]}.html', b["name"], when_span(b["shows"]) + " · " + (", ".join(b.get("cities", [])[:2]) or ""), b.get("photo", ""), name=b["name"], gb=b.get("gb", ""))
+            for b in picks) + "</div>")
+    return out
+BY_GB = {}
+for a_ in artists.values():
+    if a_.get("gb") and a_.get("shows"): BY_GB.setdefault(a_["gb"], []).append(a_)
+for _l in BY_GB.values(): _l.sort(key=lambda a_: -len(a_["shows"]))
+for _k in BY_GB: BY_GB[_k] = BY_GB[_k][:300]
 
 # ---------------------------------------------------------------- artist pages
 for a in artists.values():
@@ -1726,7 +1844,7 @@ for a in artists.values():
     _hs = (f' hasph" style="--u:url(&quot;{e(_ph)}&quot;)"><span class="abg" aria-hidden="true"></span>' if _ph else f'" style="--h:{hue(a["name"])}">')
     body = f"""<section class="page-title artist{_hs}<div class="wrap ahead"><div><h1>{e(a['name'])}</h1><p>{e(title_tour)}{genre}</p><button class="saveartist" id="follow" type="button" data-artist="{e(a['slug'])}" data-name="{e(a['name'])}" aria-pressed="false"><span aria-hidden="true">♡</span> Follow</button>{SC.badge(a)}{cd}</div>{art(a, 'art hart')}</div></section>
 <section class="band"><div class="wrap split"><div>{head}{note}
-<h2>{len(sh)} {'show' if len(sh) == 1 else 'shows'} in Australia</h2>{dates_html}{tour_map(a['cities'])}{setlist_html}{records_html}</div>
+<h2>{len(sh)} {'show' if len(sh) == 1 else 'shows'} in Australia</h2>{dates_html}{tour_map(a['cities'])}{setlist_html}{records_html}{artist_related(a)}</div>
 <aside class="side">{listen}{follow}<div class="card"><h3>Before the show</h3><a class="btn" href="{vinyl}" rel="noopener">Find {e(a['name'])} on vinyl ↗</a>{cal}{src}</div>{extra_cards}</aside></div></section>"""
     desc = (f"{a['name']} {title_tour}: dates, venues and tickets for " + ", ".join(a["cities"]) + ".") if sh else f"{a['name']} Australian tour news."
     jsonld = [event_ld(s, f"{a['name']} live at {s['venue']}", a.get("photo", "")) for s in sh[:20]]
@@ -2278,7 +2396,7 @@ urls = ["", "news/", "gigs/", "on-sale.html", "this-weekend.html", "tours.html",
     + [f"news/{n['slug']}.html" for n in news] + [f"gigs/{slug(c)}.html" for c in MAIN_CITIES] + [f"gigs/{slug(c)}-this-weekend.html" for c in MAIN_CITIES] \
     + [f"festivals/{f['slug']}.html" for f in fests] + [f"artists/{a['slug']}.html" for a in artists.values()] \
     + [f"venues/{k}.html" for k in venues] + [f"stories/{s['slug']}.html" for s in stories] \
-    + ["gigs/regional.html", "venues/", "artists/"] + [f"gigs/{t['slug']}.html" for t in towns.values()] + scene_urls
+    + ["gigs/regional.html", "venues/", "artists/"] + [f"gigs/{t['slug']}.html" for t in towns.values()] + scene_urls + TOWN_WK_PAGES
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
                                  + "".join(f"<url><loc>{SITE}/{u}</loc><lastmod>{TODAY_S}</lastmod></url>" for u in urls) + "</urlset>")
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
