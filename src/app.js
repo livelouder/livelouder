@@ -76,16 +76,20 @@ window.LLRANK = (() => {
     p += Math.min(15, (T.g[s[12]] || 0) * 3) + Math.min(10, (T.v[s[11]] || 0) * 2.5);
     return p;
   }
-  // The best n gigs from a pool, no more than two from one venue, then put back in date order.
+  // The best n gigs from a pool: one tile per artist (their next show; out.n[slug] says how many shows they have in
+  // the pool, so the tile can say "+2 more dates"), no more than two from one venue, then put back in date order.
   function pick(pool, n, c) {
     c = c || context();
-    const out = [], perV = {};
-    for (const x of pool.map(s => ({s, k: score(s, c)})).sort((a, b) => b.k - a.k)) {
-      if ((perV[x.s[11]] || 0) >= 2) continue;
-      perV[x.s[11]] = (perV[x.s[11]] || 0) + 1; out.push(x.s);
+    const out = [], perV = {}, seen = {}, cnt = {};
+    pool.forEach(s => { cnt[s[3]] = (cnt[s[3]] || 0) + 1; });
+    for (const x of pool.map(s => ({s, k: score(s, c)})).sort((a, b) => b.k - a.k || a.s[0].localeCompare(b.s[0]))) {
+      if (seen[x.s[3]] || (perV[x.s[11]] || 0) >= 2) continue;
+      seen[x.s[3]] = 1; perV[x.s[11]] = (perV[x.s[11]] || 0) + 1; out.push(x.s);
       if (out.length >= n) break;
     }
-    return out.sort((a, b) => a[0].localeCompare(b[0]) || (a[1] || '').localeCompare(b[1] || ''));
+    out.sort((a, b) => a[0].localeCompare(b[0]) || (a[1] || '').localeCompare(b[1] || ''));
+    out.n = cnt;
+    return out;
   }
   // Same day: best first. Different days: date order.
   const byDayThenBest = c => { const m = new Map(), k = s => { let v = m.get(s); if (v === undefined) m.set(s, v = score(s, c)); return v; };
@@ -320,15 +324,18 @@ document.addEventListener("click", function (ev) {
     let pics = {a: {}, v: {}};
     const pic = u => !u ? '' : u.startsWith('dz:') ? `https://cdn-images.dzcdn.net/images/artist/${u.slice(3)}/500x500-000000-80-0-0.jpg` : u;
     const hueOf = n => { let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
-    function stub(s, d, approx) {
+    function stub(s, d, approx, n) {
       const [y, m, dd] = s[0].split('-').map(Number);
       const day = new Date(y, m - 1, dd).toLocaleDateString('en-AU', {weekday: 'short'});
       const far = d == null ? '' : `<em class="km">${approx ? 'about ' : ''}${d < 1 ? 'under 1' : d < 10 ? d.toFixed(0) : Math.round(d / 5) * 5} km</em>`;
       const town = s[5] && s[5] !== s[6] ? s[5] : s[6];
       const u = pic(pics.a[s[3]] || pics.v[s[11]]);
       const face = u ? `<span class="gcpic" style="background-image:url(&quot;${esc(u)}&quot;)"></span>` : LLPOSTER.big(s[2], s[12]);
-      return `<a class="gcard" href="${esc(s[14] || (root + 'artists/' + s[3] + '.html'))}">${face}<span class="gcd"><b>${dd}</b><small>${months[m - 1]}</small></span>` +
-        `<span class="gcin"><strong>${esc(s[2])}</strong><span>${day} · ${esc(s[4])}${loc ? ', ' + esc(town) : ''}</span>${far}</span></a>`;
+      // An artist with several shows gets one tile that opens their page, where all the dates and venues are.
+      const multi = n > 1, href = multi ? root + 'artists/' + s[3] + '.html' : (s[14] || (root + 'artists/' + s[3] + '.html'));
+      return `<a class="gcard" href="${esc(href)}">${face}<span class="gcd"><b>${dd}</b><small>${months[m - 1]}</small></span>` +
+        `<span class="gcin"><strong>${esc(s[2])}</strong><span>${day} · ${esc(s[4])}${loc ? ', ' + esc(town) : ''}</span>` +
+        `${multi ? `<em class="gmore">+${n - 1} more ${n === 2 ? 'date' : 'dates'}</em>` : ''}${far}</span></a>`;
     }
     function links(c) {
       const o = [...sel.options].find(x => x.value === c) || sel.options[0];
@@ -358,7 +365,7 @@ document.addEventListener("click", function (ev) {
         const [pool, days] = window_(cityRows, s => s);
         const rows = LLRANK.pick(pool, 8, ctx);
         sum.textContent = rows.length ? pickLine(days, pool.length, 'in ' + sel.value) : '';
-        list.innerHTML = rows.length ? rows.map(s => stub(s)).join('') : `<p class="note">No shows listed in ${esc(sel.value)} right now. Try another city.</p>`;
+        list.innerHTML = rows.length ? rows.map(s => stub(s, null, false, rows.n[s[3]])).join('') : `<p class="note">No shows listed in ${esc(sel.value)} right now. Try another city.</p>`;
         return;
       }
       const sug = $('nearSuggest');
@@ -375,14 +382,17 @@ document.addEventListener("click", function (ev) {
         const [pool, days] = window_(near, x => x.s), info = new Map(pool.map(x => [x.s, x]));
         const rows = LLRANK.pick(pool.map(x => x.s), innerWidth < 600 ? 6 : 12, ctx);
         sum.textContent = `${near.length} ${near.length === 1 ? 'gig' : 'gigs'} within ${R} km of ${loc.label}. ` + (LLRANK.knows() ? 'Picked for you' : 'Here\'s the pick') + `${when_(days)}.`;
-        list.innerHTML = rows.map(s => { const x = info.get(s); return stub(s, x.d, x.a); }).join('');
+        list.innerHTML = rows.map(s => { const x = info.get(s); return stub(s, x.d, x.a, rows.n[s[3]]); }).join('');
       } else {
         const in60 = new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10);
         const pool = soon.filter(x => x.s[0] <= in60).length >= 8 ? soon.filter(x => x.s[0] <= in60) : soon;
         // Nearest first, but treat venues within ~15 km of each other as the same distance and show the soonest of those first.
-        const close = pool.sort((a, b) => (Math.round(a.d / 15) - Math.round(b.d / 15)) || a.s[0].localeCompare(b.s[0])).slice(0, innerWidth < 600 ? 6 : 8);
+        const seenA = {}, cnt = {};
+        pool.forEach(x => { cnt[x.s[3]] = (cnt[x.s[3]] || 0) + 1; });
+        const close = pool.sort((a, b) => (Math.round(a.d / 15) - Math.round(b.d / 15)) || a.s[0].localeCompare(b.s[0]))
+          .filter(x => !seenA[x.s[3]] && (seenA[x.s[3]] = 1)).slice(0, innerWidth < 600 ? 6 : 8);   // one tile per artist
         sum.textContent = near.length ? `Only ${near.length} within ${R} km of ${loc.label} so far, so here are the closest gigs.` : `Nothing listed within ${R} km of ${loc.label} yet, so here are the closest gigs. More local venues are being added every day.`;
-        list.innerHTML = close.map(x => stub(x.s, x.d, x.a)).join('');
+        list.innerHTML = close.map(x => stub(x.s, x.d, x.a, cnt[x.s[3]])).join('');
       }
     }
     function setLoc(l) { l.city = nearestCity(l); saveLoc(l); if (l.city) { sel.value = l.city; LL.setCity(l.city); } box.hidden = true; btn.setAttribute('aria-expanded', 'false'); render(); }
