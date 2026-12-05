@@ -1306,19 +1306,25 @@ for n in news[:30]:
 (OUT / "news" / "feed.xml").write_text(clean_urls(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Live Louder news</title><link>{SITE}/news/</link><description>Australian music news</description>{items}</channel></rss>'))
 
 # ---------------------------------------------------------------- gig guide
-city_opts = "".join(f"<option>{e(c)}</option>" for c in MAIN_CITIES)
-gg = f"""<section class="page-title"><div class="wrap"><h1>Gig guide</h1><p>Every gig we know about across Australia, from arenas to the local pub.</p></div></section>
-<div class="bbar" id="gbar"><div class="wrap brow"><label class="bcity"><span aria-hidden="true">📍</span><select id="city" aria-label="City"><option value="">All cities</option>{city_opts}</select></label>
+# The gig guide (search, city, genre, under-18s, free, date strip). The main guide and every city page use the same one;
+# a city page starts set to its city and has its first 150 gigs already in the page (for Google and slow phones).
+def guide_html(c=None, first="", intro="", below=""):
+    opts = "".join(f"<option{' selected' if x == c else ''}>{e(x)}</option>" for x in MAIN_CITIES)
+    title = (f'<h1>{e(c)} gig guide</h1><p>Every gig we know about in and around {e(c)}, from arenas to the local pub.</p>' if c
+             else '<h1>Gig guide</h1><p>Every gig we know about across Australia, from arenas to the local pub.</p>')
+    return f"""<section class="page-title"><div class="wrap">{title}</div></section>
+<div class="bbar" id="gbar"><div class="wrap brow"><label class="bcity"><span aria-hidden="true">📍</span><select id="city" aria-label="City"><option value="">All cities</option>{opts}</select></label>
 <input id="q" class="bsearch" type="search" placeholder="Search artists, venues or suburbs" aria-label="Search">
 <select id="genre" class="bsel" aria-label="Genre"><option value="">All genres</option>{"".join(f'<option value="{slug(g)}">{e(g)}</option>' for g in GENRE_LIST)}</select>
 <button type="button" class="bchip tog" id="fAge" aria-pressed="false" title="All-ages shows, and venues where under-18s can come with a parent">Under-18s welcome</button>
 <button type="button" class="bchip tog" id="fFree" aria-pressed="false">Free</button>
-<a class="bchip" href="/this-weekend.html">This weekend →</a></div>
+<a class="bchip" href="/{f"gigs/{slug(c)}-this-weekend.html" if c else "this-weekend.html"}">This weekend →</a></div>
 <div class="wrap brow"><div class="filters dstrip" role="group" aria-label="When"><button data-when="all" aria-pressed="true"><small>Any</small><b>All</b><small>time</small></button></div></div></div>
-<section class="band tband"><div class="wrap" id="guide"><div id="tonight"></div>
-<div class="ghead"><h2>Coming up</h2><p class="count" id="count" aria-live="polite">Loading shows…</p></div><div id="results"></div><button id="moreBtn" class="morebtn" hidden>Show more</button>
+<section class="band tband"><div class="wrap" id="guide"{f' data-city="{e(c)}"' if c else ""}>{intro}<div id="tonight"></div>
+<div class="ghead"><h2>Coming up</h2><p class="count" id="count" aria-live="polite">Loading shows…</p></div><div id="results">{first}</div><button id="moreBtn" class="morebtn" hidden>Show more</button>
 <p class="note addgig">Know a gig we're missing? <a href="/submit-a-gig.html">Add it to the guide →</a></p>
-<noscript>{gig_list(shows[:300])}</noscript></div></section>"""
+{below}</div></section>"""
+gg = guide_html(below=f"<noscript>{gig_list(shows[:300])}</noscript>")
 page("gigs/index.html", "Gig guide: concerts and gigs in Australia | Live Louder",
      "Search every big gig in Australia by artist, venue, city and date. Concerts in Sydney, Melbourne, Brisbane, Perth, Adelaide and more.", gg, "gigs/index.html")
 # What a gig page is about, for the visitor's taste profile (app.js LLRANK): artist, venue and genre.
@@ -1330,8 +1336,10 @@ def _taste_meta(s):
 def gig_geo(s):
     g = (venues.get(venue_slug(s)) or {}).get("geo") or []
     if len(g) >= 2: return [g[0], g[1], 1 if len(g) > 2 else 0]
-    c = CITY_CENTRE.get(s["suburb"]) or CITY_CENTRE.get(s["city"])
+    c = (CITY_CENTRE.get(s["suburb"]) or CITY_CENTRE.get(s["city"]) or _PLACES_.get(s["suburb"]) or _PLACES_.get(s["city"])
+         or CITY_GEO.get(s["suburb"]) or CITY_GEO.get(s["city"]))   # else the town's centre, when we know it
     return [c[0], c[1], 1] if c else [None, None, 0]
+_PLACES_ = json.loads((ROOT / "data/places.json").read_text()) if (ROOT / "data/places.json").exists() else {}
 # How good a pick each gig is for someone who knows nothing else (0-100); app.js adds what it knows about the visitor.
 # Up: artists lots of people listen to, curated tours, acts playing several cities, sold-out demand.
 # Down: tribute acts, events that aren't really gigs, and residencies (the same act at the same venue again and again).
@@ -1388,8 +1396,8 @@ for c in MAIN_CITIES:
     _top3 = [v[0] for k, v in cv[:3]]
     city_lead = (f'<p class="lead answer">There are {len(cs):,} upcoming gigs in and around {e(c)} on Live Louder, {_n7} of them in the next seven days.'
                  + (f' The busiest venues right now are {e(", ".join(_top3[:-1]))} and {e(_top3[-1])}.' if len(_top3) > 1 else "") + "</p>")
-    body = f"""<section class="page-title"><div class="wrap"><h1>Gigs in {e(c)}</h1><p>{len(cs):,} upcoming shows in and around {e(c)}, soonest first.</p></div></section>
-<section class="band"><div class="wrap">{city_lead}{city_signup(c)}<p><a class="btn" href="/gigs/{slug(c)}-this-weekend.html">What\'s on in {e(c)} this weekend →</a></p>{chips(c)}{vchips}<div style="height:10px"></div>{gig_list(cs[:150], show_city=False)}{more_link}<p class="note">Playing in {e(c)}? <a href="/submit-a-gig.html">Add your gig →</a></p></div></section>"""
+    body = guide_html(c, first=gig_list(cs[:150], show_city=False), intro=city_lead,
+                      below=f"{city_signup(c)}{chips(c)}{vchips}")
     PLACE = (CITY_CENTRE.get(c), CITY_STATE.get(c, ""))
     page(f"gigs/{slug(c)}.html", f"{c} gig guide: gigs this week & upcoming concerts | Live Louder",
          f"The {c} gig guide: {len(cs):,} upcoming gigs and concerts, updated daily. What's on this week, this weekend, every venue, and tickets.", body, "gigs/index.html")

@@ -174,12 +174,29 @@ window.LL = (function () {
     const count = document.getElementById('count'), more = document.getElementById('moreBtn');
     const params = new URLSearchParams(location.search);
     q.value = params.get('q') || ''; if (params.get('city')) city.value = params.get('city');
+    else if (guide.dataset.city) city.value = guide.dataset.city;   // a city page (/gigs/sydney) stays on its city
     else if (!params.get('q') && window.LL && LL.city() && [...city.options].some(o => o.value === LL.city())) city.value = LL.city();
     if (genre && params.get('genre')) genre.value = params.get('genre');
     // Under-18s welcome / Free (gigs.json row[21] age code, row[22] free; see src/gigfacts.py)
     const fAge = document.getElementById('fAge'), fFree = document.getElementById('fFree');
     let ageOn = params.get('age') === '1', freeOn = params.get('free') === '1';
     if (fAge) fAge.setAttribute('aria-pressed', ageOn); if (fFree) fFree.setAttribute('aria-pressed', freeOn);
+    // "Near me" (from the home page's Gigs near you, ?near=1): gigs within the visitor's chosen distance of their saved spot,
+    // so a regional town works too, not just the big cities.
+    let nearLoc = null, nearKm = 50;
+    try { nearLoc = JSON.parse(localStorage.getItem('llLoc') || 'null'); nearKm = +(localStorage.getItem('llKm') || 50); } catch (e) {}
+    let nearOn = params.get('near') === '1' && !!nearLoc;
+    const rad = x => x * Math.PI / 180;
+    const kmTo = (a, b) => { const h = Math.sin(rad(a - nearLoc.lat) / 2) ** 2 + Math.cos(rad(nearLoc.lat)) * Math.cos(rad(a)) * Math.sin(rad(b - nearLoc.lon) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
+    const nearChip = document.createElement('button');
+    nearChip.type = 'button'; nearChip.className = 'bchip tog'; nearChip.setAttribute('aria-pressed', 'true');
+    if (nearOn) {
+      city.value = '';
+      nearChip.textContent = `Within ${nearKm} km of ${nearLoc.label || 'you'} ✕`;
+      nearChip.title = 'Show every city instead';
+      city.closest('label').after(nearChip);
+      nearChip.addEventListener('click', () => { nearOn = false; nearChip.remove(); shown = 80; render(); });
+    }
     const AGE = {a: 'All ages', g: 'Under-18s with a parent', u: 'Usually all ages', 18: '18+'};
     let when = 'all', shown = 80, all = [], pics = {a: {}, v: {}};
     const pic = u => !u ? '' : u.startsWith('dz:') ? `https://cdn-images.dzcdn.net/images/artist/${u.slice(3)}/250x250-000000-80-0-0.jpg` : u;
@@ -236,6 +253,7 @@ window.LL = (function () {
       else if (when.startsWith('d:')) lo = hi = when.slice(2);
       const list = all.filter(s => s[0] >= lo && s[0] <= hi && (!c || s[6] === c) && (!g || s[12] === g) &&
         (!ageOn || ['a', 'g', 'u'].includes(s[21])) && (!freeOn || s[22] === 1) &&
+        (!nearOn || (s[15] != null && kmTo(s[15], s[16]) <= nearKm)) &&
         (!term || (s[2] + ' ' + s[4] + ' ' + s[5] + ' ' + s[6] + ' ' + s[8]).toLowerCase().includes(term)))
         .sort(LLRANK.byDayThenBest(LLRANK.context()));   // each day's best gigs first (see LLRANK)
       count.textContent = list.length ? `${list.length.toLocaleString()} ${list.length === 1 ? 'show' : 'shows'}` : 'No shows match. Try a different search or date.';
@@ -267,7 +285,7 @@ window.LL = (function () {
       when = b.dataset.when; shown = 80; render();
     });
     let t; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = 80; render(); }, 120); });
-    city.addEventListener('change', () => { shown = 80; if (city.value && window.LL) LL.setCity(city.value); render(); });
+    city.addEventListener('change', () => { shown = 80; if (city.value && window.LL) LL.setCity(city.value); if (city.value && nearOn) { nearOn = false; nearChip.remove(); } render(); });
     if (genre) genre.addEventListener('change', () => { shown = 80; LLRANK.bump('g', genre.value); render(); });
     if (fAge) fAge.addEventListener('click', () => { ageOn = !ageOn; fAge.setAttribute('aria-pressed', ageOn); shown = 80; render(); });
     if (fFree) fFree.addEventListener('click', () => { freeOn = !freeOn; fFree.setAttribute('aria-pressed', freeOn); shown = 80; render(); });
@@ -350,7 +368,7 @@ document.addEventListener("click", function (ev) {
       const o = [...sel.options].find(x => x.value === c) || sel.options[0];
       document.querySelectorAll('#near .nc').forEach(x => x.textContent = o.value);
       $('nearWk').href = `${root}gigs/${o.dataset.slug}-this-weekend.html`;
-      $('nearAll').href = `${root}gigs/index.html?city=${encodeURIComponent(o.value)}`;   // the main gig guide, set to this city
+      $('nearAll').href = loc ? `${root}gigs/index.html?near=1` : `${root}gigs/index.html?city=${encodeURIComponent(o.value)}`;   // the main gig guide: near your spot, or set to this city
     }
     function render() {
       km.hidden = !loc;
