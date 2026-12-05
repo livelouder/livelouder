@@ -187,3 +187,45 @@ def deezer_albums(ids, root, budget=600, max_age_days=60):
         p.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")))
         print(f"deezer albums: looked up {sum(1 for i in todo if i in cache)} of {len(todo)}")
     return cache
+
+
+def deezer_related(ids, root, budget=600, max_age_days=60):
+    """Each artist's related artists on Deezer (names, most similar first), for "you might like" ranking.
+    Cached in data/deezer_related.json (kept between builds) and looked up a few hundred a build."""
+    import datetime as dt
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+    p = Path(root) / "data" / "deezer_related.json"
+    try:
+        cache = json.loads(p.read_text())
+    except Exception:
+        cache = {}
+    cut = (dt.date.today() - dt.timedelta(days=max_age_days)).isoformat()
+    todo = [str(i) for i in dict.fromkeys(ids) if i and (str(i) not in cache or cache[str(i)].get("c", "") < cut)][:budget]
+    gate, last, stop = threading.Lock(), [0.0], threading.Event()
+
+    def one(i):
+        if stop.is_set():
+            return
+        with gate:
+            w = last[0] + 0.13 - time.time()
+            if w > 0:
+                time.sleep(w)
+            last[0] = time.time()
+        try:
+            req = urllib.request.Request(f"https://api.deezer.com/artist/{i}/related?limit=25", headers={"User-Agent": UA})
+            body = json.loads(urllib.request.urlopen(req, timeout=15).read().decode())
+            if "error" in body:
+                time.sleep(5)
+                return
+            cache[i] = {"c": dt.date.today().isoformat(), "r": [a.get("name", "") for a in body.get("data", []) if a.get("name")]}
+        except Exception as ex:
+            print("deezer related: stopped", ex)
+            stop.set()
+
+    if todo:
+        with ThreadPoolExecutor(6) as ex:
+            list(ex.map(one, todo))
+        p.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")))
+        print(f"deezer related: looked up {sum(1 for i in todo if i in cache)} of {len(todo)}")
+    return cache

@@ -35,6 +35,65 @@ function calUrl(s) {
   return 'https://calendar.google.com/calendar/render?' + Object.keys(q).map(k => k + '=' + encodeURIComponent(q[k])).join('&');
 }
 
+// ---------------------------------------------------------------- What this visitor likes (kept on this device only)
+// Learns from what people already do: artists they follow, gigs they save, the artist, gig and venue pages they open,
+// and the genres they filter by. Every gig also carries a general score from the build (gigs.json row[19]: popular
+// artists and tours up, tribute acts, events and residencies down). LLRANK.score() adds the two, so lists can put
+// the best gigs for this person first. Nothing leaves the device.
+window.LLRANK = (() => {
+  const KEY = 'llTaste', day = new Date().toISOString().slice(0, 10);
+  let T;
+  try { T = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { T = {}; }
+  T = Object.assign({a: {}, g: {}, v: {}, d: ''}, T);
+  if (T.d && T.d !== day) {   // interests fade slowly (about half after a month) so the picks keep up with you
+    const f = Math.pow(0.978, Math.min(120, (Date.parse(day) - Date.parse(T.d)) / 864e5));
+    ['a', 'g', 'v'].forEach(k => { for (const x in T[k]) { T[k][x] *= f; if (T[k][x] < 0.3) delete T[k][x]; } });
+  }
+  T.d = day;
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(T)); } catch (e) {} };
+  const bump = (k, x, w) => { if (!x || !T[k]) return; T[k][x] = Math.min(30, (T[k][x] || 0) + (w || 1)); save(); };
+  const m = document.querySelector('meta[name="ll-taste"]');   // artist, gig and venue pages say what they're about
+  if (m) m.content.split(';').forEach(p => { const [k, v] = p.split('='); if (v) bump(k, v, k === 'a' ? 2 : 1); });
+  save();
+  let rel = null, relP = null;
+  const root = document.body.dataset.root || '';
+  const loadRel = () => relP || (relP = fetch(root + 'data/related.json').then(r => r.json()).catch(() => ({})).then(j => { rel = j; return j; }));
+  const mine = () => { try { return JSON.parse(localStorage.getItem('llMy') || '{}'); } catch (e) { return {}; } };
+  function context() {
+    const st = mine(), fol = st.artists || {}, saved = st.gigs || {}, likes = {};
+    Object.keys(fol).forEach(k => { likes[k] = (likes[k] || 0) + 10; });
+    Object.values(saved).forEach(g => { if (g && g.s) likes[g.s] = (likes[g.s] || 0) + 4; });
+    for (const k in T.a) likes[k] = (likes[k] || 0) + T.a[k];
+    const near = {};   // acts similar to the ones they like
+    if (rel) for (const k in likes) (rel[k] || []).forEach((r, i) => { near[r] = (near[r] || 0) + likes[k] * (1 - i / 12); });
+    return {fol, saved, near, any: Object.keys(likes).length > 0 || Object.keys(T.g).length > 0};
+  }
+  function score(s, c) {
+    let p = s[19] == null ? 40 : s[19];
+    if (c.fol[s[3]]) p += 60;
+    if (c.saved[s[13]]) p += 40;
+    p += Math.min(25, (T.a[s[3]] || 0) * 4) + Math.min(18, (c.near[s[3]] || 0) * 1.2);
+    p += Math.min(15, (T.g[s[12]] || 0) * 3) + Math.min(10, (T.v[s[11]] || 0) * 2.5);
+    return p;
+  }
+  // The best n gigs from a pool, no more than two from one venue, then put back in date order.
+  function pick(pool, n, c) {
+    c = c || context();
+    const out = [], perV = {};
+    for (const x of pool.map(s => ({s, k: score(s, c)})).sort((a, b) => b.k - a.k)) {
+      if ((perV[x.s[11]] || 0) >= 2) continue;
+      perV[x.s[11]] = (perV[x.s[11]] || 0) + 1; out.push(x.s);
+      if (out.length >= n) break;
+    }
+    return out.sort((a, b) => a[0].localeCompare(b[0]) || (a[1] || '').localeCompare(b[1] || ''));
+  }
+  // Same day: best first. Different days: date order.
+  const byDayThenBest = c => { const m = new Map(), k = s => { let v = m.get(s); if (v === undefined) m.set(s, v = score(s, c)); return v; };
+    return (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : k(b) - k(a)); };
+  const knows = () => { const st = mine(); return Object.keys(st.artists || {}).length + Object.keys(st.gigs || {}).length + Object.keys(T.a).length + Object.keys(T.g).length > 0; };
+  return {bump, score, pick, context, loadRel, byDayThenBest, knows};
+})();
+
 window.LLPOSTER = (() => {
   const byGenre = {'rock': 'grit', 'metal-and-heavy': 'grit', 'punk': 'grit', 'country-and-folk': 'paper', 'soul-blues-and-jazz': 'paper',
     'electronic-and-dance': 'neon', 'hip-hop-and-randb': 'neon', 'pop': 'pop', 'indie-and-alternative': 'pop'};
@@ -167,7 +226,8 @@ window.LL = (function () {
       if (when === 'week') hi = addDays(7); else if (when === 'month') hi = addDays(30); else if (when === 'weekend') [lo, hi] = weekend();
       else if (when.startsWith('d:')) lo = hi = when.slice(2);
       const list = all.filter(s => s[0] >= lo && s[0] <= hi && (!c || s[6] === c) && (!g || s[12] === g) &&
-        (!term || (s[2] + ' ' + s[4] + ' ' + s[5] + ' ' + s[6] + ' ' + s[8]).toLowerCase().includes(term)));
+        (!term || (s[2] + ' ' + s[4] + ' ' + s[5] + ' ' + s[6] + ' ' + s[8]).toLowerCase().includes(term)))
+        .sort(LLRANK.byDayThenBest(LLRANK.context()));   // each day's best gigs first (see LLRANK)
       count.textContent = list.length ? `${list.length.toLocaleString()} ${list.length === 1 ? 'show' : 'shows'}` : 'No shows match. Try a different search or date.';
       let html = '', month = '';
       const perDay = {}; list.forEach(s => { perDay[s[0]] = (perDay[s[0]] || 0) + 1; });
@@ -197,10 +257,10 @@ window.LL = (function () {
     });
     let t; q.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => { shown = 80; render(); }, 120); });
     city.addEventListener('change', () => { shown = 80; if (city.value && window.LL) LL.setCity(city.value); render(); });
-    if (genre) genre.addEventListener('change', () => { shown = 80; render(); });
+    if (genre) genre.addEventListener('change', () => { shown = 80; LLRANK.bump('g', genre.value); render(); });
     more.addEventListener('click', () => { shown += 120; render(); });
     Promise.all([fetch(root + 'gigs.json').then(r => r.json()), fetch(root + 'data/pics.json').then(r => r.json()).catch(() => null)])
-      .then(([d, p]) => { all = d; if (p) pics = p; render(); })
+      .then(([d, p]) => { all = d; if (p) pics = p; render(); if (LLRANK.knows()) LLRANK.loadRel().then(render); })
       .catch(() => { count.textContent = 'Could not load the gig list. Try refreshing the page.'; });
   }
 }
@@ -281,9 +341,23 @@ document.addEventListener("click", function (ev) {
       $('nearWhere').textContent = loc ? loc.label : sel.value;
       links(loc ? (loc.city || sel.value) : sel.value);
       if (!all) return;
+      const ctx = LLRANK.context();
+      // The pick of the next two weeks (longer if it's quiet), plus anything by artists they follow or gigs they saved.
+      const window_ = (xs, get) => {
+        for (const days of [14, 30, 90, 9999]) {
+          const hi = new Date(Date.now() + days * 864e5).toISOString().slice(0, 10);
+          const p = xs.filter(x => { const s = get(x); return s[0] <= hi || ((ctx.fol[s[3]] || ctx.saved[s[13]]) && s[0] <= new Date(Date.now() + 120 * 864e5).toISOString().slice(0, 10)); });
+          if (p.length >= 16 || days === 9999) return [p, days];
+        }
+      };
+      const when_ = days => days === 14 ? ' in the next two weeks' : days === 30 ? ' this month' : days === 90 ? ' coming up' : '';
+      const pickLine = (days, n, where) => (LLRANK.knows() ? 'Picked for you from ' : 'The pick of ') + `${n.toLocaleString()} gigs ${where}${when_(days)}.`;
       if (!loc) {
-        sum.textContent = ''; if ($('nearSuggest')) $('nearSuggest').hidden = true;
-        const rows = all.filter(s => s[6] === sel.value && s[0] >= today).slice(0, 8);
+        if ($('nearSuggest')) $('nearSuggest').hidden = true;
+        const cityRows = all.filter(s => s[6] === sel.value && s[0] >= today);
+        const [pool, days] = window_(cityRows, s => s);
+        const rows = LLRANK.pick(pool, 8, ctx);
+        sum.textContent = rows.length ? pickLine(days, pool.length, 'in ' + sel.value) : '';
         list.innerHTML = rows.length ? rows.map(s => stub(s)).join('') : `<p class="note">No shows listed in ${esc(sel.value)} right now. Try another city.</p>`;
         return;
       }
@@ -298,8 +372,10 @@ document.addEventListener("click", function (ev) {
         if (tIn) tIn.oninput = () => { tIn.dataset.touched = '1'; };
       }
       if (near.length >= 3) {
-        sum.textContent = `${near.length} ${near.length === 1 ? 'gig' : 'gigs'} within ${R} km of ${loc.label}, soonest first.`;
-        list.innerHTML = near.slice(0, innerWidth < 600 ? 6 : 12).map(x => stub(x.s, x.d, x.a)).join('');
+        const [pool, days] = window_(near, x => x.s), info = new Map(pool.map(x => [x.s, x]));
+        const rows = LLRANK.pick(pool.map(x => x.s), innerWidth < 600 ? 6 : 12, ctx);
+        sum.textContent = `${near.length} ${near.length === 1 ? 'gig' : 'gigs'} within ${R} km of ${loc.label}. ` + (LLRANK.knows() ? 'Picked for you' : 'Here\'s the pick') + `${when_(days)}.`;
+        list.innerHTML = rows.map(s => { const x = info.get(s); return stub(s, x.d, x.a); }).join('');
       } else {
         const in60 = new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10);
         const pool = soon.filter(x => x.s[0] <= in60).length >= 8 ? soon.filter(x => x.s[0] <= in60) : soon;
@@ -351,7 +427,7 @@ document.addEventListener("click", function (ev) {
     });
     render();
     Promise.all([fetch(root + 'gigs.json').then(r => r.json()), fetch(root + 'data/pics.json').then(r => r.json()).catch(() => null)])
-      .then(([d, p]) => { all = d; if (p) pics = p; render(); }).catch(() => {});
+      .then(([d, p]) => { all = d; if (p) pics = p; render(); if (LLRANK.knows()) LLRANK.loadRel().then(render); }).catch(() => {});
   }
 }
 

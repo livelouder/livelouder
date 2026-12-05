@@ -1206,15 +1206,42 @@ gg = f"""<section class="page-title"><div class="wrap"><h1>Gig guide</h1><p>Ever
 <noscript>{gig_list(shows[:300])}</noscript></div></section>"""
 page("gigs/index.html", "Gig guide: concerts and gigs in Australia | Live Louder",
      "Search every big gig in Australia by artist, venue, city and date. Concerts in Sydney, Melbourne, Brisbane, Perth, Adelaide and more.", gg, "gigs/index.html")
+# What a gig page is about, for the visitor's taste profile (app.js LLRANK): artist, venue and genre.
+def _taste_meta(s):
+    a_ = artists.get(slug(s["artist"])) or {}
+    if a_.get("kind") == "event": return f'<meta name="ll-taste" content="v={venue_slug(s)}">'
+    return f'<meta name="ll-taste" content="a={slug(s["artist"])};v={venue_slug(s)};g={slug(a_["gb"]) if a_.get("gb") else ""}">'
 # Where each gig is: the venue's map position, or the city centre (marked approximate) so "Gigs near you" can sort by distance.
 def gig_geo(s):
     g = (venues.get(venue_slug(s)) or {}).get("geo") or []
     if len(g) >= 2: return [g[0], g[1], 1 if len(g) > 2 else 0]
     c = CITY_CENTRE.get(s["suburb"]) or CITY_CENTRE.get(s["city"])
     return [c[0], c[1], 1] if c else [None, None, 0]
+# How good a pick each gig is for someone who knows nothing else (0-100); app.js adds what it knows about the visitor.
+# Up: artists lots of people listen to, curated tours, acts playing several cities, sold-out demand.
+# Down: tribute acts, events that aren't really gigs, and residencies (the same act at the same venue again and again).
+import math as _m
+_res = {}
+for s_ in shows:
+    _res[(slug(s_["artist"]), venue_slug(s_))] = _res.get((slug(s_["artist"]), venue_slug(s_)), 0) + 1
+def gig_score(s):
+    a = artists.get(slug(s["artist"])) or {}
+    fans = (dz.get(s["artist"]) or dz.get(a.get("name", "")) or {}).get("fans", 0) or 0
+    sc = 25 + min(40, 6 * _m.log10(fans + 1))
+    if a.get("tour"): sc += 18
+    sc += min(9, 3 * (len(a.get("cities") or []) - 1))
+    if s.get("status") == "soldout": sc += 4
+    if s.get("support"): sc += 2
+    k = a.get("kind", "artist")
+    if k == "tribute": sc -= 22
+    elif k == "event": sc -= 30
+    if _res.get((slug(s["artist"]), venue_slug(s)), 0) >= 3: sc -= 12
+    return max(0, min(100, round(sc)))
 (OUT / "gigs.json").write_text(json.dumps([[s["date"], s["time"], s["artist"], slug(s["artist"]), s["venue"], s["suburb"], s["city"], s["url"],
                                            ", ".join(s["support"]), s["src"], TZ.get(s["state"], ""), venue_slug(s),   # [10]: time zone; app.js builds the calendar link (was the full link: half the file)
-                                           slug(artists[slug(s["artist"])]["gb"]) if artists.get(slug(s["artist"])) and artists[slug(s["artist"])]["gb"] else "", s["id"], gig_path(s)] + gig_geo(s) + [s.get("status", "")] for s in shows], separators=(",", ":")))
+                                           slug(artists[slug(s["artist"])]["gb"]) if artists.get(slug(s["artist"])) and artists[slug(s["artist"])]["gb"] else "", s["id"], gig_path(s)] + gig_geo(s) + [s.get("status", ""), gig_score(s),   # [19] score
+                                           ((artists.get(slug(s["artist"])) or {}).get("kind") or "artist")[0]] for s in shows], separators=(",", ":")))   # [20] a/t/e
+
 
 # Pictures for the gig tiles (app.js): artist photo by artist slug, venue photo by venue slug. Deezer photos are
 # stored as "dz:<id>" and asked for at 500px, which is plenty for a tile and much lighter than the 1000px original.
@@ -1480,7 +1507,7 @@ for k, v in venues.items():
     _vld["event"] = [event_ld(x) for x in v["shows"][:10]]
     for _ev in _vld["event"]: _ev.pop("@context", None)
     _vhead = '<script type="application/ld+json">' + json.dumps(_vld, ensure_ascii=False).replace("</", "<\\/") + "</script>"
-    page(f"venues/{k}.html", vtitle + " | Live Louder", vdesc, body, "gigs/index.html", _vhead, g.get("photo", ""))
+    page(f"venues/{k}.html", vtitle + " | Live Louder", vdesc, body, "gigs/index.html", _vhead + f'<meta name="ll-taste" content="v={k}">', g.get("photo", ""))
 (OUT / "data").mkdir(parents=True, exist_ok=True)
 (OUT / "data" / "venues.json").write_text(json.dumps(sorted(
     [{"slug": k, "name": v["name"], "suburb": v["suburb"], "city": v["city"], "shows": len(v["shows"]),
@@ -1644,7 +1671,7 @@ for s in shows:
 <aside class="side"><div class="card"><h3 style="margin-top:0">The venue</h3><p><a href="/venues/{venue_slug(s)}.html"><b>{e(s["venue"])}</b></a><br>{e(s["suburb"] or s["city"])}, {e(s.get("state", ""))}</p>{venue_map(v, small=True) if v else ""}
 <p><a href="/venues/{venue_slug(s)}.html">Venue guide and more gigs →</a></p></div></aside></div></section>"""
     page(gig_path(s)[1:], f'{s["artist"]} at {s["venue"]}, {s["city"]} – {fmt(s["date"], False)} | Tickets | Live Louder',
-         f'{s["artist"]} live at {s["venue"]}, {s["city"]} on {fmt(s["date"])}. Tickets, times, prices and venue info.', body, "gigs/index.html", "", pic or photo)
+         f'{s["artist"]} live at {s["venue"]}, {s["city"]} on {fmt(s["date"])}. Tickets, times, prices and venue info.', body, "gigs/index.html", _taste_meta(s), pic or photo)
 
 # ---------------------------------------------------------------- finished gigs
 # A gig page stays up for a year after the show, marked as finished and pointing to the artist's next dates and the venue's
@@ -1780,6 +1807,18 @@ for s_ in shows:
     for x_ in names_:
         for y_ in names_:
             if x_ != y_: COBILL.setdefault(slug(x_), {}).setdefault(slug(y_), 0); COBILL[slug(x_)][slug(y_)] += 1
+# Similar artists (Deezer), so a visitor who likes one act sees gigs by acts like them: {slug: [similar slugs with dates]}.
+_with_dates = {k_ for k_, a_ in artists.items() if a_["shows"] and a_["kind"] != "event"}
+_rel_ids = {k_: (dz.get(artists[k_]["name"]) or {}).get("id") for k_ in sorted(_with_dates, key=lambda k_: -len(artists[k_]["shows"]))}
+_drel = followable.deezer_related(list(_rel_ids.values()), ROOT, budget=0 if os.environ.get("NO_GEOCODE") else 600)
+RELATED = {}
+for k_, i_ in _rel_ids.items():
+    rs_ = [slug(n_) for n_ in ((_drel.get(str(i_)) or {}).get("r") or [])] if i_ else []
+    rs_ += [c_ for c_, _ in sorted(COBILL.get(k_, {}).items(), key=lambda x: -x[1])]
+    rs_ = [r_ for r_ in dict.fromkeys(rs_) if r_ != k_ and r_ in _with_dates][:10]
+    if rs_: RELATED[k_] = rs_
+(OUT / "data" / "related.json").write_text(json.dumps(RELATED, separators=(",", ":")))
+print(f"related artists: {len(RELATED)} artists with similar acts on tour ({len(_drel)} looked up on Deezer)")
 def artist_related(a):
     me = a["slug"]
     out = ""
@@ -1885,6 +1924,7 @@ for a in artists.values():
     extra = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/")}</script>' if jsonld else ""
     if is_ev:
         extra += '<meta name="robots" content="noindex,follow">'
+    if not is_ev: extra += f'<meta name="ll-taste" content="a={a["slug"]};g={slug(a["gb"]) if a.get("gb") else ""}">'
     page(f"artists/{a['slug']}.html", f"{a['name']}{'' if is_ev else ' ' + title_tour}: dates & tickets | Live Louder", desc, body, "tours.html", extra, a.get("photo", ""))
     if sh:
         (OUT / "artists" / f"{a['slug']}.ics").write_text(ics(a))
@@ -2282,6 +2322,7 @@ for name_, k_, fans_, src_ in _qrows:
     ld_ = {"@context": "https://schema.org", "@type": "MusicGroup", "name": name_, "url": f"{SITE}/artists/{k_}"}
     if photo_: ld_["image"] = photo_
     extra_ = f'<script type="application/ld+json">{json.dumps(ld_, ensure_ascii=False)}</script>' + ("" if idx_ else '<meta name="robots" content="noindex,follow">')
+    extra_ += f'<meta name="ll-taste" content="a={k_}">'
     page(f"artists/{k_}.html", f"{name_}: Australian tour news, alerts & records | Live Louder",
          f"No Australian dates for {name_} yet. Follow for tour and presale alerts" + (f", and get {name_} on vinyl." if stock_ else ", and have a listen."),
          body_, "tours.html", extra_, photo_)
@@ -2407,6 +2448,7 @@ pv = """<section class="page-title"><div class="wrap"><h1>Privacy</h1><p>What we
 <p>Live Louder is run by Mick Wells in the Blue Mountains, NSW. This page explains what we collect when you use the site and what we do with it. The short version: we keep as little as we can, we never sell it, and you can delete it any time.</p>
 <h2>If you just browse</h2>
 <p>You don't need an account to use Live Louder. If you save gigs or follow artists without signing in, that list is kept in your own browser on your device. It isn't sent to us.</p>
+<p>To put the gigs you're most likely to want first, your browser also keeps a simple note of the artists, venues and genres you look at on Live Louder, along with the artists you follow and gigs you save. That note stays in your browser and isn't sent to us. It fades over time, and clearing your browser's site data for Live Louder deletes it.</p>
 <p>Like every website, our host (Netlify) keeps standard server logs, such as IP addresses and the pages requested, to keep the site running and secure.</p>
 <h2>Site statistics</h2>
 <p>We use Google Analytics to understand how people use Live Louder: which pages get visited, roughly where visitors are (country and city), what device they use, how they found us, and actions like clicking through to buy tickets or saving a gig. Google Analytics uses cookies to do this. We use it only to make the site better, we don't use it to identify you, and we never sell it. You can opt out with Google's <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">opt-out browser add-on</a>, or by blocking cookies in your browser.</p>

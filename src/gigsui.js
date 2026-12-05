@@ -38,7 +38,8 @@ document.addEventListener('DOMContentLoaded', () => {
       $('wkpicks').innerHTML = picks.length ? `<div class="ghead"><h2>Pick of the weekend</h2></div><div class="gcgrid gc4">` + picks.map(s =>
         `<a class="gcard" href="${href(s)}">${face(s)}<span class="gcd"><b>${new Date(s[0] + 'T12:00').toLocaleDateString('en-AU', {weekday: 'short'})}</b><small>${t12(s[1])}</small></span><span class="gcin"><strong>${esc(s[2])}</strong><span>${esc(s[4])}, ${esc(s[5] || s[6])}</span></span></a>`).join('') + '</div>' : '';
       const cols = (day ? [day] : days).map(dIso => {
-        const ds = list.filter(s => s[0] === dIso).sort((a, b) => (a[1] || '19').localeCompare(b[1] || '19'));
+        const ctx = window.LLRANK ? LLRANK.context() : null;
+        const ds = list.filter(s => s[0] === dIso).sort((a, b) => ctx ? LLRANK.score(b, ctx) - LLRANK.score(a, ctx) : (a[1] || '19').localeCompare(b[1] || '19'));   // best first in each part of the day
         const groups = [0, 1, 2].map(k => ds.filter(s => slot(s[1]) === k)).map((xs, k) => !xs.length ? '' :
           `<h4>${slotName[k]}</h4><ul>` + xs.map(s => `<li><a href="${href(s)}">${LLPOSTER.small(s[2], s[12], href(s)).replace(/^<a /, '<span ').replace(/<\/a>$/, '</span>')}<span><strong>${esc(s[2])}</strong><small>${s[1] ? t12(s[1]) + ' · ' : ''}${esc(s[4])}${s[5] && s[5] !== s[6] ? ', ' + esc(s[5]) : ''}</small></span></a></li>`).join('') + '</ul>').join('');
         return `<div class="wkcol"><h3>${new Date(dIso + 'T12:00').toLocaleDateString('en-AU', {weekday: 'long', day: 'numeric', month: 'short'})} <span>${ds.length}</span></h3>${groups || '<p class="note">Nothing listed yet.</p>'}</div>`;
@@ -48,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
       $('wkcols').style.setProperty('--n', cols.length);
     }
     sel.addEventListener('change', () => { if (window.LL) LL.setCity(sel.value); render(); });
-    gsel.addEventListener('change', render);
+    gsel.addEventListener('change', () => { if (window.LLRANK) LLRANK.bump('g', gsel.value); render(); });
     chipGroup($('wkdays'), 'd', d => { day = d; render(); });
     Promise.all([fetch(root + 'gigs.json').then(r => r.json()), fetch(root + 'data/pics.json').then(r => r.json()).catch(() => null)])
       .then(([g, p]) => { all = g; if (p) pics = p; render(); })
