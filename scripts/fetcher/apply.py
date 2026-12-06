@@ -551,8 +551,8 @@ def main():
     kept, old_dropped, old_renamed = [], 0, 0
     for g in gigs:
         src = g.get("source", "")
-        if not (src.endswith(" sweep") or src.endswith("(page layout)")):
-            kept.append(g)
+        if not (src.endswith(" sweep") or src.endswith("(page layout)")) or g.get("tidied"):
+            kept.append(g)      # tidied once already: never re-tidy, so a name the venue gig finder fixed by hand stays
             continue
         v = vby.get((g.get("venue"), g.get("city")), {"venue": g.get("venue", ""), "city": g.get("city", "")})
         why = GC.not_gig(g.get("artist", ""), v)
@@ -574,6 +574,7 @@ def main():
             g["artist"], g["support"] = a0, s0
         if (g["artist"], g.get("support", "")) != (a0, s0):
             old_renamed += 1
+        g["tidied"] = 1
         kept.append(g)
     gigs = kept
     for g in gigs:

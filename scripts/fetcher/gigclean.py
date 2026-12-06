@@ -115,7 +115,7 @@ DATE_TIME_PART = re.compile(r"^(?:(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s*)
                             r"[\s,@-]*(?:\d{1,2}(?:[:.]\d\d)?\s*(?:am|pm)(?:\s*[-–]\s*\d{1,2}(?:[:.]\d\d)?\s*(?:am|pm))?)?\s*$", re.I)
 ACRONYMS = {"DJ", "MC", "UK", "US", "USA", "NZ", "AU", "NYE", "AC/DC", "INXS", "ABBA", "KISS", "UB40", "ELO", "REM", "R.E.M.",
             "AFI", "MGMT", "RnB", "R&B", "II", "III", "IV", "EP", "LP", "TV", "SBTRKT", "DMA'S", "DMAS", "LCD", "BBQ", "XO",
-            "WAAX", "ZZ", "TOOL", "RÜFÜS", "CHVRCHES", "MØ", "BTS", "SZA", "PNAU", "IDLES", "MUNA", "ADÉLA"}
+            "WAAX", "ZZ", "TOOL", "RÜFÜS", "DU", "SOL", "CHVRCHES", "MØ", "BTS", "SZA", "PNAU", "IDLES", "MUNA", "ADÉLA"}
 SMALL = {"of", "and", "the", "a", "an", "in", "on", "at", "to", "for", "with", "vs", "by", "or"}
 
 
@@ -125,8 +125,8 @@ def caps(s):
     letters = re.sub(r"[^A-Za-zÀ-ÿ]", "", s)
     if not letters or not s.upper() == s or s.lower() == s:
         return s
-    if " " not in s and len(letters) <= 5:
-        return s
+    if len(s.split()) < 3:
+        return s      # one or two words in capitals are usually the act's own styling (DVRKWORLD, PEKING DUK): leave them
     out = []
     for i, w in enumerate(s.split(" ")):
         core = w.strip("()[]\"'‘’“”,.!?:")
@@ -182,6 +182,9 @@ def _venue_rx(venue):
     return names
 
 
+PERSON_RX = re.compile(r"(?:(?:Mc|Mac|O['’])?[A-Z][a-zà-ÿ'’-]+\s+){1,2}(?:Mc|Mac|O['’])?[A-Z][a-zà-ÿ'’-]+")
+PROMOTER_RX = re.compile(r"\b(productions?|promotions?|presents|music|entertainment|events?|records|club|collective|touring|"
+                         r"tours|live|group|agency|bookings|sounds?|nights?|society|festival|radio|fm)\b", re.I)
 TRIBUTE_RX = re.compile(r"\b(tribute|experience|show|revisited|songs of|the music of|celebrat\w*|anniversary)\b", re.I)
 
 
@@ -232,6 +235,9 @@ def pre_title(title, venue, url=""):
         rest = m.group(3).strip(" .…'\"‘’“”-–:")
         if m.group(2).lower() == "present" and re.search(r"\s(&|and)\s", m.group(1)):
             t = m.group(1)    # "Deborah Conway & Willy Zygier Present: Songs You Can Trust": the acts are presenting
+        elif PERSON_RX.fullmatch(m.group(1).strip()) and not PROMOTER_RX.search(m.group(1)):
+            pass      # "Richard Pavlidis presents 100 Years of Coltrane": a person presenting their own show
+                      # (common on jazz and cabaret bills), so the name before "presents" is the act: keep it all
         elif TRIBUTE_RX.search(rest) or re.search(r"\b\d+(st|nd|rd|th)\b|\b(rumours|ladies of|legends of|greatest hits)\b", rest, re.I):
             pass      # "Dreams Presents Fleetwood Mac Rumours 50th": the presenter is the (tribute) act; cutting
                       # it would make the show look like the real Fleetwood Mac, so keep the whole name
@@ -277,8 +283,10 @@ def finalize(g, venue, url=""):
     if NYE_RX.search(a) and sup:
         acts = split_list(sup, dashes=True)
         acts = [x for x in acts if not re.fullmatch(r"(and |with |plus |\+ )?(dj|djs|tba|tbc|guests?|special guests?|more|many more|friends)", x, re.I)]
-        if acts:
+        if acts and len(acts) <= 4 and not re.match(r"(dj|mc)\b", acts[0], re.I):
+            # a clear headliner: the first-billed act, when it isn't a DJ ("Nye '26" with "DIVISION 4 | LIVE & LOUD")
             a, sup = acts[0], ", ".join(acts[1:])
+        # otherwise (only DJs, or a long bill with no clear headliner): keep the night's own name, acts in support
     # "A & B + C", "A+B+C" -> A, support B, C
     if re.search(r"\S\+\S", a) and not re.search(r"\b[A-Z]\+[A-Z]\b", a):
         bits = [b.strip() for b in a.split("+") if b.strip()]
@@ -320,6 +328,17 @@ def dedupe(gigs, link_kind):
         k = (g.get("venue"), g.get("city"), g.get("date"), dkey(g.get("artist")))
         if k[3]:
             groups.setdefault(k, []).append(i)
+    # an early and a late session ("4pm Show" and "6:15pm Show") are two gigs: only merge entries whose times
+    # match or are missing
+    split = {}
+    for k, idx in groups.items():
+        times = sorted({gigs[i].get("time") for i in idx if gigs[i].get("time")})
+        if len(times) <= 1:
+            split[k] = idx
+            continue
+        for tm in times:
+            split[k + (tm,)] = [i for i in idx if gigs[i].get("time") == tm] + ([i for i in idx if not gigs[i].get("time")] if tm == times[0] else [])
+    groups = split
     drop = set()
     for k, idx in groups.items():
         if len(idx) < 2:
@@ -340,3 +359,30 @@ def dedupe(gigs, link_kind):
                 keep["added"] = o["added"]
             drop.add(j)
     return [g for i, g in enumerate(gigs) if i not in drop], len(drop)
+
+
+# ---------------------------------------------------------------- safety net
+# An odd event name must never crash a whole fetcher run (that would save no gigs at all). If a tidy-up step
+# throws, the event is kept as it was and the error is logged in index.json "not_gigs_skipped".
+import functools  # noqa: E402
+
+
+def _safe(fn, fallback):
+    @functools.wraps(fn)
+    def run(*a, **k):
+        try:
+            return fn(*a, **k)
+        except Exception as ex:      # noqa: BLE001
+            try:
+                LOG.append({"title": str(a[0])[:120] if a else "", "venue": "", "city": "", "why": f"tidy error in {fn.__name__}: {ex}"[:200]})
+            except Exception:
+                pass
+            return fallback(*a, **k)
+    return run
+
+
+not_gig = _safe(not_gig, lambda *a, **k: "")
+pre_title = _safe(pre_title, lambda title, *a, **k: ((title or "").strip(), ""))
+finalize = _safe(finalize, lambda g, *a, **k: g)
+dedupe = _safe(dedupe, lambda gigs, *a, **k: (gigs, 0))
+caps = _safe(caps, lambda s, *a, **k: s)
