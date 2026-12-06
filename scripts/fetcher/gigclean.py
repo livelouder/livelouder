@@ -182,6 +182,15 @@ def _venue_rx(venue):
     return names
 
 
+TRIBUTE_RX = re.compile(r"\b(tribute|experience|show|revisited|songs of|the music of|celebrat\w*|anniversary)\b", re.I)
+
+
+def _venue_words(venue):
+    """Distinctive words of the venue's name, town and suburb (for "<Act> live at <venue>")."""
+    ws = set(re.findall(r"[a-z0-9']+", " ".join([venue.get("venue", "") or "", venue.get("city", "") or "", venue.get("suburb", "") or ""]).lower()))
+    return {w for w in ws if len(w) >= 3} - {"the", "hotel", "bar", "club", "and", "pub", "room", "live", "music"}
+
+
 def pre_title(title, venue, url=""):
     """Tidy an event name before the act is split out. Returns (title, time) or (None, why) to drop it."""
     t = re.sub(r"\s+", " ", (title or "").strip())
@@ -201,13 +210,20 @@ def pre_title(title, venue, url=""):
                     time = f"{(h % 12) + (12 if ap == 'pm' else 0):02d}:{mi:02d}"
         if keep:
             t = " | ".join(keep)
-    # "<Act> live at <venue>", "<Act> @ <venue>", "<Act> at The <venue>"
-    m = re.search(r"\s*[-–:|]?\s*\blive\s+(?:at|@|in)\b.*$", t, re.I)
-    if m and m.start() >= 2:
+    # "Live at <venue>: <Act>" -> the act after the colon
+    m = re.match(r"^live\s+(?:at|@|in)\b[^:]{2,60}:\s*(.{2,})$", t, re.I)
+    if m:
+        t = m.group(1)
+    # "<Act> live at <venue>", "<Act> @ <venue>", "<Act> at The <venue>": only cut when what follows names THIS
+    # venue or town, and never when it's a tribute/show ("AC/DC Live at Donington tribute", "Eagles Live at the
+    # Forum" are album shows, and cutting them would make a tribute look like the real band)
+    vwords = _venue_words(venue)
+    m = re.search(r"\s*[-–:|]?\s*\blive\s+(?:at|@|in)\b(.*)$", t, re.I)
+    if m and m.start() >= 2 and not TRIBUTE_RX.search(m.group(1)) and vwords & set(re.findall(r"[a-z0-9']+", m.group(1).lower())):
         t = t[:m.start()]
     for vn in _venue_rx(venue):
         m = re.search(r"\s+(?:@|at)\s+(?:the\s+)?(?:" + vn + r")\b.*$", t, re.I)
-        if m and m.start() >= 2:
+        if m and m.start() >= 2 and not TRIBUTE_RX.search(t[m.start():]):
             t = t[:m.start()]
             break
     # "<Promoter> Presents: <Act>" / "<Promoter> Presents" (act only in the address)
@@ -216,6 +232,9 @@ def pre_title(title, venue, url=""):
         rest = m.group(3).strip(" .…'\"‘’“”-–:")
         if m.group(2).lower() == "present" and re.search(r"\s(&|and)\s", m.group(1)):
             t = m.group(1)    # "Deborah Conway & Willy Zygier Present: Songs You Can Trust": the acts are presenting
+        elif TRIBUTE_RX.search(rest) or re.search(r"\b\d+(st|nd|rd|th)\b|\b(rumours|ladies of|legends of|greatest hits)\b", rest, re.I):
+            pass      # "Dreams Presents Fleetwood Mac Rumours 50th": the presenter is the (tribute) act; cutting
+                      # it would make the show look like the real Fleetwood Mac, so keep the whole name
         elif len(re.sub(r"[^A-Za-z0-9]", "", rest)) >= 2:
             t = rest
         else:
@@ -265,7 +284,7 @@ def finalize(g, venue, url=""):
         bits = [b.strip() for b in a.split("+") if b.strip()]
         if len(bits) > 1 and all(len(re.sub(r"[^A-Za-z]", "", b)) >= 2 for b in bits):
             a, sup = bits[0], ", ".join(bits[1:] + ([sup] if sup else []))
-    if " + " in a:
+    if " + " in a and not re.match(r"^[^\s+]+\s\+\s(?:the|her|his)\s", a, re.I):   # keep "Florence + The Machine"
         bits = [b.strip() for b in a.split(" + ") if b.strip()]
         first = re.split(r"\s+&\s+", bits[0], maxsplit=1)
         a = first[0]
