@@ -536,7 +536,7 @@ def build(out, site, today, ctx):
             kind = "picks"
 
     elif wd == 2:  # Wednesday: this or that? (the same vote is in Thursday's email, which links here)
-        pair = vote_pair(ctx["wanted"], today)
+        pair = ctx.get("vote_pair", vote_pair)(ctx["wanted"], today)   # locked per week in build.py
         if pair:
             a, b = pair
             slides = [slide_vs("This or that", (a["title"], f"{a['artist']} · {a['year']}", a.get("thumb", ""), a["artist"]),

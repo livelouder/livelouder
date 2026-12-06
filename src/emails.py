@@ -497,7 +497,9 @@ def build_weekly_v2(site, today, shows, tours, artists, slug, sales, pick, rel_d
                  f'<div style="{FONT};font-size:14px;line-height:1.5;color:{INK};margin:6px 0 10px">{e(txt)}</div>'
                  f'<a href="{href}" style="{FONT};font-size:14px;font-weight:bold;color:{RED};text-decoration:none">Find it on vinyl →</a></td></tr></table></td></tr>')
     pair = vote_pair(wanted, today) if (vote_pair and wanted) else None
-    if pair:
+    _lp = (vote_link or {}).get("pair") if (vote_link or {}).get("week") == wkey else None
+    if _lp and _lp.get("a") and _lp.get("b"):
+        pair = (_lp["a"], _lp["b"])   # exactly what the Instagram post asked people to vote on
         a, b = pair
         vurl = vote_link.get("url") if (vote_link or {}).get("week") == wkey else "https://www.instagram.com/livelouderau/"
         cell = lambda n, x, bg: (f'<td width="48%" align="center" valign="top" style="background:{bg};border-radius:8px;padding:14px 8px">'

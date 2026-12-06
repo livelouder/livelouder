@@ -2856,11 +2856,25 @@ urls = ["", "news/", "gigs/", "on-sale.html", "presales.html", "safe-tickets.htm
 (OUT / "_redirects").write_text("".join(f"{gig_path(a_)}  {gig_path(b_)}  301\n{gig_path(a_)[:-5]}  {gig_path(b_)[:-5]}  301\n"
                                        for a_, b_ in DUP_GIGS if a_.get("id") and b_.get("id") and gig_path(a_) != gig_path(b_)))
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+# "This or that" pairs, fixed once chosen: the touring list changes every day, so Thursday's email (this week's result
+# and next week's match-up) and Wednesday's Instagram post must use the pair that was first picked for that week.
+_VP = ROOT / "data/vote_pairs.json"
+_vp = json.loads(_VP.read_text()) if _VP.exists() else {}
+def locked_pair(wanted_, day):
+    iso_ = day.isocalendar(); k_ = f"{iso_[0]}-W{iso_[1]:02d}"
+    if k_ in _vp: return _vp[k_]["a"], _vp[k_]["b"]
+    p_ = social.vote_pair(wanted_, day)
+    if p_:
+        _vp[k_] = {"a": {x: p_[0].get(x) for x in ("artist", "title", "year", "thumb")}, "b": {x: p_[1].get(x) for x in ("artist", "title", "year", "thumb")}}
+        for old in sorted(_vp)[:-8]: _vp.pop(old)
+        _VP.write_text(json.dumps(_vp, ensure_ascii=False))
+    return p_
 weekly_mail, alert_mail = emails.build(OUT, SITE, TODAY.date(), tours, shows, tm, artists, news, stories, fests, rels, slug, REL_DG, pick, upcoming_sales, SC.mail(), MAIN_CITIES,
     wanted=wanted, vote_link=(json.loads((ROOT / "data/vote_link.json").read_text()) if (ROOT / "data/vote_link.json").exists() else {}),
     weekly_picks=(json.loads((ROOT / "data/weekly_picks.json").read_text()) if (ROOT / "data/weekly_picks.json").exists() else {}),
-    vote_pair=social.vote_pair, curated=set(curated), new_dates=NEW_DATES)
+    vote_pair=locked_pair, curated=set(curated), new_dates=NEW_DATES)
 social_post = social.build(OUT, SITE, TODAY.date(), {
+    "vote_pair": locked_pair,
     "tours": tours, "shows": shows, "artists": artists, "news": news, "stories": stories, "rels": rels, "rel_dg": REL_DG,
     "pick": pick, "upcoming_sales": upcoming_sales, "gotw": gotw, "wanted": wanted, "slug": slug, "curated": curated,
     "main_cities": MAIN_CITIES, "wk_days": wk_days,
