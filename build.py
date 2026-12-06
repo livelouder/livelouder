@@ -124,6 +124,13 @@ TRUSTED_TICKETS = ("oztix.com.au", "moshtix.com.au", "ticketmaster.com.au", "tic
                    "eventfinda.com.au", "ticketfairy.com", "showclix.com", "tix.com.au", "livenation.com.au", "frontiertouring.com",
                    "teglive.com.au", "chuggentertainment.com", "secretsounds.com", "destroyalllines.com", "handsometours.com",
                    "premier.ticketek.com.au", "qtix.com.au", "ticketsearch.com", "venuetix.com.au", "tickets.oztix.com.au")
+def venue_link(s):
+    """True when a gig's link is the venue's own site (no online tickets found): set by the venue gig finder as
+    "linktype": "venue". Ignored once a seller sweep has swapped in a real ticket seller's page."""
+    if s.get("linktype") != "venue" or link_kind(s.get("url", "")) != "tickets":
+        return False
+    h = link_host(s.get("url", ""))
+    return not any(h == t or h.endswith("." + t) for t in TRUSTED_TICKETS + ("oztix.com.au", "moshtix.com.au", "humanitix.com", "ticketek.com.au", "ticketmaster.com.au", "axs.com", "dice.fm"))
 subs = json.loads((ROOT / "data/gig_submissions.json").read_text()) if (ROOT / "data/gig_submissions.json").exists() else []
 sub_ok, sub_held, per_sender = [], [], {}
 limit_day = (TODAY.date() + dt.timedelta(days=550)).isoformat()
@@ -792,7 +799,7 @@ def gig_row(s, show_artist=True, show_city=True, more=None):
     if s["onsale"] and s["onsale"][:10] > TODAY_S:
         sale = f'<span class="tag">On sale {fmt(s["onsale"][:10], False, False)}</span>'
     kind_ = link_kind(s["url"])
-    if s.get("linktype") == "venue" and kind_ == "tickets":
+    if venue_link(s):
         kind_ = "venue"  # the venue's own website: no online tickets found (free, or pay at the door)
     track_ = (f' data-tk="{kind_}" data-seller="{e(link_host(s["url"]))}" data-artist="{e(s["artist"])}" data-venue="{e(s["venue"])}" '
               f'data-city="{e(s["city"])}"')
@@ -1369,7 +1376,7 @@ def gig_score(s):
                                            slug(artists[slug(s["artist"])]["gb"]) if artists.get(slug(s["artist"])) and artists[slug(s["artist"])]["gb"] else "", s["id"], gig_path(s)] + gig_geo(s) + [s.get("status", ""), gig_score(s),   # [19] score
                                            ((artists.get(slug(s["artist"])) or {}).get("kind") or "artist")[0],   # [20] a/t/e
                                            gigfacts.age_of(s, (vguides.get(venue_slug(s)) or {}).get("age", "")), 1 if gigfacts.is_free(s) else 0,   # [21] age [22] free
-                                           "v" if s.get("linktype") == "venue" else ""]   # [23] "v" = link is the venue's own site (no online tickets found)
+                                           "v" if venue_link(s) else ""]   # [23] "v" = link is the venue's own site (no online tickets found)
                                           for s in shows], separators=(",", ":")))
 
 
@@ -1784,7 +1791,7 @@ for s in shows:
                   f'<div class="recs four">{cards}</div>')
     support = f'<p class="gp-sup">with {e(", ".join(s["support"]))}</p>' if s["support"] else ""
     kind_ = link_kind(s["url"])
-    if s.get("linktype") == "venue" and kind_ == "tickets":
+    if venue_link(s):
         kind_ = "venue"
     seller_ = link_host(s["url"])
     track_ = (f' data-tk="{kind_}" data-seller="{e(seller_)}" data-artist="{e(s["artist"])}" data-venue="{e(s["venue"])}" data-city="{e(s["city"])}"')
