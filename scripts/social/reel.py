@@ -230,8 +230,9 @@ def make_reel(reel, out_path, day=None):
             continue
         first = first or pic
         scenes.append((item_scene(sc, pic), beats(1.9)))
-    if len(scenes) < 4:
-        raise RuntimeError("fewer than 3 pictures loaded, not enough for a Reel")
+    need = reel.get("min", 3)
+    if len(scenes) < need + 1:
+        raise RuntimeError(f"fewer than {need} pictures loaded, not enough for a Reel")
     scenes.append((cta_scene(reel["cta"], hook_pics[0] if hook_pics else first), beats(3.0)))
     total = sum(d for _, d in scenes)
 

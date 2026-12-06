@@ -8,7 +8,7 @@ Built for what grows an Instagram account: shares/sends, saves and comments.
 Every post opens with a hook slide, asks a question, and ends with a "send this
 to a mate" or "save this" slide.
 
-Photo-led days (Mon, Sat, Sun) also get a Reel storyboard in today.json ("format": "reel"):
+Every day with enough pictures also gets a Reel storyboard in today.json ("format": "reel"):
 the posting job turns it into a 9:16 video with music and posts that instead of the carousel.
 
 Rotation (Sydney day of week), unless data/social_queue.json has a post for today:
@@ -414,14 +414,32 @@ def _queue_slides(post, photo):
     return out
 
 
-def _reel(kicker, big, sub, photos, scenes, cta_main, cta_sub="Follow @livelouderau for every gig, tour and record worth knowing about."):
+def _reel(kicker, big, sub, photos, scenes, cta_main, cta_sub="Follow @livelouderau for every gig, tour and record worth knowing about.", need=3):
     """Storyboard for a 9:16 Reel (made into a video by scripts/social/reel.py when the post goes out).
     scenes: [(photo_url, label, title, line)]. Only scenes with a picture are kept."""
     sc = [{"photo": u, "label": lab, "title": t, "line": ln} for u, lab, t, ln in scenes if u]
-    if len(sc) < 3:
+    if len(sc) < need:
         return None  # not enough pictures for a good Reel: post the carousel instead
     return {"hook": {"kicker": kicker, "big": big, "sub": sub, "photos": [u for u in photos if u][:4]},
-            "scenes": sc[:6], "cta": {"main": cta_main, "sub": cta_sub}}
+            "scenes": sc[:6], "cta": {"main": cta_main, "sub": cta_sub}, "min": need}
+
+
+def _queue_reel(post, photo):
+    """Reel storyboard for a hand-written post (data/social_queue.json), from its pictures."""
+    hook = next((x for x in post.get("slides", []) if x.get("type") == "hook"), {})
+    scenes = []
+    for sl in post.get("slides", []):
+        t = sl.get("type")
+        if t in ("photo", "text"):
+            scenes.append((sl.get("image", "") or photo(sl.get("artist", "")), sl.get("label", ""), sl.get("title", ""),
+                           (sl.get("lines") or [""])[0] if t == "photo" else sl.get("artist", "")))
+        elif t == "vs":
+            for i, side in enumerate((sl.get("left") or {}, sl.get("right") or {}), 1):
+                scenes.append((side.get("image", "") or photo(side.get("artist", "")), f"Comment {i}", side.get("title", ""), side.get("sub", "")))
+    pics = [u for u, *_ in scenes if u]
+    cta = next((x.get("text", "") for x in post.get("slides", []) if x.get("type") == "cta"), "") or "What do you reckon?"
+    return _reel(post.get("kicker", "Live Louder"), hook.get("text", post.get("kicker", "Live Louder")), hook.get("sub", ""),
+                 pics, scenes, cta, need=2 if any(x.get("type") == "vs" for x in post.get("slides", [])) else 3)
 
 
 def vote_pair(wanted, day):
@@ -458,6 +476,7 @@ def build(out, site, today, ctx):
     if q:
         slides = _queue_slides(q, photo)
         caption, kind = q.get("caption", ""), q.get("kind", "special")
+        reel = _queue_reel(q, photo)
 
     elif wd == 0:  # Monday: tours that just dropped
         fresh = sorted([t for t in ctx["tours"] if t.get("added", "") >= week_ago and t["dates"]] or [t for t in ctx["tours"] if t["dates"]][:5],
@@ -489,6 +508,9 @@ def build(out, site, today, ctx):
             caption = ("⏰ Tickets that drop this week. SAVE this so you don't miss out.\n\n" + "\n".join(f"• {r[0]}: {r[1]}" for r in rows)
                        + f"\n\nWhich one are you queuing for? 👇\n\nTimes and calendar reminders at livelouder.com.au/on-sale (link in bio).\n\n"
                        + f"📬 Get the week's on-sales for your city every Thursday, free: livelouder.com.au/weekly\n\n{TAGS['sale']}")
+            reel = _reel("On sale this week", "Don't get stuck in the queue", "Tickets that drop this week",
+                         [r[2] for r in rows], [(r[2], r[1].split(" · ")[0], r[0], " · ".join(r[1].split(" · ")[1:])) for r in rows],
+                         "Save this so you don't miss them")
             kind = "on-sale"
 
     elif wd == 4:  # Friday: Mick's picks
@@ -505,6 +527,12 @@ def build(out, site, today, ctx):
             slides.append(slide_cta("What's your pick this week?", "Tell me in the comments. — Mick"))
             caption = (f"What I'd spend my money on this week 🎸💿\n\nGig: {g.get('artist', '')}" + (f" ({_fmt(g['date'])}, {g.get('city', '')})" if g.get("date") else "")
                        + f"\nRecord: {r.get('artist', '')} – {r.get('title', '')}\n\nWhat's yours? Drop it below 👇 — Mick\n\n{TAGS['picks']}")
+            cover = ((ctx["rel_dg"].get(f"{r.get('artist')}|{r.get('title')}") or {}).get("hit") or {}).get("cover", "")
+            reel = _reel("Mick's picks", "What I'd spend my money on this week", "One gig. One record.",
+                         [photo(g.get("artist", "")), cover],
+                         [(photo(g.get("artist", "")), "Gig pick", g.get("artist", ""), (f"{_fmt(g['date'])}, {g.get('city', '')}" if g.get("date") else "")),
+                          (cover, "Record pick", r.get("title", ""), r.get("artist", ""))],
+                         "What's your pick this week?", "Tell me in the comments. — Mick", need=2)
             kind = "picks"
 
     elif wd == 2:  # Wednesday: this or that? (the same vote is in Thursday's email, which links here)
@@ -517,6 +545,10 @@ def build(out, site, today, ctx):
             caption = (f"This or that? 👇 Comment 1 or 2.\n\n1. {a['artist']} – {a['title']} ({a['year']})\n2. {b['artist']} – {b['title']} ({b['year']})\n\n"
                        f"Both are touring Australia soon. Dates at livelouder.com.au (link in bio).\n\n"
                        f"📬 Your city's gigs every Thursday, free: livelouder.com.au/weekly\n\n{TAGS['vs']}")
+            reel = _reel("This or that", "This or that?", "Only one goes on the turntable", [a.get("thumb", ""), b.get("thumb", "")],
+                         [(a.get("thumb", ""), "Comment 1", a["title"], f"{a['artist']} · {a['year']}"),
+                          (b.get("thumb", ""), "Comment 2", b["title"], f"{b['artist']} · {b['year']}")],
+                         "Comment 1 or 2", "Both artists are touring Australia soon. Dates at livelouder.com.au", need=2)
             kind = "this-or-that"
         elif ctx["gotw"]:
             g = ctx["gotw"]
@@ -543,6 +575,11 @@ def build(out, site, today, ctx):
             caption = (f"Your weekend, sorted 🔥 The best gigs on {lab} in {', '.join(cities)}.\n\nSend this to whoever you're going out with 👀 "
                        f"Every gig in your city at livelouder.com.au (link in bio).\n\n"
                        f"📬 Want this in your inbox? Your city's gigs every Thursday, free: livelouder.com.au/weekly\n\n{TAGS['weekend']} " + " ".join("#" + c.lower().replace(" ", "") for c in cities))
+            firsts = [next((s for s in wk if s["city"] == c and photo(s["artist"])), None) for c in cities]
+            picks_ = [s for s in firsts if s] + [s for s in wk if s not in firsts and photo(s["artist"])]
+            reel = _reel("This weekend", "Your weekend, sorted", f"The best gigs on {lab}", wk_pics,
+                         [(photo(s["artist"]), f"{s['city']} · {_fmt(s['date'])}", s["artist"], s["venue"]) for s in picks_[:6]],
+                         "Send this to your gig crew")
             kind = "this-weekend"
 
     elif wd == 5:  # Saturday: nostalgia, else new vinyl
@@ -631,7 +668,7 @@ def build(out, site, today, ctx):
             "ig_files": [{"media_type": "IMAGE", "image_url": u} for u in urls],
             "fb_photos": [{"type": "url", "url": u} for u in urls],
             "fb_message": fb_message[:5000]}
-    if reel and not q:
+    if reel:
         # Photo-led days go out as a Reel (reaches new people); list and save days stay carousels
         post["format"], post["reel"] = "reel", reel
     else:
