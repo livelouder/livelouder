@@ -208,6 +208,7 @@ window.LL = (function () {
     const buy = (s, gp) => {
       const k = LLLINK.kind(s[7]), tk = `data-tk="${k}" data-seller="${esc(LLLINK.host(s[7]))}" data-artist="${esc(s[2])}" data-venue="${esc(s[4])}" data-city="${esc(s[6])}"`;
       const tu = LLLINK.utm(s[7]);
+      if (s[23] === 'v' && k === 'tickets' && s[18] !== 'sold out') return `<a href="${esc(tu)}" rel="noopener" ${tk.replace('data-tk="tickets"', 'data-tk="venue"')}>Venue info ↗</a>`;
       if (s[18] === 'sold out') return `<span class="tag soldout">Sold out</span><a href="${esc(tu)}" rel="noopener" ${tk}>${k === 'resale' ? 'Resale' : 'Waitlist / resale'} ↗</a>`;
       if (k === 'tickets') return `<a href="${esc(tu)}" rel="noopener" ${tk}>Tickets ↗</a>`;
       if (k === 'resale') return `<a class="resale" href="${esc(tu)}" rel="noopener" ${tk}>Resale tickets ↗</a>`;
