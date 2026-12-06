@@ -221,7 +221,13 @@ def main():
         except GraphError as e:
             failed = True
             slowed |= e.rate_limited
-            results.append(f"{name}: FAILED - {e}" + (" (Meta says slow down; the next run will try again)" if e.rate_limited else ""))
+            note = ""
+            if e.sub == 2207051:
+                note = (" (Instagram has temporarily restricted posting from this account, usually after a burst of"
+                        " posts or deletions. It normally lifts within a day or two; the next run will try again)")
+            elif e.rate_limited:
+                note = " (Meta says slow down; the next run will try again)"
+            results.append(f"{name}: FAILED - {e}{note}")
         except Exception as e:
             failed = True
             results.append(f"{name}: FAILED - {e}")

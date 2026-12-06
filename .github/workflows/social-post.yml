@@ -1,18 +1,15 @@
 # Live Louder daily social post: publishes today's post (site/social/today.json, made by the
 # 7am build) straight to Instagram and Facebook through the "Live Louder Publisher" Meta app.
 # Replaces the Make.com scenario. Needs the META_PAGE_TOKEN secret (see scripts/social/post.py).
-# Runs at ~6:30pm Sydney, and again at ~8:30pm to retry anything that failed (already-posted
-# platforms are skipped, so nothing doubles up). A failed run emails Mick via GitHub.
+# Netlify starts it at 6:30pm Sydney, and again at 8:30pm to retry anything that failed
+# (already-posted platforms are skipped, so nothing doubles up). A failed run emails Mick.
 # Photo-led days (Mon tours, Sat albums/vinyl, Sun most wanted) go out as a Reel made by
 # scripts/social/reel.py with an original backing track; the other days are carousels.
 name: Social post
 
 on:
-  schedule:
-    # GitHub often runs schedules late or skips them, so there are several tries each evening.
-    # Each one checks first and does nothing if today's post is already up.
-    - cron: "30,45 7 * * *"     # 6:30pm and 6:45pm Sydney in summer (an hour earlier in winter)
-    - cron: "*/15 8-10 * * *"   # then every 15 minutes until about 9:45pm
+  # Started at 6:30pm and 8:30pm Sydney by netlify/functions/social-trigger.mjs (GitHub's own
+  # timer ran it hours late or not at all). Can also be run by hand from the Actions tab.
   workflow_dispatch:
     inputs:
       check_only:
