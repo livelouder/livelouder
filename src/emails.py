@@ -523,7 +523,7 @@ def build_weekly_v2(site, today, shows, tours, artists, slug, sales, pick, rel_d
                + (f'<td width="{100 - p1}%" style="background:#5a5a5a;height:12px;border-radius:0 6px 6px 0;font-size:0;line-height:0">&nbsp;</td>' if p1 < 100 else "")
                + '</tr></table>')
         legend = (f'<div style="{FONT};font-size:13px;color:#c9c5bd">1 · {e(a["title"])} ({e(a["artist"])}): {p1}%'
-                  f' &nbsp;·&nbsp; 2 · {e(b["title"])} ({e(b["artist"])}): {100 - p1}% &nbsp;·&nbsp; {tot} votes</div>')
+                  f' &nbsp;·&nbsp; 2 · {e(b["title"])} ({e(b["artist"])}): {100 - p1}%</div>')   # percentages only, no vote count
         result_html = (f'{_kick(LASTWK, "#ff8f7a")}<div style="{HEAD};font-size:26px;line-height:1.1;color:#fff;margin:0 0 8px">{head}</div>{bar}{legend}'
                        + (f'<div style="margin-top:10px"><a href="{e(prev["url"])}" style="{FONT};font-size:13px;font-weight:bold;color:#ff8f7a;text-decoration:none">See the comments →</a></div>' if prev.get("url") else ""))
     pair = _pair_of(cur, today)
