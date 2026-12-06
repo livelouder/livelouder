@@ -239,7 +239,17 @@ def main():
             hit = next((m for m in recent if same_post(m.get("caption"), post["caption"], m.get("timestamp"))), None)
             if hit and hit.get("permalink"):
                 d = date.fromisoformat(today).isocalendar()
-                Path("/tmp/vote_link.json").write_text(json.dumps({"week": f"{d[0]}-W{d[1]:02d}", "date": today, "url": hit["permalink"]}))
+                link = {"week": f"{d[0]}-W{d[1]:02d}", "date": today, "url": hit["permalink"], "ig_id": hit["id"], "pair": post.get("vote")}
+                try:  # the Facebook post too, so its comments count as votes
+                    msg = post.get("fb_message") or post["caption"]
+                    fb = graph(f"{page}/posts", {"fields": "id,message,created_time", "limit": "5"}, "GET").get("data", [])
+                    fb += graph(f"{page}/video_reels", {"fields": "id,description,created_time", "limit": "5"}, "GET").get("data", [])
+                    fhit = next((p for p in fb if same_post(p.get("message") or p.get("description"), msg, p.get("created_time"))), None)
+                    if fhit:
+                        link["fb_id"] = fhit["id"]
+                except GraphError:
+                    pass
+                Path("/tmp/vote_link.json").write_text(json.dumps(link))
                 results.append(f"Vote post link saved for Thursday's email: {hit['permalink']}")
         except Exception as e:
             results.append(f"Vote post link not saved ({e}); the email will link to the profile instead")

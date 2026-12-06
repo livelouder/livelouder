@@ -20,6 +20,10 @@ on:
         description: "Just make a sample Reel and save it to the reel-sample branch (post nothing)"
         type: boolean
         default: false
+      count_votes:
+        description: "Count Wednesday's this-or-that votes for Thursday's email (post nothing)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write   # only used by the sample Reel option
@@ -58,14 +62,26 @@ jobs:
           git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "Sample Reel $(date -u +%FT%H:%MZ) [skip netlify]"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" reel-sample
 
+      - name: Count Wednesday's votes for Thursday's email
+        if: inputs.count_votes
+        run: |
+          cd /tmp && rm -rf vc && git clone -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" vc && cd vc
+          python3 scripts/social/vote_results.py
+          git add data/vote_link.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "This or that vote results for Thursday's email [skip netlify] [skip ci]"
+          for i in 1 2 3; do git push -q && break; git pull -q --rebase; done
+        env:
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+
       - name: Post to Instagram and Facebook
-        if: ${{ !inputs.sample_reel }}
+        if: ${{ !inputs.sample_reel && !inputs.count_votes }}
         run: python3 scripts/social/post.py ${{ inputs.check_only && '--check' || '' }}
         env:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
 
       - name: Save the vote post link for Thursday's email
-        if: ${{ !inputs.sample_reel && !inputs.check_only && always() }}
+        if: ${{ !inputs.sample_reel && !inputs.count_votes && !inputs.check_only && always() }}
         run: |
           [ -f /tmp/vote_link.json ] || exit 0
           cd /tmp && rm -rf vl && git clone -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" vl && cd vl
