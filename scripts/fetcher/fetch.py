@@ -29,6 +29,9 @@ from zoneinfo import ZoneInfo
 import requests
 from bs4 import BeautifulSoup
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import gigclean  # noqa: E402  (not-gig filter and act-name fixes, shared with apply.py)
+
 REPO = sys.argv[1] if len(sys.argv) > 1 else "."
 OUT = sys.argv[2] if len(sys.argv) > 2 else "/tmp/fetch-out"
 SYD = ZoneInfo("Australia/Sydney")
@@ -50,6 +53,11 @@ LISTING_HOSTS = ("songkick", "jambase", "bandsintown", "allevents", "musick.com.
                  "pubsandevents", "russh", "concertarchives", "whatson", "timeout", "facebook",
                  "instagram", "eventfinda.com.au/whatson", "thebrag", "themusic.com.au",
                  "musicfeeds", "happymag", "beat.com.au")
+# Local gig guides (radio stations, tourism sites, MATO): a venue's gigs may be read from them, but the guide
+# is never a gig's ticket link (apply.py links those gigs to the venue's own page instead). Matched by site.
+GUIDE_HOSTS = ("ma.to", "entertainmentcairns.com", "sydneymusic.net", "southcoastfm.au", "southcoastfm.com.au",
+               "visitbroome.com.au", "visitmorningtonpeninsula.org", "mackayandwhitsundaylife.com", "gigguide.com.au",
+               "livemusic.com.au", "tasguide.com.au", "pubsandevents.com.au")
 RESALE_HOSTS = ("tixel", "viagogo", "stubhub", "twickets")
 SELLER_HOSTS = ("oztix", "moshtix", "ticketek", "ticketmaster", "humanitix", "trybooking",
                 "stickytickets", "eventbrite", "megatix", "dice.fm", "ferve", "tickettailor",
@@ -106,8 +114,8 @@ def slugify(s):
     return re.sub(r"[^a-z0-9]+", "-", s).strip("-")[:90] or "x"
 
 
-def get(url, timeout=25):
-    """Fetch a page. Returns (status, final_url, html or '', error)."""
+def get(url, timeout=25, data=None):
+    """Fetch a page (POST when data is given, for "Next page" form buttons). Returns (status, final_url, html or '', error)."""
     h = host(url)
     if time.time() - STARTED > BUDGET:
         return 0, url, "", "out of time this run"
@@ -123,7 +131,10 @@ def get(url, timeout=25):
             if wait > 0:
                 time.sleep(wait)
             try:
-                r = sess().get(url, timeout=timeout, allow_redirects=True)
+                if data is not None:
+                    r = sess().post(url, data=data, timeout=timeout, allow_redirects=True, headers={"Referer": url})
+                else:
+                    r = sess().get(url, timeout=timeout, allow_redirects=True)
                 ctype = r.headers.get("content-type", "")
                 if "html" not in ctype and "json" not in ctype and "text" not in ctype:
                     return r.status_code, r.url, "", f"not a web page ({ctype[:40]})"
@@ -331,7 +342,14 @@ def split_support(name):
     return name, ""
 
 
+def is_guide(url):
+    hh = host(url)
+    return any(hh == g or hh.endswith("." + g) for g in GUIDE_HOSTS)
+
+
 def link_kind(url):
+    if is_guide(url):
+        return "listing"
     h = host(url) + urllib.parse.urlparse(url).path.lower()
     if any(x in h for x in RESALE_HOSTS):
         return "resale"
@@ -366,10 +384,19 @@ def event_to_gig(d, venue, base=""):
     title = html_lib.unescape(str(d.get("name") or "")).strip()
     if not title or NOT_MUSIC.search(title):
         return None
-    title = re.sub(r"\s+(?:@|at)\s+" + re.escape(venue["venue"]) + r".*$", "", title, flags=re.I)
-    title = re.split(r"\s+@\s+", title)[0]
+    why = gigclean.not_gig(title, venue)
+    if why:
+        gigclean.log(title, venue, why)   # listed in index.json so false positives can be spotted
+        return None
     if base and link_kind(base) == "listing" and "MusicEvent" not in str(d.get("@type")):
         return None  # general listing sites (AllEvents etc.) mix in wine nights and markets: music events only
+    evurl0 = d.get("url") if isinstance(d.get("url"), str) else ""
+    title, title_time = gigclean.pre_title(title, venue, evurl0 or first_url(d.get("offers")))
+    if title is None:
+        gigclean.log(html_lib.unescape(str(d.get("name") or "")).strip(), venue, title_time)
+        return None
+    title = re.sub(r"\s+(?:@|at)\s+" + re.escape(venue["venue"]) + r".*$", "", title, flags=re.I)
+    title = re.split(r"\s+@\s+", title)[0]
     perf = [html_lib.unescape(p) for p in names(d.get("performer"))
             if p.lower() != venue["venue"].lower() and p.lower() not in ("organization", "person", "performer", "tba", "various")
             and norm_words(p) and norm_words(p) in norm_words(title)]
@@ -388,9 +415,12 @@ def event_to_gig(d, venue, base=""):
     url = next((u for u in cands if link_kind(u) == "seller"), "") or \
         next((u for u in cands if link_kind(u) == "other"), "") or (cands[0] if cands else "")
     info = next((u for u in cands if u != url), "")
-    g = {"artist": artist, "support": support[:200], "date": day.isoformat(), "time": t, "url": url}
-    if info:
-        g["info"] = info
+    g = {"artist": artist, "support": support[:200], "date": day.isoformat(), "time": t or title_time, "url": url}
+    gigclean.finalize(g, venue, url)
+    if not g["artist"] or norm_words(g["artist"]) == norm_words(venue["venue"]):
+        return None
+    if info and not (link_kind(info) == "resale" and "tixel" not in host(info)):
+        g["info"] = info   # never Viagogo/StubHub/Twickets, not even as a source link
     if availability(d.get("offers")) == "SoldOut":
         g["soldout"] = True
     return g
@@ -584,6 +614,140 @@ def same_site_links(soup, base, pattern):
     return out
 
 
+# ---------------------------------------------------------------- listings split over several pages (Dec 2026)
+# Arts centres and council venues (OpenCities sites: Frankston, Karralyka, PACC, Glasshouse...), Drupal sites
+# (Bendigo's Ulumbarra) and MATO show only page 1 of N. Follow "next page" links / buttons, up to MAX_PAGES pages,
+# and add each page to the same page copy (marked "----- PAGE n <url> -----").
+MAX_PAGES = int(os.environ.get("MAX_PAGES", "10"))
+PAGE_PARAM = re.compile(r"^(\w*page\w*|pg|p|paged|pageindex|pagenum|start)$", re.I)
+NEXT_WORDS = re.compile(r"\bnext\b|›|»|→|load more|show more|see (all|every|more)|more (dates|events|shows|gigs)", re.I)
+
+
+def page_num(u):
+    """The page number in a listing address (?page=2, ?upcomingPage=2, /page/2/), or None."""
+    q = urllib.parse.parse_qs(urllib.parse.urlparse(u).query)
+    for k, vals in q.items():
+        if PAGE_PARAM.match(k) and vals and vals[0].isdigit():
+            return int(vals[0])
+    m = re.search(r"/page/(\d+)/?$", urllib.parse.urlparse(u).path)
+    return int(m.group(1)) if m else None
+
+
+def form_data(form, button):
+    """What the browser would send when this form's button is pressed (ASP.NET keeps the page state in hidden fields)."""
+    data = []
+    for el in form.find_all(["input", "select", "textarea"]):
+        name = el.get("name")
+        if not name or el.has_attr("disabled"):
+            continue
+        if el.name == "select":
+            opt = el.find("option", selected=True) or el.find("option")
+            data.append((name, (opt.get("value") if opt and opt.get("value") is not None else (opt.get_text() if opt else ""))))
+        elif el.name == "textarea":
+            data.append((name, el.get_text()))
+        else:
+            t = (el.get("type") or "text").lower()
+            if t in ("submit", "button", "image", "reset", "file"):
+                continue
+            if t in ("checkbox", "radio") and not el.has_attr("checked"):
+                continue
+            data.append((name, el.get("value", "")))
+    data.append((button["name"], button.get("value", "")))
+    return data
+
+
+def next_page(html, cur, page_no):
+    """How to get the next page of a listing: ("GET", url, None) / ("POST", url, form data) / None."""
+    soup = BeautifulSoup(html, "lxml")
+    for el in soup.find_all(["a", "link"], href=True):
+        rel = [x.lower() for x in (el.get("rel") or [])]
+        if "next" in rel:
+            u = urllib.parse.urljoin(cur, el["href"]).split("#")[0]
+            if host(u) == host(cur) and page_num(u) is not None and u.rstrip("/") != cur.rstrip("/"):
+                return ("GET", u, None)
+    cands = []
+    for a in soup.find_all("a", href=True):
+        href = a["href"].strip()
+        if not href or href.startswith(("#", "javascript", "mailto", "tel")):
+            continue
+        u = urllib.parse.urljoin(cur, href).split("#")[0]
+        if host(u) != host(cur) or u.rstrip("/") == cur.rstrip("/"):
+            continue
+        n = page_num(u)
+        if n is None or urllib.parse.urlparse(u).path.rstrip("/") != urllib.parse.urlparse(cur).path.rstrip("/") and "/page/" not in u:
+            continue
+        label = " ".join([a.get_text(" ", strip=True), a.get("aria-label") or "", a.get("title") or ""]).lower()
+        cands.append((u, n, label))
+    for u, n, label in cands:
+        if NEXT_WORDS.search(label):
+            return ("GET", u, None)
+    for u, n, label in cands:
+        if re.search(rf"(^|\D){page_no + 1}(\D|$)", label):
+            return ("GET", u, None)
+    btn = soup.find("input", attrs={"type": re.compile("submit", re.I), "value": re.compile(r"^\s*next(\s+page)?\s*[›»>]?\s*$", re.I)})
+    if btn and btn.get("name") and not btn.has_attr("disabled"):
+        form = btn.find_parent("form")
+        if form is not None:
+            return ("POST", urllib.parse.urljoin(cur, form.get("action") or cur), form_data(form, btn))
+    return None
+
+
+def follow_pages(v, url, html, mode):
+    """Pages 2..N of a venue's listing. Returns (gigs, [text of each page], pages read in all)."""
+    gigs, texts, seen = [], [], {url.rstrip("/")}
+    hashes = {listing_hash(page_text(BeautifulSoup(html, "lxml"), url))}
+    cur, page_no = url, 1
+    while page_no < MAX_PAGES:
+        try:
+            nxt = next_page(html, cur, page_no)
+        except Exception:
+            nxt = None
+        if not nxt:
+            break
+        method, u, data = nxt
+        if method == "GET" and u.rstrip("/") in seen:
+            break
+        seen.add(u.rstrip("/"))
+        code, final, h2, err = get(u, data=data)
+        if not h2 or not (200 <= code < 400):
+            break
+        txt = page_text(BeautifulSoup(h2, "lxml"), final)
+        hsh = listing_hash(txt)
+        if not hsh or hsh in hashes:
+            break   # the same page again (or no dates on it): stop
+        hashes.add(hsh)
+        page_no += 1
+        texts.append(f"----- PAGE {page_no} <{final if method == 'GET' else u}> -----\n{txt}")
+        soup2 = BeautifulSoup(h2, "lxml")
+        found = events_from(soup2, v, final) if mode != "cards" else []
+        if not found and mode != "structured" and link_kind(final) not in ("listing", "resale"):
+            found = gigs_from_cards(h2, v, final)
+            for g in found:
+                g.setdefault("reader", "cards")
+        gigs += found
+        html, cur = h2, (final if method == "GET" else cur)
+    return gigs, texts, page_no
+
+
+def merge_pages(r, v, html, final):
+    """Add a listing's later pages to the venue's result (gigs and page copy)."""
+    mode = "structured" if r["gigs"] and r.get("reader") != "cards" else ("cards" if r["gigs"] else "")
+    more, texts, n = follow_pages(v, final, html, mode)
+    if n <= 1:
+        return
+    r["pages"] = n
+    have = {(slugify(g["artist"]), g["date"]) for g in r["gigs"]}
+    for g in more:
+        k = (slugify(g["artist"]), g["date"])
+        if k not in have:
+            have.add(k)
+            r["gigs"].append(g)
+    r["gigs"] = r["gigs"][:150]
+    if r["gigs"] and not r.get("reader") and all(g.get("reader") == "cards" for g in r["gigs"]):
+        r["reader"] = "cards"
+    r["text"] = (r.get("text", "") + "\n\n" + "\n\n".join(texts))[:TEXT_LIMIT * 4]
+
+
 # ---------------------------------------------------------------- rendering (pages built by script)
 
 def render_pages(urls):
@@ -702,6 +866,7 @@ def main():
                 r["reader"] = "cards" if r["gigs"] else ""
             r["text"] = page_text(BeautifulSoup(html, "lxml"), final)
             r["html"] = html if (not r["gigs"]) else ""
+            merge_pages(r, v, html, final)
         return r
 
     pace_hosts([v["url"] for _, v in todo])
@@ -709,7 +874,8 @@ def main():
         vres = list(ex.map(do_venue, todo))
 
     # Pages that came back nearly empty or without events are often built by script: load those in a browser.
-    need = [r for r in vres if not r["gigs"] and r["http"] == 200 and link_kind(r["url"]) != "listing" and r.get("reader") != "eventbrite api"]
+    need = [r for r in vres if not r["gigs"] and r["http"] == 200 and (link_kind(r["url"]) != "listing" or (is_guide(r["url"]) and not re.search(r"tasguide|pubsandevents", r["url"])))
+            and r.get("reader") != "eventbrite api"]
     need.sort(key=lambda r: (0 if any(x in r["url"] for x in ("oztix", "humanitix", "tixel", "moshtix", "dice.fm", "eventbrite")) else 1))
     rendered = render_pages([r["url"] for r in need])
     for r in need:
@@ -727,6 +893,8 @@ def main():
         if gigs or len(txt) > len(r.get("text", "")):
             r["gigs"], r["text"], r["http"], r["error"] = gigs, txt, 200, ""
             r["html"] = html if not gigs else ""
+            r.pop("pages", None)
+            merge_pages(r, v, html, r["url"])
 
     for r in vres:
         key = f'{slugify(r["venue"])}-{slugify(r["city"])}'
@@ -844,6 +1012,8 @@ def main():
     if h and c == 200:
         save("venue-suggestions.json", h)
 
+    results["not_gigs_skipped"] = gigclean.LOG
+    results["names_fixed"] = gigclean.RENAMED
     results["seconds"] = int(time.time() - started)
     json.dump(results, open(os.path.join(OUT, "results.json"), "w"), ensure_ascii=False)
     print(f"fetched {len(vres)} venues, {len(promoters)} promoters, {len(sellers)} seller pages in {results['seconds']}s")

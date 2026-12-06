@@ -95,7 +95,8 @@ INFO_HOSTS = ("songkick.com", "jambase.com", "allevents.in", "musick.com.au", "t
               "bandsintown.com", "concertarchives.org", "setlist.fm", "whatson.com.au", "eventbrite.com/d/", "timeout.com", "themusic.com.au",
               "musicfeeds.com.au", "rollingstone.com", "au.rollingstone.com", "variety.com", "au.variety.com", "theaureview.com", "happymag.tv",
               "abc.net.au", "beat.com.au", "tonedeaf.thebrag.com", "thebrag.com", "concertful.com", "songkick.net", "facebook.com",
-              "instagram.com", "visitnsw.com", "visitvictoria.com", "concerty.com", "ents24.com", "livemusic.com.au", "gigguide.com.au")
+              "instagram.com", "visitnsw.com", "visitvictoria.com", "concerty.com", "ents24.com", "livemusic.com.au", "gigguide.com.au",
+              "ma.to", "entertainmentcairns.com", "sydneymusic.net", "southcoastfm.au", "southcoastfm.com.au", "visitbroome.com.au", "visitmorningtonpeninsula.org", "mackayandwhitsundaylife.com")
 def link_host(u):
     m_ = re.match(r"https?://([^/]+)", u or "")
     return re.sub(r"^www\.", "", m_.group(1).lower()) if m_ else ""

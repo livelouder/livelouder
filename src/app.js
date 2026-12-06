@@ -5,7 +5,8 @@ window.LLLINK = (() => {
     'bandsintown.com', 'concertarchives.org', 'setlist.fm', 'whatson.com.au', 'timeout.com', 'themusic.com.au', 'musicfeeds.com.au',
     'rollingstone.com', 'au.rollingstone.com', 'variety.com', 'au.variety.com', 'theaureview.com', 'happymag.tv', 'abc.net.au',
     'beat.com.au', 'tonedeaf.thebrag.com', 'thebrag.com', 'concertful.com', 'songkick.net', 'facebook.com', 'instagram.com',
-    'visitnsw.com', 'visitvictoria.com', 'concerty.com', 'ents24.com', 'livemusic.com.au', 'gigguide.com.au'];
+    'visitnsw.com', 'visitvictoria.com', 'concerty.com', 'ents24.com', 'livemusic.com.au', 'gigguide.com.au',
+    'ma.to', 'entertainmentcairns.com', 'sydneymusic.net', 'southcoastfm.au', 'southcoastfm.com.au', 'visitbroome.com.au', 'visitmorningtonpeninsula.org', 'mackayandwhitsundaylife.com'];
   const host = u => { const m = /^https?:\/\/([^/]+)/i.exec(u || ''); return m ? m[1].toLowerCase().replace(/^www\./, '') : ''; };
   const is = (h, list) => list.some(x => h === x || h.endsWith('.' + x));
   const kind = u => { const h = host(u); return !h ? 'info' : is(h, RESALE) ? 'resale' : is(h, INFO) ? 'info' : 'tickets'; };
