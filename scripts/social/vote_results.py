@@ -10,7 +10,7 @@ Run by the "Social post" Action at about 6:30am Thursday (started by Netlify).
 import json
 import re
 import sys
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -60,10 +60,13 @@ def comments(obj_id, fields):
 def main():
     if not LINK.exists():
         sys.exit("no vote post saved this week")
-    link = json.loads(LINK.read_text())
-    d = datetime.now(ZoneInfo("Australia/Sydney")).date().isocalendar()
-    if link.get("week") != f"{d[0]}-W{d[1]:02d}":
-        print(f"vote post is for {link.get('week')}, not this week: nothing to count")
+    whole = json.loads(LINK.read_text())
+    # Thursday's email gives the result of LAST week's vote (a full week of comments), so count that post ("prev").
+    d = (datetime.now(ZoneInfo("Australia/Sydney")).date() - timedelta(days=7)).isocalendar()
+    lw = f"{d[0]}-W{d[1]:02d}"
+    link = whole.get("prev") if (whole.get("prev") or {}).get("week") == lw else (whole if whole.get("week") == lw else None)
+    if not link:
+        print(f"no vote post saved for last week ({lw}): nothing to count")
         return
     pair, votes, notes = link.get("pair"), {}, []
     if not link.get("ig_id") and link.get("url"):  # older saves only had the link
@@ -95,7 +98,7 @@ def main():
     n2 = sum(1 for v in votes.values() if v == "2")
     link["results"] = {"1": n1, "2": n2, "total": n1 + n2,
                        "counted": datetime.now(ZoneInfo("Australia/Sydney")).isoformat(timespec="minutes")}
-    LINK.write_text(json.dumps(link))
+    LINK.write_text(json.dumps(whole))
     print(f"Votes: 1 = {n1}, 2 = {n2} (total {n1 + n2})")
     for n in notes:
         print(n)

@@ -1,4 +1,4 @@
-// Thursday about 6:30am Sydney, before the 7am rebuild: counts the votes on Wednesday night's
+// Thursday about 6:30am Sydney, before the 7am rebuild: counts the votes on LAST Wednesday's
 // "this or that" post (the "Social post" GitHub Action with count_votes) so the results go into
 // that morning's Live Louder Weekly. Uses the same GH_DISPATCH_TOKEN as social-trigger.mjs.
 export default async () => {

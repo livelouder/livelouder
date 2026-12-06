@@ -541,15 +541,15 @@ def build(out, site, today, ctx):
             a, b = pair
             slides = [slide_vs("This or that", (a["title"], f"{a['artist']} · {a['year']}", a.get("thumb", ""), a["artist"]),
                                (b["title"], f"{b['artist']} · {b['year']}", b.get("thumb", ""), b["artist"])),
-                      slide_cta("Only one goes on the turntable. Which one?", "Comment 1 or 2. Results in Thursday's Live Louder Weekly.")]
+                      slide_cta("Only one goes on the turntable. Which one?", "Comment 1 or 2. Results in next week's Live Louder Weekly.")]
             caption = (f"This or that? 👇 Comment 1 or 2.\n\n1. {a['artist']} – {a['title']} ({a['year']})\n2. {b['artist']} – {b['title']} ({b['year']})\n\n"
                        f"Both are touring Australia soon. Dates at livelouder.com.au (link in bio).\n\n"
-                       f"📬 Results in Thursday's Live Louder Weekly, with your city's gigs and next week's match-up. Free: livelouder.com.au/weekly\n\n{TAGS['vs']}")
+                       f"📬 It's in tomorrow's Live Louder Weekly too, and the result is in next week's. Free, with your city's gigs: livelouder.com.au/weekly\n\n{TAGS['vs']}")
             vote = {"a": {k: a.get(k) for k in ("artist", "title", "year", "thumb")}, "b": {k: b.get(k) for k in ("artist", "title", "year", "thumb")}}
             reel = _reel("This or that", "This or that?", "Only one goes on the turntable", [a.get("thumb", ""), b.get("thumb", "")],
                          [(a.get("thumb", ""), "Comment 1", a["title"], f"{a['artist']} · {a['year']}"),
                           (b.get("thumb", ""), "Comment 2", b["title"], f"{b['artist']} · {b['year']}")],
-                         "Comment 1 or 2", "Results in Thursday's Live Louder Weekly. Sign up free at livelouder.com.au/weekly", need=2)
+                         "Comment 1 or 2", "Results in next week's Live Louder Weekly. Sign up free at livelouder.com.au/weekly", need=2)
             kind = "this-or-that"
         elif ctx["gotw"]:
             g = ctx["gotw"]

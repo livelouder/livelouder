@@ -62,7 +62,7 @@ jobs:
           git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "Sample Reel $(date -u +%FT%H:%MZ) [skip netlify]"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" reel-sample
 
-      - name: Count Wednesday's votes for Thursday's email
+      - name: Count last week's votes for Thursday's email
         if: inputs.count_votes
         run: |
           cd /tmp && rm -rf vc && git clone -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" vc && cd vc
@@ -85,7 +85,17 @@ jobs:
         run: |
           [ -f /tmp/vote_link.json ] || exit 0
           cd /tmp && rm -rf vl && git clone -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" vl && cd vl
-          cp /tmp/vote_link.json data/vote_link.json
+          # keep last week's post as "prev": its votes are counted next Thursday morning for that email's results
+          python3 - <<'PY'
+          import json, pathlib
+          p = pathlib.Path("data/vote_link.json"); new = json.loads(pathlib.Path("/tmp/vote_link.json").read_text())
+          old = json.loads(p.read_text()) if p.exists() else {}
+          if old.get("week") and old.get("week") != new.get("week"):
+              new["prev"] = {k: v for k, v in old.items() if k != "prev"}
+          elif old.get("prev"):
+              new["prev"] = old["prev"]
+          p.write_text(json.dumps(new))
+          PY
           git add data/vote_link.json
           git diff --cached --quiet && exit 0
           git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "Vote post link for this week's email [skip netlify] [skip ci]"

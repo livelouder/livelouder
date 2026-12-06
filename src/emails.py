@@ -496,46 +496,49 @@ def build_weekly_v2(site, today, shows, tours, artists, slug, sales, pick, rel_d
                  f'<div style="{HEAD};font-size:24px;line-height:1.05;color:{INK}">{e(r_["artist"])} – {e(r_["title"])}</div>'
                  f'<div style="{FONT};font-size:14px;line-height:1.5;color:{INK};margin:6px 0 10px">{e(txt)}</div>'
                  f'<a href="{href}" style="{FONT};font-size:14px;font-weight:bold;color:{RED};text-decoration:none">Find it on vinyl →</a></td></tr></table></td></tr>')
-    pair = vote_pair(wanted, today) if (vote_pair and wanted) else None
-    _lp = (vote_link or {}).get("pair") if (vote_link or {}).get("week") == wkey else None
-    if _lp and _lp.get("a") and _lp.get("b"):
-        pair = (_lp["a"], _lp["b"])   # exactly what the Instagram post asked people to vote on
+    # This or that, a week-long loop: last week's result (a full week of comments, counted Thursday morning),
+    # then this week's vote (posted last night) with the button to go and vote.
+    vl = vote_link or {}
+    _p = (today - dt.timedelta(days=7)).isocalendar()
+    lwkey = f"{_p[0]}-W{_p[1]:02d}"
+    cur = vl if vl.get("week") == wkey else {}
+    prev = vl.get("prev") if (vl.get("prev") or {}).get("week") == lwkey else ({} if vl.get("week") != lwkey else vl)
+    def _pair_of(saved, day):
+        sp = (saved or {}).get("pair") or {}
+        if sp.get("a") and sp.get("b"): return sp["a"], sp["b"]   # exactly what the post asked people to vote on
+        return vote_pair(wanted, day) if (vote_pair and wanted) else None
+    cell = lambda n, x, bg: (f'<td width="48%" align="center" valign="top" style="background:{bg};border-radius:8px;padding:14px 8px">'
+                             + (f'<img src="{e(x["thumb"])}" alt="" width="110" height="110" style="display:block;margin:0 auto 10px;width:110px;height:110px;border-radius:6px;border:0">' if x.get("thumb") else "")
+                             + f'<div style="{HEAD};font-size:20px;line-height:1.1;color:#fff">{n} · {e(x["title"])}</div><div style="{FONT};font-size:13px;color:#f1ddd8">{e(x["artist"])} · {x["year"]}</div></td>')
+    result_html, LASTWK = "", "Last week's result"
+    res, lpair = prev.get("results"), (_pair_of(prev, today - dt.timedelta(days=7)) if prev else None)
+    if res and lpair and res.get("total", 0) >= 3:
+        a, b = lpair
+        n1, n2, tot = res["1"], res["2"], res["total"]
+        p1 = round(100 * n1 / tot)
+        win, wp = (a, p1) if n1 >= n2 else (b, 100 - p1)
+        head = f"{wp}% picked {e(win['title'])}" if n1 != n2 else "Dead heat. You lot can't decide"
+        bar = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 4px"><tr>'
+               + (f'<td width="{p1}%" style="background:{RED};height:12px;border-radius:6px 0 0 6px;font-size:0;line-height:0">&nbsp;</td>' if p1 else "")
+               + (f'<td width="{100 - p1}%" style="background:#5a5a5a;height:12px;border-radius:0 6px 6px 0;font-size:0;line-height:0">&nbsp;</td>' if p1 < 100 else "")
+               + '</tr></table>')
+        legend = (f'<div style="{FONT};font-size:13px;color:#c9c5bd">1 · {e(a["title"])} ({e(a["artist"])}): {p1}%'
+                  f' &nbsp;·&nbsp; 2 · {e(b["title"])} ({e(b["artist"])}): {100 - p1}% &nbsp;·&nbsp; {tot} votes</div>')
+        result_html = (f'{_kick(LASTWK, "#ff8f7a")}<div style="{HEAD};font-size:26px;line-height:1.1;color:#fff;margin:0 0 8px">{head}</div>{bar}{legend}'
+                       + (f'<div style="margin-top:10px"><a href="{e(prev["url"])}" style="{FONT};font-size:13px;font-weight:bold;color:#ff8f7a;text-decoration:none">See the comments →</a></div>' if prev.get("url") else ""))
+    pair = _pair_of(cur, today)
+    vote_html = ""
+    if pair:
         a, b = pair
-        vurl = vote_link.get("url") if (vote_link or {}).get("week") == wkey else "https://www.instagram.com/livelouderau/"
-        cell = lambda n, x, bg: (f'<td width="48%" align="center" valign="top" style="background:{bg};border-radius:8px;padding:14px 8px">'
-                                 + (f'<img src="{e(x["thumb"])}" alt="" width="110" height="110" style="display:block;margin:0 auto 10px;width:110px;height:110px;border-radius:6px;border:0">' if x.get("thumb") else "")
-                                 + f'<div style="{HEAD};font-size:20px;line-height:1.1;color:#fff">{n} · {e(x["title"])}</div><div style="{FONT};font-size:13px;color:#f1ddd8">{e(x["artist"])} · {x["year"]}</div></td>')
-        res = (vote_link or {}).get("results") if (vote_link or {}).get("week") == wkey else None
-        if res and res.get("total", 0) >= 3:
-            # The loop: last night's result, then next week's match-up (which sends people back to Instagram)
-            n1, n2, tot = res["1"], res["2"], res["total"]
-            p1 = round(100 * n1 / tot)
-            win, wp = (a, p1) if n1 >= n2 else (b, 100 - p1)
-            head = f"{wp}% picked {e(win['title'])}" if n1 != n2 else "Dead heat. You lot can't decide"
-            bar = (f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 4px"><tr>'
-                   + (f'<td width="{p1}%" style="background:{RED};height:12px;border-radius:6px 0 0 6px;font-size:0;line-height:0">&nbsp;</td>' if p1 else "")
-                   + (f'<td width="{100 - p1}%" style="background:#5a5a5a;height:12px;border-radius:0 6px 6px 0;font-size:0;line-height:0">&nbsp;</td>' if p1 < 100 else "")
-                   + '</tr></table>')
-            legend = (f'<div style="{FONT};font-size:13px;color:#c9c5bd">1 · {e(a["title"])} ({e(a["artist"])}): {p1}%'
-                      f' &nbsp;·&nbsp; 2 · {e(b["title"])} ({e(b["artist"])}): {100 - p1}% &nbsp;·&nbsp; {tot} votes</div>')
-            nxt = vote_pair(wanted, today + dt.timedelta(days=7))
-            tease = ""
-            if nxt:
-                na, nb = nxt
-                tease = (f'<div style="border-top:1px solid #333;margin-top:16px;padding-top:14px">{_kick("Next Wednesday", "#ff8f7a")}'
-                         f'<div style="{HEAD};font-size:22px;line-height:1.15;color:#fff;margin:0 0 6px">{e(na["title"])} vs {e(nb["title"])}</div>'
-                         f'<div style="{FONT};font-size:13px;color:#c9c5bd;margin-bottom:12px">{e(na["artist"])} · {na["year"]} vs {e(nb["artist"])} · {nb["year"]}. Follow us so you don\'t miss the vote.</div>'
-                         f'{_btn("Follow @livelouderau →", "https://www.instagram.com/livelouderau/", "#fff", INK)}</div>')
-            rows += (f'<tr><td style="padding:0 24px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{INK};border-radius:10px"><tr><td style="padding:18px 20px">'
-                     f'{_kick("This or that: the results", "#ff8f7a")}<div style="{HEAD};font-size:26px;line-height:1.1;color:#fff;margin:0 0 8px">{head}</div>'
-                     f'{bar}{legend}<div style="margin-top:12px"><a href="{e(vurl)}" style="{FONT};font-size:13px;font-weight:bold;color:#ff8f7a;text-decoration:none">See the comments →</a></div>'
-                     f'{tease}</td></tr></table></td></tr>')
-        else:
-            rows += (f'<tr><td style="padding:0 24px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{INK};border-radius:10px"><tr><td align="center" style="padding:18px 20px">'
-                     f'{_kick("This or that", "#ff8f7a")}<div style="{HEAD};font-size:26px;color:#fff;margin:0 0 12px">Only one goes on the turntable</div>'
+        vurl = cur.get("url") or "https://www.instagram.com/livelouderau/"
+        vote_html = (f'{_kick("This week: this or that", "#ff8f7a")}<div style="{HEAD};font-size:26px;color:#fff;margin:0 0 12px">Only one goes on the turntable</div>'
                      f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{cell(1, a, RED)}<td width="4%"></td>{cell(2, b, "#2a2a2a")}</tr></table>'
-                     f'<div style="margin-top:14px">{_btn("Vote on Instagram →", vurl, "#fff", INK)}</div>'
-                     f'<div style="{FONT};font-size:13px;color:#c9c5bd;margin-top:8px">Comment 1 or 2 on our post</div></td></tr></table></td></tr>')
+                     f'<div style="margin-top:14px" align="center">{_btn("Vote on Instagram →", vurl, "#fff", INK)}</div>'
+                     f'<div align="center" style="{FONT};font-size:13px;color:#c9c5bd;margin-top:8px">Comment 1 or 2 on our post. Results in next week\'s email.</div>')
+    if result_html or vote_html:
+        sep = '<div style="border-top:1px solid #333;margin:18px 0 16px"></div>' if (result_html and vote_html) else ""
+        rows += (f'<tr><td style="padding:0 24px 26px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{INK};border-radius:10px"><tr><td style="padding:18px 20px">'
+                 f'{result_html}{sep}{vote_html}</td></tr></table></td></tr>')
     wk_href = link(f"gigs/{slug(city)}-this-weekend.html") if city else link("this-weekend.html")
     rows += f'<tr><td align="center" style="padding:4px 24px 30px">{_btn(f"Everything on in {where} this weekend" if city else "Everything on this weekend", wk_href)}</td></tr>'
     if city:
