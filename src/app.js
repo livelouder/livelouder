@@ -671,13 +671,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   const norm = s => String(s).toLowerCase().replace(/^the\s+/, '').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
   const root = document.body.dataset.root || '';
+  // The account sync fires 'acc' several times when the page opens; each paint waits on the stock list, so only the
+  // latest paint may draw, and the old box is removed at draw time (otherwise the box showed up 3 or 4 times).
+  let gen = 0, stockP = null;
   function paint() {
+    const my = ++gen;
     const st = MY.get(), ka = norm(g.a), by = r => String(r.a || '').split(' & ').some(x => norm(x) === ka);
     const all = Object.values(st.records || {}), mine = all.filter(by), wants = Object.values(st.wants || {}).filter(by);
     const old = document.getElementById('gpShelf'); if (old) old.remove();
     if (!all.length && !wants.length) return;   // only for people who keep their records here
     const seen = Object.values(st.gigs || {}).filter(x => x.going && x.d < MY.today && norm(x.a) === ka).length;
-    fetch(root + 'data/heathen.json').then(r => r.ok ? r.json() : []).catch(() => []).then(hs => {
+    stockP = stockP || fetch(root + 'data/heathen.json').then(r => r.ok ? r.json() : []).catch(() => []);
+    stockP.then(hs => {
+      if (my !== gen) return;
       const key = (a, t) => norm(a) + '|' + norm(String(t).replace(/\s*\([^)]*\)\s*$/, ''));
       const owned = new Set([...mine, ...wants].map(r => key(String(r.a).split(' & ')[0], r.t)));
       const shop = x => `https://heathenrecords.com.au/products/${encodeURIComponent(x[2])}?utm_source=livelouder&utm_medium=referral&utm_campaign=gig-shelf`;
@@ -690,6 +696,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (mine.length) h += row(mine[0].img, `<b>You own ${mine.slice(0, 3).map(r => esc(r.t)).join(', ')}${mine.length > 3 ? ` and ${mine.length - 3} more` : ''}</b><small>${seen ? `You've seen ${esc(g.a)} live${seen > 1 ? ' ' + seen + ' times' : ''} · ` : ''}<a href="${root}my-gigs.html#records">Your collection</a></small>`);
       wantIn.slice(0, 2).forEach(([r, x]) => { h += row(x[3] || r.img, `<b>On your wantlist: ${esc(r.t)}</b><small>In stock at Heathen Records</small>`, `<a class="gsbtn" href="${esc(shop(x))}" rel="noopener">Get it →</a>`); });
       missing.forEach(x => { h += row(x[3], `<b>${mine.length ? 'Missing from your shelf' : 'For your shelf'}: ${esc(x[1])}</b><small>${esc(x[5] || x[1])} · in stock at Heathen Records</small>`, `<a class="gsbtn" href="${esc(shop(x))}" rel="noopener">Get it →</a>`); });
+      document.querySelectorAll('#gpShelf').forEach(x => x.remove());
       acts.insertAdjacentHTML('afterend', `<div class="gpshelf" id="gpShelf"><h3>On your shelf</h3>${h}</div>`);
     });
   }
