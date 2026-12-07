@@ -2015,6 +2015,57 @@ for a_ in artists.values():
 for _l in BY_GB.values(): _l.sort(key=lambda a_: -len(a_["shows"]))
 for _k in BY_GB: BY_GB[_k] = BY_GB[_k][:300]
 
+# Heathen Records "On the Record" collector's guides (pressings, value, how to spot an original), linked from the
+# matching artist page. Read from the blog's public Atom feed at build time, so only posts Mick has published show up.
+def heathen_otr():
+    out = {}
+    if os.environ.get("NO_GEOCODE") and not os.environ.get("OTR_FEED"):
+        return out
+    import urllib.request, xml.etree.ElementTree as ET
+    ns = {"a": "http://www.w3.org/2005/Atom"}
+    seen = set()
+    try:
+        for pg in range(1, 6):
+            if os.environ.get("OTR_FEED"):   # local test: path to a saved copy of the feed
+                raw = open(os.environ["OTR_FEED"], "rb").read() if pg == 1 else b""
+            else:
+                req = urllib.request.Request(f"https://heathenrecords.com.au/blogs/spotlight-on.atom?page={pg}", headers={"User-Agent": "LiveLouder/1.0 (+https://livelouder.com.au)"})
+                raw = urllib.request.urlopen(req, timeout=25).read()
+            if not raw:
+                break
+            new = 0
+            for en in ET.fromstring(raw).findall("a:entry", ns):
+                title = (en.findtext("a:title", "", ns) or "").strip()
+                lk = en.find("a:link[@rel='alternate']", ns)
+                if lk is None:
+                    lk = en.find("a:link", ns)
+                url = lk.get("href", "") if lk is not None else ""
+                if not url or url in seen:
+                    continue
+                seen.add(url); new += 1
+                m = re.match(r"(?:On the Record|Spotlight On)\s*:\s*(.+?)\s+[–—-]\s+(.+)$", title, re.I)
+                if not m:
+                    continue
+                artist, rest = m.group(1).strip(), m.group(2).strip()
+                album = re.split(r"\s*\(\d{4}\)|\s+(?:Vinyl|vinyl)\b|:", rest, 1)[0].strip(" ,")
+                out.setdefault(slug(artist), []).append({"title": title, "album": album, "url": url.split("?")[0]})
+            if not new:
+                break
+    except Exception as ex:
+        print("heathen on the record: failed", ex)
+    print(f"heathen on the record: {sum(len(v) for v in out.values())} guides for {len(out)} artists")
+    return out
+OTR = heathen_otr()
+def otr_card(a):
+    posts = OTR.get(a["slug"]) or OTR.get(slug(a["name"].split(" & ")[0])) or []
+    if not posts:
+        return ""
+    items = "".join(
+        f'<p>Our friends at Heathen Records on <em>{e(p_["album"])}</em>: the pressings, what an original is worth and how to spot one.</p>'
+        f'<a class="btn ghost" href="{e(p_["url"])}?utm_source=livelouder&amp;utm_medium=artist&amp;utm_campaign=on-the-record" rel="noopener">Read the collector\'s guide ↗</a>'
+        for p_ in posts[:2])
+    return f'<div class="card otr"><h3>On the Record</h3>{items}</div>'
+
 # ---------------------------------------------------------------- artist pages
 for a in artists.values():
     t = a["tour"]
@@ -2088,7 +2139,7 @@ for a in artists.values():
     body = f"""<section class="page-title artist{_hs}<div class="wrap ahead"><div><h1>{e(a['name'])}</h1><p>{e(title_tour)}{" · Tribute act" if a["kind"] == "tribute" else ""}{genre}</p>{"" if is_ev else f'<button class="saveartist" id="follow" type="button" data-artist="{e(a["slug"])}" data-name="{e(a["name"])}" aria-pressed="false"><span aria-hidden="true">♡</span> Follow</button>'}{SC.badge(a)}{cd}</div>{art(a, 'art hart')}</div></section>
 <section class="band"><div class="wrap split"><div>{head}{note}
 <h2>{len(sh)} {'show' if len(sh) == 1 else 'shows'} in Australia</h2>{dates_html}{tour_map(a['cities'])}{setlist_html}{records_html}{artist_related(a)}</div>
-<aside class="side">{listen}{follow}<div class="card"><h3>Before the show</h3><a class="btn" href="{vinyl}" rel="noopener">Find {e(a['name'])} on vinyl ↗</a>{cal}{src}</div>{extra_cards}</aside></div></section>"""
+<aside class="side">{listen}{follow}{otr_card(a)}<div class="card"><h3>Before the show</h3><a class="btn" href="{vinyl}" rel="noopener">Find {e(a['name'])} on vinyl ↗</a>{cal}{src}</div>{extra_cards}</aside></div></section>"""
     desc = (f"{a['name']} {title_tour}: dates, venues and tickets for " + ", ".join(a["cities"]) + ".") if sh else f"{a['name']} Australian tour news."
     jsonld = [event_ld(s, f"{a['name']} live at {s['venue']}", a.get("photo", "")) for s in sh[:20]]
     extra = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/")}</script>' if jsonld else ""
