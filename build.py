@@ -1799,7 +1799,7 @@ for s in shows:
     info_ = s.get("info") or ""
     tu_ = add_utm(s["url"], "gig-page")
     more_ = (f' <a class="moreinfo" href="{e(info_)}" rel="noopener" data-tk="info" data-seller="{e(link_host(info_))}" data-artist="{e(s["artist"])}">'
-             f'More info ↗</a>') if info_ and info_ != s["url"] else ""
+             f'More info ↗</a>') if info_ and info_ != s["url"] and not re.search(r"viagogo|stubhub|twickets", info_) else ""
     if kind_ == "venue" and s.get("status") != "sold out":
         buy_btn = f'<a class="btn big ghost" href="{e(tu_)}" rel="noopener"{track_}>Venue info ↗</a>'
         src_note = (f'No online tickets found: it may be free entry or pay at the door. Check with the '
