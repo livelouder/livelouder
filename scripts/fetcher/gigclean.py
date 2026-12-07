@@ -287,8 +287,10 @@ def finalize(g, venue, url=""):
             # a clear headliner: the first-billed act, when it isn't a DJ ("Nye '26" with "DIVISION 4 | LIVE & LOUD")
             a, sup = acts[0], ", ".join(acts[1:])
         # otherwise (only DJs, or a long bill with no clear headliner): keep the night's own name, acts in support
-    # "A & B + C", "A+B+C" -> A, support B, C
-    if re.search(r"\S\+\S", a) and not re.search(r"\b[A-Z]\+[A-Z]\b", a):
+    # "(+Aleks' Birthday Bash)" style asides: not part of the act's name, and their "+" isn't a second act
+    a = re.sub(r"\s*\(\s*\+[^)]*\)?\s*$", "", a).strip() or a
+    # "A & B + C", "A+B+C" -> A, support B, C (never split on a "+" inside brackets)
+    if re.search(r"\S\+\S", re.sub(r"\([^)]*\)?", "", a)) and not re.search(r"\b[A-Z]\+[A-Z]\b", a):
         bits = [b.strip() for b in a.split("+") if b.strip()]
         if len(bits) > 1 and all(len(re.sub(r"[^A-Za-z]", "", b)) >= 2 for b in bits):
             a, sup = bits[0], ", ".join(bits[1:] + ([sup] if sup else []))
@@ -300,6 +302,8 @@ def finalize(g, venue, url=""):
         sup = ", ".join(more + ([sup] if sup else []))
     a = re.sub(r"\s+", " ", a).strip(" -–|:,")
     a = caps(a)
+    if a[:4] == "the " and a[4:5].isupper():
+        a = "The" + a[3:]       # "the Martini Set" pulled out of a support list
     sup_list = [caps(x) for x in split_list(sup) if x.lower() != a.lower()]
     g["artist"] = a
     g["support"] = ", ".join(dict.fromkeys(sup_list))[:200]

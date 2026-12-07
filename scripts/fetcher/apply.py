@@ -39,9 +39,10 @@ BAD_PLACE = re.compile(r"^(tba|tbc|to be (announced|confirmed)|online|virtual|va
                        r"multiple venues|various venues|location tba|address (provided|on)|see (below|details)|venue$|\d)", re.I)
 NOT_A_VENUE = re.compile(r"\b(park|reserve|beach|gardens?|school|college|library|campus|oval|showground|foreshore|"
                          r"cruise|boat|vessel|winery tour|office|level \d|suite|online)\b", re.I)
-NOT_GIG = re.compile(r"\b(fitness|ecstatic dance|meetup|meet-up|expo|walk|run club|class|classes|lesson|lessons|seminar|"
+NOT_GIG = re.compile(r"\b(fitness|ecstatic dance|meetup|meet-up|expo|charity walk|walking tour|run club|"
+                     r"(art|dance|yoga|cooking|music|guitar|singing|craft|pottery) (class|classes|lesson|lessons)|masterclass|seminar|"
                      r"conference|networking|retreat|ceremony|church service|fundraiser dinner|gala dinner|awards|"
-                     r"festival of lights|fair|fete|parade|swap|sessions on|drop-in|kids|toddler|baby|family day)\b", re.I)
+                     r"festival of lights|craft fair|school fair|street fair|fete|parade|swap|sessions on|drop-in|kids'? (show|disco|club|party|concert)|toddler|baby|family day)\b", re.I)
 RESIDENCY = re.compile(r"\b(mondays|tuesdays|wednesdays|thursdays|fridays|saturdays|sundays|weekly|every (mon|tue|wed|thu|fri|sat|sun)\w*|"
                        r"series|session[s]?|night!?$|party$)\b", re.I)
 DECOR = re.compile(r"[★☆☼✦✧✨🎶🎵🎸🎤🔥💃🏻•]+")
@@ -390,6 +391,18 @@ def main():
     wpath = os.path.join(REPO, "data", "venue_websites.json")
     sites = json.load(open(wpath)) if os.path.exists(wpath) else {}
     linked_to_venue, link_dropped = 0, 0
+    # Gigs this program wrote from venue pages on earlier runs ("venue|city|date|name"). The venue gig finder fixes
+    # some by hand (removes a non-gig, renames an act). Without this memory every run would read the page again and
+    # undo the fix, and the finder would redo it twice a day. A gig we wrote that has since gone was removed or
+    # renamed on purpose: it isn't added again, and a hand-named gig on that date at that venue is kept.
+    rpath = os.path.join(REPO, "data", "read_memory.json")
+    rmem = json.load(open(rpath)) if os.path.exists(rpath) else {}
+    prev_written = {k for k in rmem.get("written", []) if k.split("|")[2] >= TODAY}
+    prev_gone = {k for k in rmem.get("gone", []) if k.split("|")[2] >= TODAY}
+    have_keys = {f'{g.get("venue")}|{g.get("city", "")}|{g.get("date")}|{norm(g.get("artist", ""))}' for g in gigs}
+    gone_keys = prev_gone | {k for k in prev_written if k not in have_keys}
+    new_written = set()
+    kept_out_by_hand, hand_kept = 0, 0
     for r in res["venues"].values():
         i = by_name.get((r["venue"], r["city"]))
         if i is None:
@@ -417,7 +430,15 @@ def main():
                    if g.get("venue") == v["venue"] and g.get("city") == v.get("city")}
             others = [g for g in gigs if not (g.get("venue") == v["venue"] and g.get("city") == v.get("city"))]
             fresh = []
+            vkey = f'{v["venue"]}|{v.get("city", "")}|'
+            gone_dates = set()
             for n in r["gigs"]:
+                rk = vkey + f'{n["date"]}|{norm(n["artist"])}'
+                if rk in gone_keys:
+                    kept_out_by_hand += 1
+                    gone_dates.add(n["date"])
+                    continue
+                new_written.add(rk)
                 o = old.get((norm(n["artist"]), n["date"]), {})
                 g = {"artist": n["artist"], "support": n.get("support") or o.get("support", ""),
                      "date": n["date"], "time": n.get("time") or o.get("time", ""),
@@ -469,7 +490,14 @@ def main():
                     g["source"] = r["url"] + " (page layout)"
                 gigs = gigs + fresh
             else:
-                gigs = others + fresh
+                # keep the finder's hand-named version of a gig we wrote earlier (same venue and date, a name we
+                # never wrote ourselves); sweep gigs are re-added by the sweeps below
+                fkeys = {(g["date"], norm(g["artist"])) for g in fresh}
+                hand = [g for g in old.values() if g.get("date") in gone_dates and not g.get("source", "").endswith(" sweep")
+                        and vkey + f'{g["date"]}|{norm(g.get("artist", ""))}' not in prev_written
+                        and (g["date"], norm(g.get("artist", ""))) not in fkeys]
+                hand_kept += len(hand)
+                gigs = others + fresh + hand
             v["checked"] = TODAY
             v["status"] = "active"
             refreshed += 1
@@ -483,6 +511,14 @@ def main():
             auto["error"] = r.get("error") or f"HTTP {r['http']}"
             failed += 1
         v["auto"] = auto
+
+    read_vkeys = {f'{r["venue"]}|{r["city"]}|' for r in res["venues"].values() if r.get("gigs")}
+    keep_written = {k for k in prev_written if not any(k.startswith(p) for p in read_vkeys)}
+    with open(rpath, "w") as f:
+        json.dump({"_about": "Gigs the fetcher wrote from venue pages (venue|city|date|name) and ones since removed or renamed "
+                             "by hand (gone): the fetcher doesn't add a 'gone' one again. Kept by scripts/fetcher/apply.py.",
+                   "written": sorted(keep_written | new_written), "gone": sorted(k for k in gone_keys if k.split("|")[2] >= TODAY)},
+                  f, indent=0, ensure_ascii=False)
 
     gigs, sweep_st = apply_sweeps(res, venues, gigs)
 
@@ -630,6 +666,7 @@ def main():
                # what the not-gig filter left out (check for false positives; data/not_gigs.json "allow" un-blocks a name)
                "not_gigs_skipped": skipped[:600], "not_gigs_counts": why_counts,
                "names_fixed": (list(res.get("names_fixed", [])) + GC.RENAMED)[:300],
+               "hand_fixes_kept": {"not_readded": kept_out_by_hand, "hand_named_kept": hand_kept},
                "tidy": {"old_gigs_removed": old_dropped, "old_gigs_renamed": old_renamed, "duplicates_merged": merged,
                         "linked_to_venue": linked_to_venue, "resale_only_dropped": link_dropped},
                "multi_page": [{"venue": r["venue"], "city": r["city"], "pages": r["pages"]}

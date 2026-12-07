@@ -457,13 +457,15 @@ def events_from(soup, venue, base=""):
     return gigs[:80]
 
 
-CARD_NOT_GIG = re.compile(r"\b(raffles?|draws?|drawing|aerobics|line danc\w*|dance (school|academy|studio|showcase|recital|class)|"
-                          r"showcase|presentation|graduation|film|movie|cinema|screening|nt live|toddler|buffet|lunch|dinner|"
-                          r"breakfast|brunch|markets?|burlesque|cabaret spectacular|podcast|salsa|bachata|fair|tarot|members?|bingo|workshops?|class(es)?|exhibition|talk|scribbl\w*|"
-                          r"book (club|launch)|poetry|meditation|yoga|pilates|ballet|eisteddfod|panto\w*|magic|circus|drag|"
-                          r"comedy|comedian|stand-?up|improv|play reading|trivia|quiz|karaoke|open mic|jam|life drawing|"
-                          r"craft\w*|colouring|coloring|coffee with|kids|children|school|seminar|conference|expo|auction|tasting|degustation|wine|beer|"
-                          r"christmas party|end of year party|function|wedding|swim|run|walk|tour of|cooking|paint)\b", re.I)
+CARD_NOT_GIG = re.compile(r"\b(raffles?|members'? draws?|lucky draws?|meat tray|aerobics|line danc\w*|dance (school|academy|studio|showcase|recital|class(es)?)|"
+                          r"presentation night|graduation|film (night|screening|festival)|movie night|cinema|screening|nt live|toddler|buffet|lunch|dinner|"
+                          r"breakfast|brunch|markets?|burlesque|cabaret spectacular|podcast|salsa night|bachata|tarot|members' night|bingo|workshops?|"
+                          r"(art|dance|yoga|cooking|music|craft|pottery) class(es)?|masterclass|exhibition|in conversation|author talk|scribbl\w*|"
+                          r"book (club|launch)|poetry (night|slam|reading)|meditation|yoga|pilates|ballet school|eisteddfod|panto\w*|magic show|magician|circus|drag (show|queen|brunch|bingo)|"
+                          r"comedy (night|show|gala|festival)|comedian|stand-?up comedy|improv|play reading|trivia|quiz|karaoke|open mic|open jam|jam night|jam session|life drawing|"
+                          r"craft (fair|night|market)|colouring|coloring|coffee with|kids'? (show|disco|club|party|concert)|children's (show|concert)|school (holiday|concert|formal)|"
+                          r"seminar|conference|expo|auction|tasting|degustation|wine (tasting|dinner|night|festival)|beer (tasting|dinner|festival)|"
+                          r"christmas party|end of year party|function|wedding|swim|fun run|walking tour|charity walk|tour of|cooking|paint and sip|sip and paint)\b", re.I)
 
 
 # arts centres, entertainment centres and stadiums list plenty of non-music (dance schools, sport, comedy,
