@@ -438,7 +438,6 @@ def main():
                     kept_out_by_hand += 1
                     gone_dates.add(n["date"])
                     continue
-                new_written.add(rk)
                 o = old.get((norm(n["artist"]), n["date"]), {})
                 g = {"artist": n["artist"], "support": n.get("support") or o.get("support", ""),
                      "date": n["date"], "time": n.get("time") or o.get("time", ""),
@@ -486,8 +485,10 @@ def main():
                     x, y = norm(a["artist"]), norm(b["artist"])
                     return bool(x and y) and (x in y or y in x)
                 fresh = [g for g in fresh if not any(same(g, o) for o in mine)]
+                # (a page gig matched to one already listed isn't "written": only gigs we actually add are remembered)
                 for g in fresh:
                     g["source"] = r["url"] + " (page layout)"
+                    new_written.add(vkey + f'{g["date"]}|{norm(g["artist"])}')
                 gigs = gigs + fresh
             else:
                 # keep the finder's hand-named version of a gig we wrote earlier (same venue and date, a name we
@@ -497,6 +498,7 @@ def main():
                         and vkey + f'{g["date"]}|{norm(g.get("artist", ""))}' not in prev_written
                         and (g["date"], norm(g.get("artist", ""))) not in fkeys]
                 hand_kept += len(hand)
+                new_written.update(vkey + f'{g["date"]}|{norm(g["artist"])}' for g in fresh)
                 gigs = others + fresh + hand
             v["checked"] = TODAY
             v["status"] = "active"

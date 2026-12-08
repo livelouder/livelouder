@@ -77,11 +77,20 @@ def moved_here(t, venue):
     return bool(m) and any(re.search(r"(?<!\w)" + vn + r"(?!\w)", m.group(1), re.I) for vn in _venue_rx(venue)[:1])
 
 
+# image captions/file names a card-style page offers as the event's name ("Ca208500 Edit", "santana graphic",
+# "Ladies in Jazz Placeholder", "closed easter", "Merry brassmas header", "tina b&w")
+IMAGE_NAME = re.compile(r"\b(placeholder|(?<!double )header|screenshot|hi-?res|high-?res|highres|landscape|promo ?pic|main photo|press shot|"
+                        r"graphic|thumbnail|banner|b&w|bw|hq|jpe?g|png|webp|img|dsc|edit)\.?$|"
+                        r"\.(jpe?g|png|webp)\b|^(img|dsc|ca|pcc)[ _-]?\d{3,}|^closed\b|\b\d{6,}\b", re.I)
+
+
 def not_gig(title, venue):
     """Why this event isn't a live music gig at this venue ("" if it is one)."""
     t = re.sub(r"\s+", " ", (title or "").strip())
     if not t or t.lower() in ALLOW:
         return ""
+    if IMAGE_NAME.search(t):
+        return "looks like an image name, not an act"
     if moved_here(t, venue):
         t = MOVED.match(t).group(2)
     if NOT_GIGS:
