@@ -1300,7 +1300,7 @@ home = f"""{hero_x}
 {hrow("Latest news", "/news/index.html", t_news)}
 {hrow("Out on vinyl", "/out-soon.html", t_rel)}
 <div class="hgap"></div>"""
-page("index.html", "Live Louder | Every gig near you, your mates' gigs, and the records to match",
+page("index.html", "Live Louder | Australian gig guide: every gig near you, and the records to match",
      "Find gigs near you anywhere in Australia, see what your friends are going to, and keep your record collection. Tours, presales, news and new vinyl.", home,
      extra_head=(lambda m_: '<link rel="preconnect" href="https://cdn-images.dzcdn.net">' + (f'<link rel="preload" as="image" href="{m_.group(1)}" imagesrcset="{m_.group(2)}" imagesizes="100vw" fetchpriority="high">' if m_ else ""))(
          re.search(r'<img class="hmbg" src="([^"]+)" srcset="([^"]+)" sizes="100vw" alt="" fetchpriority="high"', home)))
@@ -1422,6 +1422,63 @@ _pv = {k: (g.get("photo") or "") for k, g in vguides.items() if g.get("photo")}
 (OUT / "data").mkdir(exist_ok=True)
 (OUT / "data" / "pics.json").write_text(json.dumps({"a": _pa, "v": _pv}, separators=(",", ":")))
 
+towns = {}
+for s_ in shows:
+    if s_["city"] in MAIN_CITIES: continue
+    t = towns.setdefault(s_["city"], {"name": s_["city"], "state": s_.get("state", ""), "shows": [], "pts": []})
+    t["shows"].append(s_)
+    g = gig_geo(s_)
+    if g[0] is not None: t["pts"].append(g[:2])
+    if not t["state"] and s_.get("state"): t["state"] = s_["state"]
+for tn_, t_ in towns.items():   # slug and centre, needed by the city pages (nearby towns) and gig pages (links back to the town)
+    t_["slug"] = slug(tn_) if slug(tn_) not in {slug(c) for c in MAIN_CITIES} else slug(tn_) + "-" + slug(t_["state"] or "au")
+    t_["centre"] = CITY_CENTRE.get(tn_) or ((sum(p[0] for p in t_["pts"]) / len(t_["pts"]), sum(p[1] for p in t_["pts"]) / len(t_["pts"])) if t_["pts"] else None)
+_towns_pre = towns
+def place_url(city):
+    if city in MAIN_CITIES: return f"/gigs/{slug(city)}.html"
+    t_ = towns.get(city)
+    return f"/gigs/{t_['slug']}.html" if t_ else ""
+
+# ---------------------------------------------------------------- city and town pages
+# "Live music in X" block: plain facts worked out from the guide's own data, so every city and town page says something
+# specific about that place (Google won't rank a page that's only a list), plus links to nearby towns.
+_DAYS = ["Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays", "Sundays"]
+def place_facts(name, ss, nearby=(), weekend_url=""):
+    if not ss: return ""
+    from collections import Counter
+    vc = Counter(venue_slug(x) for x in ss)
+    vname = {venue_slug(x): x["venue"] for x in ss}
+    top_v = [k for k, _ in vc.most_common(4)]
+    days = Counter(d(x["date"]).weekday() for x in ss)
+    busy = [_DAYS[k] for k, _ in days.most_common(2)]
+    gen = Counter((artists.get(slug(x["artist"])) or {}).get("gb") for x in ss)
+    gen.pop(None, None); gen.pop("", None)
+    top_g = [g for g, n in gen.most_common(3) if n >= 2]
+    free_n = sum(1 for x in ss if gigfacts.is_free(x))
+    acts = len({slug(x["artist"]) for x in ss})
+    vlinks = [f'<a href="/venues/{k}.html">{e(vname[k])}</a>' for k in top_v]
+    vtxt = (", ".join(vlinks[:-1]) + " and " + vlinks[-1]) if len(vlinks) > 1 else vlinks[0]
+    if len(vc) == 1:
+        out = [f'<p>Live Louder lists {len(ss):,} upcoming {"gig" if len(ss) == 1 else "gigs"} by {acts:,} {"act" if acts == 1 else "different acts"} in {e(name)}, all at {vtxt}.</p>']
+    else:
+        out = [f'<p>Live Louder lists {len(ss):,} upcoming gigs by {acts:,} {"act" if acts == 1 else "different acts"} at {len(vc)} venues in {e(name)}. '
+               f'The busiest {"are" if len(vc) > 2 else "is"} {vtxt if len(vc) > 2 else vlinks[0]}.</p>']
+    line = []
+    if len(ss) >= 8 and busy:
+        line.append(f'{busy[0]}{" and " + busy[1] if len(busy) > 1 else ""} are the busiest nights')
+    if top_g:
+        line.append("the most-listed styles are " + (", ".join(g.lower() for g in top_g[:-1]) + " and " + top_g[-1].lower() if len(top_g) > 1 else top_g[0].lower()))
+    if free_n:
+        line.append(f'{free_n} {"gig is" if free_n == 1 else "gigs are"} free or pay at the door')
+    if line:
+        out.append("<p>" + (line[0][0].upper() + line[0][1:]) + ("; " + "; ".join(line[1:]) if len(line) > 1 else "") + ".</p>")
+    tips = [f'<a href="{weekend_url}">This weekend in {e(name)}</a>'] if weekend_url else []
+    tips += ['<a href="/on-sale.html">Tickets going on sale soon</a>', '<a href="/submit-a-gig.html">Add a gig we\'re missing</a>']
+    out.append('<p class="note">' + " · ".join(tips) + "</p>")
+    if nearby:
+        out.append(f'<h3>More live music near {e(name)}</h3><nav class="chips small">' + "".join(f'<a href="{u}">{e(n)}</a>' for n, u in nearby) + "</nav>")
+    return f'<section class="placefacts"><h2>Live music in {e(name)}</h2>{"".join(out)}</section>'
+
 for c in MAIN_CITIES:
     cs = [s for s in shows if s["city"] == c]
     counts = {}
@@ -1435,21 +1492,18 @@ for c in MAIN_CITIES:
     _top3 = [v[0] for k, v in cv[:3]]
     city_lead = (f'<p class="lead answer">There are {len(cs):,} upcoming gigs in and around {e(c)} on Live Louder, {_n7} of them in the next seven days.'
                  + (f' The busiest venues right now are {e(", ".join(_top3[:-1]))} and {e(_top3[-1])}.' if len(_top3) > 1 else "") + "</p>")
+    _cnear = []
+    if CITY_CENTRE.get(c):
+        _ct = sorted(((t_["name"], t_) for t_ in _towns_pre.values() if t_.get("centre") and _km(CITY_CENTRE[c], t_["centre"]) <= 150 and len(t_["shows"]) >= 3),
+                     key=lambda x: -len(x[1]["shows"]))[:12]
+        _cnear = [(n_, f"/gigs/{t_['slug']}.html") for n_, t_ in _ct]
     body = guide_html(c, first=gig_list(cs[:150], show_city=False), intro=city_lead,
-                      below=f"{city_signup(c)}{chips(c)}{vchips}")
+                      below=f"{place_facts(c, cs, _cnear, f'/gigs/{slug(c)}-this-weekend.html')}{city_signup(c)}{chips(c)}{vchips}")
     PLACE = (CITY_CENTRE.get(c), CITY_STATE.get(c, ""))
-    page(f"gigs/{slug(c)}.html", f"{c} gig guide: gigs this week & upcoming concerts | Live Louder",
-         f"The {c} gig guide: {len(cs):,} upcoming gigs and concerts, updated daily. What's on this week, this weekend, every venue, and tickets.", body, "gigs/index.html")
+    page(f"gigs/{slug(c)}.html", f"{c} gig guide: live music this week & this weekend | Live Louder",
+         f"What's on in {c}: {len(cs):,} upcoming gigs" + (f" at venues like {_top3[0]} and {_top3[1]}" if len(_top3) >= 2 else "") + ". Live music this week, this weekend and every venue, updated daily.", body, "gigs/index.html")
 
 # ---------------------------------------------------------------- regional towns: a page for every town with gigs
-towns = {}
-for s_ in shows:
-    if s_["city"] in MAIN_CITIES: continue
-    t = towns.setdefault(s_["city"], {"name": s_["city"], "state": s_.get("state", ""), "shows": [], "pts": []})
-    t["shows"].append(s_)
-    g = gig_geo(s_)
-    if g[0] is not None: t["pts"].append(g[:2])
-    if not t["state"] and s_.get("state"): t["state"] = s_["state"]
 TOWN_WK_PAGES = []
 TOWN_WK_MIN = 8   # towns with at least this many upcoming gigs get their own "this weekend" page
 def town_lead(tn, t):
@@ -1479,13 +1533,23 @@ for tn, t in towns.items():
         rows = "".join(gig_row(x, more=_nm.get(slug(x["artist"]))).replace('<span class="gw">', f'<span class="gw"><b class="kmtag">{round(_km_of[id(x)] / 5) * 5 if _km_of[id(x)] >= 10 else round(_km_of[id(x)])} km</b> ', 1) for x in _nx)
         near_list = f'<h2>Within an hour or so of {e(tn)}</h2><p class="note">Gigs within about 80 km, soonest first.</p><ul class="gigs">{rows}</ul>'
     st = t["state"]
+    _tnear = []
+    if c:
+        _tn = sorted(((t2["name"], t2, _km(c, t2["centre"])) for t2 in towns.values() if t2 is not t and t2.get("centre") and _km(c, t2["centre"]) <= 120),
+                     key=lambda x: x[2])[:10]
+        _tnear = [(n_, f"/gigs/{t2['slug']}.html") for n_, t2, _ in _tn]
+        _nc = nearest_city(c)
+        if _nc and _km(c, CITY_CENTRE.get(_nc, c)) <= 200: _tnear.append((f"{_nc} gig guide", f"/gigs/{slug(_nc)}.html"))
     body = f"""<section class="page-title"><div class="wrap"><h1>Gigs in {e(tn)}</h1><p>{len(t["shows"])} upcoming {"show" if len(t["shows"]) == 1 else "shows"} in {e(tn)}{", " + e(st) if st else ""}, plus gigs nearby. Updated daily.</p></div></section>
-<section class="band"><div class="wrap split"><div>{town_lead(tn, t)}{city_signup(nearest_city(t.get("centre")), tn)}{f'<p><a class="btn" href="/gigs/{t["slug"]}-this-weekend.html">This weekend in {e(tn)} →</a></p>' if len(t["shows"]) >= TOWN_WK_MIN else ""}{gig_list(t["shows"], show_city=False)}{near_list}</div>
+<section class="band"><div class="wrap split"><div>{town_lead(tn, t)}{city_signup(nearest_city(t.get("centre")), tn)}{f'<p><a class="btn" href="/gigs/{t["slug"]}-this-weekend.html">This weekend in {e(tn)} →</a></p>' if len(t["shows"]) >= TOWN_WK_MIN else ""}{gig_list(t["shows"], show_city=False)}{near_list}
+{place_facts(tn, t["shows"], _tnear, f"/gigs/{t['slug']}-this-weekend.html" if len(t["shows"]) >= TOWN_WK_MIN else "")}</div>
 <aside class="side">{venue_form(tn, st, f"Missing a venue in {tn}?", f"Tell us where the bands play in and around {tn} and we'll add their gigs.")}
 <div class="card"><h3>Playing in {e(tn)}?</h3><p>Add your show to the guide. It's free.</p><a class="btn" href="/submit-a-gig.html">Submit a gig</a></div></aside></div></section>"""
     PLACE = (t.get("centre"), t.get("state", ""))
-    page(f"gigs/{t['slug']}.html", f"Gigs in {tn}{', ' + st if st else ''}: live music and concerts | Live Louder",
-         f"Upcoming gigs and live music in {tn}{', ' + st if st else ''} and nearby, updated daily: dates, venues and tickets.", body, "gigs/index.html")
+    _tv = list(dict.fromkeys(x["venue"] for x in t["shows"]))[:2]
+    page(f"gigs/{t['slug']}.html", f"Live music in {tn}{', ' + st if st else ''}: gigs & what's on | Live Louder",
+         snippet(f"What's on in {tn}: {len(t['shows'])} upcoming {'gig' if len(t['shows']) == 1 else 'gigs'}" + (f" at {' and '.join(_tv)}" if _tv else "")
+                 + ", plus live music within an hour's drive. Dates, venues and tickets, updated daily."), body, "gigs/index.html")
 # Regional index: a map of every town with gigs, plus photo cards (busiest first) that filter by state and search.
 def _show_pic(s_, size="500x500"):
     a_ = artists.get(slug(s_["artist"])) or {}
@@ -1847,7 +1911,7 @@ for s in shows:
     ld = json.dumps(event_ld(s, image=pic or photo), ensure_ascii=False).replace("</", "<\\/")
     body = f"""<script type="application/ld+json">{ld}</script>
 <section class="gp-hero">{hero_img}<div class="wrap gp-in"><div>
-<span class="ntag">{e(s["city"])} · {e(d(s["date"]).strftime("%-d %B %Y"))}</span><h1>{e(s["artist"])}</h1>{support}
+<span class="ntag">{f'<a href="{place_url(s["city"])}">{e(s["city"])}</a>' if place_url(s["city"]) else e(s["city"])} · {e(d(s["date"]).strftime("%-d %B %Y"))}</span><h1>{e(s["artist"])}</h1>{support}
 <p class="gp-when">{e(when)}<br><a href="/venues/{venue_slug(s)}.html">{e(s["venue"])}</a>, {e(s["suburb"] if s["suburb"] and s["suburb"] != s["city"] else s["city"])}</p>
 {price}{sale_note}
 <div class="gp-acts">{buy_btn}
@@ -1860,7 +1924,7 @@ for s in shows:
 <p><a class="btn ghost" href="/artists/{slug(s["artist"])}.html">All about {e(s["artist"])} →</a></p>
 {gig_before_you_go(s)}{before}{more}{gig_also_venue(s, v)}{gig_similar(s, a)}</div>
 <aside class="side"><div class="card"><h3 style="margin-top:0">The venue</h3><p><a href="/venues/{venue_slug(s)}.html"><b>{e(s["venue"])}</b></a><br>{e(s["suburb"] or s["city"])}, {e(s.get("state", ""))}</p>{venue_map(v, small=True) if v else ""}
-<p><a href="/venues/{venue_slug(s)}.html">Venue guide and more gigs →</a></p></div></aside></div></section>"""
+<p><a href="/venues/{venue_slug(s)}.html">Venue guide and more gigs →</a></p>{f'<p><a href="{place_url(s["city"])}">More live music in {e(s["city"])} →</a></p>' if place_url(s["city"]) else ""}</div></aside></div></section>"""
     _sess = f' {s["time"]}' if SESSIONS.get(_gk(s), 0) > 1 and s.get("time") else ""
     page(gig_path(s)[1:], f'{s["artist"]} at {s["venue"]}, {s["city"]} – {fmt(s["date"], False)}{_sess} | Tickets | Live Louder',
          f'{s["artist"]} live at {s["venue"]}, {s["city"]} on {fmt(s["date"])}. Tickets, times, prices and venue info.', body, "gigs/index.html", _taste_meta(s), pic or photo)

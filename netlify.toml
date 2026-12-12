@@ -14,3 +14,15 @@
 # Netlify's image service crops artist photos to size for the weekly email (/.netlify/images?url=...&w=&h=&fit=cover)
 [images]
   remote_images = ["https://cdn-images.dzcdn.net/.*"]
+
+# Short link for the Instagram bio (shows as livelouder.com.au/ig) that tags the visit, so Analytics counts Instagram properly.
+[[redirects]]
+  from = "/ig"
+  to = "/?utm_source=instagram&utm_medium=social&utm_campaign=bio"
+  status = 301
+
+# Same for TikTok's bio link
+[[redirects]]
+  from = "/tt"
+  to = "/?utm_source=tiktok&utm_medium=social&utm_campaign=bio"
+  status = 301
