@@ -498,7 +498,9 @@ GA_HEAD = ("" if not GA_ID else
     # and Analytics tags them traffic_type=internal; the "Internal traffic" data filter then drops them. ?internal=0 undoes it.
     "var llI=false;try{var q=location.search;if(/[?&]internal=1(&|$)/.test(q))localStorage.setItem('ll_internal','1');"
     "if(/[?&]internal=0(&|$)/.test(q))localStorage.removeItem('ll_internal');llI=localStorage.getItem('ll_internal')==='1';}catch(e){}"
-    f"gtag('config','{GA_ID}',llI?{{traffic_type:'internal'}}:{{}});"
+    # Coming back from "Sign in with Google" isn't a new visit from Google: ignore that referrer (it showed up as accounts.google.com).
+    "var llC={};if(llI)llC.traffic_type='internal';if(/^https:\\/\\/(accounts\\.google\\.[a-z.]+|[a-z0-9]+\\.supabase\\.co)\\//.test(document.referrer))llC.ignore_referrer=true;"
+    f"gtag('config','{GA_ID}',llC);"
     "document.addEventListener('click',function(ev){try{var t=ev.target.closest('a,button');if(!t)return;"
     "var g=t.closest('.gig,.gp,main');var art=(g&&g.querySelector('.gname,h1')||{}).textContent||document.title;"
     "if(t.tagName==='A'&&t.dataset.tk){var k=t.dataset.tk,en={tickets:'ticket_click',resale:'ticket_click',festival_tickets:'ticket_click',info:'gig_info_click',directions:'directions_click',venue_site:'venue_site_click',tour_info:'tour_info_click'}[k]||(k+'_click');gtag('event',en,{link_type:k,seller:t.dataset.seller||t.host,artist:(t.dataset.artist||art).trim().slice(0,100),venue:(t.dataset.venue||'').slice(0,100),city:t.dataset.city||'',page_type:location.pathname.split('/')[1]||'home',link_url:t.href});}"
