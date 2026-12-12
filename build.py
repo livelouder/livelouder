@@ -1722,7 +1722,7 @@ for k, v in venues.items():
     _vnext = ", ".join(dict.fromkeys(x["artist"] for x in v["shows"][:3]))
     vtitle = f"{v['name']}, {v['city']}: what's on & upcoming events"   # short enough not to be cut off in Google
     vdesc = ((f"What's on at {v['name']} in {v['city']}: {n} upcoming {'gig' if n == 1 else 'gigs'}" + (f", including {_vnext}" if _vnext else "") + ". "
-              + ("Getting there, bag and age rules, and tickets." if g else "Dates and tickets."))
+              + ("Getting there, bag and age rules, and tickets." if g else "Dates, times, tickets and a map, plus more live music nearby."))
              if n else f"What's on at {v['name']} in {v['city']}: upcoming events and gigs, with dates and tickets.")
     body = f"""<section class="page-title"><div class="wrap"><h1>{e(v['name'])}</h1><p>{loc} · {n} upcoming {'show' if n == 1 else 'shows'}</p></div></section>
 <section class="band"><div class="wrap">{venue_lead(v, loc)}{venue_map(v)}
@@ -1927,7 +1927,8 @@ for s in shows:
 <p><a href="/venues/{venue_slug(s)}.html">Venue guide and more gigs →</a></p>{f'<p><a href="{place_url(s["city"])}">More live music in {e(s["city"])} →</a></p>' if place_url(s["city"]) else ""}</div></aside></div></section>"""
     _sess = f' {s["time"]}' if SESSIONS.get(_gk(s), 0) > 1 and s.get("time") else ""
     page(gig_path(s)[1:], f'{s["artist"]} at {s["venue"]}, {s["city"]} – {fmt(s["date"], False)}{_sess} | Tickets | Live Louder',
-         f'{s["artist"]} live at {s["venue"]}, {s["city"]} on {fmt(s["date"])}. Tickets, times, prices and venue info.', body, "gigs/index.html", _taste_meta(s), pic or photo)
+         snippet(f'{s["artist"]} live at {s["venue"]}, {s["city"]} on {fmt(s["date"])}' + (f' with {", ".join(_sup[:2])}' if (_sup := [x for x in (s.get("support") or []) if not re.match(r"(?i)\s*(all ages|ages?\b|\d+\s*\+|18\+|free\b|lic)", x)]) else "")
+                 + f'. Start time, tickets and prices, how to get there, and more live music in {s["city"]}.', 165), body, "gigs/index.html", _taste_meta(s), pic or photo)
 
 # ---------------------------------------------------------------- finished gigs
 # A gig page stays up for a year after the show, marked as finished and pointing to the artist's next dates and the venue's
@@ -3038,6 +3039,21 @@ urls = ["", "news/", "gigs/", "on-sale.html", "presales.html", "safe-tickets.htm
 (OUT / "_redirects").write_text("".join(f"{gig_path(a_)}  {gig_path(b_)}  301\n{gig_path(a_)[:-5]}  {gig_path(b_)[:-5]}  301\n"
                                        for a_, b_ in DUP_GIGS if a_.get("id") and b_.get("id") and gig_path(a_) != gig_path(b_)))
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+# IndexNow (Bing, Yandex, Seznam...): tell them about new pages the day they appear, instead of waiting for a sitemap crawl.
+# build.py lists today's new addresses (plus the pages that change daily) in site/indexnow.json; the keep-cache plugin
+# sends them after a successful deploy. data/indexnow_seen.json (kept between builds) remembers what was already sent.
+INDEXNOW_KEY = "6f1d2c8a4b7e4e0f9a3c5d7b1e2f4a6c"
+(OUT / f"{INDEXNOW_KEY}.txt").write_text(INDEXNOW_KEY)
+_inow_f = ROOT / "data/indexnow_seen.json"
+try: _inow_seen = set(json.loads(_inow_f.read_text()))
+except Exception: _inow_seen = set()
+_inow_all = [clean_urls(SITE + "/" + u) for u in dict.fromkeys(urls)]
+_inow_daily = [clean_urls(SITE + "/" + u) for u in ["", "gigs/", "this-weekend.html", "on-sale.html", "tours.html", "news/", "festivals/", "gigs/regional.html"]
+               + [f"gigs/{slug(c)}.html" for c in MAIN_CITIES] + [f"gigs/{slug(c)}-this-weekend.html" for c in MAIN_CITIES]]
+_inow_new = [u for u in _inow_all if u not in _inow_seen]
+(OUT / "indexnow.json").write_text(json.dumps({"key": INDEXNOW_KEY, "urls": list(dict.fromkeys(_inow_daily + _inow_new))[:10000]}))
+_inow_f.write_text(json.dumps(sorted(set(_inow_all) | (_inow_seen & set(_inow_all)))))
+print(f"indexnow: {len(_inow_new)} new pages queued")
 # "This or that" pairs, fixed once chosen: the touring list changes every day, so Thursday's email (this week's result
 # and next week's match-up) and Wednesday's Instagram post must use the pair that was first picked for that week.
 _VP = ROOT / "data/vote_pairs.json"

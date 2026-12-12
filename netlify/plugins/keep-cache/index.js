@@ -4,7 +4,7 @@
 // into data/gig_submissions.json for build.py to check and publish.
 const fs = require("fs");
 const crypto = require("crypto");
-const FILES = ["data/deezer.json", "data/scene_fans.json", "data/scene_mb.json", "data/scene_history.json", "data/deezer_checked.json", "data/setlists.json", "data/discogs.json", "data/discogs_releases.json", "data/ticketmaster.json", "data/geo.json", "data/gig_archive.json", "data/artists_seen.json", "data/followable_cache.json", "data/quiet_indexed.json", "data/deezer_albums.json", "data/deezer_related.json", "data/lastfm_tags.json", "data/vote_pairs.json"];
+const FILES = ["data/deezer.json", "data/scene_fans.json", "data/scene_mb.json", "data/scene_history.json", "data/deezer_checked.json", "data/setlists.json", "data/discogs.json", "data/discogs_releases.json", "data/ticketmaster.json", "data/geo.json", "data/gig_archive.json", "data/artists_seen.json", "data/followable_cache.json", "data/quiet_indexed.json", "data/deezer_albums.json", "data/deezer_related.json", "data/lastfm_tags.json", "data/vote_pairs.json", "data/indexnow_seen.json"];
 
 async function pullSubmissions(constants) {
   try {
@@ -66,6 +66,20 @@ module.exports = {
   async onPostBuild({ utils }) {
     for (const f of FILES) {
       if (await utils.cache.save(f)) console.log(`keep-cache: saved ${f}`);
+    }
+  },
+  // After the site is live: tell IndexNow (Bing and others) about today's new pages (site/indexnow.json, made by build.py).
+  async onSuccess({ constants }) {
+    try {
+      const j = JSON.parse(fs.readFileSync((constants && constants.PUBLISH_DIR || "site") + "/indexnow.json", "utf8"));
+      if (!j.urls || !j.urls.length) return;
+      const r = await fetch("https://api.indexnow.org/indexnow", {
+        method: "POST", headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: JSON.stringify({ host: "livelouder.com.au", key: j.key, keyLocation: `https://livelouder.com.au/${j.key}.txt`, urlList: j.urls }),
+      });
+      console.log(`indexnow: sent ${j.urls.length} pages, answer ${r.status}`);
+    } catch (e) {
+      console.log("indexnow: skipped (" + e.message + ")");
     }
   },
 };
