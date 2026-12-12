@@ -32,6 +32,13 @@ W, H = 1080, 1350
 INK, RED, PAPER, GREY, WHITE = (20, 20, 20), (226, 57, 31), (246, 245, 242), (160, 160, 160), (255, 255, 255)
 FONTS = Path(__file__).parent / "fonts"
 TAGS = "#livemusic #gigs #australianmusic #concerts #vinyl"
+# The end card's small print: send people to the site (Dec 2026: Reels got views but almost no site visits).
+SITE_SUB = "Every gig near you, from arenas to country pubs, free at livelouder.com.au. Link in bio."
+# A line for captions that don't already point at the site, by post kind (Instagram captions can't link, so: "link in bio").
+SITE_LINE = {"picks": "Both picks, plus every gig near you: livelouder.com.au/picks (link in bio).",
+             "nostalgia": "See who's touring and what's out on vinyl at livelouder.com.au (link in bio).",
+             "gig-of-the-week": "Tickets, plus every other gig near you, at livelouder.com.au (link in bio)."}
+SITE_LINE_DEFAULT = "Every gig in Australia, near you: livelouder.com.au (link in bio)."
 
 
 def _f(name, size):
@@ -349,7 +356,7 @@ def slide_vs(kicker, left, right, page=None):
     return im
 
 
-def slide_cta(main, sub="Follow @livelouderau for every gig, tour and record worth knowing about."):
+def slide_cta(main, sub=SITE_SUB):
     """Last slide: ask for the share or the save."""
     im, d = _frame("livelouder.com.au")
     d.rectangle([0, 128, W, H - 96], fill=INK)
@@ -371,6 +378,16 @@ def slide_cta(main, sub="Follow @livelouderau for every gig, tour and record wor
 TAGS = {"tours": "#australiantour #livemusic #gigs", "sale": "#tickets #presale #livemusic", "picks": "#vinyl #livemusic #australianmusic",
         "weekend": "#gigs #livemusic", "vs": "#vinyl #vinylcommunity #music", "nostalgia": "#vinyl #90smusic #albumanniversary",
         "vinyl": "#vinyl #newvinyl #nowspinning", "wanted": "#vinylcommunity #vinylcollection #recordcollector", "news": "#musicnews #australianmusic"}
+
+def fb_links(text, kind):
+    """Facebook posts can carry real links: make every livelouder.com.au address clickable and tagged,
+    so Google Analytics shows which posts send people to the site (Instagram: set the bio link the same way)."""
+    import re
+    def tag(m):
+        path = m.group(1) or "/"
+        return f"https://livelouder.com.au{path}?utm_source=facebook&utm_medium=social&utm_campaign={kind or 'daily'}"
+    return re.sub(r"(?<![/\w.])livelouder\.com\.au(/[\w\-/.]*\w)?", tag, text)
+
 
 def _fmt(s):
     x = dt.date.fromisoformat(s[:10])
@@ -410,11 +427,11 @@ def _queue_slides(post, photo):
             out.append(slide_vs(post.get("kicker", "This or that"), (L["title"], L.get("sub", ""), L.get("image", "") or photo(L.get("artist", "")), L.get("artist", "")),
                                 (R["title"], R.get("sub", ""), R.get("image", "") or photo(R.get("artist", "")), R.get("artist", ""))))
         elif t == "cta":
-            out.append(slide_cta(sl["text"], sl.get("sub", "Follow @livelouderau for every gig, tour and record worth knowing about.")))
+            out.append(slide_cta(sl["text"], sl.get("sub", SITE_SUB)))
     return out
 
 
-def _reel(kicker, big, sub, photos, scenes, cta_main, cta_sub="Follow @livelouderau for every gig, tour and record worth knowing about.", need=3):
+def _reel(kicker, big, sub, photos, scenes, cta_main, cta_sub=SITE_SUB, need=3):
     """Storyboard for a 9:16 Reel (made into a video by scripts/social/reel.py when the post goes out).
     scenes: [(photo_url, label, title, line)]. Only scenes with a picture are kept."""
     sc = [{"photo": u, "label": lab, "title": t, "line": ln} for u, lab, t, ln in scenes if u]
@@ -495,7 +512,7 @@ def build(out, site, today, ctx):
                          "Which one are you buying?")
             names = ", ".join(t["artist"] for t in fresh[:-1]) + (" and " + fresh[-1]["artist"] if len(fresh) > 1 else fresh[0]["artist"])
             caption = (f"{len(fresh)} tours just dropped 🎟️ Which one are you buying tickets for? Tell us below 👇\n\n{names}.\n\n"
-                       f"Send this to whoever you're dragging along. Dates and tickets at livelouder.com.au (link in bio).\n\n{follow}\n\n{TAGS['tours']}")
+                       f"Send this to whoever you're dragging along. Dates and tickets at livelouder.com.au/tours (link in bio).\n\n{follow}\n\n{TAGS['tours']}")
             kind = "just-announced"
 
     elif wd == 1:  # Tuesday: on sale (save-bait)
@@ -620,7 +637,7 @@ def build(out, site, today, ctx):
                              [(c, _fmt(dd) if len(dd) > 4 else "Coming soon", t, a) for c, (dd, a, t, fm) in zip(covers, items)],
                              "Which one's going on your shelf?")
                 caption = ("New on vinyl 💿 Which one's going on your shelf? 👇\n\n" + "\n".join(f"• {a} – {t} ({fm})" for _, a, t, fm in items)
-                           + f"\n\nFull list with pressing details at livelouder.com.au (link in bio).\n\n{TAGS['vinyl']}")
+                           + f"\n\nFull list with pressing details at livelouder.com.au/out-soon (link in bio).\n\n{TAGS['vinyl']}")
                 kind = "vinyl"
 
     else:  # Sunday: most wanted ("how many do you own?")
@@ -637,20 +654,20 @@ def build(out, site, today, ctx):
                          "How many do you own? Be honest.")
             caption = ("The records collectors are hunting for, from artists touring Australia soon 🔍\n\nHow many are in your collection? 👇\n\n"
                        + "\n".join(f"{i}. {r['artist']} – {r['title']}" for i, r in enumerate(w, 1))
-                       + f"\n\nFull list at livelouder.com.au (link in bio).\n\n{TAGS['wanted']}")
+                       + f"\n\nFull list at livelouder.com.au/most-wanted (link in bio).\n\n{TAGS['wanted']}")
             kind = "most-wanted"
         else:
             st = sorted(ctx["stories"], key=lambda s: s["date"], reverse=True)
             if st:
                 s = st[0]
                 slides = [slide_hook("Story", s["title"], s["dek"], photo(s.get("artist", "")), s.get("artist", "")), slide_cta("Read the full story")]
-                caption = f"{s['title']}\n\n{s['dek']}\n\nRead it at livelouder.com.au (link in bio).\n\n{TAGS['news']}"
+                caption = f"{s['title']}\n\n{s['dek']}\n\nRead it at livelouder.com.au/stories/{s['slug']} (link in bio).\n\n{TAGS['news']}"
                 kind = "story"
 
     if not slides and ctx["news"]:
         n = ctx["news"][0]
         slides = [slide_hook("News", n["title"], "", photo(n.get("artist", "")), n.get("artist", "")), slide_cta("More news on Live Louder")]
-        caption = f"{n['title']}\n\nWhat do you reckon? 👇 Full story at livelouder.com.au (link in bio).\n\n{TAGS['news']}"
+        caption = f"{n['title']}\n\nWhat do you reckon? 👇 Full story at livelouder.com.au/news/{n['slug']} (link in bio).\n\n{TAGS['news']}"
         kind = "news"
     if not slides:
         return None
@@ -663,7 +680,11 @@ def build(out, site, today, ctx):
         name = f"{key}-{kind}-{i}.jpg"
         im.save(d / name, "JPEG", quality=88, optimize=True)
         urls.append(f"{site}/social/{name}")
-    fb_message = caption.replace(" (link in bio)", "").replace("livelouder.com.au", "https://livelouder.com.au", 1)
+    if "livelouder.com.au" not in caption:
+        line = SITE_LINE.get(kind, SITE_LINE_DEFAULT)
+        body_, sep_, tags_ = caption.rpartition("\n\n")
+        caption = (body_ + "\n\n" + line + "\n\n" + tags_) if sep_ and tags_.lstrip().startswith("#") else (caption + "\n\n" + line)
+    fb_message = fb_links(caption.replace(" (link in bio)", ""), kind)
     post = {"date": key, "kind": kind, "caption": caption[:2100], "images": urls,
             # ready-made lists in the shapes Make's Instagram carousel and Facebook photo modules expect
             "ig_files": [{"media_type": "IMAGE", "image_url": u} for u in urls],

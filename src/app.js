@@ -244,7 +244,7 @@ window.LL = (function () {
       const big = u => !u ? '' : u.startsWith('dz:') ? `https://cdn-images.dzcdn.net/images/artist/${u.slice(3)}/500x500-000000-80-0-0.jpg` : u;
       tonightEl.innerHTML = `<div class="ghead"><h2>Tonight ${c ? placeName(c) : 'around Australia'}</h2>${tn.length > top.length && when === 'all' ? `<button type="button" class="linkish" data-tonight>All ${tn.length} tonight →</button>` : ''}</div><div class="gcgrid">` +
         top.map(s => { const u = big(pics.a[s[3]] || pics.v[s[11]]); const face = u ? `<span class="gcpic" style="background-image:url(&quot;${esc(u)}&quot;)"></span>` : LLPOSTER.big(s[2], s[12]);
-          return `<a class="gcard" href="${esc(s[14] || (root + 'artists/' + s[3] + '.html'))}">${face}<span class="gcd"><b>${s[1] ? t12(s[1]) : 'Today'}</b></span>` +
+          return `<a class="gcard" href="${esc(s[14] || (root + 'artists/' + s[3]))}">${face}<span class="gcd"><b>${s[1] ? t12(s[1]) : 'Today'}</b></span>` +
             `<span class="gcin"><strong>${esc(s[2])}</strong><span>${esc(s[4])}, ${esc(s[5] && s[5] !== s[6] ? s[5] : s[6])}</span></span></a>`; }).join('') + '</div>';
     }
     if (tonightEl) tonightEl.addEventListener('click', ev => { if (ev.target.closest('[data-tonight]')) { when = 'd:' + today; shown = 80; render(); } });
@@ -267,10 +267,10 @@ window.LL = (function () {
         if (mk !== month) { const lab = s[0] === today ? 'Tonight' : s[0] === addDays(1) ? 'Tomorrow' : new Date(y, m - 1, dd).toLocaleDateString('en-AU', {weekday: 'long', day: 'numeric', month: 'long'});
           html += (month ? '</ul>' : '') + `<h3 class="month gday">${lab} <span class="gdn">${perDay[s[0]]} ${perDay[s[0]] === 1 ? 'gig' : 'gigs'}</span></h3><ul class="gigs">`; month = mk; }
         const day = new Date(y, m - 1, dd).toLocaleDateString('en-AU', {weekday: 'short'});
-        const u = pic(pics.a[s[3]] || pics.v[s[11]]), gp = esc(s[14] || (root + 'artists/' + s[3] + '.html'));
+        const u = pic(pics.a[s[3]] || pics.v[s[11]]), gp = esc(s[14] || (root + 'artists/' + s[3]));
         const th = u ? `<a class="gth" href="${gp}" tabindex="-1" aria-hidden="true"><img src="${esc(u)}" alt="" loading="lazy" width="58" height="58"></a>`
           : LLPOSTER.small(s[2], s[12], gp);
-        html += `<li class="gig th"><div class="gd"><b>${dd}</b><small>${months[m - 1]}</small></div>${th}<div class="gi"><a class="gname" href="${esc(s[14] || (root + 'artists/' + s[3] + '.html'))}">${esc(s[2])}</a>` +
+        html += `<li class="gig th"><div class="gd"><b>${dd}</b><small>${months[m - 1]}</small></div>${th}<div class="gi"><a class="gname" href="${esc(s[14] || (root + 'artists/' + s[3]))}">${esc(s[2])}</a>` +
           (s[8] ? `<span class="gsup">with ${esc(s[8])}</span>` : '') + `<span class="gw"><a class="vlink" href="${root}venues/${esc(s[11])}.html">${esc(s[4])}</a>, ${esc(s[6])} · ${day}${s[1] ? ' ' + esc(s[1]) : ''}</span>` +
           ((s[22] === 1 ? '<span class="tag free">Free</span>' : '') + (s[21] && (ageOn || s[21] !== 'u') ? `<span class="tag age age-${esc(s[21])}" title="${s[21] === 'u' || s[21] === 'g' ? 'From the venue, not the listing. Check the ticket page.' : 'From the listing'}">${AGE[s[21]]}</span>` : '')) + `</div>` +
           `<div class="ga">${buy(s, gp)}<span class="ga2"><a class="cal" href="${esc(calUrl(s))}" rel="noopener">+ Calendar</a>` +
@@ -360,7 +360,7 @@ document.addEventListener("click", function (ev) {
       const u = pic(pics.a[s[3]] || pics.v[s[11]]);
       const face = u ? `<span class="gcpic" style="background-image:url(&quot;${esc(u)}&quot;)"></span>` : LLPOSTER.big(s[2], s[12]);
       // An artist with several shows gets one tile that opens their page, where all the dates and venues are.
-      const multi = n > 1, href = multi ? root + 'artists/' + s[3] + '.html' : (s[14] || (root + 'artists/' + s[3] + '.html'));
+      const multi = n > 1, href = multi ? root + 'artists/' + s[3] : (s[14] || (root + 'artists/' + s[3]));
       return `<a class="gcard" href="${esc(href)}">${face}<span class="gcd"><b>${dd}</b><small>${months[m - 1]}</small></span>` +
         `<span class="gcin"><strong>${esc(s[2])}</strong><span>${day} · ${esc(s[4])}${loc ? ', ' + esc(town) : ''}</span>` +
         `${multi ? `<em class="gmore">+${n - 1} more ${n === 2 ? 'date' : 'dates'}</em>` : ''}${far}</span></a>`;

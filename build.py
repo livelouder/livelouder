@@ -60,6 +60,15 @@ def hue(name):
         h = (h * 31 + ord(ch)) % 360
     return h
 def plain(h): return re.sub(r"\s+", " ", re.sub("<[^>]+>", " ", h)).strip()
+def snippet(h, n=155):
+    """Plain text for a search-result description: tags and entities removed, cut at a word, not mid-word."""
+    t = html.unescape(plain(h))
+    if len(t) <= n: return t
+    t = t[:n - 1].rsplit(" ", 1)[0].rstrip(" ,;:–-")
+    return t + "…"
+def city_list(cs, n=6):
+    cs = list(dict.fromkeys(cs))
+    return ", ".join(cs) if len(cs) <= n else ", ".join(cs[:n]) + f" and {len(cs) - n} more"
 
 # ---------------------------------------------------------------- data
 tours = json.loads((ROOT / "data/tours.json").read_text())
@@ -485,7 +494,11 @@ GA_HEAD = ("" if not GA_ID else
     # Google Analytics loads just after the page has finished, so it doesn't slow the first picture down (events queue up until then).
     f'<script>addEventListener("load",function(){{setTimeout(function(){{var s=document.createElement("script");s.async=1;s.src="https://www.googletagmanager.com/gtag/js?id={GA_ID}";document.head.appendChild(s)}},800)}})</script>'
     "<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());"
-    f"gtag('config','{GA_ID}');"
+    # Our own visits: open any page once with ?internal=1 on each phone/computer (or sign in with a work address)
+    # and Analytics tags them traffic_type=internal; the "Internal traffic" data filter then drops them. ?internal=0 undoes it.
+    "var llI=false;try{var q=location.search;if(/[?&]internal=1(&|$)/.test(q))localStorage.setItem('ll_internal','1');"
+    "if(/[?&]internal=0(&|$)/.test(q))localStorage.removeItem('ll_internal');llI=localStorage.getItem('ll_internal')==='1';}catch(e){}"
+    f"gtag('config','{GA_ID}',llI?{{traffic_type:'internal'}}:{{}});"
     "document.addEventListener('click',function(ev){try{var t=ev.target.closest('a,button');if(!t)return;"
     "var g=t.closest('.gig,.gp,main');var art=(g&&g.querySelector('.gname,h1')||{}).textContent||document.title;"
     "if(t.tagName==='A'&&t.dataset.tk){var k=t.dataset.tk,en={tickets:'ticket_click',resale:'ticket_click',festival_tickets:'ticket_click',info:'gig_info_click',directions:'directions_click',venue_site:'venue_site_click',tour_info:'tour_info_click'}[k]||(k+'_click');gtag('event',en,{link_type:k,seller:t.dataset.seller||t.host,artist:(t.dataset.artist||art).trim().slice(0,100),venue:(t.dataset.venue||'').slice(0,100),city:t.dataset.city||'',page_type:location.pathname.split('/')[1]||'home',link_url:t.href});}"
@@ -570,7 +583,7 @@ def event_ld(s, name=None, image=""):
     if s["time"]:
         start = dt.datetime.fromisoformat(f'{s["date"]}T{s["time"]}').replace(tzinfo=ZoneInfo(tz)).isoformat()
     town = s["suburb"] or s["city"]
-    offer = {"@type": "Offer", "url": s["url"], "availability": "https://schema.org/InStock", "priceCurrency": "AUD", "validFrom": (s.get("onsale") or TODAY.isoformat())[:10]}
+    offer = {"@type": "Offer", "url": s["url"] or ("https://livelouder.com.au" + gig_path(s)), "availability": "https://schema.org/InStock", "priceCurrency": "AUD", "validFrom": (s.get("onsale") or TODAY.isoformat())[:10]}
     m = re.search(r"\d+(?:\.\d+)?", str(s.get("price") or ""))
     if m:
         offer["price"] = m.group(0)
@@ -634,6 +647,17 @@ def banner(path, body):
 # Clean web addresses: every page is served at /page and /page.html; the short one is the official address everywhere.
 _ABS_HTML = re.compile(r'(https://livelouder\.com\.au/[^"\s<>\)\]]*?)(?:index\.html|\.html)(?=[#?"\s<>\)\]]|$)')
 def clean_urls(t): return _ABS_HTML.sub(lambda m: m.group(1), t)
+# Links between our own pages use the short address too, so Google doesn't see two addresses for every page
+# (it was still picking /page.html as the main one for some pages because every internal link pointed there).
+_REL_HTML = re.compile(r'(href=")((?![a-z]+:|//|#)[^"]*?)(index\.html|\.html)(?=[#?"])')
+def clean_links(t):
+    def fix(m):
+        base = m.group(2)
+        if m.group(3) == "index.html":
+            return m.group(1) + (base or "./")
+        if base.endswith("/") or base == "": return m.group(0)   # "/.html" or similar: leave it
+        return m.group(1) + base
+    return _REL_HTML.sub(fix, t)
 
 # A picture for link previews (Facebook, WhatsApp, X): the page's own image, else the first photo on it, else the Live Louder card.
 OG_PIC = re.compile(r'https://(?:cdn-images\.dzcdn\.net/images/(?:artist|cover)/[0-9a-f]+/(?:1000x1000|500x500)-[^"&\s)]+|i\.discogs\.com/[^"&\s)]+|images\.unsplash\.com/photo-[^"&\s)]+)')
@@ -724,7 +748,7 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
 <p>Records for the drive to the show: our friends at <a href="https://heathenrecords.com.au">Heathen Records</a>.</p>
 <p>© {TODAY.year} Live Louder</p></div></div></footer>
 <script src="{r}app.js" defer></script><script src="{r}account.js" defer></script><script src="{r}friends.js" defer></script></body></html>"""
-    doc = clean_urls(doc.replace("📍", ICON_PIN))
+    doc = clean_links(clean_urls(doc.replace("📍", ICON_PIN)))
     doc = HEATHEN_LINK.sub(lambda m: _utm(m, "site"), doc)
     doc = EXT_LINK.sub(_new_tab, doc)
     p = OUT / path
@@ -1308,7 +1332,7 @@ for n in news:
               "editor": {"@type": "Person", "name": "Mick Wells", "url": SITE + "/about.html"},
               "publisher": {"@type": "Organization", "name": "Live Louder", "url": SITE + "/", "logo": {"@type": "ImageObject", "url": SITE + "/icon-512.png"}}}
     if (a or {}).get("photo"): jsonld["image"] = [a["photo"]]
-    page(f"news/{n['slug']}.html", f"{n['title']} | Live Louder", plain(n["body"])[:155], body, "news/index.html",
+    page(f"news/{n['slug']}.html", f"{html.unescape(n['title'])} | Live Louder", snippet(n["body"]), body, "news/index.html",
          f'<script type="application/ld+json">{json.dumps(jsonld)}</script>', (a or {}).get("photo", ""))
 items = ""
 for n in news[:30]:
@@ -1960,9 +1984,13 @@ for f in fests:
     _fh = '<script type="application/ld+json">' + json.dumps(_fld, ensure_ascii=False).replace("</", "<\\/") + "</script>"
     _fcities = ", ".join(dict.fromkeys(x[1] for x in f["dates"]))
     _fwhen = (fmt(f["dates"][0][0], False) + ("" if len(f["dates"]) == 1 else " – " + fmt(f["dates"][-1][0], False))) if f["dates"] else f["when"]
-    page(f"festivals/{f['slug']}.html", f"{f['name']} tickets, line-up & dates ({_fwhen}) | Live Louder",
-         f"{f['name']}: {_fwhen}" + (f" in {_fcities}" if _fcities else "") + ". Full line-up" + (f" headlined by {', '.join(f['headliners'][:3])}" if f.get('headliners') else "")
-         + ", tickets, venues and tips.", body, "festivals/index.html", _fh, _fpic)
+    _ftown = list(dict.fromkeys(x[1] for x in f["dates"]))
+    _ftitle = (f"{f['name']}: line-up, dates & tickets ({len(_ftown)} towns) | Live Louder" if len(_ftown) > 2
+               else f"{f['name']} {(_ftown[0] + ' ') if len(_ftown) == 1 and _ftown[0].lower() not in f['name'].lower() else ''}line-up, dates & tickets | Live Louder")
+    page(f"festivals/{f['slug']}.html", _ftitle,
+         snippet((f"{f['name']} line-up" + (f": {', '.join(f['headliners'][:3])} and more" if f.get('headliners') else "") + f". {_fwhen}"
+                  + (f" in {city_list(_ftown, 5)}" if _ftown else "") + ". Tickets, set times, getting there and tips.")),
+         body, "festivals/index.html", _fh, _fpic)
 
 
 # ---- links between artists: who they share bills and festivals with, and who's like them on the road
@@ -2070,7 +2098,8 @@ def otr_card(a):
 for a in artists.values():
     t = a["tour"]
     sh = a["shows"]
-    title_tour = (t["tour"] if t and t["tour"] not in ("Australian tour",) else "Australian tour") + (f" {d(sh[0]['date']).year}" if sh else "")
+    title_tour = (t["tour"] if t and t["tour"] not in ("Australian tour",) else "Australian tour")
+    if sh and str(d(sh[0]['date']).year) not in title_tour: title_tour += f" {d(sh[0]['date']).year}"
     is_ev = a["kind"] == "event"   # a show name, not an artist: no follow, hidden from search engines
     if is_ev:
         title_tour = "Event"
@@ -2140,13 +2169,29 @@ for a in artists.values():
 <section class="band"><div class="wrap split"><div>{head}{note}
 <h2>{len(sh)} {'show' if len(sh) == 1 else 'shows'} in Australia</h2>{dates_html}{tour_map(a['cities'])}{setlist_html}{records_html}{artist_related(a)}</div>
 <aside class="side">{listen}{follow}{otr_card(a)}<div class="card"><h3>Before the show</h3><a class="btn" href="{vinyl}" rel="noopener">Find {e(a['name'])} on vinyl ↗</a>{cal}{src}</div>{extra_cards}</aside></div></section>"""
-    desc = (f"{a['name']} {title_tour}: dates, venues and tickets for " + ", ".join(a["cities"]) + ".") if sh else f"{a['name']} Australian tour news."
+    # Search-result wording: what people type ("X australia tour 2027", "X tour dates") and the facts that earn the click.
+    _yrs = sorted({d(x["date"]).year for x in sh})
+    _yr = "–".join(str(y) for y in (_yrs[0], _yrs[-1])) if len(_yrs) > 1 else (str(_yrs[0]) if _yrs else "")
+    if not sh:
+        desc, a_title = f"{a['name']} Australian tour news.", f"{a['name']}: dates & tickets | Live Louder"
+    elif is_ev:
+        desc = snippet(f"{a['name']}: {len(sh)} {'date' if len(sh) == 1 else 'dates'} in " + city_list(a["cities"]) + f" from {fmt(sh[0]['date'])}. Times, venues and ticket links.")
+        a_title = f"{a['name']}: dates & tickets | Live Louder"
+    elif len(sh) == 1:
+        s0 = sh[0]
+        _where = s0['venue'] if s0['city'].lower() in s0['venue'].lower() else f"{s0['venue']}, {s0['city']}"
+        desc = snippet(f"{a['name']} plays {_where} on {fmt(s0['date'])}. Times, prices and tickets, plus alerts if new dates are added.")
+        a_title = f"{a['name']} {s0['city']} {_yr}: tickets & date | Live Louder"
+    else:
+        _span = f"{fmt(sh[0]['date'], False, False)} – {fmt(sh[-1]['date'], False)}" if _yrs[0] == _yrs[-1] else f"{fmt(sh[0]['date'], False)} – {fmt(sh[-1]['date'], False)}"
+        desc = snippet(f"{a['name']} Australian tour {_yr}: {len(sh)} shows, {_span}, in " + city_list(a["cities"], 4) + ". Dates, venues and tickets.", 165)
+        a_title = f"{a['name']} Australian tour {_yr}: dates & tickets | Live Louder"
     jsonld = [event_ld(s, f"{a['name']} live at {s['venue']}", a.get("photo", "")) for s in sh[:20]]
     extra = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/")}</script>' if jsonld else ""
     if is_ev:
         extra += '<meta name="robots" content="noindex,follow">'
     if not is_ev: extra += f'<meta name="ll-taste" content="a={a["slug"]};g={slug(a["gb"]) if a.get("gb") else ""}">'
-    page(f"artists/{a['slug']}.html", f"{a['name']}{'' if is_ev else ' ' + title_tour}: dates & tickets | Live Louder", desc, body, "tours.html", extra, a.get("photo", ""))
+    page(f"artists/{a['slug']}.html", a_title, desc, body, "tours.html", extra, a.get("photo", ""))
     if sh:
         (OUT / "artists" / f"{a['slug']}.ics").write_text(ics(a))
 
@@ -2588,7 +2633,7 @@ for name_, k_, fans_, src_ in _qrows:
     if photo_: ld_["image"] = photo_
     extra_ = f'<script type="application/ld+json">{json.dumps(ld_, ensure_ascii=False)}</script>' + ("" if idx_ else '<meta name="robots" content="noindex,follow">')
     extra_ += f'<meta name="ll-taste" content="a={k_}">'
-    page(f"artists/{k_}.html", f"{name_}: Australian tour news, alerts & records | Live Louder",
+    page(f"artists/{k_}.html", f"{name_} Australian tour: news & presale alerts | Live Louder",
          f"No Australian dates for {name_} yet. Follow for tour and presale alerts" + (f", and get {name_} on vinyl." if stock_ else ", and have a listen."),
          body_, "tours.html", extra_, photo_)
     if idx_: QUIET_URLS.append(f"artists/{k_}.html")

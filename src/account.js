@@ -280,6 +280,9 @@
   // Header: signed out shows "My gigs"; signed in shows your photo (with a menu) and the Messages icon.
   const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   function meCard() {
+    // Our own team (signed in with a Heathen Records or Live Louder address) is marked as internal traffic,
+    // so Google Analytics can leave our visits out of the numbers (see GA_HEAD in build.py).
+    try { if (user && /@(heathenrecords|livelouder)\.com\.au$/i.test(user.email || '')) localStorage.setItem('ll_internal', '1'); } catch (e) {}
     const md = (user && user.user_metadata) || {}, p = profile || {};
     const pic = p.avatar_url || md.avatar_url, name = p.display_name || md.full_name || p.username || (user && user.email || '').split('@')[0] || 'You';
     let h = 0; for (const ch of String(p.username || (user && user.email) || 'x')) h = (h * 31 + ch.charCodeAt(0)) % 360;

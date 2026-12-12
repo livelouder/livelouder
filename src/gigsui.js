@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const slotName = ['Afternoon', 'Evening', 'Late'];
     document.querySelectorAll('#wkdays button[data-d]').forEach(b => { if (b.dataset.d && !days.includes(b.dataset.d)) b.remove(); });
     const face = s => { const u = pic(pics.a[s[3]] || pics.v[s[11]]); return u ? `<span class="gcpic" style="background-image:url(&quot;${esc(u)}&quot;)"></span>` : LLPOSTER.big(s[2], s[12]); };
-    const href = s => esc(s[14] || (root + 'artists/' + s[3] + '.html'));
+    const href = s => esc(s[14] || (root + 'artists/' + s[3]));
     function render() {
       const c = sel.value, g = gsel.value;
       const mine = all.filter(s => days.includes(s[0]) && s[6] === c && (!g || s[12] === g));
