@@ -3038,6 +3038,21 @@ urls = ["", "news/", "gigs/", "on-sale.html", "presales.html", "safe-tickets.htm
 # Gigs that turned out to be duplicates send anyone (or Google) to the copy that was kept.
 (OUT / "_redirects").write_text("".join(f"{gig_path(a_)}  {gig_path(b_)}  301\n{gig_path(a_)[:-5]}  {gig_path(b_)[:-5]}  301\n"
                                        for a_, b_ in DUP_GIGS if a_.get("id") and b_.get("id") and gig_path(a_) != gig_path(b_)))
+# Who's touring, for Heathen Records product pages ("Touring Australia: see dates on Live Louder"). Keyed by a loose
+# version of the artist name (lower case, no "the", "&" = "and", letters and digits only) so it matches Shopify's vendor.
+# Real artists only (no tribute acts or one-off event names). Read by the Heathen theme's live-louder-tour snippet (one small file per artist).
+def _tkey(n): return re.sub(r"[^a-z0-9]", "", re.sub(r"^the\s+", "", unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode().lower().replace("&", "and")))
+_touring = {}
+for a_ in artists.values():
+    if a_.get("kind") != "artist" or not a_.get("shows"): continue
+    k_ = _tkey(a_["name"])
+    if not k_ or k_ in _touring: continue
+    sh_ = a_["shows"]
+    _touring[k_] = [a_["slug"], len(sh_), sh_[0]["date"], list(dict.fromkeys(x["city"] for x in sh_))[:4]]
+# One tiny file per artist (site/data/touring/<key>.json), so a product page asks only about its own artist.
+(OUT / "data" / "touring").mkdir(parents=True, exist_ok=True)
+for k_, (s_, n_, d_, c_) in _touring.items():
+    (OUT / "data" / "touring" / f"{k_}.json").write_text(json.dumps({"s": s_, "n": n_, "d": d_, "c": c_}, separators=(",", ":"), ensure_ascii=False))
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
 # IndexNow (Bing, Yandex, Seznam...): tell them about new pages the day they appear, instead of waiting for a sitemap crawl.
 # build.py lists today's new addresses (plus the pages that change daily) in site/indexnow.json; the keep-cache plugin

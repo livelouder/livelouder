@@ -26,3 +26,11 @@
   from = "/tt"
   to = "/?utm_source=tiktok&utm_medium=social&utm_campaign=bio"
   status = 301
+
+# Heathen Records' product pages read this list (who's touring) to show "see tour dates on Live Louder".
+# Read-only data, open to heathenrecords.com.au only.
+[[headers]]
+  for = "/data/touring/*"
+  [headers.values]
+    Access-Control-Allow-Origin = "https://heathenrecords.com.au"
+    Cache-Control = "public, max-age=3600"
