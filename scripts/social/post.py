@@ -408,6 +408,9 @@ def main():
 
     report = "\n".join(results)
     print(report)
+    if check:  # the check run also saves its report (and today's Reel) to the reel-sample branch, to look at
+        Path("/tmp/check-report.txt").write_text(f"Check run {datetime.now(ZoneInfo('Australia/Sydney')):%Y-%m-%d %H:%M} Sydney\n"
+                                                 f"Today's post: {post.get('kind')} ({post.get('format')})\n\n{report}\n")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         with open(summary, "a") as f:

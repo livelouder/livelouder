@@ -357,8 +357,12 @@ def render_frame(sc, t, dur, bg=None):
     return frame
 
 
-def pick_track(day):
+def pick_track(day, mood=None):
+    """Today's backing track. With the AI library (ai_music.py), only tracks for the day's mood: rock on gig days,
+    soul, psych and the like on record days."""
     tracks = json.loads((MUSIC / "music.json").read_text())
+    fit = [t for t in tracks if t.get("mood") == mood] if mood else []
+    tracks = fit or tracks
     return tracks[day.toordinal() % len(tracks)]
 
 
@@ -366,7 +370,7 @@ def make_reel(reel, out_path, day=None, clips=None):
     """Render the storyboard to out_path (MP4). Returns the length in seconds.
     clips: stock footage paths to use; if None, fetched by footage.py (needs PIXABAY_API_KEY), else blurred photos."""
     day = day or date.today()
-    track = pick_track(day)
+    track = pick_track(day, reel.get("footage"))
     beat = 60 / track["bpm"]
     beats = lambda secs: max(2, round(secs / beat)) * beat  # every cut lands on a beat
 
