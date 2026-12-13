@@ -25,13 +25,25 @@ on:
         description: "Make new AI backing tracks with Google's Lyria model (post nothing)"
         type: boolean
         default: false
+      voice_samples:
+        description: "Make voice samples to choose the Reels' voiceover voice (post nothing)"
+        type: boolean
+        default: false
+      make_clips:
+        description: "Make the AI video clip library with Google's video model, about US$10-15 (post nothing)"
+        type: boolean
+        default: false
+      make_images:
+        description: "Make the AI background pictures for posts with no photo, about US$1 (post nothing)"
+        type: boolean
+        default: false
       count_votes:
         description: "Count Wednesday's this-or-that votes for Thursday's email (post nothing)"
         type: boolean
         default: false
 
 permissions:
-  contents: write   # only used by the sample Reel option
+  contents: write   # sample Reels, check reports, AI tracks/pictures, and the ai-footage release
 
 concurrency:
   group: social-post
@@ -69,6 +81,7 @@ jobs:
         env:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # voiceover
 
       - name: Make AI backing tracks
         if: inputs.make_music
@@ -79,6 +92,43 @@ jobs:
           git add -A scripts/social/music
           git diff --cached --quiet && exit 0
           git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "AI backing tracks for the Reels [skip netlify] [skip ci]"
+          for i in 1 2 3; do git push -q && break; git pull -q --rebase; done
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+      - name: Make voice samples
+        if: inputs.voice_samples
+        run: |
+          python3 scripts/social/ai_media.py voices /tmp/vs
+          cd /tmp/vs && git init -q -b reel-sample && git add -A
+          git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "Voice samples $(date -u +%FT%H:%MZ) [skip netlify]"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" reel-sample
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+      - name: Make the AI video clips
+        if: inputs.make_clips
+        run: |
+          cd /tmp && rm -rf mc && git clone -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mc && cd mc
+          python3 scripts/social/ai_media.py clips /tmp/clips
+          gh release view ai-footage >/dev/null 2>&1 || gh release create ai-footage --title "AI footage for the Reels" --notes "Background clips made with Google's video model by scripts/social/ai_media.py. Used by the daily Reels."
+          gh release upload ai-footage /tmp/clips/*.mp4 --clobber
+          git add scripts/social/ai_footage.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "AI video clips for the Reels [skip netlify] [skip ci]"
+          for i in 1 2 3; do git push -q && break; git pull -q --rebase; done
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Make the AI background pictures
+        if: inputs.make_images
+        run: |
+          cd /tmp && rm -rf mi && git clone -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" mi && cd mi
+          python3 scripts/social/ai_media.py images
+          git add src/social_bg
+          git diff --cached --quiet && exit 0
+          git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "AI background pictures for posts with no photo [skip netlify] [skip ci]"
           for i in 1 2 3; do git push -q && break; git pull -q --rebase; done
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -96,12 +146,13 @@ jobs:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
 
       - name: Post to Instagram and Facebook
-        if: ${{ !inputs.sample_reel && !inputs.count_votes && !inputs.make_music }}
+        if: ${{ !inputs.sample_reel && !inputs.count_votes && !inputs.make_music && !inputs.voice_samples && !inputs.make_clips && !inputs.make_images }}
         run: python3 scripts/social/post.py ${{ inputs.check_only && '--check' || '' }}
         env:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}   # moving stock footage for the Reels (optional)
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}   # voiceover
 
       - name: Save the check report and today's Reel to the reel-sample branch
         if: ${{ inputs.check_only && always() }}
@@ -113,7 +164,7 @@ jobs:
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" reel-sample
 
       - name: Save the vote post link for Thursday's email
-        if: ${{ !inputs.sample_reel && !inputs.count_votes && !inputs.make_music && !inputs.check_only && always() }}
+        if: ${{ !inputs.sample_reel && !inputs.count_votes && !inputs.make_music && !inputs.voice_samples && !inputs.make_clips && !inputs.make_images && !inputs.check_only && always() }}
         run: |
           [ -f /tmp/vote_link.json ] || exit 0
           cd /tmp && rm -rf vl && git clone -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" vl && cd vl

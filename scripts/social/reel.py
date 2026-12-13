@@ -366,6 +366,46 @@ def pick_track(day, mood=None):
     return tracks[day.toordinal() % len(tracks)]
 
 
+def vo_lines(reel, n_items):
+    """What the voice says over each scene: the hook, each item's name, then the call to action."""
+    import re as _re
+    clean = lambda t: _re.sub(r"\s*→\s*", ", ", _re.sub(r"\s+", " ", (t or "").replace("#", "Number ").replace(" · ", ", ").replace("//", " ").replace("/", " "))).strip(" .,")
+    join = lambda a, b: a + ("" if a.endswith(("?", "!")) else ".") + " " + b if a and b else (a or b)
+    lines = [join(clean(reel["hook"].get("big", "")), clean(reel["hook"].get("sub", "")))]
+    for sc in reel["scenes"][:n_items]:
+        lab, title, line = clean(sc.get("label")), clean(sc.get("title")), clean(sc.get("line"))
+        bits = [lab] if lab.startswith(("Number", "Comment")) else []
+        bits.append(title)
+        if line and len(line) <= 30:
+            bits.append(line)
+        lines.append(". ".join(b for b in bits if b))
+    cta = reel["cta"]
+    lines.append(join(clean(cta.get("main")), clean(cta.get("site") or "livelouder.com.au")))
+    return lines
+
+
+def make_voice(lines):
+    """One WAV per line (Google's text-to-speech, see ai_media.py), or None if there's no key or it fails.
+    Cached in /tmp so the Story version (same lines) doesn't pay twice."""
+    import hashlib, os, wave
+    if not os.environ.get("GEMINI_API_KEY"):
+        return None
+    try:
+        from ai_media import speak, say_url
+        out = []
+        for ln in lines:
+            ln = say_url(ln)
+            p = Path("/tmp") / f"vo-{hashlib.md5(ln.encode()).hexdigest()[:12]}.wav"
+            if not p.exists():
+                p.write_bytes(speak(ln))
+            with wave.open(str(p)) as w:
+                out.append((str(p), w.getnframes() / w.getframerate()))
+        return out
+    except Exception as e:
+        print(f"No voiceover ({e}); music only")
+        return None
+
+
 def make_reel(reel, out_path, day=None, clips=None):
     """Render the storyboard to out_path (MP4). Returns the length in seconds.
     clips: stock footage paths to use; if None, fetched by footage.py (needs PIXABAY_API_KEY), else blurred photos."""
@@ -374,19 +414,29 @@ def make_reel(reel, out_path, day=None, clips=None):
     beat = 60 / track["bpm"]
     beats = lambda secs: max(2, round(secs / beat)) * beat  # every cut lands on a beat
 
+    beats_up = lambda secs: max(2, -(-secs // beat)) * beat  # rounded up to whole beats
+
     hook_pics = [p for p in (fetch(u) for u in reel["hook"].get("photos", [])) if p]
     scenes = [(hook_scene(reel["hook"], hook_pics), beats(3.0))]
-    first = None
+    first, used = None, []
     for sc in reel["scenes"]:
         pic = fetch(sc["photo"])
         if pic is None:
             continue
         first = first or pic
+        used.append(sc)
         scenes.append((item_scene(sc, pic), beats(2.2)))
     need = reel.get("min", 3)
     if len(scenes) < need + 1:
         raise RuntimeError(f"fewer than {need} pictures loaded, not enough for a Reel")
     scenes.append((cta_scene(reel["cta"], hook_pics[0] if hook_pics else first), beats(3.0)))
+
+    # Voiceover: each scene lasts at least as long as its line (plus a breath), still cut on the beat
+    voice = make_voice(vo_lines(dict(reel, scenes=used), len(used))) if reel.get("voice", True) else None
+    if voice and len(voice) == len(scenes):
+        scenes = [(sc, max(dur, beats_up(v[1] + 0.45))) for (sc, dur), v in zip(scenes, voice)]
+    else:
+        voice = None
     total = sum(d for _, d in scenes)
 
     if clips is None:
@@ -404,10 +454,25 @@ def make_reel(reel, out_path, day=None, clips=None):
             assign[idx] = clips[i % len(clips)]
 
     music = MUSIC / track["file"]
+    inputs = ["-stream_loop", "-1", "-i", str(music)]  # loops if a voiced Reel runs past the track
+    graph_ = f"[1:a]atrim=0:{total:.3f},afade=t=out:st={max(0, total - 1.2):.3f}:d=1.2[m]"
+    if voice:
+        # each line starts just after its scene starts; the music dips under the voice
+        t, vo = 0.0, []
+        for i, ((_, dur), (path, _)) in enumerate(zip(scenes, voice)):
+            inputs += ["-i", path]
+            ms = int((t + 0.15) * 1000)
+            graph_ += f";[{i + 2}:a]aresample=48000,adelay={ms}|{ms},volume=1.7[v{i}]"
+            vo.append(f"[v{i}]")
+            t += dur
+        graph_ += (f";{''.join(vo)}amix=inputs={len(vo)}:normalize=0,apad=whole_dur={total:.3f},asplit[vs][vm]"
+                   ";[m][vs]sidechaincompress=threshold=0.02:ratio=8:attack=15:release=400[md]"
+                   ";[md][vm]amix=inputs=2:normalize=0:duration=first,alimiter=limit=0.95[a]")
+    else:
+        graph_ = graph_.replace("[m]", "[a]")
     cmd = ["ffmpeg", "-y", "-loglevel", "error",
-           "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-           "-i", str(music),
-           "-filter_complex", f"[1:a]atrim=0:{total:.3f},afade=t=out:st={max(0, total - 1.2):.3f}:d=1.2[a]",
+           "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", *inputs,
+           "-filter_complex", graph_,
            "-map", "0:v", "-map", "[a]",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-profile:v", "high",
            "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-movflags", "+faststart", "-t", f"{total:.3f}", str(out_path)]

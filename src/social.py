@@ -324,6 +324,13 @@ def slide_hook(kicker, big, sub="", photo_url="", photo_name="", red=True, page=
     im, d = _frame(kicker, page)
     urls = [u for u in (photo_url if isinstance(photo_url, (list, tuple)) else [photo_url]) if u]
     pics = [p for p in (_fetch(u) for u in dict.fromkeys(urls)) if p][:4]
+    if not pics:  # no photo: one of our AI background pictures (scripts/social/ai_media.py), picked by the headline
+        bgs = sorted((Path(__file__).parent / "social_bg").glob("bg-*.jpg"))
+        if bgs:
+            try:
+                pics = [Image.open(bgs[_hue(big) % len(bgs)]).convert("RGB")]
+            except Exception:
+                pics = []
     if pics:
         return _photo_hook(im, d, pics, big, sub, kicker)
     if red:

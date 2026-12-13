@@ -76,7 +76,37 @@ def search_pixabay(query, per_page=30, music_only=True):
     return out
 
 
+def ai_clips(mood, day, k, log=print):
+    """Up to k of our own AI-made clips (ai_media.py, kept as files on the repo's "ai-footage" release) for this mood."""
+    try:
+        lib = [c for c in json.loads((Path(__file__).parent / "ai_footage.json").read_text()) if c.get("mood") == mood]
+    except Exception:
+        return []
+    rng = random.Random(f"ai-{day.isoformat()}-{mood}")
+    rng.shuffle(lib)
+    CACHE.mkdir(parents=True, exist_ok=True)
+    out = []
+    for c in lib[:k]:
+        p = CACHE / c["file"]
+        try:
+            if not p.exists() or p.stat().st_size < 10000:
+                with _get(c["url"], timeout=120) as r:
+                    p.write_bytes(r.read())
+            out.append(str(p))
+        except Exception as e:
+            log(f"AI clip {c['name']} failed: {e}")
+    if out:
+        log(f"Footage: {len(out)} AI clip(s)")
+    return out
+
+
 def get_clips(mood, n, day, log=print):
+    """AI clips first (they go on the opening and the end card), then stock footage for the rest."""
+    mine = ai_clips(mood, day, min(2, n), log)
+    return mine + get_stock_clips(mood, n - len(mine), day, log)
+
+
+def get_stock_clips(mood, n, day, log=print):
     """Download n different portrait clips for today's Reel. Same day = same clips (so a retry matches).
     Returns a list of local file paths (may be shorter than n, or empty)."""
     if not (KEY or PIXABAY_KEY) or n <= 0:
