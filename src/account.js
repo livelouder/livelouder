@@ -4,6 +4,9 @@
 (function () {
   const SB_URL = 'https://qoqdouthyyaebmreavgz.supabase.co';
   const SB_KEY = 'sb_publishable_pL0ygBPAPtoIXzMi3e1lsQ_ytrBXiNY';
+  // Google sign-in runs through Google's own button on our page (Google Identity Services), so Google's window says
+  // "Sign in to Live Louder" / livelouder.com.au instead of the Supabase project address. Same OAuth client as Supabase uses.
+  const G_CLIENT = '597189655999-gshnvb11s2rfm5m3qsibsm0pc7sav1gf.apps.googleusercontent.com';
   const root = document.body.dataset.root || '';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   let sb = null, user = null, profile = null, merging = false;
@@ -12,7 +15,7 @@
 
   // Only load the sign-in library when it's needed: on My gigs, when coming back from a sign-in link,
   // or when this browser has signed in before.
-  const needed = document.getElementById('profile') || document.getElementById('pub') || document.getElementById('msgs') || /access_token|error_description|type=magiclink/.test(location.hash + location.search) || lsGet('llSignedIn');
+  const needed = document.getElementById('profile') || document.getElementById('pub') || document.getElementById('msgs') || /access_token|error_description|type=magiclink|token_hash=/.test(location.hash + location.search) || lsGet('llSignedIn');
   let readyP = null;
   function ready() {
     if (!readyP) readyP = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(m => {
@@ -25,6 +28,17 @@
         if (!user) profile = null;
         ui();
       });
+      // Email sign-in links come straight to livelouder.com.au (?token_hash=...), not through the Supabase address.
+      const qs = new URLSearchParams(location.search);
+      if (qs.get('token_hash')) {
+        const th = qs.get('token_hash'), type = qs.get('type') || 'email';
+        ['token_hash', 'type', 'll_auth'].forEach(k => qs.delete(k));
+        const q = qs.toString();
+        history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+        sb.auth.verifyOtp({token_hash: th, type: type === 'magiclink' || type === 'signup' ? 'email' : type}).then(({error}) => {
+          if (error) alert("That sign-in link has expired or was already used. Tap Sign in to get a new one.");
+        });
+      }
       return sb;
     }).catch(() => null);
     return readyP;
@@ -95,6 +109,40 @@
     setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 400); }, 9000);
   }
 
+  // Google's own "Continue with Google" button (popup on our page; Supabase checks the token Google hands back).
+  let gsiP = null;
+  function loadGsi() {
+    if (!gsiP) gsiP = new Promise((res, rej) => {
+      if (window.google && google.accounts && google.accounts.id) return res();
+      const sc = document.createElement('script');
+      sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true; sc.onload = res; sc.onerror = rej;
+      document.head.appendChild(sc);
+      setTimeout(rej, 8000);
+    });
+    return gsiP;
+  }
+  async function googleButton(d) {
+    const box = d.querySelector('#siGsi'), backup = d.querySelector('#siGoogle');
+    try {
+      await loadGsi();
+      const raw = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
+      const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))), b => b.toString(16).padStart(2, '0')).join('');
+      google.accounts.id.initialize({
+        client_id: G_CLIENT, nonce: hash, auto_select: false, itp_support: true, use_fedcm_for_button: true,
+        callback: async resp => {
+          const c = await ready(); if (!c) return;
+          const {error} = await c.auth.signInWithIdToken({provider: 'google', token: resp.credential, nonce: raw});
+          if (error) { d.querySelector('#siMsg').textContent = "Google sign-in didn't work. Try again, or use the email link below."; return; }
+          d.close ? d.close() : d.removeAttribute('open');
+        }
+      });
+      box.innerHTML = '';
+      google.accounts.id.renderButton(box, {type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', logo_alignment: 'left', width: Math.min(360, (box.clientWidth || 320))});
+    } catch (e) {
+      box.remove(); backup.hidden = false;
+    }
+  }
+
   // Sign-in box.
   function openSignIn(opts) {
     opts = opts && opts.title ? opts : {};
@@ -104,22 +152,26 @@
       d.id = 'signin';
       d.innerHTML = `<form method="dialog" class="sclose"><button aria-label="Close">×</button></form>
         <h2 id="siTitle">Join Live Louder</h2><p id="siText"></p>
-        <button type="button" class="gbtn" id="siGoogle"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> Continue with Google</button>
+        <div id="siGsi" style="display:flex;justify-content:center;min-height:44px"></div><button type="button" class="gbtn" id="siGoogle" hidden><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.1H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.6-.4-3.9z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.1H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.6-.4-3.9z"/></svg> Continue with Google</button>
         <div class="or"><span>or</span></div>
         <form id="siEmail"><label>Your email <input type="email" required autocomplete="email" id="siAddr"></label><button class="btn">Email me a sign-in link</button></form>
         <p class="note" id="siMsg">Free. No password needed: we'll email you a link that signs you in. Already have an account? Same buttons.</p>
         <p class="note">New accounts get a public profile that friends can follow, showing your gigs and records (never your email). You can make it private any time in Settings. By signing in you agree to our <a href="${root}privacy.html">privacy policy</a>.</p>`;
       document.body.appendChild(d);
+      // Backup only: if Google's button can't load (blocked script), fall back to the old redirect sign-in.
       d.querySelector('#siGoogle').addEventListener('click', async () => {
         const c = await ready(); if (!c) return;
         await c.auth.signInWithOAuth({provider: 'google', options: {redirectTo: location.href.split('#')[0]}});
       });
+      googleButton(d);
       d.querySelector('#siEmail').addEventListener('submit', async ev => {
         ev.preventDefault();
         const msg = d.querySelector('#siMsg'), email = d.querySelector('#siAddr').value.trim();
         msg.textContent = 'Sending…';
         const c = await ready(); if (!c) { msg.textContent = "Couldn't connect. Try again in a minute."; return; }
-        const {error} = await c.auth.signInWithOtp({email, options: {emailRedirectTo: location.href.split('#')[0]}});
+        // ll_auth=1 makes sure the page address already has a "?", so the email's link can add &token_hash=... to it.
+        const back = new URL(location.href.split('#')[0]); back.searchParams.set('ll_auth', '1');
+        const {error} = await c.auth.signInWithOtp({email, options: {emailRedirectTo: back.toString()}});
         msg.innerHTML = error ? esc(error.message.includes('rate') ? 'Too many tries. Wait a few minutes and try again.' : error.message)
                               : `<b>Check your email.</b> We've sent a sign-in link to ${esc(email)}. It can take a minute to arrive, and might land in spam.`;
       });

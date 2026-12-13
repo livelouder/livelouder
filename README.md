@@ -52,6 +52,7 @@ Every push to `main` publishes automatically.
 - Browser: `src/account.js` (publishable key is public by design). Sign in with Google or an emailed link; first sign-in merges this device's saves into the account. Signed-out saves still live in `localStorage`.
 - Emails: Supabase sends sign-in links through Resend SMTP (hello@livelouder.com.au); `netlify/functions/reminders.mjs` sends one daily email (8:30am Sydney) per person with saved gigs in the next 3 days, presales/on-sales in the next 36 hours and new tours for followed artists, using `site/data/alerts-feed.json`. Each item is sent once (`sent_reminders`).
 - Netlify env: `SUPABASE_SECRET_KEY`, `RESEND_API_KEY`. Google sign-in: Google Cloud project "Live Louder" (OAuth client "Live Louder website").
+- No Supabase address in front of people (Dec 2026): Google sign-in uses Google's own button on our page (Google Identity Services + `signInWithIdToken`), so Google's window names Live Louder, not `qoqdouthyyaebmreavgz.supabase.co`. `https://livelouder.com.au` must stay in the OAuth client's Authorized JavaScript origins. The old redirect (`signInWithOAuth`) is only a hidden backup if Google's script can't load. Email links in the Supabase "Magic link" and "Confirm sign up" templates go to `{{ .RedirectTo }}&token_hash={{ .TokenHash }}&type=email` (account.js adds `ll_auth=1` so the address always has a `?`) and account.js finishes sign-in with `verifyOtp`.
 - Privacy policy: `privacy.html`.
 
 ## My gigs profile and venue gig finder (Nov 2026)
