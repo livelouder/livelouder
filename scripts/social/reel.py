@@ -603,6 +603,20 @@ def make_reel(reel, out_path, day=None, clips=None):
     return total
 
 
+def deezer_cover(artist, title):
+    """An album cover from Deezer's public search ("" if not found): right artist, title starting the same."""
+    norm = lambda x: "".join(c for c in x.lower() if c.isalnum())
+    try:
+        q = urllib.parse.quote(f"{artist} {title}")
+        with urllib.request.urlopen(f"https://api.deezer.com/search/album?q={q}&limit=25", timeout=20) as r:
+            for h in json.load(r).get("data") or []:
+                if norm(h["artist"]["name"]) == norm(artist) and norm(h["title"]).startswith(norm(title)[:6]):
+                    return h.get("cover_xl", "")
+    except Exception:
+        pass
+    return ""
+
+
 def sample_storyboard():
     """Albums turning 30 in 2026, with covers from Deezer's public search (for a preview only)."""
     albums = [("Weezer", "Pinkerton"), ("Beck", "Odelay"), ("Powderfinger", "Double Allergic"),

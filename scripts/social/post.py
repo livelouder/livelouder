@@ -340,6 +340,23 @@ def main():
         return
     print(f"Today's post ({post.get('kind', 'post')}): {len(post['images'])} image(s)")
 
+    # A one-off change for today (scripts/social/override.json), e.g. turning the day's carousel into a Reel
+    try:
+        ov = json.loads((Path(__file__).parent / "override.json").read_text()).get(today)
+    except Exception:
+        ov = None
+    if ov and ov.get("reel"):
+        sys.path.insert(0, str(Path(__file__).parent))
+        from reel import deezer_cover
+        rl = json.loads(json.dumps(ov["reel"]))
+        for sc in rl["scenes"]:
+            if sc.get("deezer") and not sc.get("photo"):
+                sc["photo"] = deezer_cover(*sc["deezer"])
+        rl["scenes"] = [sc for sc in rl["scenes"] if sc.get("photo")]
+        rl["hook"].setdefault("photos", [sc["photo"] for sc in rl["scenes"]][:4])
+        post["format"], post["reel"] = "reel", rl
+        print(f"Today's override: {ov.get('note', '')} ({len(rl['scenes'])} pictures found)")
+
     # Photo-led days go out as a Reel; if the video can't be made, post the carousel instead
     reel_path = None
     if post.get("format") == "reel" and post.get("reel"):
