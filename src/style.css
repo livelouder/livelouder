@@ -1609,3 +1609,19 @@ img.hmbg{width:100%;height:100%;object-fit:cover;object-position:center 22%;disp
 .startmore{margin-top:12px}.startmore summary{cursor:pointer;font-weight:700}
 .walert>span{flex:none;width:28px;text-align:center}.welcome .wfoot .linkish{color:var(--muted);font-weight:600;font-size:15.5px}
 .welcome .wloc .linkish{color:var(--red);font-weight:700}
+
+/* Homepage banner: one continuous strip, the next and previous banners peeking in either side (dimmed), solid white arrows */
+
+.hx.full{padding:0 0 34px;background:#0b0b0b}
+.hx.full .hxtrack{--sw:min(1180px,84vw);gap:0;padding:0 calc((100% - var(--sw)) / 2)!important;scroll-padding:0}
+.hx.full .hxs{flex:0 0 var(--sw);height:clamp(380px,40vw,560px);border-radius:0;transition:filter .45s,transform .45s;filter:brightness(.6) saturate(.85)!important;transform:none!important}
+.hx.full .hxs.on{filter:none!important;transform:none!important}
+.hx.full .hxcap{left:clamp(20px,3vw,44px);right:auto;bottom:clamp(28px,4vw,52px)}
+.hx.full .cdots{left:0;right:0;bottom:10px;justify-content:center}
+.hx.full .hxgo{top:calc(0px + clamp(380px,40vw,560px) / 2);background:#fff;color:#141414;width:52px;height:52px;font:700 30px/1 "Archivo",sans-serif;
+ box-shadow:0 0 0 3px rgba(0,0,0,.25),0 6px 20px rgba(0,0,0,.5)}
+.hx.full .hxgo.prev{left:max(10px,calc((100% - min(1180px,84vw)) / 2 - 26px))}
+.hx.full .hxgo.next{right:max(10px,calc((100% - min(1180px,84vw)) / 2 - 26px))}
+.hx.full .hxgo:hover{background:var(--red);color:#fff}
+@media(max-width:900px){.hx.full .hxtrack{--sw:86vw;gap:0}.hx.full .hxs{height:min(118vw,520px)}.hx.full .hxcap{left:18px;right:18px}}
+@media(max-width:600px){.hx.full{padding:0 0 30px}.hx.full .hxgo{display:none}}
