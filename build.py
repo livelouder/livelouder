@@ -3042,9 +3042,13 @@ urls = ["", "news/", "gigs/", "on-sale.html", "presales.html", "safe-tickets.htm
 # version of the artist name (lower case, no "the", "&" = "and", letters and digits only) so it matches Shopify's vendor.
 # Real artists only (no tribute acts or one-off event names). Read by the Heathen theme's live-louder-tour snippet (one small file per artist).
 def _tkey(n): return re.sub(r"[^a-z0-9]", "", re.sub(r"^the\s+", "", unicodedata.normalize("NFKD", n).encode("ascii", "ignore").decode().lower().replace("&", "and")))
+_tour_slugs = {slug(t_["artist"]) for t_ in tours}
 _touring = {}
 for a_ in artists.values():
     if a_.get("kind") != "artist" or not a_.get("shows"): continue
+    # Only acts that are really touring: a promoter tour on file, or shows in at least two towns. This keeps a local
+    # covers band that happens to share a name with a famous act (e.g. "Live", "Death") off Heathen's record pages.
+    if slug(a_["name"]) not in _tour_slugs and len({x["city"] for x in a_["shows"]}) < 2: continue
     k_ = _tkey(a_["name"])
     if not k_ or k_ in _touring: continue
     sh_ = a_["shows"]
