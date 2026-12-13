@@ -11,8 +11,10 @@ New videos are cut to an upright 1080x1920 clip of up to 20 seconds with no soun
 someone else's music), uploaded to the repo's "own-footage" release, and listed in own_footage.json.
 Videos deleted from Drive stop being used. Nothing is ever deleted from Drive.
 
-Access, private (only this login can see the folder): the GOOGLE_SA_JSON secret holds a Google Cloud
-service account key, and the folder is shared with that account's email as a Viewer.
+Access, private (only this login can see the folder): the folder is shared as a Viewer with the service account
+livelouder-reels@live-louder.iam.gserviceaccount.com. GitHub signs in as it without any key file (Workload
+Identity Federation: the GCP_WIF_PROVIDER secret; the organisation blocks key files). A GOOGLE_SA_JSON key
+secret would also work, if keys were ever allowed.
 """
 import json
 import os
@@ -33,6 +35,10 @@ DRIVE = "https://www.googleapis.com/drive/v3"
 
 
 def token():
+    # Normal route: GitHub signs in to Google as the livelouder-reels service account with no key file
+    # (Workload Identity Federation, set up in the workflow), which hands us a read-only Drive token.
+    if os.environ.get("DRIVE_TOKEN"):
+        return os.environ["DRIVE_TOKEN"]
     sa = os.environ.get("GOOGLE_SA_JSON", "")
     if not sa:
         return None
@@ -89,7 +95,7 @@ def prepare(src, dst):
 def sync():
     tok = token()
     if not tok:
-        print("No GOOGLE_SA_JSON secret: skipping Mick's clips")
+        print("No Google sign-in for Drive yet: skipping Mick's clips")
         return
     try:
         lib = json.loads(MANIFEST.read_text())

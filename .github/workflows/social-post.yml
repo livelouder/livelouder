@@ -44,6 +44,7 @@ on:
 
 permissions:
   contents: write   # sample Reels, check reports, AI tracks/pictures, and the ai-footage release
+  id-token: write   # lets GitHub sign in to Google (Drive clips) without a key file
 
 concurrency:
   group: social-post
@@ -52,6 +53,8 @@ concurrency:
 jobs:
   post:
     runs-on: ubuntu-latest
+    env:
+      HAS_WIF: ${{ secrets.GCP_WIF_PROVIDER != '' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -70,12 +73,24 @@ jobs:
           pip install -q pillow
           command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null)
 
+      - name: Sign in to Google for the Drive clips folder
+        id: gauth
+        if: ${{ env.HAS_WIF == 'true' && !inputs.count_votes && !inputs.make_music && !inputs.voice_samples && !inputs.make_clips && !inputs.make_images }}
+        continue-on-error: true
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WIF_PROVIDER }}
+          service_account: livelouder-reels@live-louder.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/drive.readonly
+          create_credentials_file: false
+
       - name: Pick up new clips from the Live Louder clips Drive folder
         if: ${{ !inputs.count_votes && !inputs.make_music && !inputs.voice_samples && !inputs.make_clips && !inputs.make_images }}
         continue-on-error: true   # never stops the day's post
         run: |
-          [ -n "$GOOGLE_SA_JSON" ] || { echo "No GOOGLE_SA_JSON secret yet"; exit 0; }
-          pip install -q google-auth requests
+          [ -n "$DRIVE_TOKEN$GOOGLE_SA_JSON" ] || { echo "No Google sign-in for Drive yet"; exit 0; }
+          [ -n "$GOOGLE_SA_JSON" ] && pip install -q google-auth requests
           cd /tmp && rm -rf oc && git clone -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" oc && cd oc
           python3 scripts/social/own_clips.py sync
           cp scripts/social/own_footage.json "$GITHUB_WORKSPACE/scripts/social/own_footage.json"
@@ -84,6 +99,7 @@ jobs:
           git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "Mick's clips from Drive [skip netlify] [skip ci]"
           for i in 1 2 3; do git push -q && break; git fetch -q --depth=50 origin main && git rebase -q origin/main; done
         env:
+          DRIVE_TOKEN: ${{ steps.gauth.outputs.access_token }}
           GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
           GH_TOKEN: ${{ github.token }}
 
