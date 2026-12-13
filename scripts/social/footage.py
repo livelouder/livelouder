@@ -53,11 +53,11 @@ def search(query, per_page=20):
         return json.load(r).get("videos", [])
 
 
-def search_pixabay(query, per_page=30):
+def search_pixabay(query, per_page=30, music_only=True):
     """Pixabay videos in the Music category only (without it, "vinyl" turned up a record on a lawn).
     Returned as (id, url, duration). Prefers portrait clips; landscape ones get centre-cropped to 9:16,
     so take the biggest size for those."""
-    url = f"{PIXABAY_API}?{urllib.parse.urlencode({'key': PIXABAY_KEY, 'q': query, 'video_type': 'film', 'category': 'music', 'per_page': per_page, 'safesearch': 'true'})}"
+    url = f"{PIXABAY_API}?{urllib.parse.urlencode({'key': PIXABAY_KEY, 'q': query, 'video_type': 'film', **({'category': 'music'} if music_only else {}), 'per_page': per_page, 'safesearch': 'true'})}"
     with _get(url) as r:
         hits = json.load(r).get("hits", [])
     out = []
@@ -71,6 +71,8 @@ def search_pixabay(query, per_page=30):
         out.append({"id": f"pb{h['id']}", "link": pick["url"], "duration": h.get("duration") or 0,
                     "portrait": bool(portrait), "size": pick.get("size") or 0})
     out.sort(key=lambda v: not v["portrait"])  # portrait first
+    if music_only and len(out) < 3:  # too few in the Music category: search everything
+        return search_pixabay(query, per_page, music_only=False)
     return out
 
 
