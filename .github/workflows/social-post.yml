@@ -70,6 +70,23 @@ jobs:
           pip install -q pillow
           command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg > /dev/null)
 
+      - name: Pick up new clips from the Live Louder clips Drive folder
+        if: ${{ !inputs.count_votes && !inputs.make_music && !inputs.voice_samples && !inputs.make_clips && !inputs.make_images }}
+        continue-on-error: true   # never stops the day's post
+        run: |
+          [ -n "$GOOGLE_SA_JSON" ] || { echo "No GOOGLE_SA_JSON secret yet"; exit 0; }
+          pip install -q google-auth requests
+          cd /tmp && rm -rf oc && git clone -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" oc && cd oc
+          python3 scripts/social/own_clips.py sync
+          cp scripts/social/own_footage.json "$GITHUB_WORKSPACE/scripts/social/own_footage.json"
+          git add scripts/social/own_footage.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "Mick's clips from Drive [skip netlify] [skip ci]"
+          for i in 1 2 3; do git push -q && break; git fetch -q --depth=50 origin main && git rebase -q origin/main; done
+        env:
+          GOOGLE_SA_JSON: ${{ secrets.GOOGLE_SA_JSON }}
+          GH_TOKEN: ${{ github.token }}
+
       - name: Make a sample Reel
         if: inputs.sample_reel
         run: |

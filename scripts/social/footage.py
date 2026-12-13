@@ -100,10 +100,36 @@ def ai_clips(mood, day, k, log=print):
     return out
 
 
+def own_clips(mood, day, k, log=print):
+    """Up to k of Mick's own clips (from the Live Louder clips Drive folder, see own_clips.py)."""
+    try:
+        from own_clips import pick
+        chosen = pick(mood, day, k)
+    except Exception as e:
+        log(f"Mick's clips: {e}")
+        return []
+    CACHE.mkdir(parents=True, exist_ok=True)
+    out = []
+    for c in chosen:
+        p = CACHE / c["file"]
+        try:
+            if not p.exists() or p.stat().st_size < 10000:
+                with _get(c["url"], timeout=180) as r:
+                    p.write_bytes(r.read())
+            out.append(str(p))
+        except Exception as e:
+            log(f"Mick's clip {c['name']} failed: {e}")
+    if out:
+        log(f"Footage: {len(out)} of Mick's own clip(s)")
+    return out
+
+
 def get_clips(mood, n, day, log=print, ai_max=2):
-    """AI clips first (they go on the opening and the end card), then stock footage for the rest."""
-    mine = ai_clips(mood, day, min(ai_max, n), log)
-    return mine + get_stock_clips(mood, n - len(mine), day, log)
+    """Mick's own clips first (the real thing: they go on the opening and the end card), then AI clips,
+    then stock footage for the rest."""
+    own = own_clips(mood, day, min(3, n), log)
+    mine = ai_clips(mood, day, max(0, min(ai_max, n - len(own))), log)
+    return own + mine + get_stock_clips(mood, n - len(own) - len(mine), day, log)
 
 
 def get_stock_clips(mood, n, day, log=print):
