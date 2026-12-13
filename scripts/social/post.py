@@ -360,6 +360,20 @@ def main():
     if check and ig:  # check Instagram's music search works with our token, whatever today's post is
         mood = (post.get("reel") or {}).get("footage", "gig")
         results.append(f"Instagram music test ({mood}): {pick_audio(ig, dict(post, reel={'footage': mood}), 15000)[1]}")
+        # what Instagram's audio search actually sends back (to see why it finds nothing, if it does)
+        for atype, q in (("music", "rock"), ("music", None), ("original_sound", None)):
+            params = {"audio_type": atype, "user_id": ig}
+            if q:
+                params["search_query"] = q
+            try:
+                raw = graph("ig_audio", params, "GET")
+                items = raw.get("data") if isinstance(raw, dict) else None
+                first = items[0] if items else None
+                results.append(f"  raw {atype}/{q or 'trending'}: keys={list(raw.keys()) if isinstance(raw, dict) else type(raw).__name__}"
+                               f", items={len(items) if isinstance(items, list) else 'n/a'}"
+                               + (f", first={json.dumps(first)[:300]}" if first else f", body={json.dumps(raw)[:300]}"))
+            except Exception as e:
+                results.append(f"  raw {atype}/{q or 'trending'}: ERROR {e}")
     jobs = [("Instagram", lambda: post_instagram(ig, post, check, reel_path) if ig else "Instagram: no account linked to the Page"),
             ("Facebook", lambda: post_facebook(page, post, check, reel_path))]
     for name, job in jobs:
