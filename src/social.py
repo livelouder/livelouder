@@ -740,6 +740,9 @@ def build(out, site, today, ctx):
         # Record scenes get a vinyl that slides out of the sleeve and spins.
         record_day = kind in RECORD_KINDS
         reel["footage"] = "vinyl" if record_day else "gig"
+        # Gig days: "motion" style (full-screen footage, captions in time with the voice, the picture as a small sticker).
+        # Record days: "cards" style (the cover big, a vinyl spinning out of it), since there the cover is the star.
+        reel["style"] = "cards" if record_day else "motion"
         for s in reel["scenes"]:
             if record_day or s.get("label") == "Record pick":
                 s["disc"] = True

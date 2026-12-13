@@ -13,6 +13,7 @@ Layout keeps text out of the areas Instagram covers (top bar, caption and button
 icons on the right), and cuts on the beat of the backing track.
 """
 import io
+import os
 import json
 import subprocess
 import sys
@@ -292,6 +293,93 @@ def cta_scene(cta, pic):
     return {"static": Image.blend(st, DARK, 0.35), "mask": fade_mask(300, 0.50), "pic": None, "layers": L, "disc": None, "enter": None}
 
 
+# ---------- "motion" style: full-screen footage, captions synced to the voice, the cover as a small sticker ----------
+
+def sticker(pic, size=400, angle=-5):
+    """The cover or photo as a small tilted card (RGBA)."""
+    return card(pic, size, 16).rotate(angle, resample=Image.BICUBIC, expand=True)
+
+
+def motion_hook_scene(hook, pics):
+    """Opening (also the cover frame, so complete from frame 0): footage, a fan of up to 3 covers, big headline."""
+    comp = None
+    if pics:
+        n = min(3, len(pics))
+        st = [sticker(p, 330, a) for p, a in zip(pics[:n], (-8, 3, 9)[:n] if n == 3 else (-6, 6)[:n] if n == 2 else (-4,))]
+        w = sum(x.size[0] for x in st) - 120 * (n - 1)
+        h = max(x.size[1] for x in st)
+        comp = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        x = 0
+        for im in st:
+            comp.alpha_composite(im, (x, (h - im.size[1]) // 2))
+            x += im.size[0] - 120
+    L = Layers()
+    L.add(logo)
+    tmp = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    f, lines = fit_text(tmp, hook["big"].upper(), [150, 132, 116, 100, 88], TEXT_W + 60, 3)
+    y = 1060
+    L.add(lambda d, y=y: pill(d, X, y, hook.get("kicker", "Live Louder")))
+    y += 54 + 26
+    for ln in lines:
+        L.text((X, y), ln, f, WHITE)
+        y += int(f.size * 1.06)
+    y += 30
+    for ln in (wrap(tmp, hook.get("sub", ""), bold(50), TEXT_W)[:2] if hook.get("sub") else []):
+        L.text((X, y), ln, bold(50), PINK)
+        y += 64
+    return {"static": static_bg(pics[0] if pics else None, RED), "mask": fade_mask(900, 0.12), "pic": comp,
+            "pic_c": (W // 2, 560), "enter": None, "layers": L, "disc": None, "punch": False}
+
+
+def motion_item_scene(sc, pic):
+    """One artist or record: its own full-screen clip (punched in on the cut), the cover popping in as a sticker,
+    and big captions in the middle, a few words at a time, in time with the voice (added in make_reel)."""
+    L = Layers()
+    L.add(logo)
+    if sc.get("label"):
+        L.add(lambda d: pill(d, X, 1010, sc["label"]), 0.1)
+    return {"static": static_bg(pic), "mask": fade_mask(1100, 0.10), "pic": sticker(pic), "pic_c": (X + 250, 560),
+            "enter": "pop", "layers": L, "disc": None, "punch": True, "captions": []}
+
+
+def caption_image(text):
+    """Big white caption with a black outline, centred (RGBA)."""
+    tmp = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    f, lines = fit_text(tmp, text.upper(), [128, 112, 100, 88, 76], W - 2 * X - 40, 2)
+    lh = int(f.size * 1.08)
+    im = Image.new("RGBA", (W, lh * len(lines) + 40), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for i, ln in enumerate(lines):
+        tw = d.textlength(ln, font=f)
+        d.text(((W - tw) / 2, 10 + i * lh), ln, font=f, fill=WHITE, stroke_width=9, stroke_fill=(10, 10, 10))
+    return im.crop(im.getbbox() or (0, 0, 1, 1))
+
+
+def caption_chunks(text, start, span):
+    """Split a line into 2-3 word captions, timed across the voice (longer words get longer)."""
+    words = text.replace(".", ". ").split()
+    chunks, cur = [], []
+    for w in words:
+        cur.append(w)
+        if len(cur) >= 3 or w.endswith((".", ",", "?", "!")) or sum(len(x) for x in cur) > 16:
+            chunks.append(" ".join(cur)); cur = []
+    if cur:
+        chunks.append(" ".join(cur))
+    chunks = [c.strip(" .,") for c in chunks if c.strip(" .,")]
+    total = sum(len(c) + 3 for c in chunks) or 1
+    out, t = [], start
+    for c in chunks:
+        dt_ = span * (len(c) + 3) / total
+        out.append((t, t + dt_, caption_image(c)))
+        t += dt_
+    return out
+
+
+def ease_back(t):
+    t = min(1.0, max(0.0, t)) - 1
+    return 1 + 2.7 * t ** 3 + 1.7 * t ** 2
+
+
 def ease(t):
     return 1 - (1 - min(1.0, max(0.0, t))) ** 3
 
@@ -330,6 +418,10 @@ def render_frame(sc, t, dur, bg=None):
         k = 1.0 + 0.06 * p
         bw, bh = int(W * k), int(H * k)
         bg = st.resize((bw, bh), Image.BILINEAR).crop(((bw - W) // 2, (bh - H) // 2, (bw - W) // 2 + W, (bh - H) // 2 + H))
+    if sc.get("punch") and t < 0.25:  # quick zoom-punch on the cut
+        k = 1.08 - 0.08 * ease(t / 0.25)
+        bw, bh = int(W * k), int(H * k)
+        bg = bg.resize((bw, bh), Image.BILINEAR).crop(((bw - W) // 2, (bh - H) // 2, (bw - W) // 2 + W, (bh - H) // 2 + H))
     frame = bg
     frame.paste(DARK, (0, 0), sc["mask"])
     cx, cy = sc.get("pic_c", (W // 2, 0))
@@ -350,10 +442,18 @@ def render_frame(sc, t, dur, bg=None):
         k = 1.0 + 0.04 * p                                   # slow push-in
         if sc.get("enter") == "slide":
             k *= 0.92 + 0.08 * ease(t / 0.35)
+        elif sc.get("enter") == "pop":
+            k *= max(0.05, ease_back((t - 0.12) / 0.35))
         w, h = int(pic.size[0] * k), int(pic.size[1] * k)
         im = pic.resize((w, h), Image.BILINEAR)
         frame.paste(im, (cx - w // 2 + slide, cy - h // 2), im)
     sc["layers"].paste_onto(frame, t)
+    for t0, t1, cap in sc.get("captions", []):
+        if t0 <= t < t1:
+            k = 0.86 + 0.14 * ease((t - t0) / 0.12)
+            w, h = int(cap.size[0] * k), int(cap.size[1] * k)
+            im = cap.resize((w, h), Image.BILINEAR) if k < 1 else cap
+            frame.paste(im, ((W - w) // 2, 1250 - h // 2), im)
     return frame
 
 
@@ -416,8 +516,9 @@ def make_reel(reel, out_path, day=None, clips=None):
 
     beats_up = lambda secs: max(2, -(-secs // beat)) * beat  # rounded up to whole beats
 
+    motion = reel.get("style") == "motion"
     hook_pics = [p for p in (fetch(u) for u in reel["hook"].get("photos", [])) if p]
-    scenes = [(hook_scene(reel["hook"], hook_pics), beats(3.0))]
+    scenes = [((motion_hook_scene if motion else hook_scene)(reel["hook"], hook_pics), beats(3.0))]
     first, used = None, []
     for sc in reel["scenes"]:
         pic = fetch(sc["photo"])
@@ -425,24 +526,36 @@ def make_reel(reel, out_path, day=None, clips=None):
             continue
         first = first or pic
         used.append(sc)
-        scenes.append((item_scene(sc, pic), beats(2.2)))
+        scenes.append(((motion_item_scene if motion else item_scene)(sc, pic), beats(1.8 if motion else 2.2)))
     need = reel.get("min", 3)
     if len(scenes) < need + 1:
         raise RuntimeError(f"fewer than {need} pictures loaded, not enough for a Reel")
     scenes.append((cta_scene(reel["cta"], hook_pics[0] if hook_pics else first), beats(3.0)))
 
     # Voiceover: each scene lasts at least as long as its line (plus a breath), still cut on the beat
-    voice = make_voice(vo_lines(dict(reel, scenes=used), len(used))) if reel.get("voice", True) else None
+    lines = vo_lines(dict(reel, scenes=used), len(used))
+    voice = make_voice(lines) if reel.get("voice", True) else None
     if voice and len(voice) == len(scenes):
         scenes = [(sc, max(dur, beats_up(v[1] + 0.45))) for (sc, dur), v in zip(scenes, voice)]
     else:
         voice = None
+    if motion:  # captions on the item scenes: in time with the voice, or just the name if there's no voice
+        for i, (sc, dur) in enumerate(scenes):
+            if "captions" in sc:
+                if voice:
+                    caps = caption_chunks(lines[i], 0.15, voice[i][1])
+                    if caps:  # the last caption stays up until the cut
+                        caps[-1] = (caps[-1][0], dur, caps[-1][2])
+                    sc["captions"] = caps
+                else:
+                    u = used[i - 1]
+                    sc["captions"] = caption_chunks(u.get("title", ""), 0.2, dur * 0.5) + caption_chunks(u.get("line", ""), 0.2 + dur * 0.5, dur * 0.45)
     total = sum(d for _, d in scenes)
 
     if clips is None:
         try:
             from footage import get_clips
-            clips = get_clips(reel.get("footage", "gig"), len(scenes), day)
+            clips = get_clips(reel.get("footage", "gig"), len(scenes), day, ai_max=4 if motion else 2)
         except Exception as e:
             print(f"No stock footage ({e}); using the photos as the background")
             clips = []
@@ -512,7 +625,7 @@ def sample_storyboard():
     photos = [s[0] for s in scenes]
     return {"hook": {"kicker": "Turning 30", "big": "These albums turn 30 in 2026", "sub": "Feel old yet?", "photos": photos[:4]},
             "scenes": [{"photo": u, "label": lab, "title": t, "line": ln, "disc": True} for u, lab, t, ln in scenes if u],
-            "footage": "vinyl",
+            "footage": "vinyl", "style": os.environ.get("REEL_STYLE", "motion"),
             "cta": {"main": "Which one still lives on your turntable?",
                     "sub": "Follow @livelouderau for every gig, tour and record worth knowing about."}}
 

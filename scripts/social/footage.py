@@ -100,9 +100,9 @@ def ai_clips(mood, day, k, log=print):
     return out
 
 
-def get_clips(mood, n, day, log=print):
+def get_clips(mood, n, day, log=print, ai_max=2):
     """AI clips first (they go on the opening and the end card), then stock footage for the rest."""
-    mine = ai_clips(mood, day, min(2, n), log)
+    mine = ai_clips(mood, day, min(ai_max, n), log)
     return mine + get_stock_clips(mood, n - len(mine), day, log)
 
 
