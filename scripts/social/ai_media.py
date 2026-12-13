@@ -105,21 +105,24 @@ def speak(text, voice=None, style=None):
 
 
 def say_url(text):
-    """How addresses should sound."""
-    return (text.replace("livelouder.com.au", "Live Louder dot com dot A U").replace("@livelouderau", "at Live Louder A U")
-            .replace("→", ",").replace("&", "and"))
+    """How addresses and the name should sound. "Live Louder" is said like "live your life louder" (liv, rhymes
+    with give), not like live music (rhymes with five), so the voice is given "Liv"."""
+    t = (text.replace("livelouder.com.au", "Live Louder dot com dot A U").replace("@livelouderau", "at Live Louder A U")
+         .replace("→", ",").replace("&", "and"))
+    return re.sub(r"\bLive(\s*)Louder\b", r"Liv\1Louder", t, flags=re.I)
 
 
 SAMPLE_LINE = ("Five tours just dropped this week, and one of them is coming to a country pub near you. "
-               "Which one are you buying tickets for? Every gig in Australia, at Live Louder dot com dot A U.")
+               "Which one are you buying tickets for? Every gig in Australia, at livelouder.com.au.")
 
 
 def voices(outdir):
     """Samples: some of Google's standard voices, plus any Australian voices in its extended library."""
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
-    picks = [("Puck", "upbeat"), ("Fenrir", "excitable"), ("Algenib", "gravelly"), ("Sadachbia", "lively"),
-             ("Laomedeia", "upbeat"), ("Achird", "friendly")]
+    chosen = voice_settings()["voice"]
+    picks = [(chosen, "the chosen voice")] + [p for p in [("Puck", "upbeat"), ("Fenrir", "excitable"), ("Algenib", "gravelly"), ("Sadachbia", "lively"),
+             ("Laomedeia", "upbeat"), ("Achird", "friendly")] if p[0] != chosen]
     try:
         req = urllib.request.Request(f"{API}/voices?pageSize=500", headers={"x-goog-api-key": KEY})
         with urllib.request.urlopen(req, timeout=60) as r:
@@ -131,7 +134,7 @@ def voices(outdir):
     made = []
     for name, desc in picks:
         try:
-            wav = speak(SAMPLE_LINE, voice=name)
+            wav = speak(say_url(SAMPLE_LINE), voice=name)
             mp3 = out / f"voice-{name}.mp3"
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "pipe:0", "-b:a", "160k", str(mp3)], input=wav, check=True)
             made.append(f"{name} ({desc})")
