@@ -8,7 +8,7 @@
   // "Sign in to Live Louder" / livelouder.com.au instead of the Supabase project address. Same OAuth client as Supabase uses.
   const G_CLIENT = '597189655999-gshnvb11s2rfm5m3qsibsm0pc7sav1gf.apps.googleusercontent.com';
   // Switch on only once https://livelouder.com.au is in the OAuth client's Authorized JavaScript origins (Google Cloud).
-  const GSI_ON = false;
+  const GSI_ON = true;
   const root = document.body.dataset.root || '';
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
   let sb = null, user = null, profile = null, merging = false;
