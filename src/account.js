@@ -131,7 +131,7 @@
       const raw = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
       const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(raw))), b => b.toString(16).padStart(2, '0')).join('');
       google.accounts.id.initialize({
-        client_id: G_CLIENT, nonce: hash, auto_select: false, itp_support: true, use_fedcm_for_button: true,
+        client_id: G_CLIENT, nonce: hash, auto_select: false, itp_support: true,
         callback: async resp => {
           const c = await ready(); if (!c) return;
           const {error} = await c.auth.signInWithIdToken({provider: 'google', token: resp.credential, nonce: raw});
