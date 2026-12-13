@@ -121,13 +121,16 @@ def voices(outdir):
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
     chosen = voice_settings()["voice"]
-    picks = [(chosen, "the chosen voice")] + [p for p in [("Puck", "upbeat"), ("Fenrir", "excitable"), ("Algenib", "gravelly"), ("Sadachbia", "lively"),
-             ("Laomedeia", "upbeat"), ("Achird", "friendly")] if p[0] != chosen]
+    # Google's female-sounding standard voices (Dec 2026: Mick wants a more feminine voice than Laomedeia)
+    picks = [p for p in [("Aoede", "breezy"), ("Callirrhoe", "easy-going"), ("Autonoe", "bright"), ("Despina", "smooth"),
+             ("Erinome", "clear"), ("Leda", "youthful"), ("Zephyr", "bright"), ("Kore", "firm"), ("Achernar", "soft"),
+             ("Pulcherrima", "forward"), ("Vindemiatrix", "gentle"), ("Sulafat", "warm")] if p[0] != chosen]
+    picks = [(chosen, "the chosen voice")] + picks
     try:
         req = urllib.request.Request(f"{API}/voices?pageSize=500", headers={"x-goog-api-key": KEY})
         with urllib.request.urlopen(req, timeout=60) as r:
             lib = json.load(r)
-        aus = [v for v in lib.get("voices", []) if re.search(r"en-AU|Australia", json.dumps(v))][:6]
+        aus = [v for v in lib.get("voices", []) if re.search(r"en-AU|Australia", json.dumps(v)) and not re.search(r"\bmale\b|MALE\b", json.dumps(v))][:6]
         picks = [((v.get("name") or v.get("voice") or "").split("/")[-1], "Australian") for v in aus if v.get("name") or v.get("voice")] + picks
     except Exception as e:
         print(f"Extended voice library not available ({e}); standard voices only")
@@ -151,6 +154,7 @@ def voices(outdir):
 CLIP_MODEL = os.environ.get("CLIP_MODEL", "gemini-omni-1.1-flash")
 CLIP_RULES = (" Vertical 9:16 video, filmed like real handheld phone footage, natural colour, slight motion. "
               "No text, no captions, no logos, no brand names, no recognizable faces or famous people. No speech.")
+REDO = {"sleeve-pull"}  # clips to make again; the rest are kept as they are (Dec 2026: the record looked CD-sized)
 CLIPS = [
     ("pub-band", "gig", "A packed small Australian pub at night, a rock band playing on a low stage under red and blue lights, the crowd's raised hands and silhouettes in the foreground, haze in the air."),
     ("crowd-hands", "gig", "Looking over a festival crowd at night from inside it, hundreds of raised hands bouncing to the music, coloured stage lights sweeping through haze."),
@@ -166,7 +170,7 @@ CLIPS = [
     ("crate-dig", "vinyl", "Hands flipping through records in a wooden crate at a record shop, record sleeves with no readable text, warm light."),
     ("spinning-record", "vinyl", "A vinyl record spinning on a turntable seen from above, the tonearm resting on it, soft warm light, slow."),
     ("shop-shelves", "vinyl", "Slow tracking shot along record shop shelves full of colourful vinyl sleeves with no readable text, afternoon sun through the window."),
-    ("sleeve-pull", "vinyl", "A person sliding a coloured vinyl record out of its sleeve and holding it up to the light, close-up of hands only."),
+    ("sleeve-pull", "vinyl", "Two hands sliding a full-size 12-inch vinyl LP record out of its large square cardboard album sleeve. The record is big, about 30 centimetres across, wider than both hands together, and fills most of the frame. Coloured vinyl catching warm light. It is clearly a large LP record, not a CD or a small 7-inch single. Hands only."),
     ("home-listening", "vinyl", "A cosy lounge room in the evening, a record playing on a turntable, a person's feet up on a couch, only their legs visible, warm lamps."),
 ]
 
@@ -175,7 +179,13 @@ def clips(outdir):
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
     made, errors = [], []
+    try:
+        have = {c["name"] for c in json.loads(FOOTAGE_FILE.read_text())}
+    except Exception:
+        have = set()
     for name, mood, prompt in CLIPS:
+        if name in have and name not in REDO:
+            continue  # already made
         p = out / f"ai-{name}.mp4"
         try:
             body = {"model": CLIP_MODEL, "input": prompt + CLIP_RULES, "background": False, "store": False, "stream": False,
@@ -209,7 +219,7 @@ def clips(outdir):
     keep = {c["name"]: c for c in old}
     keep.update({c["name"]: c for c in made})
     FOOTAGE_FILE.write_text(json.dumps(list(keep.values()), indent=1))
-    print(f"Made {len(made)} of {len(CLIPS)} clips")
+    print(f"Made {len(made)} clip(s)")
     if not made:
         sys.exit("no clips made")
 
