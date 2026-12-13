@@ -346,7 +346,20 @@ def main():
             reel_path = None
             print(f"Couldn't make the Reel ({e}); posting the carousel instead")
 
+    # A check on a carousel day still makes a Reel to look at (the sample one), so there's always a video to check
+    if check and not reel_path:
+        try:
+            sys.path.insert(0, str(Path(__file__).parent))
+            from reel import make_reel, sample_storyboard
+            make_reel(sample_storyboard(), "/tmp/livelouder-reel.mp4", date.fromisoformat(today))
+            print("Carousel day: made the sample Reel instead, to check")
+        except Exception as e:
+            print(f"Couldn't make a sample Reel ({e})")
+
     results, failed, slowed = [], False, False
+    if check and ig:  # check Instagram's music search works with our token, whatever today's post is
+        mood = (post.get("reel") or {}).get("footage", "gig")
+        results.append(f"Instagram music test ({mood}): {pick_audio(ig, dict(post, reel={'footage': mood}), 15000)[1]}")
     jobs = [("Instagram", lambda: post_instagram(ig, post, check, reel_path) if ig else "Instagram: no account linked to the Page"),
             ("Facebook", lambda: post_facebook(page, post, check, reel_path))]
     for name, job in jobs:
