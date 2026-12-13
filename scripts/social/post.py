@@ -152,8 +152,9 @@ AUDIO_SEARCH = {
 }
 
 
-# Off until a check run shows Instagram's music search really returns tracks that suit (Dec 2026: the first
-# results for "rock" and for trending were both a jazz Christmas song). Then the Reel uses our AI backing track.
+# Off: checked 13 Dec 2026, the music Instagram offers business accounts through the API is generic stock music
+# (searching "rock" gave a jazz Christmas carol, bossa nova and toy piano), worse than our AI backing tracks.
+# Switch on if that changes; check runs still test the search.
 USE_INSTAGRAM_MUSIC = False
 
 
@@ -366,18 +367,6 @@ def main():
     if check and ig:  # check Instagram's music search works with our token, whatever today's post is
         mood = (post.get("reel") or {}).get("footage", "gig")
         results.append(f"Instagram music test ({mood}): {pick_audio(ig, dict(post, reel={'footage': mood}), 15000)[1]}")
-        # what Instagram's music search sends back for a few searches (titles), to check the searches filter
-        for q in ("rock", "punk", "soul", "indie rock", None):
-            params = {"audio_type": "music", "user_id": ig}
-            if q:
-                params["search_query"] = q
-            try:
-                raw = graph("ig_audio", params, "GET")
-                items = raw.get("audio") or raw.get("data") or []
-                titles = "; ".join(" - ".join(x for x in (t.get("title"), t.get("display_artist")) if x) for t in items[:10])
-                results.append(f"  search {q or 'trending'} ({len(items)}): {titles}")
-            except Exception as e:
-                results.append(f"  search {q or 'trending'}: ERROR {e}")
     jobs = [("Instagram", lambda: post_instagram(ig, post, check, reel_path) if ig else "Instagram: no account linked to the Page"),
             ("Facebook", lambda: post_facebook(page, post, check, reel_path))]
     for name, job in jobs:
