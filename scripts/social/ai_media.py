@@ -171,12 +171,13 @@ CLIPS = [
 def clips(outdir):
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
-    made = []
+    made, errors = [], []
     for name, mood, prompt in CLIPS:
         p = out / f"ai-{name}.mp4"
         try:
             body = {"model": CLIP_MODEL, "input": prompt + CLIP_RULES, "background": False, "store": False, "stream": False,
-                    "response_format": {"type": "video", "aspect_ratio": "9:16", "resolution": "720p", "delivery": "uri"}}
+                    "response_format": {"type": "video", "aspect_ratio": "9:16", "resolution": "720p"}}  # comes back inline
+            # (asking for a link instead needs store=true, which keeps the video on Google's side)
             resp = call(body, 900)
             found = parts(resp, "video")
             if not found:
@@ -192,6 +193,10 @@ def clips(outdir):
             print(f"  made {name}")
         except Exception as e:
             print(f"  {name} failed: {e}")
+            errors.append(str(e)[:120])
+            if len(errors) >= 2 and not made and errors[0] == errors[1]:
+                print("  stopping: the first two failed the same way, so the rest would too")
+                break
         time.sleep(2)
     old = []
     try:
