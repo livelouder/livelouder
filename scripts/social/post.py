@@ -120,7 +120,9 @@ def post_instagram(ig, post, check, reel_path=None):
         return "Instagram: already posted today, skipped"
     images = post["images"][:10]
     if check:
-        return f"Instagram: ready to post " + ("a Reel" if reel_path else f"{len(images)} image(s)")
+        if reel_path:  # also checks the Instagram music search works with our token
+            return f"Instagram: ready to post a Reel; music would be: {pick_audio(ig, post, reel_length_ms(reel_path))[1]}"
+        return f"Instagram: ready to post {len(images)} image(s)"
     if reel_path:
         try:
             return post_instagram_reel(ig, post, reel_path)
@@ -141,13 +143,70 @@ def post_instagram(ig, post, check, reel_path=None):
     return f"Instagram: posted ({pub['id']})"
 
 
+# Instagram's own music for the Reel (Instagram Audio API, June 2026): real tracks from Instagram's library
+# instead of our backing track, which also links the Reel to that sound's page like a Reel made in the app.
+# Searched by mood; with no luck, Instagram's trending music. Only audio Instagram clears for apps comes back.
+AUDIO_SEARCH = {
+    "gig": ["rock", "indie rock", "garage rock", "punk rock", "alternative rock", "upbeat guitar", "live rock"],
+    "vinyl": ["indie", "retro rock", "soul", "vintage", "lo-fi guitar", "classic rock", "indie rock"],
+}
+
+
+def pick_audio(ig, post, min_ms):
+    """Today's Instagram track: (audio_id, "Title - Artist") or (None, reason). Same track all day, so a retry matches."""
+    mood = (post.get("reel") or {}).get("footage", "gig")
+    queries = AUDIO_SEARCH.get(mood, AUDIO_SEARCH["gig"])
+    day = date.fromisoformat(post["date"]).toordinal()
+    tries = [queries[day % len(queries)], queries[(day + 3) % len(queries)], None]  # None = trending
+    last = "no tracks found"
+    for q in tries:
+        params = {"audio_type": "music", "user_id": ig}
+        if q:
+            params["search_query"] = q
+        try:
+            tracks = graph("ig_audio", params, "GET").get("data", [])
+        except GraphError as e:
+            return None, f"Instagram audio search not available ({e})"
+        tracks = [t for t in tracks if t.get("audio_id") and (t.get("duration_in_ms") or 0) >= min_ms]
+        if tracks:
+            t = tracks[day % min(len(tracks), 8)]  # one of the top few, varied by day
+            name = " - ".join(x for x in (t.get("title"), t.get("display_artist")) if x)
+            return t["audio_id"], f"{name} ({'search: ' + q if q else 'trending'})"
+        last = f"no tracks for '{q or 'trending'}'"
+    return None, last
+
+
+def reel_length_ms(path):
+    try:
+        import subprocess
+        out = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", path],
+                             capture_output=True, text=True, timeout=30).stdout
+        return int(float(out.strip()) * 1000)
+    except Exception:
+        return 15000
+
+
 def post_instagram_reel(ig, post, reel_path):
-    c = graph(f"{ig}/media", {"media_type": "REELS", "upload_type": "resumable", "caption": post["caption"],
-                              "share_to_feed": "true", "thumb_offset": "0"})
-    upload_video(c["uri"], reel_path)
-    wait_ready(c["id"], "the Reel", limit=600)
-    pub = graph(f"{ig}/media_publish", {"creation_id": c["id"]})
-    return f"Instagram: posted Reel ({pub['id']})"
+    base = {"media_type": "REELS", "upload_type": "resumable", "caption": post["caption"],
+            "share_to_feed": "true", "thumb_offset": "0"}
+    audio_id, audio_note = pick_audio(ig, post, reel_length_ms(reel_path))
+    print(f"Instagram music: {audio_note}")
+    attempts = []
+    if audio_id:  # Instagram's track at full volume, our backing track muted
+        attempts.append(dict(base, audio_configuration=json.dumps({"audio_id": audio_id, "audio_volume": 100, "video_volume": 0})))
+    attempts.append(base)  # fallback: the Reel with its own backing track
+    for i, params in enumerate(attempts):
+        try:
+            c = graph(f"{ig}/media", params)
+            upload_video(c["uri"], reel_path)
+            wait_ready(c["id"], "the Reel", limit=600)
+            pub = graph(f"{ig}/media_publish", {"creation_id": c["id"]})
+            music = f", music: {audio_note}" if "audio_configuration" in params else ", with its own backing track"
+            return f"Instagram: posted Reel ({pub['id']}{music})"
+        except Exception as e:
+            if i == len(attempts) - 1:
+                raise
+            print(f"Instagram: Reel with Instagram music didn't go through ({e}); trying with its own backing track")
 
 
 def post_facebook(page, post, check, reel_path=None):
