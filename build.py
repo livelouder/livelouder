@@ -446,7 +446,7 @@ def city_signup(city, place=""):
     """A compact 'get this every Thursday' box for city, town and weekend pages."""
     where = place or city
     return (f'<form name="newsletter" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" class="csign">'
-            f'<input type="hidden" name="form-name" value="newsletter"><p hidden><label>Leave this empty <input name="bot-field"></label></p>'
+            f'<input type="hidden" name="form-name" value="newsletter"><input type="hidden" name="interest"><p hidden><label>Leave this empty <input name="bot-field"></label></p>'
             f'<input type="hidden" name="city" value="{e(city)}">'
             + (f'<div class="csign-t"><strong>{e(city)}\'s gigs in your inbox every Thursday</strong><span>What\'s on this week, new tours and on-sales. Free.</span></div>' if city == where else
                f'<div class="csign-t"><strong>Gigs near {e(where)}, every Thursday</strong><span>The {e(city)} edition of Live Louder Weekly: what\'s on, new tours and on-sales. Free.</span></div>')
@@ -462,7 +462,7 @@ def signup_band(r):
     return (f'<section class="band signup"><div class="wrap signwrap"><div><h2>Live Louder Weekly</h2><p>Every Thursday: what\'s on in your city this week, the tours just announced, '
             f'what goes on sale, and what\'s out on vinyl. Free, and easy to unsubscribe.</p></div>'
             f'<form name="newsletter" method="POST" action="{r}thanks.html" data-netlify="true" netlify-honeypot="bot-field" class="sform">'
-            f'<input type="hidden" name="form-name" value="newsletter"><p hidden><label>Leave this empty <input name="bot-field"></label></p>'
+            f'<input type="hidden" name="form-name" value="newsletter"><input type="hidden" name="interest"><p hidden><label>Leave this empty <input name="bot-field"></label></p>'
             f'<input type="email" name="email" required placeholder="Your email" aria-label="Email address">'
             f'<select name="city" aria-label="Your city"><option value="">Your city (optional)</option>{opts}</select>'
             f'<button>Sign me up</button></form></div></section>')
@@ -1103,7 +1103,11 @@ def venue_form(town="", state="", title="Know a local venue we're missing?", int
 city_opts_near = "".join(f'<option value="{e(c)}" data-slug="{slug(c)}" data-lat="{CITY_CENTRE.get(c, ("", ""))[0]}" data-lon="{CITY_CENTRE.get(c, ("", ""))[1]}">{e(c)}</option>' for c in MAIN_CITIES)
 near_c = MAIN_CITIES[0] if MAIN_CITIES else "Sydney"
 near_fallback = "".join(gcard(s) for s in [s for s in shows if s["city"] == near_c][:6])
-km_opts = "".join(f'<option value="{k}"{" selected" if k == 50 else ""}>Within {k} km</option>' for k in (10, 25, 50, 100, 200))
+# Walking distance (2 km), just my suburb (by name), then km. With no choice saved, the page picks the smallest
+# distance with a good number of gigs (app.js), so 5 km in the middle of a city and 25 km or more out of town.
+km_opts = "".join(f'<option value="{k}" data-t="{t}"{" selected" if k == "25" else ""}>{t}</option>' for k, t in
+                  (("2", "Walking distance"), ("sub", "Just my suburb"), ("5", "Within 5 km"), ("10", "Within 10 km"), ("25", "Within 25 km"),
+                   ("50", "Within 50 km"), ("100", "Within 100 km"), ("200", "Within 200 km")))
 near_html = (f'<section class="band nearband" id="near"><div class="wrap"><div class="shead"><h2>Gigs near you</h2>'
              f'<div class="nearctl"><button class="locbtn" id="nearLoc" type="button" aria-expanded="false" aria-controls="locBox">📍 <span id="nearWhere">{e(near_c)}</span> <small>Change</small></button>'
              f'<select id="nearKm" aria-label="How far you\'ll travel" hidden>{km_opts}</select></div></div>'
@@ -1376,7 +1380,7 @@ def gig_geo(s):
     if len(g) >= 2: return [g[0], g[1], 1 if len(g) > 2 else 0]
     c = (CITY_CENTRE.get(s["suburb"]) or CITY_CENTRE.get(s["city"]) or _PLACES_.get(s["suburb"]) or _PLACES_.get(s["city"])
          or CITY_GEO.get(s["suburb"]) or CITY_GEO.get(s["city"]))   # else the town's centre, when we know it
-    return [c[0], c[1], 1] if c else [None, None, 0]
+    return [c[0], c[1], 2] if c else [None, None, 0]   # 2: only the town's centre (1: the venue's suburb)
 _PLACES_ = json.loads((ROOT / "data/places.json").read_text()) if (ROOT / "data/places.json").exists() else {}
 # How good a pick each gig is for someone who knows nothing else (0-100); app.js adds what it knows about the visitor.
 # Up: artists lots of people listen to, curated tours, acts playing several cities, sold-out demand.
@@ -2913,7 +2917,7 @@ wkp = f"""<section class="page-title"><div class="wrap"><h1>Live Louder Weekly</
 <section class="band"><div class="article">
 <p class="lead answer">Pick your city and every Thursday you'll get what's on there this week, the tours just announced for your city, the week's presales and on-sales, and what's out on vinyl. One email a week, free, and easy to unsubscribe.</p>
 <form name="newsletter" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" class="csign">
-<input type="hidden" name="form-name" value="newsletter"><p hidden><label>Leave this empty <input name="bot-field"></label></p>
+<input type="hidden" name="form-name" value="newsletter"><input type="hidden" name="interest"><p hidden><label>Leave this empty <input name="bot-field"></label></p>
 <div class="csign-t"><strong>Sign up for Live Louder Weekly</strong><span>Choose your city so you get your local edition.</span></div>
 <input type="email" name="email" required placeholder="Your email" aria-label="Email address">
 <select name="city" aria-label="Your city" style="min-height:44px;border-radius:6px;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"><option value="">Your city</option>{_wk_opts}</select>
@@ -3014,6 +3018,11 @@ shutil.copy(ROOT / "src/scene.js", OUT / "scene.js")
 shutil.copytree(ROOT / "src/vendor", OUT / "vendor", dirs_exist_ok=True)
 shutil.copytree(ROOT / "src/img", OUT / "img", dirs_exist_ok=True)  # photos hosted on the site (e.g. CC-licensed story photos)
 shutil.copy(ROOT / "src/account.js", OUT / "account.js")
+shutil.copy(ROOT / "src/welcome.js", OUT / "welcome.js")
+# For the new-account welcome (welcome.js): the cities (to find someone's edition) and the genres to pick from.
+(OUT / "data" / "setup.json").write_text(json.dumps({
+    "cities": [{"name": c, "slug": slug(c), "lat": (CITY_CENTRE.get(c) or (None, None))[0], "lon": (CITY_CENTRE.get(c) or (None, None))[1]} for c in MAIN_CITIES],
+    "genres": [[g, slug(g)] for g in GENRE_LIST]}, separators=(",", ":")))
 shutil.copy(ROOT / "src/profile.js", OUT / "profile.js")
 shutil.copy(ROOT / "src/people.js", OUT / "people.js")
 shutil.copy(ROOT / "src/friends.js", OUT / "friends.js")

@@ -398,6 +398,16 @@ document.addEventListener('DOMContentLoaded', function () {
   function popular() {
     return Object.entries(arts).filter(([, a]) => a[3]).sort((a, b) => (!!b[1][1] - !!a[1][1]) || b[1][5] - a[1][5]).slice(0, 18);
   }
+  // "Finish setting up": the welcome steps (welcome.js) someone skipped or closed, with a button to carry on.
+  function setupCard() {
+    if (!me() || localStorage.getItem('llSetupHide')) return '';
+    let w = {}; try { w = JSON.parse(localStorage.getItem('llWelcome') || '{}'); } catch (e) {}
+    const all = ['where', 'mode', 'genres', 'artists', 'tickets', 'alerts'], done = all.filter(x => (w.done || []).includes(x));
+    if (done.length === all.length || (!w.done && !localStorage.getItem('llWelcomed'))) return '';
+    const left = all.find(x => !done.includes(x));
+    return `<div class="setupcard"><div><b>Finish setting up your account</b><span>${done.length} of ${all.length} done. A minute or two, and your gig guide is all yours.</span></div>
+      <button type="button" class="btn" data-setup="${left}">Continue</button><button type="button" class="linkish small" data-setuphide>Hide</button></div>`;
+  }
   function startCard() {
     const n = followed();
     if (!startOpen && (n >= 3 || localStorage.getItem('llStartDone'))) return '';
@@ -407,13 +417,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }).join('');
     return `<div class="startcard" id="start"><div class="shead"><h2>Make Live Louder yours</h2><button type="button" class="linkish" data-startdone>${n ? 'Done' : 'Not now'}</button></div>
       <p class="note">Follow your artists and we'll show their gigs first, and email you when they announce a tour or tickets go on sale.</p>
-      <div class="startgrid">
-        <div class="startbox"><h3>① Bring your music</h3>
+      <div class="startbox"><h3>Tap who you love</h3><div class="pickgrid">${chips}</div></div>
+      <details class="startbox startmore"${lfm.msg || lfm.loading || imp.loading || imp.msg ? ' open' : ''}><summary>Use Last.fm or Discogs? Bring your music in one go</summary>
           <form class="dgform" data-lfm><input name="u" placeholder="Your Last.fm username" aria-label="Last.fm username" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost">${lfm.loading ? 'Looking…' : 'Follow my top artists'}</button></form>
           ${lfm.msg ? `<p class="note impmsg">${lfm.msg}</p>` : '<p class="note">Uses your Last.fm listening history (works with Spotify and Apple Music if you scrobble).</p>'}
-          ${linkForm()}</div>
-        <div class="startbox"><h3>② Or tap who you love</h3><div class="pickgrid">${chips}</div></div>
-      </div>${n ? `<p class="note"><b>You're following ${n} ${n === 1 ? 'artist' : 'artists'}.</b> <a href="#artists">See them →</a></p>` : ''}</div>`;
+          ${linkForm()}
+      </details>${n ? `<p class="note"><b>You're following ${n} ${n === 1 ? 'artist' : 'artists'}.</b> <a href="#artists">See them →</a></p>` : ''}</div>`;
   }
   async function importLastfm(u) {
     lfm = {loading: true, msg: '', found: null}; render();
@@ -488,7 +497,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const next = L.going[0] || L.saved[0];
     if (L.been.length) loadDiary();
     if (me()) { loadPeople(); loadActivity(); }
-    let h = startCard() + rateNudge(L);
+    let h = setupCard() + startCard() + rateNudge(L);
     if (next) {
       h += `<div class="pnext"><a href="${esc(gp(next))}">${art(next.s, next.a, 'pnimg')}</a><div class="pnt"><span class="ntag">${next.going ? 'Your next gig' : 'Coming up'}</span>
         <strong><a href="${esc(gp(next))}">${esc(next.a)}</a> · ${esc(when(next.d))}${next.tm ? ', ' + esc(next.tm) : ''}</strong><small>${esc(next.v)}, ${esc(next.c)}</small></div>
@@ -914,6 +923,9 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     const pa = ev.target.closest('[data-pick]');
     if (pa) { const st = MY.get(), sl = pa.dataset.pick; if (st.artists[sl]) { delete st.artists[sl]; MY.save(); MY.push('artist', 'remove', {slug: sl, name: pa.dataset.name}); } else followMany([{slug: sl, name: pa.dataset.name}]); MY.paint(); render(); return; }
+    const su = ev.target.closest('[data-setup]');
+    if (su) { if (window.ACC) ACC.welcome(su.dataset.setup); return; }
+    if (ev.target.closest('[data-setuphide]')) { try { localStorage.setItem('llSetupHide', '1'); } catch (e) {} render(); return; }
     if (ev.target.closest('[data-startdone]')) { try { localStorage.setItem('llStartDone', '1'); } catch (e) {} startOpen = false; render(); return; }
     const rt = ev.target.closest('[data-rate]');
     if (rt) { const id = rt.dataset.id, n = +rt.dataset.rate; dia = dia || {}; dia[id] = Object.assign(dia[id] || {photos: []}, {rating: n}); render();

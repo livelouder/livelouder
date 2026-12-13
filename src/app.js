@@ -41,6 +41,18 @@ function calUrl(s) {
 // and the genres they filter by. Every gig also carries a general score from the build (gigs.json row[19]: popular
 // artists and tours up, tribute acts, events and residencies down). LLRANK.score() adds the two, so lists can put
 // the best gigs for this person first. Nothing leaves the device.
+// Distances for "near you": walking distance (2 km), just my suburb ("sub", matched by suburb name), or km.
+window.LLKM = {
+  label: (v, place) => v === 'sub' ? `in ${place}` : +v === 2 ? `within walking distance of ${place}` : `within ${v} km of ${place}`,
+  short: v => v === 'sub' ? 'my suburb' : +v === 2 ? 'walking distance' : `${v} km`,
+  norm: s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, ''),
+  // Is gig row s in range of loc? d = its distance in km (or null when the venue has no map position).
+  // row[17] says how sure the venue's position is: 0 exact, 1 its suburb, 2 only its town or city centre. Walking
+  // distance needs exact; 5 and 10 km leave out town-centre guesses (they could be anywhere in town).
+  hit: (s, loc, v, d) => v === 'sub' ? LLKM.norm(s[5] || s[6]) === LLKM.norm(loc.label)
+    : d != null && d <= +v && !(+v <= 2 && s[17]) && !(+v <= 10 && s[17] === 2),
+  get: () => { try { return localStorage.getItem('llKm') || localStorage.getItem('llKmAuto') || '25'; } catch (e) { return '25'; } },
+};
 window.LLRANK = (() => {
   const KEY = 'llTaste', day = new Date().toISOString().slice(0, 10);
   let T;
@@ -184,19 +196,19 @@ window.LL = (function () {
     if (fAge) fAge.setAttribute('aria-pressed', ageOn); if (fFree) fFree.setAttribute('aria-pressed', freeOn);
     // "Near me" (from the home page's Gigs near you, ?near=1): gigs within the visitor's chosen distance of their saved spot,
     // so a regional town works too, not just the big cities.
-    let nearLoc = null, nearKm = 50;
-    try { nearLoc = JSON.parse(localStorage.getItem('llLoc') || 'null'); nearKm = +(localStorage.getItem('llKm') || 50); } catch (e) {}
+    let nearLoc = null; const nearKm = LLKM.get();
+    try { nearLoc = JSON.parse(localStorage.getItem('llLoc') || 'null'); } catch (e) {}
     const rad = x => x * Math.PI / 180;
     const kmTo = (a, b) => { const h = Math.sin(rad(a - nearLoc.lat) / 2) ** 2 + Math.cos(rad(nearLoc.lat)) * Math.cos(rad(a)) * Math.sin(rad(b - nearLoc.lon) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
     // It's a choice in the city box ("Within 25 km of Blackheath"), so the box always says what you're looking at.
     const NEAR = '__near';
     if (nearLoc) {
-      const o = document.createElement('option'); o.value = NEAR; o.textContent = `Within ${nearKm} km of ${nearLoc.label || 'you'}`;
+      const o = document.createElement('option'); o.value = NEAR; o.textContent = (s => s[0].toUpperCase() + s.slice(1))(LLKM.label(nearKm, nearLoc.label || 'you'));
       city.insertBefore(o, city.options[1] || null);
       if (params.get('near') === '1') city.value = NEAR;
     }
     const nearKey = {};
-    const inPlace = (s, c) => !c || (c === NEAR ? s[15] != null && (nearKey[s[13]] ??= kmTo(s[15], s[16]) <= nearKm) : s[6] === c);
+    const inPlace = (s, c) => !c || (c === NEAR ? (nearKey[s[13]] ??= LLKM.hit(s, nearLoc, nearKm, s[15] != null ? kmTo(s[15], s[16]) : null)) : s[6] === c);
     const placeName = c => c === NEAR ? 'near ' + esc(nearLoc.label || 'you') : 'in ' + esc(c);
     const AGE = {a: 'All ages', g: 'Under-18s with a parent', u: 'Usually all ages', 18: '18+'};
     let when = 'all', shown = 80, all = [], pics = {a: {}, v: {}};
@@ -340,7 +352,8 @@ document.addEventListener("click", function (ev) {
     const dist = (a, b, c, d) => { const h = Math.sin(rad(c - a) / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(rad(d - b) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
     let all = null, loc = null;
     try { loc = JSON.parse(localStorage.getItem('llLoc') || 'null'); } catch (e) {}
-    try { const k = localStorage.getItem('llKm'); if (k) km.value = k; } catch (e) {}
+    let kmMine = false;   // until someone picks a distance, we pick one that suits where they are (see autoKm)
+    try { const k = localStorage.getItem('llKm'); if (k && [...km.options].some(o => o.value === k)) { km.value = k; kmMine = true; } } catch (e) {}
     const saveLoc = l => { loc = l; try { l ? localStorage.setItem('llLoc', JSON.stringify(l)) : localStorage.removeItem('llLoc'); } catch (e) {} };
     // The nearest big city, for the "This weekend in…" links and for other pages.
     function nearestCity(l) {
@@ -397,9 +410,20 @@ document.addEventListener("click", function (ev) {
         return;
       }
       const sug = $('nearSuggest');
-      const R = +km.value, soon = all.filter(s => s[0] >= today && s.length > 16 && s[15] != null)
-        .map(s => ({s, d: dist(loc.lat, loc.lon, s[15], s[16]), a: !!s[17]}));
-      const near = soon.filter(x => x.d <= R).sort((a, b) => a.s[0].localeCompare(b.s[0]) || a.d - b.d);
+      const soon = all.filter(s => s[0] >= today && s.length > 16 && (s[15] != null || s[5]))
+        .map(s => ({s, d: s[15] != null ? dist(loc.lat, loc.lon, s[15], s[16]) : null, a: !!s[17]}));
+      const inR = v => soon.filter(x => LLKM.hit(x.s, loc, v, x.d));
+      // No distance chosen yet: the smallest that has a good number of gigs in the next two months
+      // (5 km in the middle of a city, 25 km or more out of town).
+      if (!kmMine) {
+        const in60 = new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10);
+        const pickV = ['5', '10', '25', '50', '100'].find(v => inR(v).filter(x => x.s[0] <= in60).length >= 12) || '200';
+        km.value = pickV; try { localStorage.setItem('llKmAuto', pickV); } catch (e) {}
+      }
+      // Counts on each choice: "Walking distance (3)", "5 km (24)".
+      [...km.options].forEach(o => { o.textContent = `${o.dataset.t} (${inR(o.value).length})`; });
+      const R = km.value, where = LLKM.label(R, loc.label);
+      const near = inR(R).sort((a, b) => a.s[0].localeCompare(b.s[0]) || (a.d || 0) - (b.d || 0));
       if (sug) {
         sug.hidden = near.length >= 3;
         const tIn = sug.querySelector('input[name=town]');
@@ -409,17 +433,26 @@ document.addEventListener("click", function (ev) {
       if (near.length >= 3) {
         const [pool, days] = window_(near, x => x.s), info = new Map(pool.map(x => [x.s, x]));
         const rows = LLRANK.pick(pool.map(x => x.s), innerWidth < 600 ? 6 : 12, ctx);
-        sum.textContent = `${near.length} ${near.length === 1 ? 'gig' : 'gigs'} within ${R} km of ${loc.label}. ` + (LLRANK.knows() ? 'Picked for you' : 'Here\'s the pick') + `${when_(days)}.`;
+        sum.textContent = `${near.length} ${near.length === 1 ? 'gig' : 'gigs'} ${where}. ` + (LLRANK.knows() ? 'Picked for you' : 'Here\'s the pick') + `${when_(days)}.`;
+        list.innerHTML = rows.map(s => { const x = info.get(s); return stub(s, x.d, x.a, rows.n[s[3]]); }).join('');
+      } else if (R === 'sub' || +R < 25) {
+        // A small area with hardly anything on: say so, and show the next distance up that has some.
+        const vals = [...km.options].map(o => o.value).filter(v => v !== 'sub' && +v > (R === 'sub' ? 0 : +R));
+        const nx = vals.find(v => inR(v).length >= 3) || vals[vals.length - 1];
+        const wider = inR(nx), [pool, days] = window_(wider, x => x.s), info = new Map(pool.map(x => [x.s, x]));
+        const rows = LLRANK.pick(pool.map(x => x.s), innerWidth < 600 ? 6 : 12, ctx);
+        sum.textContent = `${near.length ? 'Only ' + near.length : 'Nothing'} ${where}${near.length ? '' : ' yet'}, so here's ${LLKM.short(nx)} too${when_(days)}.`;
         list.innerHTML = rows.map(s => { const x = info.get(s); return stub(s, x.d, x.a, rows.n[s[3]]); }).join('');
       } else {
         const in60 = new Date(Date.now() + 60 * 864e5).toISOString().slice(0, 10);
-        const pool = soon.filter(x => x.s[0] <= in60).length >= 8 ? soon.filter(x => x.s[0] <= in60) : soon;
+        const geo = soon.filter(x => x.d != null);
+        const pool = geo.filter(x => x.s[0] <= in60).length >= 8 ? geo.filter(x => x.s[0] <= in60) : geo;
         // Nearest first, but treat venues within ~15 km of each other as the same distance and show the soonest of those first.
         const seenA = {}, cnt = {};
         pool.forEach(x => { cnt[x.s[3]] = (cnt[x.s[3]] || 0) + 1; });
         const close = pool.sort((a, b) => (Math.round(a.d / 15) - Math.round(b.d / 15)) || a.s[0].localeCompare(b.s[0]))
           .filter(x => !seenA[x.s[3]] && (seenA[x.s[3]] = 1)).slice(0, innerWidth < 600 ? 6 : 8);   // one tile per artist
-        sum.textContent = near.length ? `Only ${near.length} within ${R} km of ${loc.label} so far, so here are the closest gigs.` : `Nothing listed within ${R} km of ${loc.label} yet, so here are the closest gigs. More local venues are being added every day.`;
+        sum.textContent = near.length ? `Only ${near.length} ${where} so far, so here are the closest gigs.` : `Nothing listed ${where} yet, so here are the closest gigs. More local venues are being added every day.`;
         list.innerHTML = close.map(x => stub(x.s, x.d, x.a, cnt[x.s[3]])).join('');
       }
     }
@@ -432,7 +465,7 @@ document.addEventListener("click", function (ev) {
       if (!loc) { box.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
     }));
     if (location.hash === '#near' && !loc) { box.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
-    km.addEventListener('change', () => { try { localStorage.setItem('llKm', km.value); } catch (e) {} render(); });
+    km.addEventListener('change', () => { kmMine = true; try { localStorage.setItem('llKm', km.value); } catch (e) {} render(); });
     sel.addEventListener('change', () => { if (!sel.value) return; saveLoc(null); LL.setCity(sel.value); box.hidden = true; render(); });
     $('locGps').addEventListener('click', () => {
       if (!navigator.geolocation) { msg.textContent = "Your browser can't share your location. Type your town instead."; return; }
@@ -730,4 +763,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (b) setTimeout(() => { if (b.getAttribute('aria-pressed') === 'true') show(); }, 300);
   });
   document.addEventListener('submit', ev => { if (ev.target.matches('form[name="newsletter"]')) { try { localStorage.setItem(KEY, 'yes'); } catch (e) {} } }, true);
+}
+// Homepage for people who said "vinyl" in the welcome (llMode): put "Out on vinyl" straight after Gigs near you.
+{
+  let mode = ''; try { mode = localStorage.getItem('llMode') || ''; } catch (e) {}
+  const near = document.getElementById('near');
+  if (mode === 'vinyl' && near) {
+    const row = [...document.querySelectorAll('section.hrow')].find(x => /^\s*Out on vinyl/.test((x.querySelector('h2') || {}).textContent || ''));
+    if (row) near.after(row);
+  }
 }

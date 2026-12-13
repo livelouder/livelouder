@@ -63,6 +63,8 @@ export default async (req) => {
     tags.push("Live Louder Weekly");
     const city = (data.city || "").trim();
     if (city && city.length < 40) tags.push(`City: ${city}`);
+    const interest = (data.interest || "").trim();   // from the new-account welcome: gigs, vinyl or both
+    if (["gigs", "vinyl", "both"].includes(interest)) tags.push(`Interest: ${interest[0].toUpperCase() + interest.slice(1)}`);
   } else if (form === "follow") {
     const artist = (data.artist || "").trim();
     if (artist && artist.length < 80) tags.push(`Artist: ${artist}`);

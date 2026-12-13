@@ -17,7 +17,7 @@
 
   // Only load the sign-in library when it's needed: on My gigs, when coming back from a sign-in link,
   // or when this browser has signed in before.
-  const needed = document.getElementById('profile') || document.getElementById('pub') || document.getElementById('msgs') || /access_token|error_description|type=magiclink|token_hash=/.test(location.hash + location.search) || lsGet('llSignedIn');
+  const needed = document.getElementById('profile') || document.getElementById('pub') || document.getElementById('msgs') || /access_token|error_description|type=magiclink|token_hash=|welcome=1/.test(location.hash + location.search) || lsGet('llSignedIn');
   let readyP = null;
   function ready() {
     if (!readyP) readyP = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(m => {
@@ -78,6 +78,23 @@
     } catch (e) { console.log('account sync', e); }
     merging = false;
     ui();
+    welcome();
+  }
+
+  // New accounts get the six-step welcome (welcome.js) once, the first time they sign in. Their choices are kept in
+  // their Supabase user details ("meta"), so it doesn't come back on another device. ?welcome=1 opens it any time.
+  function welcome(force) {
+    if (!force && /[?&]welcome=1/.test(location.search)) { force = 'where'; history.replaceState(null, '', location.pathname + location.search.replace(/[?&]welcome=1/, '').replace(/^&/, '?') + location.hash); }
+    const m = (user && user.user_metadata) || {};
+    const fresh = user && Date.now() - Date.parse(user.created_at || 0) < 3 * 864e5;
+    if (!force && (!user || m.welcomed || lsGet('llWelcomed') || !fresh)) return;
+    if (window.WELCOME) { WELCOME.open(typeof force === 'string' ? force : ''); return; }
+    window.WELCOME_OPEN = typeof force === 'string' ? force : 'where';
+    const sc = document.createElement('script'); sc.src = root + 'welcome.js'; sc.defer = true; document.head.appendChild(sc);
+  }
+  async function meta(o) {
+    if (!sb || !user) return;
+    try { const r = await sb.auth.updateUser({data: o}); if (r.data && r.data.user) user = r.data.user; } catch (e) {}
   }
 
   async function push(kind, op, item) {
@@ -366,12 +383,13 @@
     document.dispatchEvent(new CustomEvent('acc'));
   }
 
-  window.ACC = {push, user: () => user, profile: () => profile, open: openSignIn, signOut, deleteAccount, setPref,
+  window.ACC = {welcome, meta, push, user: () => user, profile: () => profile, open: openSignIn, signOut, deleteAccount, setPref,
                 syncing: () => merging, ready: () => !!sb, saveProfile, rpc, session, setPhoto, removePhoto, reportPhoto, rateGig, diary, removeGigPhoto,
                 reportMessage, reportPost, client: ready};
   ui();
   if (needed) ready().then(c => c && c.auth.getSession()).then(r => {
     if (r && r.data && r.data.session) { user = r.data.session.user; ui(); merge(); }
+    else if (/[?&]welcome=1/.test(location.search)) openSignIn({title: 'Set up your account', text: 'Sign in or create a free account first.'});
     if (location.hash.includes('access_token')) history.replaceState(null, '', location.pathname + location.search);
   });
 })();
