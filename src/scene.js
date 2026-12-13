@@ -31,7 +31,7 @@
         var rs = (j.releases || []).slice(0, 12);
         if (!rs.length) { box.innerHTML = '<p class="scnote">No releases listed on Discogs yet.</p>'; return; }
         box.innerHTML = rs.map(function (x) {
-          return '<a href="' + esc(x.url) + '" rel="noopener">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<i></i>') +
+          return '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + (x.img ? '<img src="' + esc(x.img) + '" alt="" loading="lazy">' : '<i></i>') +
             '<b>' + esc(x.t) + '</b><span>' + esc(x.a) + (x.y ? ' · ' + x.y : '') + '</span></a>';
         }).join('');
       })
@@ -53,7 +53,7 @@
         }).slice(0, max);
         if (!hits.length) { box.remove(); return; }
         box.innerHTML = (box.getAttribute('data-title') ? '<h2>' + esc(box.getAttribute('data-title')) + '</h2>' : '') + '<div class="screcs">' + hits.map(function (x) {
-          return '<a href="https://heathenrecords.com.au/products/' + esc(x[2]) + '?utm_source=livelouder&utm_medium=referral&utm_campaign=scene" rel="noopener">' +
+          return '<a href="https://heathenrecords.com.au/products/' + esc(x[2]) + '?utm_source=livelouder&utm_medium=referral&utm_campaign=scene" target="_blank" rel="noopener">' +
             (x[3] ? '<img src="' + esc(x[3]) + '" alt="" loading="lazy">' : '<i></i>') + '<b>' + esc(x[1]) + '</b><span>' + esc(x[0]) + '</span><em>In stock at Heathen</em></a>';
         }).join('') + '</div>' + (box.getAttribute('data-title') ? '' : '<p class="scnote">New records from Australian labels, in stock now</p>');
       });

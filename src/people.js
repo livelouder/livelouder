@@ -34,7 +34,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function rec(r) {
     const j = esc(JSON.stringify({rid: r.rid, a: r.a, t: r.t, y: r.y, img: r.img, g: r.g || '', f: r.f || '', l: r.l || ''}));
-    return `<div class="rres"><a class="rcard" href="https://www.discogs.com/${r.rid[0] === 'm' ? 'master' : 'release'}/${esc(r.rid.slice(1))}" rel="noopener">
+    return `<div class="rres"><a class="rcard" href="https://www.discogs.com/${r.rid[0] === 'm' ? 'master' : 'release'}/${esc(r.rid.slice(1))}" target="_blank" rel="noopener">
       ${r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy">` : `<span class="rblank" style="--h:${hue(r.t)}">${esc(String(r.t).slice(0, 2).toUpperCase())}</span>`}
       <strong>${esc(r.t)}</strong><span>${esc(r.a)}${r.y ? ' · ' + r.y : ''}</span></a>
       <div class="radd"><button type="button" class="addbtn" data-addrec="${j}" data-list="records">+ Collection</button><button type="button" class="addbtn" data-addrec="${j}" data-list="wants">+ Wantlist</button></div></div>`;

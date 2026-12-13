@@ -47,7 +47,7 @@ document.addEventListener('DOMContentLoaded', function () {
         when = '<b>' + esc(dLong(my[0][0])) + '</b> · ' + esc(my[0][2]) + (my.length > 1 ? ' <span class="tc2x">+' + (my.length - 1) + ' more ' + (my.length === 2 ? 'show' : 'shows') + '</span>' : '');
         var others = cs.filter(function (c) { return c !== city; });
         more = others.length ? 'Also ' + others.slice(0, 3).join(', ') + (others.length > 3 ? ' +' + (others.length - 3) : '') : 'Only ' + city + ' show';
-        btn = my[0][3] ? '<a class="tc2btn" href="' + esc(my[0][3]) + '" rel="noopener" data-tk="tickets" data-artist="' + esc(x.n) + '" data-venue="' + esc(my[0][2]) + '" data-city="' + esc(city) + '">Tickets ↗</a>'
+        btn = my[0][3] ? '<a class="tc2btn" href="' + esc(my[0][3]) + '" target="_blank" rel="noopener" data-tk="tickets" data-artist="' + esc(x.n) + '" data-venue="' + esc(my[0][2]) + '" data-city="' + esc(city) + '">Tickets ↗</a>'
           : '<a class="tc2btn" href="' + root + 'artists/' + x.s + '.html">Dates &amp; tickets</a>';
       } else {
         when = x.d.length ? '<b>' + esc(dShort(x.d[0][0]) + (x.d[x.d.length - 1][0] !== x.d[0][0] ? ' – ' + dShort(x.d[x.d.length - 1][0]) : '')) + '</b>' : '<b>Dates to be announced</b>';

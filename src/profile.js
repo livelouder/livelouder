@@ -65,7 +65,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const FLAG = {Australia: '🇦🇺', Japan: '🇯🇵', US: '🇺🇸', UK: '🇬🇧', Europe: '🇪🇺', Germany: '🇩🇪', Canada: '🇨🇦', 'New Zealand': '🇳🇿', France: '🇫🇷', Netherlands: '🇳🇱'};
   const flag = c => '';  // flag emoji show as letters on Windows, so country names only
   const n0 = x => Number(x || 0).toLocaleString('en-AU');
-  const discogsNote = rid => `<p class="dgnote">Data provided by <a href="https://www.discogs.com/${rid && rid[0] === 'm' ? 'master' : 'release'}/${rid ? esc(rid.slice(1)) : ''}" rel="noopener">Discogs</a>. Live Louder uses Discogs' API but isn't affiliated with, sponsored or endorsed by Discogs.</p>`;
+  const discogsNote = rid => `<p class="dgnote">Data provided by <a href="https://www.discogs.com/${rid && rid[0] === 'm' ? 'master' : 'release'}/${rid ? esc(rid.slice(1)) : ''}" target="_blank" rel="noopener">Discogs</a>. Live Louder uses Discogs' API but isn't affiliated with, sponsored or endorsed by Discogs.</p>`;
   // Background queue: checks records' rarity a few at a time (Discogs allows about 25 lookups a minute).
   let rq = [], running = false, qTotal = 0;
   function needRarity(list) {
@@ -316,7 +316,7 @@ document.addEventListener('DOMContentLoaded', function () {
       <div class="gbody"><a class="gname" href="${esc(gp(x))}">${esc(x.a)}</a>
       <span class="gwhen">${past ? p.dt.toLocaleDateString('en-AU', {day: 'numeric', month: 'short', year: 'numeric'}) : esc(when(x.d))}${x.tm && !past ? ' · ' + esc(x.tm) : ''}</span>
       <span class="gwhere">${esc(x.v)}, ${esc(x.c)}</span>
-      <div class="gact">${past ? '' : `<a class="tix" href="${esc(x.u)}" rel="noopener">Tickets</a>`}${going}${save}</div></div></article>`;
+      <div class="gact">${past ? '' : `<a class="tix" href="${esc(x.u)}" target="_blank" rel="noopener">Tickets</a>`}${going}${save}</div></div></article>`;
   }
   function artistTile(slug, name, extra) {
     const a = arts[slug], following = !!MY.get().artists[slug];
@@ -445,7 +445,7 @@ document.addEventListener('DOMContentLoaded', function () {
       ${me() ? `${starBtns(x.id, d.rating || 0)}
         <form class="dnote" data-note="${esc(x.id)}"><input name="t" maxlength="280" placeholder="${d.review ? '' : 'How was it? One line for your gig diary'}" value="${esc(d.review || '')}" aria-label="Note about this gig"><button class="linkish small">${gigMsg[x.id] || 'Save'}</button></form>
         <div class="dphotos">${photos}${canAdd ? `<button type="button" class="addph" data-addgph="${esc(x.id)}">${gigUp === x.id ? 'Uploading…' : '+ Photo'}</button>` : ''}</div>
-        <a class="setl" href="https://www.setlist.fm/search?query=${encodeURIComponent(x.a + ' ' + x.v)}" rel="noopener">Find the setlist ↗</a>`
+        <a class="setl" href="https://www.setlist.fm/search?query=${encodeURIComponent(x.a + ' ' + x.v)}" target="_blank" rel="noopener">Find the setlist ↗</a>`
         : '<p class="note"><button type="button" class="linkish" data-signin>Sign in</button> to rate it and add your photos.</p>'}</div></article>`;
   }
   function rateNudge(L) {
@@ -492,7 +492,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (next) {
       h += `<div class="pnext"><a href="${esc(gp(next))}">${art(next.s, next.a, 'pnimg')}</a><div class="pnt"><span class="ntag">${next.going ? 'Your next gig' : 'Coming up'}</span>
         <strong><a href="${esc(gp(next))}">${esc(next.a)}</a> · ${esc(when(next.d))}${next.tm ? ', ' + esc(next.tm) : ''}</strong><small>${esc(next.v)}, ${esc(next.c)}</small></div>
-        <div class="pnb">${next.going ? '' : `<button class="going" type="button" data-id="${esc(next.id)}" aria-pressed="false">I'm going</button>`}<a class="btn sm" href="${esc(next.u)}" rel="noopener">Tickets</a></div></div>`;
+        <div class="pnb">${next.going ? '' : `<button class="going" type="button" data-id="${esc(next.id)}" aria-pressed="false">I'm going</button>`}<a class="btn sm" href="${esc(next.u)}" target="_blank" rel="noopener">Tickets</a></div></div>`;
     }
     // main column: write a post, then the feed
     let main = '';
@@ -525,7 +525,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const t = touringFromRecords().slice(0, 4);
       if (t.length) side += sideBox('Touring from your records', `<ul class="sgo">${t.map(x => `<li>${art(x.slug, x.name, 'fav sm')}<div><a href="${root}artists/${esc(x.slug)}.html"><b>${esc(x.name)}</b></a><small>You own ${x.n} · ${x.shows} ${x.shows === 1 ? 'show' : 'shows'}</small></div></li>`).join('')}</ul>`);
       const nv = newVinyl();
-      if (nv.length) side += sideBox('New on vinyl from your artists', `<ul class="nvlist">${nv.slice(0, 4).map(r => `<li><span class="nvd">${r[0] === '2027' ? '2027' : esc(dparts(r[0]).dt.toLocaleDateString('en-AU', {day: 'numeric', month: 'short'}))}</span><strong>${esc(r[1])} – ${esc(r[2])}</strong><a href="${heathen(r[1] + ' ' + r[2])}" rel="noopener">Pre-order ↗</a></li>`).join('')}</ul>`);
+      if (nv.length) side += sideBox('New on vinyl from your artists', `<ul class="nvlist">${nv.slice(0, 4).map(r => `<li><span class="nvd">${r[0] === '2027' ? '2027' : esc(dparts(r[0]).dt.toLocaleDateString('en-AU', {day: 'numeric', month: 'short'}))}</span><strong>${esc(r[1])} – ${esc(r[2])}</strong><a href="${heathen(r[1] + ' ' + r[2])}" target="_blank" rel="noopener">Pre-order ↗</a></li>`).join('')}</ul>`);
     } else {
       side += sideBox('Your record collection', `<p class="note" style="margin-top:0">Add the records you own and we'll tell you when those artists tour.</p><a class="btn sm" href="#records">+ Add records</a>`);
     }
@@ -598,9 +598,9 @@ document.addEventListener('DOMContentLoaded', function () {
       isCol ? 'Search above, choose your pressing and tap <b>+ Collection</b>. Or import your records from Discogs in one go.' : 'Search above and tap <b>+ Wantlist</b> on the records you\'re after.', '');
     // Wantlist: what's in stock at Heathen Records right now
     const inStock = isCol ? [] : items0.map(r => [r, stockFor(r)]).filter(x => x[1]);
-    if (inStock.length && !recQ) h += `<div class="valert"><div class="vacov">${inStock.slice(0, 4).map(([r, x]) => `<a href="${esc(shopUrl(x))}" rel="noopener"><img src="${esc(x[3] || r.img)}" alt="${esc(r.a + ' – ' + r.t)}"></a>`).join('')}</div>
-      <div class="vatext"><b>${inStock.length} ${inStock.length === 1 ? 'record' : 'records'} on your wantlist ${inStock.length === 1 ? 'is' : 'are'} in stock at Heathen Records</b><small>${inStock.slice(0, 3).map(([r, x]) => `<a href="${esc(shopUrl(x))}" rel="noopener">${esc(r.t)}</a>`).join(' · ')}${me() ? ". We'll email you when anything else on your wantlist comes in." : ''}</small></div>
-      <a class="vbtn red" href="${esc(shopUrl(inStock[0][1]))}" rel="noopener">Get ${inStock.length === 1 ? 'it' : 'them'} →</a></div>`;
+    if (inStock.length && !recQ) h += `<div class="valert"><div class="vacov">${inStock.slice(0, 4).map(([r, x]) => `<a href="${esc(shopUrl(x))}" target="_blank" rel="noopener"><img src="${esc(x[3] || r.img)}" alt="${esc(r.a + ' – ' + r.t)}"></a>`).join('')}</div>
+      <div class="vatext"><b>${inStock.length} ${inStock.length === 1 ? 'record' : 'records'} on your wantlist ${inStock.length === 1 ? 'is' : 'are'} in stock at Heathen Records</b><small>${inStock.slice(0, 3).map(([r, x]) => `<a href="${esc(shopUrl(x))}" target="_blank" rel="noopener">${esc(r.t)}</a>`).join(' · ')}${me() ? ". We'll email you when anything else on your wantlist comes in." : ''}</small></div>
+      <a class="vbtn red" href="${esc(shopUrl(inStock[0][1]))}" target="_blank" rel="noopener">Get ${inStock.length === 1 ? 'it' : 'them'} →</a></div>`;
     // Your rarest records (once we know enough of them)
     const known = rareKnown(items0);
     if (isCol && known.filter(([, i]) => !isNew(i.h, i.y)).length >= 3 && !recQ) {
@@ -851,7 +851,7 @@ document.addEventListener('DOMContentLoaded', function () {
       ${tourHtml}<div id="recMore"><p class="note">Loading tracklist…</p></div>
       ${st.records[rid] && me() ? `<div class="spinbox" id="spinBox"><button type="button" class="vbtn red spinbtn" data-spinopen>▶ Now spinning</button><span class="note" id="playLine"></span>
         <form class="spinform" data-spin="${esc(rid)}" hidden><textarea name="body" maxlength="500" rows="2" placeholder="Add a comment (optional): pre-gig warm-up, first spin, Sunday morning…"></textarea><div class="pcrow"><span class="note">Posts to your feed and counts a play</span><button class="btn sm">Post</button></div></form></div>` : ''}
-      <p class="ractions">${stockFor(r) ? `<a class="btn" href="${esc(shopUrl(stockFor(r), 'record'))}" rel="noopener">In stock at Heathen Records →</a>` : `<a class="btn" href="${heathen(r.a + ' ' + r.t)}" rel="noopener">Find it on vinyl at Heathen Records</a>`} <a class="btn ghost" href="https://www.discogs.com/${rid[0] === 'm' ? 'master' : 'release'}/${esc(rid.slice(1))}" rel="noopener">See on Discogs ↗</a></p>${discogsNote(rid)}</div></div>`;
+      <p class="ractions">${stockFor(r) ? `<a class="btn" href="${esc(shopUrl(stockFor(r), 'record'))}" target="_blank" rel="noopener">In stock at Heathen Records →</a>` : `<a class="btn" href="${heathen(r.a + ' ' + r.t)}" target="_blank" rel="noopener">Find it on vinyl at Heathen Records</a>`} <a class="btn ghost" href="https://www.discogs.com/${rid[0] === 'm' ? 'master' : 'release'}/${esc(rid.slice(1))}" target="_blank" rel="noopener">See on Discogs ↗</a></p>${discogsNote(rid)}</div></div>`;
     MY.paint();
     d.showModal ? d.showModal() : d.setAttribute('open', '');
     if (st.records[rid] && me()) loadPlays().then(() => { const pl = document.getElementById('playLine'), p0 = plays && plays[rid]; if (pl && p0) pl.textContent = `Spun ${p0[0]} ${p0[0] === 1 ? 'time' : 'times'} · last ${ago2(p0[1])}`; });

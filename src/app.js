@@ -209,10 +209,10 @@ window.LL = (function () {
     const buy = (s, gp) => {
       const k = LLLINK.kind(s[7]), tk = `data-tk="${k}" data-seller="${esc(LLLINK.host(s[7]))}" data-artist="${esc(s[2])}" data-venue="${esc(s[4])}" data-city="${esc(s[6])}"`;
       const tu = LLLINK.utm(s[7]);
-      if (s[23] === 'v' && k === 'tickets' && s[18] !== 'sold out') return `<a href="${esc(tu)}" rel="noopener" ${tk.replace('data-tk="tickets"', 'data-tk="venue"')}>Venue info ↗</a>`;
-      if (s[18] === 'sold out') return `<span class="tag soldout">Sold out</span><a href="${esc(tu)}" rel="noopener" ${tk}>${k === 'resale' ? 'Resale' : 'Waitlist / resale'} ↗</a>`;
-      if (k === 'tickets') return `<a href="${esc(tu)}" rel="noopener" ${tk}>Tickets ↗</a>`;
-      if (k === 'resale') return `<a class="resale" href="${esc(tu)}" rel="noopener" ${tk}>Resale tickets ↗</a>`;
+      if (s[23] === 'v' && k === 'tickets' && s[18] !== 'sold out') return `<a href="${esc(tu)}" target="_blank" rel="noopener" ${tk.replace('data-tk="tickets"', 'data-tk="venue"')}>Venue info ↗</a>`;
+      if (s[18] === 'sold out') return `<span class="tag soldout">Sold out</span><a href="${esc(tu)}" target="_blank" rel="noopener" ${tk}>${k === 'resale' ? 'Resale' : 'Waitlist / resale'} ↗</a>`;
+      if (k === 'tickets') return `<a href="${esc(tu)}" target="_blank" rel="noopener" ${tk}>Tickets ↗</a>`;
+      if (k === 'resale') return `<a class="resale" href="${esc(tu)}" target="_blank" rel="noopener" ${tk}>Resale tickets ↗</a>`;
       return `<a href="${gp}">Details →</a>`;
     };
     const strip = document.querySelector('#gbar .filters') || guide.querySelector('.filters');
@@ -273,7 +273,7 @@ window.LL = (function () {
         html += `<li class="gig th"><div class="gd"><b>${dd}</b><small>${months[m - 1]}</small></div>${th}<div class="gi"><a class="gname" href="${esc(s[14] || (root + 'artists/' + s[3]))}">${esc(s[2])}</a>` +
           (s[8] ? `<span class="gsup">with ${esc(s[8])}</span>` : '') + `<span class="gw"><a class="vlink" href="${root}venues/${esc(s[11])}.html">${esc(s[4])}</a>, ${esc(s[6])} · ${day}${s[1] ? ' ' + esc(s[1]) : ''}</span>` +
           ((s[22] === 1 ? '<span class="tag free">Free</span>' : '') + (s[21] && (ageOn || s[21] !== 'u') ? `<span class="tag age age-${esc(s[21])}" title="${s[21] === 'u' || s[21] === 'g' ? 'From the venue, not the listing. Check the ticket page.' : 'From the listing'}">${AGE[s[21]]}</span>` : '')) + `</div>` +
-          `<div class="ga">${buy(s, gp)}<span class="ga2"><a class="cal" href="${esc(calUrl(s))}" rel="noopener">+ Calendar</a>` +
+          `<div class="ga">${buy(s, gp)}<span class="ga2"><a class="cal" href="${esc(calUrl(s))}" target="_blank" rel="noopener">+ Calendar</a>` +
           `<button class="save" type="button" data-gig="${esc(JSON.stringify({id: s[13], d: s[0], tm: s[1], a: s[2], s: s[3], v: s[4], c: s[6], u: s[7], vs: s[11], p: s[14]}))}" aria-pressed="false" title="Save to My gigs" aria-label="Save to My gigs">♡</button></span></div></li>`;
       }
       out.innerHTML = html + (month ? '</ul>' : '');
@@ -694,8 +694,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const row = (img, html, btn) => `<div class="gsrow">${img ? `<img src="${esc(img)}" alt="">` : '<span class="gsno">💿</span>'}<div>${html}</div>${btn || ''}</div>`;
       let h = '';
       if (mine.length) h += row(mine[0].img, `<b>You own ${mine.slice(0, 3).map(r => esc(r.t)).join(', ')}${mine.length > 3 ? ` and ${mine.length - 3} more` : ''}</b><small>${seen ? `You've seen ${esc(g.a)} live${seen > 1 ? ' ' + seen + ' times' : ''} · ` : ''}<a href="${root}my-gigs.html#records">Your collection</a></small>`);
-      wantIn.slice(0, 2).forEach(([r, x]) => { h += row(x[3] || r.img, `<b>On your wantlist: ${esc(r.t)}</b><small>In stock at Heathen Records</small>`, `<a class="gsbtn" href="${esc(shop(x))}" rel="noopener">Get it →</a>`); });
-      missing.forEach(x => { h += row(x[3], `<b>${mine.length ? 'Missing from your shelf' : 'For your shelf'}: ${esc(x[1])}</b><small>${esc(x[5] || x[1])} · in stock at Heathen Records</small>`, `<a class="gsbtn" href="${esc(shop(x))}" rel="noopener">Get it →</a>`); });
+      wantIn.slice(0, 2).forEach(([r, x]) => { h += row(x[3] || r.img, `<b>On your wantlist: ${esc(r.t)}</b><small>In stock at Heathen Records</small>`, `<a class="gsbtn" href="${esc(shop(x))}" target="_blank" rel="noopener">Get it →</a>`); });
+      missing.forEach(x => { h += row(x[3], `<b>${mine.length ? 'Missing from your shelf' : 'For your shelf'}: ${esc(x[1])}</b><small>${esc(x[5] || x[1])} · in stock at Heathen Records</small>`, `<a class="gsbtn" href="${esc(shop(x))}" target="_blank" rel="noopener">Get it →</a>`); });
       document.querySelectorAll('#gpShelf').forEach(x => x.remove());
       acts.insertAdjacentHTML('afterend', `<div class="gpshelf" id="gpShelf"><h3>On your shelf</h3>${h}</div>`);
     });
