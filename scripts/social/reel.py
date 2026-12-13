@@ -2,8 +2,8 @@
 
 The 7am build writes a storyboard into today.json ("reel": hook, scenes, cta) on photo-led days.
 post.py calls make_reel() just before posting. Needs Pillow and ffmpeg.
-Moving stock footage (crowds, stages, turntables) comes from Pexels via footage.py when the PEXELS_API_KEY
-secret is set; without it the background is the blurred photo, slowly drifting. Record scenes get a vinyl
+Moving stock footage (crowds, stages, turntables) comes from Pixabay (or Pexels) via footage.py when the
+PIXABAY_API_KEY secret is set; without it the background is the blurred photo, slowly drifting. Record scenes get a vinyl
 that slides out of the sleeve and spins; text lands piece by piece on the beat.
 
     python3 scripts/social/reel.py --sample out.mp4   # a sample Reel (albums turning 30) to look at
@@ -361,7 +361,7 @@ def pick_track(day):
 
 def make_reel(reel, out_path, day=None, clips=None):
     """Render the storyboard to out_path (MP4). Returns the length in seconds.
-    clips: stock footage paths to use; if None, fetched from Pexels (needs PEXELS_API_KEY), else blurred photos."""
+    clips: stock footage paths to use; if None, fetched by footage.py (needs PIXABAY_API_KEY), else blurred photos."""
     day = day or date.today()
     track = pick_track(day)
     beat = 60 / track["bpm"]

@@ -63,6 +63,7 @@ jobs:
           git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "Sample Reel $(date -u +%FT%H:%MZ) [skip netlify]"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" reel-sample
         env:
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
 
       - name: Count last week's votes for Thursday's email
@@ -82,7 +83,8 @@ jobs:
         run: python3 scripts/social/post.py ${{ inputs.check_only && '--check' || '' }}
         env:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
-          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}   # moving stock footage for the Reels (optional)
+          PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}   # moving stock footage for the Reels (optional)
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
 
       - name: Save the vote post link for Thursday's email
         if: ${{ !inputs.sample_reel && !inputs.count_votes && !inputs.check_only && always() }}
