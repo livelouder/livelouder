@@ -75,7 +75,7 @@ def part_bytes(p):
 # ---------- voice ----------
 
 TTS_MODEL = os.environ.get("TTS_MODEL", "gemini-3.8-flash-tts")
-DEFAULT_VOICE = {"voice": "Puck", "style": "An upbeat, warm Australian music radio host. Energetic but natural, not shouty."}
+DEFAULT_VOICE = {"voice": "Puck", "style": "A warm, friendly music radio host. Natural, relaxed and upbeat, not over the top."}
 
 
 def voice_settings():
@@ -85,10 +85,27 @@ def voice_settings():
         return dict(DEFAULT_VOICE)
 
 
+def speak_chirp(text, name):
+    """Google Cloud Text-to-Speech (Chirp 3 HD), e.g. en-AU-Chirp3-HD-Autonoe: the same voices with a real
+    Australian accent. Needs the Cloud Text-to-Speech API turned on for the key's project."""
+    lang = "-".join(name.split("-")[:2])
+    body = {"input": {"text": text}, "voice": {"languageCode": lang, "name": name},
+            "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": 24000}}
+    req = urllib.request.Request("https://texttospeech.googleapis.com/v1/text:synthesize", data=json.dumps(body).encode(),
+                                 method="POST", headers={"Content-Type": "application/json", "x-goog-api-key": KEY})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            return base64.b64decode(json.load(r)["audioContent"])  # LINEAR16 comes back as a WAV file
+    except urllib.error.HTTPError as e:
+        raise RuntimeError(f"Cloud TTS HTTP {e.code}: {e.read()[:300]!r}")
+
+
 def speak(text, voice=None, style=None):
-    """WAV bytes (24 kHz mono) of `text` read in the chosen voice."""
+    """WAV bytes (24 kHz mono) of `text` read in the chosen voice. "chirp:<name>" voices go to Cloud Text-to-Speech."""
     v = voice_settings()
     voice, style = voice or v["voice"], style or v["style"]
+    if voice.startswith("chirp:"):
+        return speak_chirp(text, voice[6:])
     item = {"type": "text", "text": text}
     body = {"model": TTS_MODEL, "input": [{"type": "user_input", "content": [dict(item, annotations=[{"type": "speech_metadata", "style": style}])]}],
             "response_format": {"type": "audio", "mime_type": "audio/wav"},
@@ -117,34 +134,45 @@ SAMPLE_LINE = ("Five tours just dropped this week, and one of them is coming to 
 
 
 def voices(outdir):
-    """Samples: some of Google's standard voices, plus any Australian voices in its extended library."""
+    """Australian voice samples: Google Cloud's Chirp 3 HD voices in their en-AU (Australian) versions, and any
+    Australian female voices in the Gemini extended voice library. voices.txt says what worked and what didn't."""
     out = Path(outdir)
     out.mkdir(parents=True, exist_ok=True)
-    chosen = voice_settings()["voice"]
-    # Google's female-sounding standard voices (Dec 2026: Mick wants a more feminine voice than Laomedeia)
-    picks = [p for p in [("Aoede", "breezy"), ("Callirrhoe", "easy-going"), ("Autonoe", "bright"), ("Despina", "smooth"),
-             ("Erinome", "clear"), ("Leda", "youthful"), ("Zephyr", "bright"), ("Kore", "firm"), ("Achernar", "soft"),
-             ("Pulcherrima", "forward"), ("Vindemiatrix", "gentle"), ("Sulafat", "warm")] if p[0] != chosen]
-    picks = [(chosen, "the chosen voice")] + picks
+    picks, notes = [], []
+    # 1. Chirp 3 HD, Australian English: the same voices as before, with an Australian accent
+    for n, desc in [("Autonoe", "bright"), ("Aoede", "breezy"), ("Callirrhoe", "easy-going"), ("Despina", "smooth"),
+                    ("Leda", "youthful"), ("Sulafat", "warm"), ("Achernar", "soft"), ("Zephyr", "bright")]:
+        picks.append((f"chirp:en-AU-Chirp3-HD-{n}", f"{n}, Australian (Chirp 3 HD), {desc}"))
+    # 2. the Gemini extended library, filtered to Australian English, female
     try:
-        req = urllib.request.Request(f"{API}/voices?pageSize=500", headers={"x-goog-api-key": KEY})
+        q = urllib.parse.urlencode({"language_code": "en-AU", "gender": "female", "page_size": 50})
+        req = urllib.request.Request(f"{API}/voices?{q}", headers={"x-goog-api-key": KEY})
         with urllib.request.urlopen(req, timeout=60) as r:
             lib = json.load(r)
-        aus = [v for v in lib.get("voices", []) if re.search(r"en-AU|Australia", json.dumps(v)) and not re.search(r"\bmale\b|MALE\b", json.dumps(v))][:6]
-        picks = [((v.get("name") or v.get("voice") or "").split("/")[-1], "Australian") for v in aus if v.get("name") or v.get("voice")] + picks
+        found = lib.get("voices") or lib.get("data") or []
+        notes.append(f"Gemini library: {len(found)} Australian female voice(s)")
+        for v in found[:8]:
+            vid = v.get("id") or v.get("name") or v.get("voice")
+            if vid:
+                picks.append((vid, f"{v.get('display_name') or vid}, Gemini library, {v.get('accent') or ''} {v.get('description') or ''}".strip()))
+    except urllib.error.HTTPError as e:
+        notes.append(f"Gemini library: HTTP {e.code} {e.read()[:200]!r}")
     except Exception as e:
-        print(f"Extended voice library not available ({e}); standard voices only")
+        notes.append(f"Gemini library: {e}")
     made = []
-    for name, desc in picks:
+    for vid, desc in picks:
         try:
-            wav = speak(say_url(SAMPLE_LINE), voice=name)
-            mp3 = out / f"voice-{name}.mp3"
+            wav = speak(say_url(SAMPLE_LINE), voice=vid)
+            label = re.sub(r"[^A-Za-z0-9-]+", "-", desc.split(",")[0] + ("-AU" if vid.startswith("chirp:") else "-lib"))
+            mp3 = out / f"voice-{label}.mp3"
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", "pipe:0", "-b:a", "160k", str(mp3)], input=wav, check=True)
-            made.append(f"{name} ({desc})")
-            print(f"  made {name}")
+            made.append(f"{mp3.name}: {desc}  [voice.json value: {vid}]")
+            print(f"  made {desc}")
         except Exception as e:
-            print(f"  {name} failed: {e}")
-    (out / "voices.txt").write_text("Voice samples for the Live Louder Reels:\n" + "\n".join(made) + "\n")
+            notes.append(f"{desc} failed: {str(e)[:300]}")
+            print(f"  {desc} failed: {e}")
+    (out / "voices.txt").write_text("Australian voice samples for the Live Louder Reels:\n" + "\n".join(made)
+                                    + "\n\nNotes:\n" + "\n".join(notes) + "\n")
     if not made:
         sys.exit("no voice samples made")
 
