@@ -157,14 +157,15 @@ def pick_audio(ig, post, min_ms):
     mood = (post.get("reel") or {}).get("footage", "gig")
     queries = AUDIO_SEARCH.get(mood, AUDIO_SEARCH["gig"])
     day = date.fromisoformat(post["date"]).toordinal()
-    tries = [queries[day % len(queries)], queries[(day + 3) % len(queries)], None]  # None = trending
+    tries = [queries[day % len(queries)], queries[(day + 3) % len(queries)], queries[(day + 5) % len(queries)]]
     last = "no tracks found"
     for q in tries:
         params = {"audio_type": "music", "user_id": ig}
         if q:
             params["search_query"] = q
         try:
-            tracks = graph("ig_audio", params, "GET").get("data", [])
+            raw = graph("ig_audio", params, "GET")
+            tracks = raw.get("audio") or raw.get("data") or []  # Instagram sends "audio" (the docs say "data")
         except GraphError as e:
             return None, f"Instagram audio search not available ({e})"
         tracks = [t for t in tracks if t.get("audio_id") and (t.get("duration_in_ms") or 0) >= min_ms]
@@ -360,20 +361,18 @@ def main():
     if check and ig:  # check Instagram's music search works with our token, whatever today's post is
         mood = (post.get("reel") or {}).get("footage", "gig")
         results.append(f"Instagram music test ({mood}): {pick_audio(ig, dict(post, reel={'footage': mood}), 15000)[1]}")
-        # what Instagram's audio search actually sends back (to see why it finds nothing, if it does)
-        for atype, q in (("music", "rock"), ("music", None), ("original_sound", None)):
-            params = {"audio_type": atype, "user_id": ig}
+        # what Instagram's music search sends back for a few searches (titles), to check the searches filter
+        for q in ("rock", "punk", "soul", "indie rock", None):
+            params = {"audio_type": "music", "user_id": ig}
             if q:
                 params["search_query"] = q
             try:
                 raw = graph("ig_audio", params, "GET")
-                items = raw.get("data") if isinstance(raw, dict) else None
-                first = items[0] if items else None
-                results.append(f"  raw {atype}/{q or 'trending'}: keys={list(raw.keys()) if isinstance(raw, dict) else type(raw).__name__}"
-                               f", items={len(items) if isinstance(items, list) else 'n/a'}"
-                               + (f", first={json.dumps(first)[:300]}" if first else f", body={json.dumps(raw)[:300]}"))
+                items = raw.get("audio") or raw.get("data") or []
+                titles = "; ".join(" - ".join(x for x in (t.get("title"), t.get("display_artist")) if x) for t in items[:10])
+                results.append(f"  search {q or 'trending'} ({len(items)}): {titles}")
             except Exception as e:
-                results.append(f"  raw {atype}/{q or 'trending'}: ERROR {e}")
+                results.append(f"  search {q or 'trending'}: ERROR {e}")
     jobs = [("Instagram", lambda: post_instagram(ig, post, check, reel_path) if ig else "Instagram: no account linked to the Page"),
             ("Facebook", lambda: post_facebook(page, post, check, reel_path))]
     for name, job in jobs:
