@@ -152,6 +152,11 @@ AUDIO_SEARCH = {
 }
 
 
+# Off until a check run shows Instagram's music search really returns tracks that suit (Dec 2026: the first
+# results for "rock" and for trending were both a jazz Christmas song). Then the Reel uses our AI backing track.
+USE_INSTAGRAM_MUSIC = False
+
+
 def pick_audio(ig, post, min_ms):
     """Today's Instagram track: (audio_id, "Title - Artist") or (None, reason). Same track all day, so a retry matches."""
     mood = (post.get("reel") or {}).get("footage", "gig")
@@ -190,7 +195,7 @@ def reel_length_ms(path):
 def post_instagram_reel(ig, post, reel_path):
     base = {"media_type": "REELS", "upload_type": "resumable", "caption": post["caption"],
             "share_to_feed": "true", "thumb_offset": "0"}
-    audio_id, audio_note = pick_audio(ig, post, reel_length_ms(reel_path))
+    audio_id, audio_note = pick_audio(ig, post, reel_length_ms(reel_path)) if USE_INSTAGRAM_MUSIC else (None, "off for now: our AI backing track")
     print(f"Instagram music: {audio_note}")
     attempts = []
     if audio_id:  # Instagram's track at full volume, our backing track muted
