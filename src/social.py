@@ -70,6 +70,7 @@ STORY_MAIN = {"just-announced": "All the dates are on Live Louder", "on-sale": "
               "this-or-that": "Vote on our last post, then see who's touring"}
 STORY_MAIN_DEFAULT = "The full list is on Live Louder"
 STORY_SITE = "Tap @livelouderau → link in bio"
+RECORD_KINDS = {"vinyl", "most-wanted", "nostalgia", "this-or-that"}
 
 
 def _f(name, size):
@@ -728,6 +729,13 @@ def build(out, site, today, ctx):
             cta["sub"] = why_short
         cta["site"] = FULL_LIST.get(kind, FULL_LIST_DEFAULT)
         reel["story_cta"] = {"main": STORY_MAIN.get(kind, STORY_MAIN_DEFAULT), "sub": why_short, "site": STORY_SITE}
+        # Moving stock footage behind the Reel (scripts/social/footage.py): turntables on record days, gigs otherwise.
+        # Record scenes get a vinyl that slides out of the sleeve and spins.
+        record_day = kind in RECORD_KINDS
+        reel["footage"] = "vinyl" if record_day else "gig"
+        for s in reel["scenes"]:
+            if record_day or s.get("label") == "Record pick":
+                s["disc"] = True
     fb_message = fb_links(caption.replace(" (link in bio)", ""), kind)
     post = {"date": key, "kind": kind, "caption": caption[:2100], "images": urls,
             # ready-made lists in the shapes Make's Instagram carousel and Facebook photo modules expect

@@ -2,6 +2,9 @@
 
 The 7am build writes a storyboard into today.json ("reel": hook, scenes, cta) on photo-led days.
 post.py calls make_reel() just before posting. Needs Pillow and ffmpeg.
+Moving stock footage (crowds, stages, turntables) comes from Pexels via footage.py when the PEXELS_API_KEY
+secret is set; without it the background is the blurred photo, slowly drifting. Record scenes get a vinyl
+that slides out of the sleeve and spins; text lands piece by piece on the beat.
 
     python3 scripts/social/reel.py --sample out.mp4   # a sample Reel (albums turning 30) to look at
     python3 scripts/social/reel.py today.json out.mp4 # the Reel for a given post
@@ -91,124 +94,263 @@ def pill(d, x, y, text, fill=RED, size=30):
     return y + size + 24
 
 
-def bottom_fade(im, start=1050):
-    """Darken the lower part so the text always reads, whatever the picture."""
-    g = Image.new("L", (1, H))
+def fade_mask(start, base=0.0, top=True):
+    """A darkening mask: `base` everywhere, a dark band at the top (behind the logo) and a heavy fade from
+    `start` down, so the text always reads over moving footage."""
+    col = Image.new("L", (1, H))
     for y in range(H):
-        g.putpixel((0, y), int(235 * min(1.0, max(0.0, (y - start) / 380)) ** 1.1))
-    im.paste(Image.new("RGB", (W, H), (6, 6, 6)), (0, 0), g.resize((W, H)))
+        v = base + (1 - base) * 0.92 * min(1.0, max(0.0, (y - start) / 420)) ** 1.1
+        if top:
+            v = max(v, 0.55 * max(0.0, 1 - y / 320))
+        col.putpixel((0, y), int(255 * min(1.0, v)))
+    return col.resize((W, H))
 
 
-# ---------- scenes: each gives a static background, a picture layer that zooms, and a text layer ----------
+DARK = Image.new("RGB", (W, H), (6, 6, 6))
+
+
+def bottom_fade(im, start=1050):
+    im.paste(DARK, (0, 0), fade_mask(start, top=False))
+
+
+def card(pic, size=SQ, radius=18):
+    """The cover or photo as a card with rounded corners and a soft drop shadow (returns RGBA, with padding)."""
+    pad = 60
+    c = ImageOps.fit(pic, (size, size), Image.LANCZOS).convert("RGBA")
+    m = Image.new("L", (size, size), 0)
+    ImageDraw.Draw(m).rounded_rectangle([0, 0, size - 1, size - 1], radius=radius, fill=255)
+    c.putalpha(m)
+    out = Image.new("RGBA", (size + 2 * pad, size + 2 * pad), (0, 0, 0, 0))
+    sh = Image.new("L", out.size, 0)
+    ImageDraw.Draw(sh).rounded_rectangle([pad + 10, pad + 24, pad + size + 10, pad + size + 24], radius=radius, fill=170)
+    sh = sh.filter(ImageFilter.GaussianBlur(22))
+    out.paste(Image.new("RGBA", out.size, (0, 0, 0, 255)), (0, 0), sh)
+    out.alpha_composite(c, (pad, pad))
+    return out
+
+
+def vinyl(cover, d=780):
+    """A black record with grooves and the cover as its centre label (spins); the shine is separate (stays still)."""
+    s = 2  # draw big, shrink, for smooth edges
+    D = d * s
+    rec = Image.new("RGBA", (D, D), (0, 0, 0, 0))
+    g = ImageDraw.Draw(rec)
+    g.ellipse([0, 0, D - 1, D - 1], fill=(14, 14, 14, 255))
+    for r in range(int(D * 0.49), int(D * 0.19), -7 * s):
+        shade = 26 + (r // (7 * s)) % 3 * 6
+        g.ellipse([D / 2 - r, D / 2 - r, D / 2 + r, D / 2 + r], outline=(shade, shade, shade, 255), width=s)
+    lab = int(D * 0.36)
+    if cover is not None:
+        lc = ImageOps.fit(cover, (lab, lab), Image.LANCZOS).convert("RGBA")
+        lm = Image.new("L", (lab, lab), 0)
+        ImageDraw.Draw(lm).ellipse([0, 0, lab - 1, lab - 1], fill=255)
+        rec.paste(lc, ((D - lab) // 2, (D - lab) // 2), lm)
+    else:
+        g.ellipse([(D - lab) / 2, (D - lab) / 2, (D + lab) / 2, (D + lab) / 2], fill=RED + (255,))
+    h = int(D * 0.012)
+    g.ellipse([D / 2 - h, D / 2 - h, D / 2 + h, D / 2 + h], fill=(10, 10, 10, 255))
+    rec = rec.resize((d, d), Image.LANCZOS)
+    # still shine: two soft light wedges
+    shine = Image.new("RGBA", (d, d), (0, 0, 0, 0))
+    sm = Image.new("L", (d, d), 0)
+    sd = ImageDraw.Draw(sm)
+    sd.pieslice([0, 0, d - 1, d - 1], 200, 235, fill=38)
+    sd.pieslice([0, 0, d - 1, d - 1], 20, 55, fill=30)
+    hole = Image.new("L", (d, d), 0)
+    ImageDraw.Draw(hole).ellipse([d * 0.31, d * 0.31, d * 0.69, d * 0.69], fill=255)
+    sm.paste(0, (0, 0), hole)
+    sm = sm.filter(ImageFilter.GaussianBlur(6))
+    shine.paste(Image.new("RGBA", (d, d), (255, 255, 255, 255)), (0, 0), sm)
+    return rec, shine
+
+
+class Layers:
+    """Text and labels drawn as separate pieces, each sliding up and fading in at its own time (on the beat).
+    t0=None: shown from the first frame (the hook is the Reel's cover, so it must be complete at frame 0)."""
+
+    def __init__(self):
+        self.items = []
+
+    def add(self, draw_fn, t0=None):
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        draw_fn(ImageDraw.Draw(im))
+        box = im.getbbox()
+        if box:
+            self.items.append((im.crop(box), box[0], box[1], t0))
+
+    def text(self, xy, text, font, fill, t0=None):
+        self.add(lambda d: d.text(xy, text, font=font, fill=fill), t0)
+
+    def paste_onto(self, frame, t):
+        for im, x, y, t0 in self.items:
+            if t0 is None:
+                frame.paste(im, (x, y), im)
+                continue
+            if t < t0:
+                continue
+            a = ease((t - t0) / 0.3)
+            if a >= 1:
+                frame.paste(im, (x, y), im)
+            else:
+                layer = im.copy()
+                layer.putalpha(layer.getchannel("A").point(lambda v: int(v * a)))
+                frame.paste(layer, (x, y + int(50 * (1 - a))), layer)
+
+
+def static_bg(pic, color=INK):
+    return blurred_bg(pic) if pic is not None else Image.new("RGB", (W, H), color)
+
+
+# ---------- scenes ----------
 
 def hook_scene(hook, pics):
-    """Opening frame (also the Reel's cover): collage of up to 4 pictures, headline underneath."""
-    bg = blurred_bg(pics[0]) if pics else Image.new("RGB", (W, H), RED)
+    """Opening (also the Reel's cover): moving footage behind a collage of up to 4 pictures, headline underneath.
+    Everything is visible from the first frame; the footage and a slow push-in do the moving."""
     n = len(pics)
     if n >= 4:
         s, g = 410, 20
         comp = Image.new("RGBA", (2 * s + g, 2 * s + g), (0, 0, 0, 0))
         for i, p in enumerate(pics[:4]):
-            comp.paste(ImageOps.fit(p, (s, s), Image.LANCZOS), ((i % 2) * (s + g), (i // 2) * (s + g)))
+            comp.alpha_composite(card(p, s, 14).crop((60, 60, 60 + s, 60 + s)), ((i % 2) * (s + g), (i // 2) * (s + g)))
     elif n >= 2:
         s, g = 410, 20
         comp = Image.new("RGBA", (2 * s + g, s), (0, 0, 0, 0))
         for i, p in enumerate(pics[:2]):
-            comp.paste(ImageOps.fit(p, (s, s), Image.LANCZOS), (i * (s + g), 0))
+            comp.alpha_composite(card(p, s, 14).crop((60, 60, 60 + s, 60 + s)), (i * (s + g), 0))
     elif n == 1:
-        comp = ImageOps.fit(pics[0], (SQ, SQ), Image.LANCZOS).convert("RGBA")
+        comp = card(pics[0], 760)
     else:
         comp = None
-    bottom_fade(bg, 1000)
-    txt = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(txt)
-    logo(d)
-    f, lines = fit_text(d, hook["big"].upper(), [124, 110, 98, 88, 78], TEXT_W + 60, 3)
+    L = Layers()
+    L.add(logo)
+    f, lines = fit_text(ImageDraw.Draw(Image.new("RGB", (1, 1))), hook["big"].upper(), [124, 110, 98, 88, 78], TEXT_W + 60, 3)
     lh = int(f.size * 1.08)
-    sub = wrap(d, hook.get("sub", ""), bold(46), TEXT_W)[:2] if hook.get("sub") else []
+    sub = wrap(ImageDraw.Draw(Image.new("RGB", (1, 1))), hook.get("sub", ""), bold(46), TEXT_W)[:2] if hook.get("sub") else []
     y = 1180
-    y = pill(d, X, y, hook.get("kicker", "Live Louder")) + 26
+    L.add(lambda d, y=y: pill(d, X, y, hook.get("kicker", "Live Louder")))
+    y += 54 + 26
     for ln in lines:
-        d.text((X, y), ln, font=f, fill=WHITE)
+        L.text((X, y), ln, f, WHITE)
         y += lh
     y += 36
     for ln in sub:
-        d.text((X, y), ln, font=bold(46), fill=PINK)
+        L.text((X, y), ln, bold(46), PINK)
         y += 60
-    return {"bg": bg, "pic": comp, "pic_y": 290 if comp is not None and comp.size[1] > 500 else 520, "txt": txt, "animate_text": False}
+    cy = ((290 if comp.size[1] > 500 else 520) + comp.size[1] // 2) if comp is not None else 0
+    return {"static": static_bg(pics[0] if pics else None, RED), "mask": fade_mask(960, 0.30), "pic": comp, "pic_c": (W // 2, cy),
+            "enter": None, "layers": L, "disc": None}
 
 
 def item_scene(sc, pic):
-    bg = blurred_bg(pic)
-    bottom_fade(bg, 1080)
-    comp = ImageOps.fit(pic, (SQ, SQ), Image.LANCZOS).convert("RGBA")
-    txt = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(txt)
-    logo(d)
+    """One artist or record: the card slides in from the right over moving footage; records get a vinyl that
+    slides out of the sleeve and spins; the label, name and line land one after another."""
+    L = Layers()
+    L.add(logo)
     y = SQ_Y + SQ + 44
     if sc.get("label"):
-        y = pill(d, X, y, sc["label"]) + 22
-    f, lines = fit_text(d, sc["title"].upper(), [100, 88, 78, 68, 60], TEXT_W + 60, 2)
-    for ln in lines:
-        d.text((X, y), ln, font=f, fill=WHITE)
+        L.add(lambda d, y=y: pill(d, X, y, sc["label"]), 0.18)
+        y += 54 + 22
+    tmp = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    f, lines = fit_text(tmp, sc["title"].upper(), [100, 88, 78, 68, 60], TEXT_W + 60, 2)
+    for i, ln in enumerate(lines):
+        L.text((X, y), ln, f, WHITE, 0.28 + 0.08 * i)
         y += int(f.size * 1.08)
     y += 34
-    for ln in wrap(d, sc.get("line", ""), bold(44), TEXT_W)[:1]:
-        d.text((X, y), ln, font=bold(44), fill=PINK)
-    return {"bg": bg, "pic": comp, "pic_y": SQ_Y, "txt": txt, "animate_text": True}
+    for ln in wrap(tmp, sc.get("line", ""), bold(44), TEXT_W)[:1]:
+        L.text((X, y), ln, bold(44), PINK, 0.46)
+    disc = vinyl(pic, SQ - 140) if sc.get("disc") else None
+    size = SQ - 80 if disc else SQ                 # a little smaller, so the record has room to show
+    cx = W // 2 - (100 if disc else 0)
+    return {"static": static_bg(pic), "mask": fade_mask(1060, 0.48), "pic": card(pic, size), "pic_c": (cx, SQ_Y + SQ // 2),
+            "enter": "slide", "layers": L, "disc": disc}
 
 
 def cta_scene(cta, pic):
-    bg = blurred_bg(pic) if pic else Image.new("RGB", (W, H), INK)
-    bg = Image.blend(bg, Image.new("RGB", (W, H), (8, 8, 8)), 0.35)
-    txt = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(txt)
-    logo(d)
-    f, lines = fit_text(d, cta["main"].upper(), [128, 112, 100, 88], TEXT_W + 60, 4)
+    L = Layers()
+    L.add(logo)
+    tmp = ImageDraw.Draw(Image.new("RGB", (1, 1)))
+    f, lines = fit_text(tmp, cta["main"].upper(), [128, 112, 100, 88], TEXT_W + 60, 4)
     y = 620
-    for ln in lines:
-        d.text((X, y), ln, font=f, fill=WHITE)
+    for i, ln in enumerate(lines):
+        L.text((X, y), ln, f, WHITE, 0.05 + 0.1 * i)
         y += int(f.size * 1.08)
     y += 40
-    d.rectangle([X, y, X + 220, y + 12], fill=RED)
+    L.add(lambda d, y=y: d.rectangle([X, y, X + 220, y + 12], fill=RED), 0.35)
     y += 54
-    for ln in wrap(d, cta.get("sub", ""), bold(42), TEXT_W)[:3]:
-        d.text((X, y), ln, font=bold(42), fill=GREY)
+    for ln in wrap(tmp, cta.get("sub", ""), bold(42), TEXT_W)[:3]:
+        L.text((X, y), ln, bold(42), GREY, 0.45)
         y += 56
     y += 30
     # the red line: "Full list → livelouder.com.au" on Reels, "Tap @livelouderau → link in bio" on Stories
-    for ln in wrap(d, cta.get("site") or "livelouder.com.au", bold(48), W - 2 * X)[:2]:
-        d.text((X, y), ln, font=bold(48), fill=RED)
+    for ln in wrap(tmp, cta.get("site") or "livelouder.com.au", bold(48), W - 2 * X)[:2]:
+        L.text((X, y), ln, bold(48), RED, 0.6)
         y += 62
-    return {"bg": bg, "pic": None, "txt": txt, "animate_text": True}
+    st = static_bg(pic)
+    return {"static": Image.blend(st, DARK, 0.35), "mask": fade_mask(300, 0.62), "pic": None, "layers": L, "disc": None, "enter": None}
 
 
 def ease(t):
     return 1 - (1 - min(1.0, max(0.0, t))) ** 3
 
 
-def render_frame(sc, t, dur):
-    """t: seconds into the scene."""
-    frame = sc["bg"].copy()
+class Clip:
+    """Frames of a stock clip, scaled and cropped to 9:16, read one at a time from ffmpeg (loops if too short)."""
+
+    def __init__(self, path, dur, start=0.4):
+        vf = (f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},fps={FPS},"
+              "eq=saturation=0.85:contrast=1.05")
+        cmd = ["ffmpeg", "-loglevel", "error", "-stream_loop", "-1", "-ss", f"{start:.2f}", "-i", path,
+               "-t", f"{dur + 0.5:.3f}", "-vf", vf, "-an", "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+        self.proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+        self.last = None
+
+    def frame(self):
+        buf = self.proc.stdout.read(W * H * 3)
+        if len(buf) == W * H * 3:
+            self.last = Image.frombytes("RGB", (W, H), buf)
+        return self.last.copy() if self.last is not None else None
+
+    def close(self):
+        try:
+            self.proc.stdout.close()
+            self.proc.kill()
+        except Exception:
+            pass
+
+
+def render_frame(sc, t, dur, bg=None):
+    """t: seconds into the scene. bg: this frame of the stock footage, if the scene has any."""
     p = t / dur
+    if bg is None:
+        # no footage: the blurred photo drifts slowly, so the background still moves
+        st = sc["static"]
+        k = 1.0 + 0.06 * p
+        bw, bh = int(W * k), int(H * k)
+        bg = st.resize((bw, bh), Image.BILINEAR).crop(((bw - W) // 2, (bh - H) // 2, (bw - W) // 2 + W, (bh - H) // 2 + H))
+    frame = bg
+    frame.paste(DARK, (0, 0), sc["mask"])
+    cx, cy = sc.get("pic_c", (W // 2, 0))
+    slide = 0
+    if sc.get("enter") == "slide":
+        slide = int(W * 0.75 * (1 - ease(t / 0.35)))
+    if sc.get("disc"):
+        rec, shine = sc["disc"]
+        out = ease((t - 0.3) / 0.6)                       # slides out of the sleeve after the card lands
+        dx = int(300 * out)
+        spun = rec.rotate(-200 * t, resample=Image.BICUBIC)  # about 33 rpm
+        d = rec.size[0]
+        x, y = cx + dx - d // 2 + slide, cy - d // 2
+        frame.paste(spun, (x, y), spun)
+        frame.paste(shine, (x, y), shine)
     if sc.get("pic") is not None:
         pic = sc["pic"]
-        # pop in (first 0.25s) then a slow push-in for the rest of the scene
-        k = (0.94 + 0.06 * ease(t / 0.25)) if sc["animate_text"] else 1.0
-        k *= 1.0 + 0.05 * p
+        k = 1.0 + 0.04 * p                                   # slow push-in
+        if sc.get("enter") == "slide":
+            k *= 0.92 + 0.08 * ease(t / 0.35)
         w, h = int(pic.size[0] * k), int(pic.size[1] * k)
         im = pic.resize((w, h), Image.BILINEAR)
-        cy = sc["pic_y"] + pic.size[1] // 2
-        frame.paste(im, ((W - w) // 2, cy - h // 2), im)
-    txt = sc["txt"]
-    if sc["animate_text"] and t < 0.4:
-        a = ease(t / 0.4)
-        layer = txt.copy()
-        layer.putalpha(layer.getchannel("A").point(lambda v: int(v * a)))
-        shift = int(40 * (1 - a))
-        frame.paste(layer, (0, shift), layer)
-    else:
-        frame.paste(txt, (0, 0), txt)
+        frame.paste(im, (cx - w // 2 + slide, cy - h // 2), im)
+    sc["layers"].paste_onto(frame, t)
     return frame
 
 
@@ -217,8 +359,9 @@ def pick_track(day):
     return tracks[day.toordinal() % len(tracks)]
 
 
-def make_reel(reel, out_path, day=None):
-    """Render the storyboard to out_path (MP4). Returns the length in seconds."""
+def make_reel(reel, out_path, day=None, clips=None):
+    """Render the storyboard to out_path (MP4). Returns the length in seconds.
+    clips: stock footage paths to use; if None, fetched from Pexels (needs PEXELS_API_KEY), else blurred photos."""
     day = day or date.today()
     track = pick_track(day)
     beat = 60 / track["bpm"]
@@ -232,12 +375,26 @@ def make_reel(reel, out_path, day=None):
         if pic is None:
             continue
         first = first or pic
-        scenes.append((item_scene(sc, pic), beats(1.9)))
+        scenes.append((item_scene(sc, pic), beats(2.2)))
     need = reel.get("min", 3)
     if len(scenes) < need + 1:
         raise RuntimeError(f"fewer than {need} pictures loaded, not enough for a Reel")
     scenes.append((cta_scene(reel["cta"], hook_pics[0] if hook_pics else first), beats(3.0)))
     total = sum(d for _, d in scenes)
+
+    if clips is None:
+        try:
+            from footage import get_clips
+            clips = get_clips(reel.get("footage", "gig"), len(scenes), day)
+        except Exception as e:
+            print(f"No stock footage ({e}); using the photos as the background")
+            clips = []
+    # every scene gets footage if there's enough; with fewer clips, the hook and the end card come first
+    order = [0, len(scenes) - 1] + list(range(1, len(scenes) - 1))
+    assign = {}
+    for i, idx in enumerate(order):
+        if clips:
+            assign[idx] = clips[i % len(clips)]
 
     music = MUSIC / track["file"]
     cmd = ["ffmpeg", "-y", "-loglevel", "error",
@@ -248,9 +405,13 @@ def make_reel(reel, out_path, day=None):
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", "-profile:v", "high",
            "-c:a", "aac", "-b:a", "128k", "-ar", "48000", "-movflags", "+faststart", "-t", f"{total:.3f}", str(out_path)]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    for sc, dur in scenes:
-        for i in range(int(round(dur * FPS))):
-            proc.stdin.write(render_frame(sc, i / FPS, dur).tobytes())
+    for i, (sc, dur) in enumerate(scenes):
+        clip = Clip(assign[i], dur) if i in assign else None
+        for f in range(int(round(dur * FPS))):
+            bg = clip.frame() if clip else None
+            proc.stdin.write(render_frame(sc, f / FPS, dur, bg).tobytes())
+        if clip:
+            clip.close()
     proc.stdin.close()
     if proc.wait() != 0:
         raise RuntimeError("ffmpeg couldn't make the video")
@@ -278,7 +439,8 @@ def sample_storyboard():
         scenes.append((hit.get("cover_xl", ""), "1996", title, artist))
     photos = [s[0] for s in scenes]
     return {"hook": {"kicker": "Turning 30", "big": "These albums turn 30 in 2026", "sub": "Feel old yet?", "photos": photos[:4]},
-            "scenes": [{"photo": u, "label": lab, "title": t, "line": ln} for u, lab, t, ln in scenes if u],
+            "scenes": [{"photo": u, "label": lab, "title": t, "line": ln, "disc": True} for u, lab, t, ln in scenes if u],
+            "footage": "vinyl",
             "cta": {"main": "Which one still lives on your turntable?",
                     "sub": "Follow @livelouderau for every gig, tour and record worth knowing about."}}
 
