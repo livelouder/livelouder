@@ -54,9 +54,10 @@ def search(query, per_page=20):
 
 
 def search_pixabay(query, per_page=30):
-    """Pixabay videos as (id, url, duration). Prefers portrait clips; landscape ones get centre-cropped to 9:16,
+    """Pixabay videos in the Music category only (without it, "vinyl" turned up a record on a lawn).
+    Returned as (id, url, duration). Prefers portrait clips; landscape ones get centre-cropped to 9:16,
     so take the biggest size for those."""
-    url = f"{PIXABAY_API}?{urllib.parse.urlencode({'key': PIXABAY_KEY, 'q': query, 'video_type': 'film', 'per_page': per_page, 'safesearch': 'true'})}"
+    url = f"{PIXABAY_API}?{urllib.parse.urlencode({'key': PIXABAY_KEY, 'q': query, 'video_type': 'film', 'category': 'music', 'per_page': per_page, 'safesearch': 'true'})}"
     with _get(url) as r:
         hits = json.load(r).get("hits", [])
     out = []
