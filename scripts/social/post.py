@@ -112,11 +112,18 @@ def same_post(text, caption, when=None):
     return norm(text) == norm(caption)
 
 
+def posted_this_evening(items, key):
+    """Posts made since 5pm Sydney today. The daily post goes out at 6:30pm (retry 8:30pm), so one of these means
+    today's post is already up. Needed because Reels don't always come back with their caption exactly as sent
+    (13 Dec 2026: the 8:30pm run didn't recognise the 6:30pm Reel by its caption and posted it again)."""
+    return [m for m in items if _posted_since(m.get(key), story_cutoff())]
+
+
 def post_instagram(ig, post, check, reel_path=None):
-    recent = graph(f"{ig}/media", {"fields": "id,caption,timestamp", "limit": "5"}, "GET").get("data", [])
-    hits = [m for m in recent if same_post(m.get("caption"), post["caption"], m.get("timestamp"))]
+    recent = graph(f"{ig}/media", {"fields": "id,caption,timestamp,media_type", "limit": "5"}, "GET").get("data", [])
+    hits = [m for m in recent if same_post(m.get("caption"), post["caption"], m.get("timestamp"))] or posted_this_evening(recent, "timestamp")
     if hits:
-        print(f"Instagram: found today's caption on post {hits[0].get('id')} at {hits[0].get('timestamp')}")
+        print(f"Instagram: today's post is already up: {hits[0].get('id')} at {hits[0].get('timestamp')}")
         return "Instagram: already posted today, skipped"
     images = post["images"][:10]
     if check:
@@ -218,13 +225,13 @@ def post_instagram_reel(ig, post, reel_path):
 
 def post_facebook(page, post, check, reel_path=None):
     msg = post.get("fb_message") or post["caption"]
-    recent = graph(f"{page}/posts", {"fields": "message,created_time", "limit": "5"}, "GET").get("data", [])
+    recent = graph(f"{page}/posts", {"fields": "id,message,created_time", "limit": "5"}, "GET").get("data", [])
     try:  # Reels don't always show in /posts
-        recent += [{"message": v.get("description"), "created_time": v.get("created_time")} for v in
-                   graph(f"{page}/video_reels", {"fields": "description,created_time", "limit": "5"}, "GET").get("data", [])]
+        recent += [{"id": v.get("id"), "message": v.get("description"), "created_time": v.get("created_time") or v.get("updated_time")}
+                   for v in graph(f"{page}/video_reels", {"fields": "id,description,created_time,updated_time", "limit": "5"}, "GET").get("data", [])]
     except GraphError:
         pass
-    if any(same_post(p.get("message"), msg, p.get("created_time")) for p in recent):
+    if any(same_post(p.get("message"), msg, p.get("created_time")) for p in recent) or posted_this_evening(recent, "created_time"):
         return "Facebook: already posted today, skipped"
     images = post["images"][:10]
     if check:
@@ -425,7 +432,8 @@ def main():
     if post.get("kind") == "this-or-that" and ig and not check:
         try:
             recent = graph(f"{ig}/media", {"fields": "id,caption,timestamp,permalink", "limit": "5"}, "GET").get("data", [])
-            hit = next((m for m in recent if same_post(m.get("caption"), post["caption"], m.get("timestamp"))), None)
+            hit = next((m for m in recent if same_post(m.get("caption"), post["caption"], m.get("timestamp"))), None) \
+                or next(iter(posted_this_evening(recent, "timestamp")), None)
             if hit and hit.get("permalink"):
                 d = date.fromisoformat(today).isocalendar()
                 link = {"week": f"{d[0]}-W{d[1]:02d}", "date": today, "url": hit["permalink"], "ig_id": hit["id"], "pair": post.get("vote")}
@@ -433,7 +441,8 @@ def main():
                     msg = post.get("fb_message") or post["caption"]
                     fb = graph(f"{page}/posts", {"fields": "id,message,created_time", "limit": "5"}, "GET").get("data", [])
                     fb += graph(f"{page}/video_reels", {"fields": "id,description,created_time", "limit": "5"}, "GET").get("data", [])
-                    fhit = next((p for p in fb if same_post(p.get("message") or p.get("description"), msg, p.get("created_time"))), None)
+                    fhit = next((p for p in fb if same_post(p.get("message") or p.get("description"), msg, p.get("created_time"))), None) \
+                        or next(iter(posted_this_evening(fb, "created_time")), None)
                     if fhit:
                         link["fb_id"] = fhit["id"]
                 except GraphError:
