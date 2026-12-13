@@ -92,7 +92,7 @@ jobs:
           git add -A scripts/social/music
           git diff --cached --quiet && exit 0
           git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "AI backing tracks for the Reels [skip netlify] [skip ci]"
-          for i in 1 2 3; do git push -q && break; git pull -q --rebase; done
+          for i in 1 2 3; do git push -q && break; git fetch -q --depth=50 origin main && git rebase -q origin/main; done
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
@@ -116,7 +116,7 @@ jobs:
           git add scripts/social/ai_footage.json
           git diff --cached --quiet && exit 0
           git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "AI video clips for the Reels [skip netlify] [skip ci]"
-          for i in 1 2 3; do git push -q && break; git pull -q --rebase; done
+          for i in 1 2 3; do git push -q && break; git fetch -q --depth=50 origin main && git rebase -q origin/main; done
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GH_TOKEN: ${{ github.token }}
@@ -129,7 +129,7 @@ jobs:
           git add src/social_bg
           git diff --cached --quiet && exit 0
           git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "AI background pictures for posts with no photo [skip netlify] [skip ci]"
-          for i in 1 2 3; do git push -q && break; git pull -q --rebase; done
+          for i in 1 2 3; do git push -q && break; git fetch -q --depth=50 origin main && git rebase -q origin/main; done
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
 
@@ -141,7 +141,7 @@ jobs:
           git add data/vote_link.json
           git diff --cached --quiet && exit 0
           git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "This or that vote results for Thursday's email [skip netlify] [skip ci]"
-          for i in 1 2 3; do git push -q && break; git pull -q --rebase; done
+          for i in 1 2 3; do git push -q && break; git fetch -q --depth=50 origin main && git rebase -q origin/main; done
         env:
           META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
 
@@ -182,4 +182,4 @@ jobs:
           git add data/vote_link.json
           git diff --cached --quiet && exit 0
           git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "Vote post link for this week's email [skip netlify] [skip ci]"
-          for i in 1 2 3; do git push -q && break; git pull -q --rebase; done
+          for i in 1 2 3; do git push -q && break; git fetch -q --depth=50 origin main && git rebase -q origin/main; done
