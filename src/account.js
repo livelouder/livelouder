@@ -142,7 +142,9 @@
       box.innerHTML = '';
       google.accounts.id.renderButton(box, {type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', logo_alignment: 'left', width: Math.min(360, (box.clientWidth || 320))});
     } catch (e) {
-      box.remove(); backup.style.display = '';
+      // Google's script couldn't load (blocked or offline). The old Supabase redirect is switched off in Google Cloud
+      // (Dec 2026), so point people to the email link instead.
+      box.innerHTML = '<p class="note">Google sign-in couldn\'t load here. Use the email link below instead.</p>';
     }
   }
 
@@ -161,7 +163,7 @@
         <p class="note" id="siMsg">Free. No password needed: we'll email you a link that signs you in. Already have an account? Same buttons.</p>
         <p class="note">New accounts get a public profile that friends can follow, showing your gigs and records (never your email). You can make it private any time in Settings. By signing in you agree to our <a href="${root}privacy.html">privacy policy</a>.</p>`;
       document.body.appendChild(d);
-      // Backup only: if Google's button can't load (blocked script), fall back to the old redirect sign-in.
+      // Old redirect sign-in, kept hidden and unused: its Supabase redirect was removed from Google Cloud in Dec 2026.
       d.querySelector('#siGoogle').addEventListener('click', async () => {
         const c = await ready(); if (!c) return;
         await c.auth.signInWithOAuth({provider: 'google', options: {redirectTo: location.href.split('#')[0]}});
