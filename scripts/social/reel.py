@@ -137,7 +137,7 @@ def vinyl(cover, d=780):
     g = ImageDraw.Draw(rec)
     g.ellipse([0, 0, D - 1, D - 1], fill=(14, 14, 14, 255))
     for r in range(int(D * 0.49), int(D * 0.19), -7 * s):
-        shade = 26 + (r // (7 * s)) % 3 * 6
+        shade = 34 + (r // (7 * s)) % 3 * 8
         g.ellipse([D / 2 - r, D / 2 - r, D / 2 + r, D / 2 + r], outline=(shade, shade, shade, 255), width=s)
     lab = int(D * 0.36)
     if cover is not None:
@@ -147,6 +147,9 @@ def vinyl(cover, d=780):
         rec.paste(lc, ((D - lab) // 2, (D - lab) // 2), lm)
     else:
         g.ellipse([(D - lab) / 2, (D - lab) / 2, (D + lab) / 2, (D + lab) / 2], fill=RED + (255,))
+    # a light rim and a faint outer ring, so a black record still shows up against dark footage
+    g.ellipse([0, 0, D - 1, D - 1], outline=(120, 120, 120, 255), width=3 * s)
+    g.ellipse([D * 0.03, D * 0.03, D * 0.97, D * 0.97], outline=(70, 70, 70, 255), width=s)
     h = int(D * 0.012)
     g.ellipse([D / 2 - h, D / 2 - h, D / 2 + h, D / 2 + h], fill=(10, 10, 10, 255))
     rec = rec.resize((d, d), Image.LANCZOS)
@@ -154,8 +157,8 @@ def vinyl(cover, d=780):
     shine = Image.new("RGBA", (d, d), (0, 0, 0, 0))
     sm = Image.new("L", (d, d), 0)
     sd = ImageDraw.Draw(sm)
-    sd.pieslice([0, 0, d - 1, d - 1], 200, 235, fill=38)
-    sd.pieslice([0, 0, d - 1, d - 1], 20, 55, fill=30)
+    sd.pieslice([0, 0, d - 1, d - 1], 200, 235, fill=60)
+    sd.pieslice([0, 0, d - 1, d - 1], 20, 55, fill=48)
     hole = Image.new("L", (d, d), 0)
     ImageDraw.Draw(hole).ellipse([d * 0.31, d * 0.31, d * 0.69, d * 0.69], fill=255)
     sm.paste(0, (0, 0), hole)
@@ -237,7 +240,7 @@ def hook_scene(hook, pics):
         L.text((X, y), ln, bold(46), PINK)
         y += 60
     cy = ((290 if comp.size[1] > 500 else 520) + comp.size[1] // 2) if comp is not None else 0
-    return {"static": static_bg(pics[0] if pics else None, RED), "mask": fade_mask(960, 0.30), "pic": comp, "pic_c": (W // 2, cy),
+    return {"static": static_bg(pics[0] if pics else None, RED), "mask": fade_mask(960, 0.12), "pic": comp, "pic_c": (W // 2, cy),
             "enter": None, "layers": L, "disc": None}
 
 
@@ -261,7 +264,7 @@ def item_scene(sc, pic):
     disc = vinyl(pic, SQ - 140) if sc.get("disc") else None
     size = SQ - 80 if disc else SQ                 # a little smaller, so the record has room to show
     cx = W // 2 - (100 if disc else 0)
-    return {"static": static_bg(pic), "mask": fade_mask(1060, 0.48), "pic": card(pic, size), "pic_c": (cx, SQ_Y + SQ // 2),
+    return {"static": static_bg(pic), "mask": fade_mask(1060, 0.22), "pic": card(pic, size), "pic_c": (cx, SQ_Y + SQ // 2),
             "enter": "slide", "layers": L, "disc": disc}
 
 
@@ -286,7 +289,7 @@ def cta_scene(cta, pic):
         L.text((X, y), ln, bold(48), RED, 0.6)
         y += 62
     st = static_bg(pic)
-    return {"static": Image.blend(st, DARK, 0.35), "mask": fade_mask(300, 0.62), "pic": None, "layers": L, "disc": None, "enter": None}
+    return {"static": Image.blend(st, DARK, 0.35), "mask": fade_mask(300, 0.50), "pic": None, "layers": L, "disc": None, "enter": None}
 
 
 def ease(t):
