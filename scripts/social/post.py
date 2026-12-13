@@ -10,6 +10,9 @@ The Page ID and the linked Instagram account are looked up from the token.
     python3 scripts/social/post.py            # post (skips anything already posted today)
     python3 scripts/social/post.py --check    # check the token and today's post, post nothing
 
+Each post also goes up as an Instagram and Facebook Story: the Reel (with a "full list is on Live Louder,
+link in bio" end card), or the first slide on carousel days. A Story that fails doesn't fail the run.
+
 Instagram and Facebook are posted separately: if one fails the other still goes out.
 The script exits with an error if either failed, so GitHub emails Mick, and the later
 scheduled run tries again (anything already posted is skipped, so nothing doubles up).
@@ -180,6 +183,78 @@ def post_facebook(page, post, check, reel_path=None):
     return f"Facebook: posted ({r['id']})"
 
 
+def _posted_since(when, cutoff):
+    """True if a Graph timestamp (ISO string or unix seconds) is at or after cutoff (an aware datetime)."""
+    if not when:
+        return False
+    try:
+        t = datetime.fromtimestamp(int(when), cutoff.tzinfo) if str(when).isdigit() else datetime.strptime(when, "%Y-%m-%dT%H:%M:%S%z")
+    except (ValueError, TypeError):
+        return False
+    return t >= cutoff
+
+
+def story_cutoff():
+    """Stories made by this job count from 5pm Sydney today (the runs are 6:30pm and 8:30pm), so the retry
+    doesn't double up, and a Story Mick posts by hand earlier in the day doesn't stop the evening one."""
+    now = datetime.now(ZoneInfo("Australia/Sydney"))
+    return now.replace(hour=17, minute=0, second=0, microsecond=0)
+
+
+def post_instagram_story(ig, check, story_path=None, image_url=None):
+    """Today's Reel (or, on carousel days, the first slide) as an Instagram Story."""
+    recent = graph(f"{ig}/stories", {"fields": "id,timestamp", "limit": "10"}, "GET").get("data", [])
+    if any(_posted_since(s.get("timestamp"), story_cutoff()) for s in recent):
+        return "Instagram Story: already posted today, skipped"
+    if check:
+        return "Instagram Story: ready to post " + ("the Reel" if story_path else "the first slide")
+    if story_path:
+        c = graph(f"{ig}/media", {"media_type": "STORIES", "upload_type": "resumable"})
+        upload_video(c["uri"], story_path)
+        wait_ready(c["id"], "the Story", limit=600)
+    else:
+        c = graph(f"{ig}/media", {"media_type": "STORIES", "image_url": image_url})
+        wait_ready(c["id"], "the Story")
+    pub = graph(f"{ig}/media_publish", {"creation_id": c["id"]})
+    return f"Instagram Story: posted ({pub['id']})"
+
+
+def post_facebook_story(page, check, story_path=None, image_url=None):
+    """Today's Reel (or, on carousel days, the first slide) as a Facebook Page Story."""
+    try:
+        recent = graph(f"{page}/stories", {"limit": "10"}, "GET").get("data", [])
+    except GraphError:
+        recent = []
+    if any(_posted_since(s.get("creation_time"), story_cutoff()) for s in recent):
+        return "Facebook Story: already posted today, skipped"
+    if check:
+        return "Facebook Story: ready to post " + ("the Reel" if story_path else "the first slide")
+    if story_path:
+        start = graph(f"{page}/video_stories", {"upload_phase": "start"})
+        upload_video(start.get("upload_url") or f"https://rupload.facebook.com/video-upload/{VERSION}/{start['video_id']}", story_path)
+        r = graph(f"{page}/video_stories", {"upload_phase": "finish", "video_id": start["video_id"]})
+    else:
+        pid = graph(f"{page}/photos", {"url": image_url, "published": "false"})["id"]
+        r = graph(f"{page}/photo_stories", {"photo_id": pid})
+    return f"Facebook Story: posted ({r.get('post_id') or r.get('id') or 'ok'})"
+
+
+def make_story_video(post, reel_path, today):
+    """The Story is the Reel with a different last card ("The full list is on Live Louder / Tap @livelouderau →
+    link in bio"), since Stories made through the API can't have a link sticker. Falls back to the Reel itself."""
+    story_cta = (post.get("reel") or {}).get("story_cta")
+    if not story_cta:
+        return reel_path
+    try:
+        from reel import make_reel
+        path = "/tmp/livelouder-story.mp4"
+        make_reel(dict(post["reel"], cta=story_cta), path, date.fromisoformat(today))
+        return path
+    except Exception as e:
+        print(f"Couldn't make the Story version ({e}); using the Reel as the Story")
+        return reel_path
+
+
 def main():
     check = "--check" in sys.argv
     if not TOKEN:
@@ -231,6 +306,24 @@ def main():
         except Exception as e:
             failed = True
             results.append(f"{name}: FAILED - {e}")
+
+    # The same post as a Story on Instagram and Facebook. A Story that fails doesn't fail the run (the feed post
+    # is what matters); the 8:30pm run tries it again, since it only skips a Story that's already up.
+    story_path = None
+    if reel_path and not check:
+        story_path = make_story_video(post, reel_path, today)
+    elif reel_path:
+        story_path = reel_path
+    first_image = (post.get("images") or [None])[0]
+    for name, job in [("Instagram Story", lambda: post_instagram_story(ig, check, story_path, first_image) if ig else "Instagram Story: no account linked"),
+                      ("Facebook Story", lambda: post_facebook_story(page, check, story_path, first_image))]:
+        if not story_path and not first_image:
+            break
+        try:
+            results.append(job())
+        except Exception as e:
+            note = " (Meta says slow down; the 8:30pm run will try again)" if isinstance(e, GraphError) and e.rate_limited else " (the 8:30pm run will try again)"
+            results.append(f"{name}: didn't go up - {e}{note}")
 
     # Wednesday's "this or that" vote: save the Instagram post's address so Thursday's email can link to it
     if post.get("kind") == "this-or-that" and ig and not check:

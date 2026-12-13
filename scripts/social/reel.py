@@ -176,7 +176,10 @@ def cta_scene(cta, pic):
         d.text((X, y), ln, font=bold(42), fill=GREY)
         y += 56
     y += 30
-    d.text((X, y), "livelouder.com.au", font=bold(48), fill=RED)
+    # the red line: "Full list → livelouder.com.au" on Reels, "Tap @livelouderau → link in bio" on Stories
+    for ln in wrap(d, cta.get("site") or "livelouder.com.au", bold(48), W - 2 * X)[:2]:
+        d.text((X, y), ln, font=bold(48), fill=RED)
+        y += 62
     return {"bg": bg, "pic": None, "txt": txt, "animate_text": True}
 
 

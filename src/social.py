@@ -39,6 +39,37 @@ SITE_LINE = {"picks": "Both picks, plus every gig near you: livelouder.com.au/pi
              "nostalgia": "See who's touring and what's out on vinyl at livelouder.com.au (link in bio).",
              "gig-of-the-week": "Tickets, plus every other gig near you, at livelouder.com.au (link in bio)."}
 SITE_LINE_DEFAULT = "Every gig in Australia, near you: livelouder.com.au (link in bio)."
+# Why go to Live Louder (Dec 2026: Mick wants the posts to sell the site, not just list gigs and albums).
+# One a day, in rotation: (caption line, short line for the Reel/Story end card).
+WHY = [
+    ("Why Live Louder? We list every gig we can find in Australia, from arenas to country pubs and small rooms, "
+     "so you can see what's on near you, not just in the capital cities.",
+     "Every gig near you, from arenas to country pubs. Free."),
+    ("On Live Louder you can follow your favourite artists and get an email the moment they announce an Australian tour. Free.",
+     "Follow your artists. Hear the moment they tour. Free."),
+    ("Make a free Live Louder account to save the gigs you're going to, see what your mates are going to, "
+     "and keep your record collection and wantlist in one place.",
+     "Save your gigs, follow your mates, track your records. Free."),
+    ("Every Thursday the Live Louder Weekly sends your city's gigs, the week's on-sales and Mick's picks. "
+     "Sign up free at livelouder.com.au/weekly.",
+     "Your city's gigs in your inbox every Thursday. Free."),
+    ("Live Louder is an independent Australian site for people into live music and records: "
+     "tours, small gigs, new vinyl and the stories behind them, all in one place.",
+     "Gigs and records in one place. Independent and Australian."),
+]
+# The red line at the end of each Reel, so people go and look the full list up on the site.
+FULL_LIST = {"just-announced": "All the dates → livelouder.com.au", "on-sale": "Full on-sale list → livelouder.com.au",
+             "this-weekend": "Every gig in your city → livelouder.com.au", "vinyl": "Full list → livelouder.com.au",
+             "most-wanted": "Full list → livelouder.com.au", "nostalgia": "Who's touring → livelouder.com.au",
+             "picks": "Both picks → livelouder.com.au", "this-or-that": "Both are touring → livelouder.com.au"}
+FULL_LIST_DEFAULT = "Full list → livelouder.com.au"
+# Each Reel also goes up as an Instagram and Facebook Story, with this end card instead (Stories made through
+# the API can't carry a link sticker, so it points to the link in the bio).
+STORY_MAIN = {"just-announced": "All the dates are on Live Louder", "on-sale": "The full list is on Live Louder",
+              "this-weekend": "Every gig in your city is on Live Louder", "picks": "Both picks are on Live Louder",
+              "this-or-that": "Vote on our last post, then see who's touring"}
+STORY_MAIN_DEFAULT = "The full list is on Live Louder"
+STORY_SITE = "Tap @livelouderau → link in bio"
 
 
 def _f(name, size):
@@ -684,6 +715,19 @@ def build(out, site, today, ctx):
         line = SITE_LINE.get(kind, SITE_LINE_DEFAULT)
         body_, sep_, tags_ = caption.rpartition("\n\n")
         caption = (body_ + "\n\n" + line + "\n\n" + tags_) if sep_ and tags_.lstrip().startswith("#") else (caption + "\n\n" + line)
+    # Why go to the site: one line a day, in rotation, just above the hashtags
+    wi = today.toordinal() % len(WHY)
+    if wi == 3 and "/weekly" in caption:  # the post already plugs the Weekly: use the next one
+        wi = 4
+    why, why_short = WHY[wi]
+    body_, sep_, tags_ = caption.rpartition("\n\n")
+    caption = (body_ + "\n\n" + why + "\n\n" + tags_) if sep_ and tags_.lstrip().startswith("#") else (caption + "\n\n" + why)
+    if reel:
+        cta = reel["cta"]
+        if cta.get("sub") in (None, "", SITE_SUB):
+            cta["sub"] = why_short
+        cta["site"] = FULL_LIST.get(kind, FULL_LIST_DEFAULT)
+        reel["story_cta"] = {"main": STORY_MAIN.get(kind, STORY_MAIN_DEFAULT), "sub": why_short, "site": STORY_SITE}
     fb_message = fb_links(caption.replace(" (link in bio)", ""), kind)
     post = {"date": key, "kind": kind, "caption": caption[:2100], "images": urls,
             # ready-made lists in the shapes Make's Instagram carousel and Facebook photo modules expect
