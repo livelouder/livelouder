@@ -1947,6 +1947,19 @@ _live_paths = {gig_path(s_) for s_ in shows}
 _cut = (TODAY.date() - dt.timedelta(days=365)).isoformat()
 _arch = {k_: v_ for k_, v_ in _arch.items() if v_["d"] >= _cut}
 _arch_p.write_text(json.dumps(_arch, ensure_ascii=False, separators=(",", ":")))
+# A gig's address depends on where it came from (f- venue finder, tm- Ticketmaster, c- curated tours, s- submitted), so the
+# same upcoming gig can move to a new address when another source picks it up. Old addresses that are still upcoming
+# send people (and Google) to the gig's current page instead of a 404. Matched on artist, date and city, else venue and date.
+_by_acd = {(slug(s_["artist"]), s_["date"], s_["city"]): s_ for s_ in shows}
+_by_vd = {}
+for s_ in shows: _by_vd.setdefault((venue_slug(s_), s_["date"]), []).append(s_)
+MOVED_GIGS = []
+for path_, x in _arch.items():
+    if path_ in _live_paths or x["d"] < TODAY_S: continue
+    to_ = _by_acd.get((slug(x["a"]), x["d"], x["c"]))
+    if not to_ and len(_by_vd.get((x["vs"], x["d"]), [])) == 1: to_ = _by_vd[(x["vs"], x["d"])][0]
+    if to_ and gig_path(to_) != path_: MOVED_GIGS.append((path_, gig_path(to_)))
+print(f"moved gig addresses redirected: {len(MOVED_GIGS)}")
 n_past = 0
 for path_, x in _arch.items():
     if path_ in _live_paths or x["d"] >= TODAY_S: continue
@@ -3046,7 +3059,8 @@ urls = ["", "news/", "gigs/", "on-sale.html", "presales.html", "safe-tickets.htm
                                  + "".join(f"<url><loc>{clean_urls(SITE + '/' + u)}</loc><lastmod>{TODAY_S}</lastmod></url>" for u in dict.fromkeys(urls)) + "</urlset>")
 # Gigs that turned out to be duplicates send anyone (or Google) to the copy that was kept.
 (OUT / "_redirects").write_text("".join(f"{gig_path(a_)}  {gig_path(b_)}  301\n{gig_path(a_)[:-5]}  {gig_path(b_)[:-5]}  301\n"
-                                       for a_, b_ in DUP_GIGS if a_.get("id") and b_.get("id") and gig_path(a_) != gig_path(b_)))
+                                       for a_, b_ in DUP_GIGS if a_.get("id") and b_.get("id") and gig_path(a_) != gig_path(b_))
+                                + "".join(f"{a_}  {b_}  301\n{a_[:-5]}  {b_[:-5]}  301\n" for a_, b_ in MOVED_GIGS))
 # Who's touring, for Heathen Records product pages ("Touring Australia: see dates on Live Louder"). Keyed by a loose
 # version of the artist name (lower case, no "the", "&" = "and", letters and digits only) so it matches Shopify's vendor.
 # Real artists only (no tribute acts or one-off event names). Read by the Heathen theme's live-louder-tour snippet (one small file per artist).
