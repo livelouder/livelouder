@@ -78,6 +78,25 @@ stories = json.loads((ROOT / "data/stories.json").read_text())
 held_stories = [x for x in stories if x.get("publish_on", "") > dt.date.today().isoformat()]
 stories = [x for x in stories if x not in held_stories]
 news = sorted(json.loads((ROOT / "data/news.json").read_text()), key=lambda n: n["date"], reverse=True)
+# News review hold (defamation safety). From 15 Dec 2026, a brief about lawsuits, allegations,
+# arrests, court cases or similar isn't published until Mick approves it. Held briefs go to
+# site/email/held-news.json; netlify/functions/news-held-email.mjs emails Mick each morning with
+# a review button (news-review.mjs), and his choice is saved into data/news.json by the
+# "News decision" GitHub Action ("approved": true publishes it, "rejected": true keeps it off).
+# Briefs still waiting after 7 days drop off the list and are never published.
+NEWS_HOLD_FROM = "2026-12-15"
+NEWS_RISK = re.compile(
+    r"\b(sues|sued|suing|to sue|lawsuits?|legal action|class action|alleg\w*|accus\w*|charged with|"
+    r"arrested|convicted|pleaded (?:guilty|not guilty)|jailed|sentenced|assault\w*|harass\w*|"
+    r"misconduct|abus(?:e|ed|ive)|fraud\w*|defam\w*|restraining order|under investigation|"
+    r"police (?:said|say|are|were|have|investigat\w*)|in court|court case|court hearing|"
+    r"(?:federal|district|high|supreme|magistrates|local) court|testif\w*|settlement)\b", re.I)
+def news_risk(n):
+    text = re.sub(r"<[^>]+>", " ", n.get("title", "") + " " + n.get("body", ""))
+    return sorted({m.group(0).lower() for m in NEWS_RISK.finditer(text)})
+news = [n for n in news if not n.get("rejected")]
+held_news = [n for n in news if n["date"] >= NEWS_HOLD_FROM and not n.get("approved") and news_risk(n)]
+news = [n for n in news if n not in held_news]
 fests = json.loads((ROOT / "data/festivals.json").read_text())
 picks_all = json.loads((ROOT / "data/picks.json").read_text()) if (ROOT / "data/picks.json").exists() else []
 picks_all.sort(key=lambda x: x["date"], reverse=True)
@@ -2978,7 +2997,7 @@ hw = """<section class="page-title"><div class="wrap"><h1>How we work</h1><p>Whe
 <section class="band"><div class="article">
 <p class="lead answer">Live Louder is an independent Australian music site. The gig guide is gathered automatically from venues and official ticket sellers and rebuilt every day; news briefs summarise official announcements and other outlets' reporting and always link to the original.</p>
 <h2>The gig guide</h2><p>We collect gigs from venue websites and official ticket sellers across Australia, several times a day, and match them to venues and artists. Every gig links to the seller we found it on. Dates and times can change, so always check with the official seller before you buy.</p>
-<h2>News and stories</h2><p>News briefs are written by the Live Louder news desk from official announcements and other music outlets, with a link to the source on every story. They're edited by <a href="/about.html">Mick Wells</a>. Longer stories and the weekly gig and record picks are Mick's own.</p>
+<h2>News and stories</h2><p>News briefs are written by the Live Louder news desk from official announcements and other music outlets, with a link to the source on every story. They're edited by <a href="/about.html">Mick Wells</a>. Stories about legal cases, allegations or arrests are checked by Mick before they're published. Longer stories and the weekly gig and record picks are Mick's own.</p>
 <h2>Records and artist information</h2><p>Release information comes from <a href="https://www.discogs.com/" rel="noopener">Discogs</a> (Data provided by Discogs; Live Louder is not affiliated with Discogs), artist photos and music previews from Deezer, and maps from OpenStreetMap.</p>
 <h2>Independence and money</h2><p>Live Louder isn't owned by any ticket seller, promoter or label, and nobody pays to be listed in the gig guide. Record links usually go to <a href="https://heathenrecords.com.au">Heathen Records</a>, Mick's record store, which is how the site pays its way. If we ever earn a commission from a ticket link, we'll say so on the page.</p>
 <h2>Corrections</h2><p>If something's wrong, email <a href="mailto:hello@livelouder.com.au">hello@livelouder.com.au</a> with the page address. We fix gig details as soon as we can, and we update news stories with the date of the change.</p></div></section>"""
@@ -3147,6 +3166,13 @@ weekly_mail, alert_mail = emails.build(OUT, SITE, TODAY.date(), tours, shows, tm
     wanted=wanted, vote_link=(json.loads((ROOT / "data/vote_link.json").read_text()) if (ROOT / "data/vote_link.json").exists() else {}),
     weekly_picks=(json.loads((ROOT / "data/weekly_picks.json").read_text()) if (ROOT / "data/weekly_picks.json").exists() else {}),
     vote_pair=locked_pair, curated=set(curated), new_dates=NEW_DATES)
+# News briefs waiting for Mick's OK (see NEWS_RISK near the top). Only the last 7 days are offered.
+_held_cut = (TODAY.date() - dt.timedelta(days=7)).isoformat()
+(OUT / "email").mkdir(parents=True, exist_ok=True)
+(OUT / "email/held-news.json").write_text(json.dumps([
+    {"slug": n["slug"], "date": n["date"], "title": n["title"], "body": n["body"], "source": n.get("source", ""),
+     "sourceName": n.get("sourceName", ""), "flags": news_risk(n)}
+    for n in held_news if n["date"] >= _held_cut], ensure_ascii=False))
 social_post = social.build(OUT, SITE, TODAY.date(), {
     "vote_pair": locked_pair,
     "tours": tours, "shows": shows, "artists": artists, "news": news, "stories": stories, "rels": rels, "rel_dg": REL_DG,

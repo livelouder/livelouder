@@ -1,0 +1,62 @@
+# Saves Mick's decision on a held news brief into data/news.json. Started by
+# netlify/functions/news-review.mjs when he presses "Publish it" or "Keep it off the site".
+# "approved": true lets the brief go live at the next 7am build; "rejected": true keeps it off.
+name: News decision
+
+on:
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: "The news brief's slug"
+        required: true
+        type: string
+      decision:
+        description: "approved or rejected"
+        required: true
+        type: choice
+        options: [approved, rejected]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news-decision
+  cancel-in-progress: false
+
+jobs:
+  decide:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - name: Save the decision
+        env:
+          SLUG: ${{ inputs.slug }}
+          DECISION: ${{ inputs.decision }}
+        run: |
+          git config user.name "Mick Wells"
+          git config user.email "livelouder@users.noreply.github.com"
+          for attempt in 1 2 3 4; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            python3 - <<'PY'
+          import json, os, sys
+          slug, decision = os.environ["SLUG"], os.environ["DECISION"]
+          p = "data/news.json"
+          news = json.load(open(p))
+          hit = [n for n in news if n.get("slug") == slug]
+          if not hit:
+              sys.exit(f"no news brief with slug {slug}")
+          for n in hit:
+              n.pop("approved", None); n.pop("rejected", None)
+              n[decision] = True
+          open(p, "w").write(json.dumps(news, indent=1, ensure_ascii=False))
+          PY
+            if git diff --quiet -- data/news.json; then echo "nothing changed"; break; fi
+            git add data/news.json
+            git commit -q -m "News: ${DECISION} ${SLUG} [skip netlify]"
+            if git push -q origin HEAD:main; then echo "saved"; break; fi
+            echo "someone else pushed, retrying"; sleep 10
+          done
