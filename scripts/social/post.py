@@ -127,8 +127,8 @@ def post_instagram(ig, post, check, reel_path=None):
         return "Instagram: already posted today, skipped"
     images = post["images"][:10]
     if check:
-        if reel_path:  # also checks the Instagram music search works with our token
-            return f"Instagram: ready to post a Reel; music would be: {pick_audio(ig, post, reel_length_ms(reel_path))[1]}"
+        if reel_path:
+            return "Instagram: ready to post a Reel"
         return f"Instagram: ready to post {len(images)} image(s)"
     if reel_path:
         try:
@@ -388,9 +388,7 @@ def main():
             print(f"Couldn't make a sample Reel ({e})")
 
     results, failed, slowed = [], False, False
-    if check and ig:  # check Instagram's music search works with our token, whatever today's post is
-        mood = (post.get("reel") or {}).get("footage", "gig")
-        results.append(f"Instagram music test ({mood}): {pick_audio(ig, dict(post, reel={'footage': mood}), 15000)[1]}")
+    # (Instagram music is off, so check runs no longer test its search: fewer calls to Instagram, Dec 2026)
     jobs = [("Instagram", lambda: post_instagram(ig, post, check, reel_path) if ig else "Instagram: no account linked to the Page"),
             ("Facebook", lambda: post_facebook(page, post, check, reel_path))]
     for name, job in jobs:
