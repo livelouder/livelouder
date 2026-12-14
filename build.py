@@ -74,6 +74,33 @@ def city_list(cs, n=6):
 tours = json.loads((ROOT / "data/tours.json").read_text())
 rels = json.loads((ROOT / "data/releases.json").read_text())
 stories = json.loads((ROOT / "data/stories.json").read_text())
+# Image rule (Dec 2026, copyright safety): story pictures may only be record covers from Discogs, or photos
+# with a licence we can show (Wikimedia Commons CC, Unsplash, Pixabay, Pexels, our own or supplied by the artist/label)
+# AND a caption crediting them ("Photo: <name>, <licence>"). Any other picture is dropped from the page at build
+# time and listed in the build log, so a scheduled task can't publish an uncredited press or news photo.
+IMG_OK_HOSTS = ("i.discogs.com", "upload.wikimedia.org", "commons.wikimedia.org", "images.unsplash.com",
+                "cdn.pixabay.com", "pixabay.com", "images.pexels.com")
+IMG_CREDIT = re.compile(r"Photo:.*?(CC[ -]BY|CC0|public domain|Wikimedia|Unsplash|Pixabay|Pexels|Live Louder|"
+                        r"courtesy|supplied|used with permission)", re.I | re.S)
+def safe_story_images(st):
+    def fix(m):
+        fig = m.group(0)
+        src = (re.search(r'<img[^>]+src="([^"]+)"', fig) or [None, ""])[1]
+        host = re.sub(r"^https?://([^/]+)/.*$", r"\1", src) if src.startswith("http") else ""
+        cover = host == "i.discogs.com"
+        credited = bool(IMG_CREDIT.search(re.sub(r"<[^>]+>", " ", fig)))
+        ok = cover or (credited and (host in IMG_OK_HOSTS or src.startswith("/img/")))
+        if not ok:
+            print(f"image rule: dropped a picture from story '{st.get('slug')}' ({src[:80]})")
+        return fig if ok else ""
+    st["body"] = re.sub(r"<figure\b.*?</figure>", fix, st.get("body", ""), flags=re.S)
+    parts = re.split(r"(<figure\b.*?</figure>)", st["body"], flags=re.S)
+    for i_ in range(0, len(parts), 2):  # text outside figures: a bare <img> has no caption, so only covers may stay
+        parts[i_] = re.sub(r"<img\b[^>]*>", lambda m: m.group(0) if "i.discogs.com" in m.group(0) else
+                           (print(f"image rule: dropped an uncaptioned picture from story '{st.get('slug')}'") or ""), parts[i_])
+    st["body"] = "".join(parts)
+    return st
+stories = [safe_story_images(x) for x in stories]
 # A story with "publish_on" in the future is a draft: it gets a hidden preview page (not linked, not in Google) until that date.
 held_stories = [x for x in stories if x.get("publish_on", "") > dt.date.today().isoformat()]
 stories = [x for x in stories if x not in held_stories]

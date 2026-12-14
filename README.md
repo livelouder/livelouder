@@ -91,3 +91,8 @@ Every push to `main` publishes automatically.
 
 <!-- Ticket links cleaned 28 Nov 2026 -->
 <!-- Deploy 28 Nov 4:20pm: festivals map, tours and A–Z redesign, ticket links, venue websites -->
+
+## Image rule (copyright, Dec 2026)
+- Story and page pictures: record covers from Discogs, or photos with a licence we can show (Wikimedia Commons CC, Unsplash, Pixabay, Pexels, our own, or supplied by the artist/label), always captioned "Photo: <name>, <licence>, via <source>". Never press, agency (AP, Getty, Reuters) or news-site photos, and never photos copied from social media.
+- build.py enforces this for stories (`safe_story_images`): anything else is dropped and logged as "image rule: …".
+- News briefs carry no pictures. Social Reels use Pixabay footage, AI-made images/music, and the site's own covers and credited photos.
