@@ -745,7 +745,7 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
 <footer class="foot"><div class="wrap"><div><div class="wm">LIVE <span>LOUDER</span></div>
 <p>An independent Australian music site: news, gigs, tours, festivals, new vinyl and stories, made in the Blue Mountains, NSW.</p>
 <p>Dates change. Always check with the official ticket seller before you buy. Updated {UPDATED}.</p><p>{credit}</p></div>
-<div><p><a href="{r}gigs/index.html">Gig guide</a> · <a href="{r}this-weekend.html">This weekend</a> · <a href="{r}on-sale.html">On sale</a> · <a href="{r}tours.html">Tours</a> · <a href="{r}festivals/index.html">Festivals</a> · <a href="{r}genres/index.html">Genres</a> · <a href="{r}gigs/regional.html">Regional gigs</a> · <a href="{r}venues/index.html">Venues</a> · <a href="{r}artists/index.html">Artists A–Z</a> · <a href="{r}news/index.html">News</a> · <a href="{r}out-soon.html">Vinyl</a> · <a href="{r}most-wanted.html">Most wanted</a> · <a href="{r}stories/index.html">Stories</a> · <a href="{r}submit-a-gig.html">Submit a gig</a> · <a href="{r}about.html">About</a> · <a href="{r}how-we-work.html">How we work</a> · <a href="{r}weekly.html">Weekly email</a> · <a href="{r}contact.html">Contact</a> · <a href="{r}privacy.html">Privacy</a> · <a href="{r}search.html">Search</a></p>
+<div><p><a href="{r}gigs/index.html">Gig guide</a> · <a href="{r}this-weekend.html">This weekend</a> · <a href="{r}on-sale.html">On sale</a> · <a href="{r}tours.html">Tours</a> · <a href="{r}festivals/index.html">Festivals</a> · <a href="{r}genres/index.html">Genres</a> · <a href="{r}gigs/regional.html">Regional gigs</a> · <a href="{r}venues/index.html">Venues</a> · <a href="{r}artists/index.html">Artists A–Z</a> · <a href="{r}news/index.html">News</a> · <a href="{r}out-soon.html">Vinyl</a> · <a href="{r}most-wanted.html">Most wanted</a> · <a href="{r}stories/index.html">Stories</a> · <a href="{r}submit-a-gig.html">Submit a gig</a> · <a href="{r}about.html">About</a> · <a href="{r}how-we-work.html">How we work</a> · <a href="{r}weekly.html">Weekly email</a> · <a href="{r}contact.html">Contact</a> · <a href="{r}privacy.html">Privacy</a> · <a href="{r}terms.html">Terms</a> · <a href="{r}search.html">Search</a></p>
 <p>Gigs by city: {cities}</p>
 <p>Records for the drive to the show: our friends at <a href="https://heathenrecords.com.au">Heathen Records</a>.</p>
 <p>© {TODAY.year} Live Louder</p></div></div></footer>
@@ -2866,6 +2866,40 @@ pv = """<section class="page-title"><div class="wrap"><h1>Privacy</h1><p>What we
 <p class="note">Last updated 27 November 2026.</p></div></section>"""
 page("privacy.html", "Privacy | Live Louder", "What Live Louder collects, why, and how to delete it.", pv)
 
+# ---------------------------------------------------------------- terms of use
+tu = """<section class="page-title"><div class="wrap"><h1>Terms of use</h1><p>The ground rules for using Live Louder.</p></div></section>
+<section class="band"><div class="article">
+<p>Live Louder is an independent Australian music website based in the Blue Mountains, NSW. These terms apply to everyone who uses livelouder.com.au, our emails and our social accounts. By using the site, or by creating an account, you agree to them. Our <a href="/privacy.html">privacy page</a> explains what we keep about you and why.</p>
+<h2>Gig, news and record information</h2>
+<p>We gather gig details from venues, promoters and official ticket sellers, and we work hard to keep them right. But gigs move, sell out, change line-ups and get cancelled, and we can't promise every detail is current. Always check with the venue or the official seller before you buy a ticket or travel. Our guides, news and picks are general information, not advice.</p>
+<h2>Buying tickets and records</h2>
+<p>Live Louder doesn't sell tickets. When you click through to buy, you're dealing with that seller, under their terms and refund policy, and any problem with the ticket or the event is between you and them. The same goes for records you buy from other stores, including <a href="https://heathenrecords.com.au">Heathen Records</a>. We may earn a commission from some links; where we do, we'll say so.</p>
+<h2>Your account</h2>
+<ul><li>You need to be 16 or older to create an account.</li><li>Keep your sign-in email secure. You're responsible for what happens on your account.</li><li>One person per account, and no pretending to be someone else (including a band, venue or business you don't represent).</li><li>You can delete your account any time from <a href="/my-gigs.html">My gigs</a>.</li></ul>
+<h2>What you post</h2>
+<p>Your profile, photos, posts, replies and messages are yours. By putting them on Live Louder, you give us permission to store them, show them on the site to the people your settings allow, and resize or format them so they display properly. That permission ends when you delete them or your account. We won't use your photos or posts in our own advertising or social media without asking you first.</p>
+<p>Please don't post or send anything that:</p>
+<ul><li>you don't have the right to share, such as someone else's photos or artwork without their permission</li><li>is abusive, threatening, harassing, hateful or discriminatory</li><li>is sexual, violent or otherwise not suitable for a general audience</li><li>shares someone else's private details, like their address or phone number</li><li>makes false claims about a real person or business</li><li>is spam, scams, ticket scalping or unofficial resale, or advertising we haven't agreed to</li><li>breaks the law</li></ul>
+<p>You're responsible for what you post. We check photos automatically and look at anything that's reported, but we don't review everything before it appears.</p>
+<h2>Reporting and moderation</h2>
+<p>If you see something that breaks these rules, use the report button or email us. Reported posts, replies and photos are hidden while we look at them. We may remove anything that breaks these terms, and we may stop an account from posting or messaging, or close it, if it breaks them, especially more than once.</p>
+<h2>Our content</h2>
+<p>The Live Louder name, logo, design, stories and news writing belong to Live Louder. You're welcome to share links to any page. Please don't copy our stories or bulk-copy the gig guide, and don't use bots or scrapers to collect content from the site. Some information belongs to the services we get it from: release data is from <a href="https://www.discogs.com/">Discogs</a>, artist photos and music previews from Deezer, and maps from OpenStreetMap. Photos in stories are credited where they're used.</p>
+<h2>Copyright and corrections</h2>
+<p>If you think something on Live Louder uses your work without permission, or a story about you or your business is wrong, email <a href="mailto:hello@livelouder.com.au">hello@livelouder.com.au</a> with the page address and what the problem is. If it's your work, tell us what it is and that you own it or act for the owner. We'll look at it quickly, and while we do we may take it down. Gig details are fixed as soon as we can; news stories are updated with the date of the change.</p>
+<h2>Links to other websites</h2>
+<p>We link to ticket sellers, venues, artists, record stores and news sources. We don't control those sites and aren't responsible for what's on them or how they handle your information.</p>
+<h2>Our responsibility</h2>
+<p>Live Louder is free and provided as it is. We try to keep it running and accurate, but it may sometimes be unavailable, out of date or wrong. Nothing in these terms takes away your rights under the Australian Consumer Law. As far as the law allows, we're not responsible for any loss that comes from using the site or relying on its information, such as a missed or cancelled gig, travel costs, or a ticket bought from another seller.</p>
+<h2>Changes</h2>
+<p>We may update these terms as the site grows. When we do, we'll change the date below, and if it's a big change we'll let account holders know. Using the site after a change means you accept the new terms.</p>
+<h2>The law that applies</h2>
+<p>These terms are governed by the laws of New South Wales, Australia.</p>
+<h2>Contact</h2>
+<p>Questions about these terms? Email <a href="mailto:hello@livelouder.com.au">hello@livelouder.com.au</a>.</p>
+<p class="note">Last updated 14 December 2026.</p></div></section>"""
+page("terms.html", "Terms of use | Live Louder", "The rules for using Live Louder: gig information, tickets, accounts, what you can post, copyright and corrections.", tu)
+
 # Artists who had no dates and now do: followers get told (artist alert emails and the daily reminders).
 # data/artists_seen.json (kept between builds) records, per artist, when this run of dates started and when we last saw any.
 # The first build without the file just records everyone, so nobody gets a flood of old news.
@@ -2923,7 +2957,7 @@ ct = """<section class="page-title"><div class="wrap"><h1>Contact</h1><p>Bands, 
 <h2>Add or fix a gig</h2><p>Use <a href="/submit-a-gig.html">Submit a gig</a> to add a show. If a date, time, venue or ticket link is wrong, email us the page address and what needs changing and we'll fix it, usually the same day.</p>
 <h2>Venues</h2><p>Missing venue, wrong address, or a gig guide page we should be reading? Email us, or use the venue form on any <a href="/gigs/regional.html">regional gigs</a> page.</p>
 <h2>News, tours and releases</h2><p>Send tour announcements, festival line-ups and vinyl release news to the same address. Links to the official announcement help us move faster.</p>
-<h2>Privacy and your account</h2><p>See our <a href="/privacy.html">privacy page</a> for what we keep and how to delete it.</p>
+<h2>Privacy and your account</h2><p>See our <a href="/privacy.html">privacy page</a> for what we keep and how to delete it, and our <a href="/terms.html">terms of use</a> for the rules on what you can post.</p>
 <p class="note">Live Louder is run from the Blue Mountains, NSW. See <a href="/about.html">About</a> and <a href="/how-we-work.html">How we work</a>.</p></div></section>"""
 _wk_opts = "".join(f"<option>{e(c)}</option>" for c in MAIN_CITIES)
 wkp = f"""<section class="page-title"><div class="wrap"><h1>Live Louder Weekly</h1><p>Your city's gigs in your inbox every Thursday morning. Free.</p></div></section>
@@ -3048,7 +3082,7 @@ for icon in (ROOT / "src/icons").iterdir():
     "description": "Australian gigs, your friends, and your records in one place.", "background_color": "#141414", "theme_color": "#141414",
     "shortcuts": [{"name": "My gigs", "url": "/my-gigs.html"}, {"name": "Messages", "url": "/messages.html"}, {"name": "Gig guide", "url": "/gigs/index.html"}, {"name": "This weekend", "url": "/this-weekend.html"}],
     "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
-urls = ["", "news/", "gigs/", "on-sale.html", "presales.html", "safe-tickets.html", "this-weekend.html", "tours.html", "festivals/", "genres/", "out-soon.html", "most-wanted.html", "stories/", "submit-a-gig.html", "about.html", "privacy.html", "contact.html", "how-we-work.html", "weekly.html"] \
+urls = ["", "news/", "gigs/", "on-sale.html", "presales.html", "safe-tickets.html", "this-weekend.html", "tours.html", "festivals/", "genres/", "out-soon.html", "most-wanted.html", "stories/", "submit-a-gig.html", "about.html", "privacy.html", "terms.html", "contact.html", "how-we-work.html", "weekly.html"] \
     + [f"genres/{slug(g)}.html" for g in GENRE_LIST] \
     + [gig_path(x)[1:] for x in shows] \
     + [f"news/{n['slug']}.html" for n in news] + [f"gigs/{slug(c)}.html" for c in MAIN_CITIES] + [f"gigs/{slug(c)}-this-weekend.html" for c in MAIN_CITIES] \

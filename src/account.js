@@ -178,7 +178,7 @@
         <div class="or"><span>or</span></div>
         <form id="siEmail"><label>Your email <input type="email" required autocomplete="email" id="siAddr"></label><button class="btn">Email me a sign-in link</button></form>
         <p class="note" id="siMsg">Free. No password needed: we'll email you a link that signs you in. Already have an account? Same buttons.</p>
-        <p class="note">New accounts get a public profile that friends can follow, showing your gigs and records (never your email). You can make it private any time in Settings. By signing in you agree to our <a href="${root}privacy.html">privacy policy</a>.</p>`;
+        <p class="note">New accounts get a public profile that friends can follow, showing your gigs and records (never your email). You can make it private any time in Settings. By signing in you agree to our <a href="${root}terms.html">terms of use</a> and <a href="${root}privacy.html">privacy policy</a>.</p>`;
       document.body.appendChild(d);
       // Old redirect sign-in, kept hidden and unused: its Supabase redirect was removed from Google Cloud in Dec 2026.
       d.querySelector('#siGoogle').addEventListener('click', async () => {
