@@ -2858,7 +2858,7 @@ scene_urls = SC.render()
 # ---------------------------------------------------------------- privacy
 pv = """<section class="page-title"><div class="wrap"><h1>Privacy</h1><p>What we keep, why, and how to get rid of it.</p></div></section>
 <section class="band"><div class="article">
-<p>Live Louder is run by Mick Wells in the Blue Mountains, NSW. This page explains what we collect when you use the site and what we do with it. The short version: we keep as little as we can, we never sell it, and you can delete it any time.</p>
+<p>Live Louder is a business name of Heathen Records Pty Ltd (ABN 29 676 507 074), run by Mick Wells in the Blue Mountains, NSW. This page explains what we collect when you use the site and what we do with it. The short version: we keep as little as we can, we never sell it, and you can delete it any time.</p>
 <h2>If you just browse</h2>
 <p>You don't need an account to use Live Louder. If you save gigs or follow artists without signing in, that list is kept in your own browser on your device. It isn't sent to us.</p>
 <p>To put the gigs you're most likely to want first, your browser also keeps a simple note of the artists, venues and genres you look at on Live Louder, along with the artists you follow and gigs you save. That note stays in your browser and isn't sent to us. It fades over time, and clearing your browser's site data for Live Louder deletes it.</p>
@@ -2882,13 +2882,13 @@ pv = """<section class="page-title"><div class="wrap"><h1>Privacy</h1><p>What we
 <p>Only the services that run the site: Netlify (hosting), Supabase (accounts), Resend (account emails), Kit (newsletter) and Google (if you choose to sign in with Google). We don't sell or rent your details to anyone.</p>
 <h2>Deleting your data</h2>
 <p>Signed in? Go to <a href="/my-gigs.html">My gigs</a> and choose "Delete my account". Your account and everything saved in it is deleted straight away. Newsletter subscribers can unsubscribe from any email. For anything else, or a copy of what we hold about you, email <a href="mailto:hello@livelouder.com.au">hello@livelouder.com.au</a>.</p>
-<p class="note">Last updated 27 November 2026.</p></div></section>"""
+<p class="note">Last updated 15 December 2026.</p></div></section>"""
 page("privacy.html", "Privacy | Live Louder", "What Live Louder collects, why, and how to delete it.", pv)
 
 # ---------------------------------------------------------------- terms of use
 tu = """<section class="page-title"><div class="wrap"><h1>Terms of use</h1><p>The ground rules for using Live Louder.</p></div></section>
 <section class="band"><div class="article">
-<p>Live Louder is an independent Australian music website based in the Blue Mountains, NSW. These terms apply to everyone who uses livelouder.com.au, our emails and our social accounts. By using the site, or by creating an account, you agree to them. Our <a href="/privacy.html">privacy page</a> explains what we keep about you and why.</p>
+<p>Live Louder is an independent Australian music website based in the Blue Mountains, NSW. It is a business name of Heathen Records Pty Ltd (ABN 29 676 507 074), and in these terms "we" and "us" means Heathen Records Pty Ltd trading as Live Louder. These terms apply to everyone who uses livelouder.com.au, our emails and our social accounts. By using the site, or by creating an account, you agree to them. Our <a href="/privacy.html">privacy page</a> explains what we keep about you and why.</p>
 <h2>Gig, news and record information</h2>
 <p>We gather gig details from venues, promoters and official ticket sellers, and we work hard to keep them right. But gigs move, sell out, change line-ups and get cancelled, and we can't promise every detail is current. Always check with the venue or the official seller before you buy a ticket or travel. Our guides, news and picks are general information, not advice.</p>
 <h2>Buying tickets and records</h2>
@@ -2916,7 +2916,7 @@ tu = """<section class="page-title"><div class="wrap"><h1>Terms of use</h1><p>Th
 <p>These terms are governed by the laws of New South Wales, Australia.</p>
 <h2>Contact</h2>
 <p>Questions about these terms? Email <a href="mailto:hello@livelouder.com.au">hello@livelouder.com.au</a>.</p>
-<p class="note">Last updated 14 December 2026.</p></div></section>"""
+<p class="note">Last updated 15 December 2026.</p></div></section>"""
 page("terms.html", "Terms of use | Live Louder", "The rules for using Live Louder: gig information, tickets, accounts, what you can post, copyright and corrections.", tu)
 
 # Artists who had no dates and now do: followers get told (artist alert emails and the daily reminders).
