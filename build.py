@@ -314,7 +314,7 @@ _dzc = json.loads(_dzc_path.read_text()) if _dzc_path.exists() else {}
 def _dz_id(u):
     m = re.search(r"/images/artist/([0-9a-f]{20,})/", u or "")
     return m.group(1) if m else ""
-def _dz_check(ids, limit=800):
+def _dz_check(ids, limit=300):
     import hashlib, urllib.request
     from concurrent.futures import ThreadPoolExecutor
     _old = (TODAY.date() - dt.timedelta(days=30)).isoformat()
