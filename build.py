@@ -1358,6 +1358,17 @@ near_html = (f'<section class="hrow" id="near"><div class="wrap"><div class="hrh
              f'<p class="note nearsum" id="nearSum" hidden></p>'
              f'<div class="nearlist htiles" id="nearList">{near_fallback}</div><div class="nearsuggest" id="nearSuggest" hidden>{venue_form()}</div>'
              f'<a id="nearWk" hidden href="/gigs/{slug(near_c)}-this-weekend.html"><span class="nc">{e(near_c)}</span></a></div></section>')
+# Ticketek gift voucher promotion (Ticketek affiliate program, via Impact). Shows on the homepage until 31 Dec 2026, then drops off.
+# The link is Live Louder's Impact tracking link for the promo page; Ticketek asks for the T&Cs line to go with it.
+GV_LINK = "https://ticketekau.pxf.io/c/8359723/1070554/13713?u=" + quote("https://premier.ticketek.com.au/shows/show.aspx?sh=GVXMAS", safe="") + "&partnerpropertyid=9249738&subId1=gift-voucher"
+promo_html = ((f'<section class="band gvpromo"><div class="wrap gvwrap"><div><span class="ntag light">Christmas gift idea</span>'
+               f'<h2>Give a year of live music</h2>'
+               f'<p>Ticketek Gift Vouchers work for thousands of gigs, festivals, sport, comedy and theatre shows across Australia. '
+               f'Spend $100 or more on vouchers before 31 December and you\'re in the draw for a share of $20,000 in live entertainment.</p>'
+               f'<p class="gvterms">T&amp;Cs apply, ends 11:59pm AEDT 31 December 2026. Find out more at '
+               f'<a href="{e(GV_LINK)}" rel="sponsored noopener">premier.ticketek.com.au/shows/show.aspx?sh=GVXMAS</a></p></div>'
+               f'<a class="btn big" href="{e(GV_LINK)}" rel="sponsored noopener" data-tk="gift_voucher" data-seller="ticketek.com.au">Get a gift voucher ↗</a>'
+               f'</div></section>') if TODAY.date() <= dt.date(2026, 12, 31) else "")
 home = f"""{hero_x}
 <section class="hsbar"><div class="wrap"><h1 class="vh">Live Louder: every gig in Australia, the tours, festivals, news and records</h1>
 <form class="hsform" action="/search.html" role="search"><input type="search" name="q" placeholder="Search artists, venues or towns" aria-label="Search Live Louder"></form>
@@ -1365,6 +1376,7 @@ home = f"""{hero_x}
 {near_html}
 <section class="band ffeedband" id="ffeed" hidden></section>
 {hrow("Just announced", "/tours.html", t_just)}
+{promo_html}
 {hrow("Big tours", "/tours.html", t_big)}
 {hrow("Festivals", "/festivals/index.html", t_fest)}
 {hrow("Latest news", "/news/index.html", t_news)}
