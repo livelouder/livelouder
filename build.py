@@ -731,7 +731,7 @@ OG_PIC = re.compile(r'https://(?:cdn-images\.dzcdn\.net/images/(?:artist|cover)/
 CRUMB_SECTION = {"gig": ("Gigs", "gigs/"), "gigs": ("Gigs", "gigs/"), "venues": ("Venues", "venues/"), "artists": ("Artists", "artists/"),
                  "festivals": ("Festivals", "festivals/"), "news": ("News", "news/"), "genres": ("Genres", "genres/"), "scene": ("Scene", "scene/"),
                  "stories": ("Stories", "stories/")}
-ORG_LD = {"@type": "Organization", "@id": "https://livelouder.com.au/#org", "name": "Live Louder", "url": "https://livelouder.com.au/",
+ORG_LD = {"@type": "Organization", "@id": "https://livelouder.com.au/#org", "name": "Live Louder", "url": "https://livelouder.com.au/", "alternateName": ["LiveLouder", "Live Louder Australia"], "sameAs": ["https://www.instagram.com/livelouderau/"],
           "logo": "https://livelouder.com.au/icon-512.png", "email": "hello@livelouder.com.au",
           "description": "An independent Australian music site: gigs near you, tours, festivals, music news and new vinyl.",
           "founder": {"@type": "Person", "name": "Mick Wells", "url": "https://livelouder.com.au/about.html"},
@@ -741,7 +741,7 @@ def site_ld(path, title, canon):
     items = []
     if path in ("index.html", "about.html"):
         items.append(ORG_LD)
-        items.append({"@type": "WebSite", "@id": "https://livelouder.com.au/#site", "name": "Live Louder", "url": "https://livelouder.com.au/",
+        items.append({"@type": "WebSite", "@id": "https://livelouder.com.au/#site", "name": "Live Louder", "url": "https://livelouder.com.au/", "alternateName": ["LiveLouder", "livelouder.com.au"],
                       "inLanguage": "en-AU", "publisher": {"@id": "https://livelouder.com.au/#org"},
                       "potentialAction": {"@type": "SearchAction", "target": "https://livelouder.com.au/search.html?q={q}", "query-input": "required name=q"}})
     seg = path.split("/")[0] if "/" in path else ""
