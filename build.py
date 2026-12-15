@@ -37,6 +37,7 @@ CITY_CENTRE = {"Sydney": (-33.8688, 151.2093), "Melbourne": (-37.8136, 144.9631)
                "Byron Bay": (-28.6474, 153.602), "Ballarat": (-37.5622, 143.8503), "Bendigo": (-36.757, 144.2794), "Katoomba": (-33.7148, 150.3118),
                "Springwood": (-33.6996, 150.5636), "Lithgow": (-33.4823, 150.1566), "Penrith": (-33.7507, 150.6877), "Parramatta": (-33.815, 151.0011)}
 NOW_UTC = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
+if os.environ.get("LL_NOW"): NOW_UTC = dt.datetime.fromisoformat(os.environ["LL_NOW"])   # testing: build as if it were another day
 TODAY = NOW_UTC + dt.timedelta(hours=10)  # Australian east-coast date at build
 TODAY_S = TODAY.date().isoformat()
 UPDATED = TODAY.strftime("%-d %B %Y")
@@ -511,7 +512,7 @@ def ics(a):
     lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Live Louder//livelouder.com.au//EN", f"X-WR-CALNAME:{a['name']} – Live Louder"]
     for s in a["shows"]:
         day = d(s["date"])
-        lines += ["BEGIN:VEVENT", f"UID:{s['id']}@livelouder.com.au", f"DTSTAMP:{NOW_UTC:%Y%m%dT%H%M%SZ}",
+        lines += ["BEGIN:VEVENT", f"UID:{s['id']}@livelouder.com.au", "DTSTAMP:20260101T000000Z",   # fixed, so calendar files only change when the gigs do (faster daily deploys)
                   f"DTSTART;VALUE=DATE:{day:%Y%m%d}", f"DTEND;VALUE=DATE:{day + dt.timedelta(days=1):%Y%m%d}",
                   f"SUMMARY:{a['name']} live", f"LOCATION:{s['venue']}\\, {s['suburb']}", f"URL:{s['url']}", "END:VEVENT"]
     return "\r\n".join(lines + ["END:VCALENDAR"]) + "\r\n"
@@ -659,7 +660,8 @@ def event_ld(s, name=None, image=""):
     if s["time"]:
         start = dt.datetime.fromisoformat(f'{s["date"]}T{s["time"]}').replace(tzinfo=ZoneInfo(tz)).isoformat()
     town = s["suburb"] or s["city"]
-    offer = {"@type": "Offer", "url": s["url"] or ("https://livelouder.com.au" + gig_path(s)), "availability": "https://schema.org/InStock", "priceCurrency": "AUD", "validFrom": (s.get("onsale") or TODAY.isoformat())[:10]}
+    offer = {"@type": "Offer", "url": s["url"] or ("https://livelouder.com.au" + gig_path(s)), "availability": "https://schema.org/InStock", "priceCurrency": "AUD"}
+    if s.get("onsale"): offer["validFrom"] = s["onsale"][:10]   # only a real on-sale date: today's date here made every page change daily
     m = re.search(r"\d+(?:\.\d+)?", str(s.get("price") or ""))
     if m:
         offer["price"] = m.group(0)
@@ -818,7 +820,7 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
 {signup_band(r)}
 <footer class="foot"><div class="wrap"><div><div class="wm">LIVE <span>LOUDER</span></div>
 <p>An independent Australian music site: news, gigs, tours, festivals, new vinyl and stories, made in the Blue Mountains, NSW.</p>
-<p>Dates change. Always check with the official ticket seller before you buy. Updated {UPDATED}.</p><p>{credit}</p></div>
+<p>Dates change. Always check with the official ticket seller before you buy. Updated every morning.</p><p>{credit}</p></div>
 <div><p><a href="{r}gigs/index.html">Gig guide</a> · <a href="{r}this-weekend.html">This weekend</a> · <a href="{r}on-sale.html">On sale</a> · <a href="{r}tours.html">Tours</a> · <a href="{r}festivals/index.html">Festivals</a> · <a href="{r}genres/index.html">Genres</a> · <a href="{r}gigs/regional.html">Regional gigs</a> · <a href="{r}venues/index.html">Venues</a> · <a href="{r}artists/index.html">Artists A–Z</a> · <a href="{r}news/index.html">News</a> · <a href="{r}out-soon.html">Vinyl</a> · <a href="{r}most-wanted.html">Most wanted</a> · <a href="{r}stories/index.html">Stories</a> · <a href="{r}submit-a-gig.html">Submit a gig</a> · <a href="{r}about.html">About</a> · <a href="{r}how-we-work.html">How we work</a> · <a href="{r}weekly.html">Weekly email</a> · <a href="{r}contact.html">Contact</a> · <a href="{r}privacy.html">Privacy</a> · <a href="{r}terms.html">Terms</a> · <a href="{r}search.html">Search</a></p>
 <p>Gigs by city: {cities}</p>
 <p>Records for the drive to the show: our friends at <a href="https://heathenrecords.com.au">Heathen Records</a>.</p>
