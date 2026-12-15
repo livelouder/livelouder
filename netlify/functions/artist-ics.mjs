@@ -6,7 +6,9 @@ const ymd = (d) => `${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getU
 const esc = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/[,;]/g, (c) => "\\" + c).replace(/\n/g, " ");
 
 export default async (req) => {
-  const slug = (new URL(req.url).searchParams.get("a") || "").replace(/\.ics$/, "").toLowerCase().replace(/[^a-z0-9-]/g, "");
+  // Reached through the /cal/<artist>.ics redirect, the request keeps its own address, so read the name from that.
+  const u = new URL(req.url);
+  const slug = (u.searchParams.get("a") || u.pathname.split("/").pop() || "").replace(/\.ics$/, "").toLowerCase().replace(/[^a-z0-9-]/g, "");
   if (!slug) return new Response("Not found", { status: 404 });
   let rows = [];
   try { rows = await (await fetch(`${SITE}/gigs.json`)).json(); } catch (e) { return new Response("Try again soon", { status: 503 }); }
