@@ -1331,7 +1331,7 @@ dots = "".join(f'<button type="button" class="cdot" data-i="{i}" aria-label="Sho
 hero_x = (f'<section class="hx full" aria-roledescription="carousel" aria-label="Featured"><div class="hxtrack">{"".join(slides)}</div>'
           f'<button type="button" class="hxgo prev" data-hx="-1" aria-label="Previous">‹</button><button type="button" class="hxgo next" data-hx="1" aria-label="Next">›</button>'
           f'<div class="cdots">{dots}</div></section>'
-          '<script>addEventListener("load",function(){document.querySelectorAll("img.hmbg[data-src]").forEach(function(i){if(i.dataset.srcset)i.srcset=i.dataset.srcset;i.src=i.dataset.src})})</script>') if slides else ""
+          '<script>(function(){var done=0;function go(){if(done)return;done=1;document.querySelectorAll("img.hmbg[data-src]").forEach(function(i){if(i.dataset.srcset)i.srcset=i.dataset.srcset;i.src=i.dataset.src;i.removeAttribute("data-src")})}if(document.readyState==="complete")go();else{addEventListener("load",go);setTimeout(go,2500)}})()</script>') if slides else ""
 
 # ---- rows of tiles
 t_just = [tile(f'/artists/{a_["slug"]}.html', a_["name"], f'From {fmt(a_["shows"][0]["date"], True, False)}', photo_of(a_["name"]), name=a_["name"], gb=a_.get("gb", ""))

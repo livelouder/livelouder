@@ -633,6 +633,10 @@ window.MY = (function () {
       const r = ((cur - off) % n + n) % n;
       all.forEach((s, j) => { const on = j === cur || (s.classList.contains('copy') && ((j - off) % n + n) % n === r && j === cur); s.classList.toggle('on', on); if (!s.classList.contains('copy')) s.tabIndex = j === cur ? 0 : -1; });
       dots.forEach((d, j) => d.setAttribute('aria-current', j === r));
+      // The slide on show and the ones either side load their picture straight away, even if the rest of the page
+      // (and so the lazy banner pictures) is still loading on a slow phone connection.
+      [cur - 1, cur, cur + 1].forEach(j => { const im = all[j] && all[j].querySelector('img.hmbg[data-src]');
+        if (im) { if (im.dataset.srcset) im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute('data-src'); } });
     };
     // After scrolling stops on a copy, swap to the real slide (looks identical, so you don't notice).
     const settle = () => { mark(); if (all[cur].classList.contains('copy')) { const r = ((cur - off) % n + n) % n; jump(off + r); mark(); } };
