@@ -303,34 +303,43 @@ REAL_PIC = re.compile(r"/images/artist/[0-9a-f]{20,}/")  # Deezer's blank placeh
 # Some Deezer picture ids just show Deezer's grey silhouette. Known ones are listed in data/deezer_blank.json;
 # new ones are found by downloading each new small photo once and comparing it with the silhouette
 # (results kept between builds in data/deezer_checked.json). Those artists get a genre poster instead.
+# Deezer sometimes swaps a real photo for the silhouette later (and sometimes only at one size), so photos that
+# passed are checked again after 30 days, at both the small size and the 500px size the tiles use.
 DZ_BLANK_SHA = "2efe9d6a7da99aee11e6a5373b8c07a1b4277adbb522465a5a4a846662b0cd68"
+DZ_BLANK_SHA_500 = "06c767fe2f3f1eff9ef6f5126b627660a7e5c3e0c6e9caeb8e1799eee7e19a0e"
 _dzb_path, _dzc_path = ROOT / "data/deezer_blank.json", ROOT / "data/deezer_checked.json"
 _dzb = set(json.loads(_dzb_path.read_text()).get("blank", [])) if _dzb_path.exists() else set()
 _dzc = json.loads(_dzc_path.read_text()) if _dzc_path.exists() else {}
 def _dz_id(u):
     m = re.search(r"/images/artist/([0-9a-f]{20,})/", u or "")
     return m.group(1) if m else ""
-def _dz_check(ids, limit=400):
+def _dz_check(ids, limit=800):
     import hashlib, urllib.request
     from concurrent.futures import ThreadPoolExecutor
-    todo = [i for i in ids if i not in _dzc and i not in _dzb][:limit]
+    _old = (TODAY.date() - dt.timedelta(days=30)).isoformat()
+    stale = lambda i: i not in _dzc or (_dzc[i] in (0, [0]) or (isinstance(_dzc[i], list) and not _dzc[i][0] and _dzc[i][1] < _old))
+    todo = [i for i in dict.fromkeys(ids) if i and i not in _dzb and stale(i)]
+    todo = sorted(todo, key=lambda i: i in _dzc)[:limit]   # never-checked first
     if not todo or os.environ.get("NO_GEOCODE"):
         return
     def one(i):
         try:
             b = urllib.request.urlopen(f"https://cdn-images.dzcdn.net/images/artist/{i}/120x120-000000-80-0-0.jpg", timeout=10).read()
-            return i, hashlib.sha256(b).hexdigest() == DZ_BLANK_SHA
+            if hashlib.sha256(b).hexdigest() == DZ_BLANK_SHA:
+                return i, True
+            b = urllib.request.urlopen(f"https://cdn-images.dzcdn.net/images/artist/{i}/500x500-000000-80-0-0.jpg", timeout=10).read()
+            return i, hashlib.sha256(b).hexdigest() == DZ_BLANK_SHA_500
         except Exception:
             return i, None
     with ThreadPoolExecutor(12) as ex:
         res = list(ex.map(one, todo))
     for i, blank in res:
         if blank is not None:
-            _dzc[i] = 1 if blank else 0
+            _dzc[i] = 1 if blank else [0, TODAY_S]
     _dzc_path.write_text(json.dumps(_dzc, separators=(",", ":")))
     print(f"deezer photos: checked {sum(1 for _, b in res if b is not None)} new, {sum(1 for _, b in res if b)} blank")
 _dz_check([_dz_id((dz.get(a["name"]) or {}).get("picture", "")) for a in artists.values() if dz.get(a["name"])] + [_dz_id((dz.get(n) or {}).get("picture", "")) for n in _fest_acts if dz.get(n)])
-_dzb |= {i for i, b in _dzc.items() if b}
+_dzb |= {i for i, b in _dzc.items() if b == 1}
 for a in artists.values():
     hit = dz.get(a["name"])
     a["deezer"] = hit["id"] if hit else None
@@ -1812,7 +1821,8 @@ for k, v in venues.items():
     vdesc = ((f"What's on at {v['name']} in {v['city']}: {n} upcoming {'gig' if n == 1 else 'gigs'}" + (f", including {_vnext}" if _vnext else "") + ". "
               + ("Getting there, bag and age rules, and tickets." if g else "Dates, times, tickets and a map, plus more live music nearby."))
              if n else f"What's on at {v['name']} in {v['city']}: upcoming events and gigs, with dates and tickets.")
-    body = f"""<section class="page-title"><div class="wrap"><h1>{e(v['name'])}</h1><p>{loc} · {n} upcoming {'show' if n == 1 else 'shows'}</p></div></section>
+    body = f"""<section class="page-title"><div class="wrap"><h1>{e(v['name'])}</h1><p>{loc} · {n} upcoming {'show' if n == 1 else 'shows'}</p>
+<p class="vfol"><button type="button" class="savevenue" data-venue="{k}" data-name="{e(v['name'])}" aria-pressed="false"><i class=ic-heart aria-hidden=true></i> Follow venue</button><span>Get its new gigs on My gigs and by email</span></p></div></section>
 <section class="band"><div class="wrap">{venue_lead(v, loc)}{venue_map(v)}
 <p><a href="/gigs/{slug(v['city'])}.html">More gigs in {e(v['city'])}</a>{f' · <a href="/gigs/{slug(v["city"])}-this-weekend.html">This weekend in {e(v["city"])}</a>' if v['city'] in MAIN_CITIES else ' · <a href="/gigs/regional.html">More regional gigs</a>'} · <a href="/venues/index.html">All venues</a></p>
 {guide}<h2>Upcoming gigs</h2>{gig_list(v['shows'], show_city=False)}</div></section>"""
@@ -2013,7 +2023,7 @@ for s in shows:
 {gig_resale(s)}{gig_answer(s)}{f'<p class="lead">{e(a["bio"])}</p>' if a.get("bio") else ""}
 <p><a class="btn ghost" href="/artists/{slug(s["artist"])}.html">All about {e(s["artist"])} →</a></p>
 {gig_before_you_go(s)}{before}{more}{gig_also_venue(s, v)}{gig_similar(s, a)}</div>
-<aside class="side"><div class="card"><h3 style="margin-top:0">The venue</h3><p><a href="/venues/{venue_slug(s)}.html"><b>{e(s["venue"])}</b></a><br>{e(s["suburb"] or s["city"])}, {e(s.get("state", ""))}</p>{venue_map(v, small=True) if v else ""}
+<aside class="side"><div class="card"><h3 style="margin-top:0">The venue</h3><p><a href="/venues/{venue_slug(s)}.html"><b>{e(s["venue"])}</b></a><br>{e(s["suburb"] or s["city"])}, {e(s.get("state", ""))}</p><p><button type="button" class="savevenue sm" data-venue="{venue_slug(s)}" data-name="{e(s["venue"])}" aria-pressed="false"><i class=ic-heart aria-hidden=true></i> Follow venue</button></p>{venue_map(v, small=True) if v else ""}
 <p><a href="/venues/{venue_slug(s)}.html">Venue guide and more gigs →</a></p>{f'<p><a href="{place_url(s["city"])}">More live music in {e(s["city"])} →</a></p>' if place_url(s["city"]) else ""}</div></aside></div></section>"""
     _sess = f' {s["time"]}' if SESSIONS.get(_gk(s), 0) > 1 and s.get("time") else ""
     page(gig_path(s)[1:], f'{s["artist"]} at {s["venue"]}, {s["city"]} – {fmt(s["date"], False)}{_sess} | Tickets | Live Louder',
@@ -2642,7 +2652,7 @@ mg = """<div id="profile" class="p2">
 <div class="wrap"><p class="pbio" id="pSub">Your gigs, your artists and your records, all in one place.</p><p class="pstats2" id="pStats"></p></div>
 <nav class="ptabs" aria-label="My gigs sections"><div class="wrap">
 <a href="#overview" data-tab="overview">Activity</a><a href="#gigs" data-tab="gigs">Gigs</a><a href="#seen" data-tab="seen">Seen live</a>
-<a href="#records" data-tab="records">Records</a><a href="#artists" data-tab="artists">Artists</a><a href="#friends" data-tab="friends">Friends</a></div></nav>
+<a href="#records" data-tab="records">Records</a><a href="#artists" data-tab="artists">Following</a><a href="#friends" data-tab="friends">Friends</a></div></nav>
 <section class="band pbody"><div class="wrap" id="pBody"><div class="skfeed" aria-label="Loading"><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div></div></div></section>
 <dialog id="recDlg" aria-label="Record details"><form method="dialog" class="sclose"><button aria-label="Close">×</button></form><div id="recBody"></div></dialog>
 </div>
@@ -3009,6 +3019,27 @@ _seen = {k_: v_ for k_, v_ in _seen.items() if v_[1] >= (TODAY.date() - dt.timed
 _seen_p.write_text(json.dumps(_seen, separators=(",", ":")))
 print(f"new dates: {len(NEW_DATES)} artists with fresh dates after none" + (" (first run: recorded everyone)" if _baseline else ""))
 
+# New gigs at each venue, for people who follow venues. data/venue_gigs_seen.json (kept between builds) records the day
+# each gig was first listed. The first build without the file records everything, so nobody gets a flood of old gigs.
+_vgs_p = ROOT / "data" / "venue_gigs_seen.json"
+try: _vgs = json.loads(_vgs_p.read_text())
+except Exception: _vgs = None
+_vgs_base = _vgs is None
+_vgs = _vgs or {}
+NEW_AT_VENUE = {}
+for s_ in shows:
+    if not s_.get("venue"):
+        continue
+    first_ = _vgs.get(s_["id"]) or ("0000-00-00" if _vgs_base else TODAY_S)
+    _vgs[s_["id"]] = first_
+    if first_ >= (TODAY.date() - dt.timedelta(days=2)).isoformat():
+        NEW_AT_VENUE.setdefault(venue_slug(s_), []).append(s_)
+_vgs = {k_: v_ for k_, v_ in _vgs.items() if v_ >= (TODAY.date() - dt.timedelta(days=500)).isoformat() or v_ == "0000-00-00"}
+_live_ids = {s_["id"] for s_ in shows}
+_vgs = {k_: v_ for k_, v_ in _vgs.items() if k_ in _live_ids}
+_vgs_p.write_text(json.dumps(_vgs, separators=(",", ":")))
+print(f"new gigs at venues: {sum(len(x) for x in NEW_AT_VENUE.values())} at {len(NEW_AT_VENUE)} venues" + (" (first run: recorded everything)" if _vgs_base else ""))
+
 # Data for the daily reminder emails (netlify/functions/reminders.mjs): presales and on-sales, and newly announced tours.
 (OUT / "data").mkdir(parents=True, exist_ok=True)
 def _pic(name):
@@ -3024,7 +3055,10 @@ def _pic(name):
                "cities": sorted({x[1] for x in t["dates"]}), "first": t["dates"][0][0] if t["dates"] else "", "img": _pic(t["artist"])}
               for t in tours if t.get("added", "") >= (TODAY.date() - dt.timedelta(days=3)).isoformat()]
              + [{"artist": x["artist"], "slug": x["slug"], "tour": "New Australian dates", "added": x["added"], "cities": x["cities"],
-                 "first": x["shows"][0]["date"], "img": _pic(x["artist"])} for x in NEW_DATES]}, separators=(",", ":")))
+                 "first": x["shows"][0]["date"], "img": _pic(x["artist"])} for x in NEW_DATES],
+    "venues": [{"slug": k_, "venue": xs_[0]["venue"], "city": xs_[0]["suburb"] or xs_[0]["city"],
+                "gigs": [{"id": x["id"], "a": x["artist"], "d": x["date"], "tm": x.get("time", ""), "p": gig_path(x), "img": _pic(x["artist"])}
+                         for x in sorted(xs_, key=lambda y: y["date"])[:8]]} for k_, xs_ in NEW_AT_VENUE.items()]}, separators=(",", ":")))
 
 # ---------------------------------------------------------------- about, thanks, 404, assets, sitemap
 ab = """<section class="page-title"><div class="wrap"><h1>About</h1></div></section><section class="band"><div class="article">

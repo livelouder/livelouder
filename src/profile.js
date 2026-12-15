@@ -539,6 +539,12 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     const fa = Object.entries(MY.get().artists);
     if (fa.length) side += sideBox('Artists you follow', `<div class="sarts">${fa.slice(0, 8).map(([sl, n]) => `<a href="${arts[sl] ? `${root}artists/${esc(sl)}.html` : `${root}search.html?q=${encodeURIComponent(n)}`}" title="${esc(n)}">${art(sl, n, 'aph sm')}</a>`).join('')}</div>`, '<a href="#artists">All →</a>');
+    const fv = Object.entries(MY.get().venues || {});
+    if (fv.length) {
+      const nx = {}; (gigsAll || []).forEach(s => { if (s[0] >= today && (MY.get().venues || {})[s[11]] && (!nx[s[11]] || s[0] < nx[s[11]][0])) nx[s[11]] = s; });
+      side += sideBox('Venues you follow', `<ul class="sgo">${fv.slice(0, 5).map(([sl, n]) => { const s = nx[sl];
+        return `<li><div><a href="${root}venues/${esc(sl)}.html"><b>${esc(n)}</b></a><small>${s ? `Next: ${esc(s[2])}, ${dparts(s[0]).dt.toLocaleDateString('en-AU', {weekday: 'short', day: 'numeric', month: 'short'})}` : 'Nothing listed right now'}</small></div></li>`; }).join('')}</ul>`, '<a href="#artists">All →</a>');
+    }
     return h + `<div class="pgrid2"><div class="pmain">${main}</div><aside class="pside">${side}</aside></div>`;
   }
   function gigsTab() {
@@ -585,11 +591,28 @@ document.addEventListener('DOMContentLoaded', function () {
     const mine = new Set([...recs('records'), ...recs('wants')].flatMap(r => r.a.split(' & ').map(norm)));
     return rels.filter(r => mine.has(norm(r[1])));
   }
+  // Venues you follow: each one's next few gigs, from gigs.json (row[11] is the venue's page name).
+  function venuesBlock() {
+    const fv = Object.entries(MY.get().venues || {});
+    let h = head('Venues you follow', fv.length ? `<span class="note">${fv.length}</span>` : '');
+    if (!fv.length) return h + `<p class="note">Tap <b>Follow venue</b> on any venue page. Its next gigs show up here, they go higher in your gig guide, and with an account we'll email you when new ones are announced.</p>`;
+    const by = {};
+    (gigsAll || []).forEach(s => { if (s[0] >= today && (MY.get().venues || {})[s[11]]) (by[s[11]] = by[s[11]] || []).push(s); });
+    return h + `<div class="vfgrid">${fv.map(([sl, n]) => {
+      const xs = (by[sl] || []).sort((a, b) => a[0].localeCompare(b[0]));
+      const first = xs[0];
+      const items = xs.slice(0, 4).map(s => { const p = dparts(s[0]);
+        return `<li><span class="gd"><b>${p.d}</b><small>${p.dt.toLocaleDateString('en-AU', {month: 'short'})}</small></span><div><a href="${root}${esc(String(s[14] || '').replace(/^\//, ''))}">${esc(s[2])}</a><small>${p.dt.toLocaleDateString('en-AU', {weekday: 'short'})}${s[1] ? ' · ' + esc(s[1]) : ''}</small></div></li>`; }).join('');
+      return `<div class="vfcard"><h3><a href="${root}venues/${esc(sl)}.html">${esc(n)}</a></h3><p class="vfsub">${first ? esc(first[5] || first[6]) + ' · ' : ''}${xs.length ? `${xs.length} upcoming ${xs.length === 1 ? 'gig' : 'gigs'}` : (gigsAll.length ? 'Nothing listed right now' : 'Loading…')}</p>
+        ${items ? `<ul>${items}</ul>` : ''}<a class="vfmore" href="${root}venues/${esc(sl)}.html">${xs.length > 4 ? 'All gigs here →' : 'Venue page →'}</a> <button type="button" class="savevenue sm" data-venue="${esc(sl)}" data-name="${esc(n)}" aria-pressed="true" style="float:right"><i class=ic-heart aria-hidden=true></i> Following</button></div>`;
+    }).join('')}</div>`;
+  }
   function artistsTab() {
     const st = MY.get(), fa = Object.entries(st.artists);
     let h = head('Artists you follow', fa.length ? `<span class="note">${fa.length}</span>` : '');
     h += fa.length ? `<div class="agrid">${fa.map(([s, n]) => artistTile(s, n)).join('')}</div>`
       : '<p class="note">Tap Follow on any artist page. You\'ll see their next show here, and with an account we\'ll email you when presales start.</p>';
+    h += venuesBlock();
     const t = touringFromRecords().filter(x => !st.artists[x.slug]);
     if (t.length) h += head('Touring from your records', '<span class="note">Artists you own records by, with Australian dates</span>') + `<div class="agrid">${t.map(x => artistTile(x.slug, x.name, `You own ${x.n} · ${x.shows} ${x.shows === 1 ? 'show' : 'shows'}`)).join('')}</div>`;
     else if (!recs('records').length) h += `<p class="note" style="margin-top:28px">Add your records on the <a href="#records">Records</a> tab and we'll show which artists you own are touring.</p>`;
@@ -772,7 +795,7 @@ document.addEventListener('DOMContentLoaded', function () {
     h += `<div class="card"><h3>Your account</h3>${u ? `<p>Signed in as <b>${esc(u.email || '')}</b></p><p class="acts"><button type="button" class="linkish" data-act="out">Sign out</button></p>`
       : `<p>You're not signed in, so everything here is saved on this device only.</p><button type="button" class="btn" data-signin>Sign in or create an account</button><p class="note">Free. No password needed.</p>`}</div>`;
     h += `<div class="card"><h3>Emails</h3>${u ? `<label class="tog"><input type="checkbox" data-pref="remind_gigs" ${p.remind_gigs !== false ? 'checked' : ''}> A reminder a few days before gigs I've saved</label>
-      <label class="tog"><input type="checkbox" data-pref="remind_presales" ${p.remind_presales !== false ? 'checked' : ''}> Presales, on-sales and new dates for artists I follow</label>
+      <label class="tog"><input type="checkbox" data-pref="remind_presales" ${p.remind_presales !== false ? 'checked' : ''}> Presales, on-sales and new dates for artists I follow, and new gigs at venues I follow</label>
       <label class="tog"><input type="checkbox" data-pref="remind_messages" ${p.remind_messages !== false ? 'checked' : ''}> A friend sent me a message (if I haven't seen it)</label>
       <label class="tog"><input type="checkbox" data-pref="remind_wants" ${p.remind_wants !== false ? 'checked' : ''}> Something on my wantlist is in stock at Heathen Records</label><p class="note">Gig and presale reminders come at most once a day. Message emails come at most every few hours.</p>`
       : '<p>Sign in to get a reminder before your gigs and a heads-up when presales start for artists you follow.</p>'}</div>`;

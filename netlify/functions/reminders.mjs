@@ -1,6 +1,7 @@
 // Daily reminder emails for Live Louder account holders, 8:30am Sydney time (21:30 UTC, daylight saving).
 //  - "Coming up": gigs they saved that are on in the next 3 days
 //  - Presales and on-sales in the next 36 hours, and newly announced tours, for artists they follow
+//  - New gigs listed in the last couple of days at venues they follow
 //  - Records on their wantlist that are in stock at Heathen Records (data/heathen.json, refreshed every build)
 // One email per person per day at most. Each item is only ever sent once (table sent_reminders).
 // Needs SUPABASE_SECRET_KEY and RESEND_API_KEY in Netlify. People can switch each kind off on My gigs.
@@ -133,12 +134,15 @@ export default async () => {
     sb.from("sent_reminders").select("user_id,key").gte("sent_at", new Date(now - 40 * 86400 * 1000).toISOString()),
   ]);
   for (const r of [gigsR, artsR, profR, sentR]) if (r.error) { console.log("reminders db error", r.error.message); return new Response("db error"); }
+  // Venues people follow (a missing table just means nobody's following venues yet)
+  const vensR = await sb.from("followed_venues").select("user_id,slug,name");
+  if (vensR.error) console.log("followed venues:", vensR.error.message);
   const prefs = Object.fromEntries((profR.data || []).map((p) => [p.id, p]));
   const sent = new Set((sentR.data || []).map((x) => `${x.user_id}|${x.key}`));
   const todo = {}; // user -> {gigs:[], sales:[], tours:[]}
   const add = (uid, kind, k, item) => {
     if (sent.has(`${uid}|${k}`)) return;
-    (todo[uid] ||= { gigs: [], sales: [], tours: [], wants: [], keys: [] })[kind].push(item);
+    (todo[uid] ||= { gigs: [], sales: [], tours: [], venues: [], wants: [], keys: [] })[kind].push(item);
     todo[uid].keys.push(k);
   };
   for (const g of gigsR.data || []) if ((prefs[g.user_id] || {}).remind_gigs !== false) add(g.user_id, "gigs", `gig:${g.gig_id}`, g);
@@ -146,6 +150,13 @@ export default async () => {
     if ((prefs[a.user_id] || {}).remind_presales === false) continue;
     for (const s of sales.filter((x) => x.slug === a.slug)) add(a.user_id, "sales", `sale:${s.slug}:${s.kind}:${s.name}:${s.when}`, s);
     for (const t of (feed.tours || []).filter((x) => x.slug === a.slug)) add(a.user_id, "tours", `tour:${t.slug}:${t.added}`, t);
+  }
+  const venFeed = Object.fromEntries((feed.venues || []).map((v) => [v.slug, v]));
+  for (const v of vensR.data || []) {
+    if ((prefs[v.user_id] || {}).remind_presales === false) continue;
+    const f = venFeed[v.slug];
+    if (!f) continue;
+    for (const x of f.gigs) add(v.user_id, "venues", `vgig:${x.id}`, { ...x, venue: f.venue, city: f.city, vslug: f.slug });
   }
   for (const w of wantRows) {
     if ((prefs[w.user_id] || {}).remind_wants === false || !w.rec) continue;
@@ -188,6 +199,12 @@ export default async () => {
       for (const x of t.tours) rows += row(`${x.artist}: ${x.tour}`, (x.cities || []).join(", "), `${SITE}/artists/${x.slug}.html`, "Dates & tickets", x.img);
       subj.push(`${t.tours[0].artist} just announced dates`);
     }
+    if (t.venues.length) {
+      rows += section("New at venues you follow");
+      for (const x of t.venues.sort((a, b) => a.d.localeCompare(b.d)).slice(0, 8))
+        rows += row(x.a, `${dayName(x.d)}${x.tm ? " · " + x.tm : ""} · ${x.venue}, ${x.city}`, SITE + x.p, "Gig & tickets", x.img);
+      subj.push(t.venues.length === 1 ? `New at ${t.venues[0].venue}: ${t.venues[0].a}` : `${t.venues.length} new gigs at venues you follow`);
+    }
     if (t.wants.length) {
       rows += section("On your wantlist, in stock now");
       for (const w of t.wants.slice(0, 6)) {
@@ -200,6 +217,7 @@ export default async () => {
     const text = [...t.gigs.map((g) => `${g.gig.a}: ${g.gig.d}, ${g.gig.v}, ${g.gig.c} ${g.gig.u}`),
                   ...t.sales.map((s) => `${s.artist} tickets: ${saleWhen(s.when)} Sydney time ${s.url}`),
                   ...t.tours.map((x) => `${x.artist} announced ${x.tour}: ${SITE}/artists/${x.slug}.html`),
+                  ...t.venues.map((x) => `New at ${x.venue}: ${x.a}, ${x.d} ${SITE}${x.p}`),
                   ...t.wants.map((w) => `${w.rec.a}: ${w.rec.t} is in stock at Heathen Records https://heathenrecords.com.au/products/${w.x[2]}`)].join("\n")
                  + `\n\nManage your emails: ${SITE}/my-gigs.html`;
     try {

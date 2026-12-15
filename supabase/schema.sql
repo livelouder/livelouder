@@ -931,3 +931,29 @@ create or replace function public.my_plays() returns jsonb language sql stable s
 $$;
 revoke all on function public.my_plays() from public, anon;
 grant execute on function public.my_plays() to authenticated;
+
+-- Live Louder: people can follow venues (Dec 2026). Safe to run more than once.
+create table if not exists public.followed_venues (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  slug text not null,
+  name text not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, slug)
+);
+alter table public.followed_venues enable row level security;
+drop policy if exists "own followed venues" on public.followed_venues;
+create policy "own followed venues" on public.followed_venues for all to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+grant select, insert, update, delete on public.followed_venues to authenticated;
+revoke all on public.followed_venues from anon;
+
+-- No more than 300 venues each.
+create or replace function public.limit_venues() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if (select count(*) from public.followed_venues where user_id = new.user_id) >= 300 then
+    raise exception 'Too many followed venues';
+  end if;
+  return new;
+end $$;
+drop trigger if exists limit_followed_venues on public.followed_venues;
+create trigger limit_followed_venues before insert on public.followed_venues for each row execute function public.limit_venues();

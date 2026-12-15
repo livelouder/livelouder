@@ -79,12 +79,13 @@ window.LLRANK = (() => {
     for (const k in T.a) likes[k] = (likes[k] || 0) + T.a[k];
     const near = {};   // acts similar to the ones they like
     if (rel) for (const k in likes) (rel[k] || []).forEach((r, i) => { near[r] = (near[r] || 0) + likes[k] * (1 - i / 12); });
-    return {fol, saved, near, any: Object.keys(likes).length > 0 || Object.keys(T.g).length > 0};
+    return {fol, saved, near, ven: st.venues || {}, any: Object.keys(likes).length > 0 || Object.keys(T.g).length > 0 || Object.keys(st.venues || {}).length > 0};
   }
   function score(s, c) {
     let p = s[19] == null ? 40 : s[19];
     if (c.fol[s[3]]) p += 60;
     if (c.saved[s[13]]) p += 40;
+    if (c.ven && c.ven[s[11]]) p += 30;   // a venue they follow
     p += Math.min(25, (T.a[s[3]] || 0) * 4) + Math.min(18, (c.near[s[3]] || 0) * 1.2);
     p += Math.min(15, (T.g[s[12]] || 0) * 3) + Math.min(10, (T.v[s[11]] || 0) * 2.5);
     return p;
@@ -107,7 +108,7 @@ window.LLRANK = (() => {
   // Same day: best first. Different days: date order.
   const byDayThenBest = c => { const m = new Map(), k = s => { let v = m.get(s); if (v === undefined) m.set(s, v = score(s, c)); return v; };
     return (a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : k(b) - k(a)); };
-  const knows = () => { const st = mine(); return Object.keys(st.artists || {}).length + Object.keys(st.gigs || {}).length + Object.keys(T.a).length + Object.keys(T.g).length > 0; };
+  const knows = () => { const st = mine(); return Object.keys(st.artists || {}).length + Object.keys(st.venues || {}).length + Object.keys(st.gigs || {}).length + Object.keys(T.a).length + Object.keys(T.g).length > 0; };
   return {bump, score, pick, context, loadRel, byDayThenBest, knows};
 })();
 
@@ -511,7 +512,7 @@ document.addEventListener("click", function (ev) {
 // ---------------------------------------------------------------- My gigs (saved on this device only)
 window.MY = (function () {
   const KEY = 'llMy';
-  const blank = () => ({gigs: {}, artists: {}, discogs: '', records: {}, wants: {}});
+  const blank = () => ({gigs: {}, artists: {}, venues: {}, discogs: '', records: {}, wants: {}});
   const load = () => { try { return Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return blank(); } };
   let st = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} badge(); };
@@ -533,6 +534,11 @@ window.MY = (function () {
     document.querySelectorAll('button.saveartist').forEach(b => {
       const on = !!st.artists[b.dataset.artist];
       b.setAttribute('aria-pressed', on); b.innerHTML = on ? '<span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Following' : '<span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Follow';
+    });
+    // Venues people follow: their gigs go up the lists, show on My gigs, and new gigs there are emailed.
+    document.querySelectorAll('button.savevenue').forEach(b => {
+      const on = !!(st.venues || {})[b.dataset.venue];
+      b.setAttribute('aria-pressed', on); b.innerHTML = `<i class=ic-heart aria-hidden=true></i> ${on ? 'Following' : 'Follow venue'}`;
     });
   }
   // Saving needs an account. Signed out: open the sign-in box, remember what they tapped, and save it
@@ -556,12 +562,21 @@ window.MY = (function () {
     const root = document.body.dataset.root || '';
     if (p.k === 'gig' && p.x && !st.gigs[p.x.id]) { st.gigs[p.x.id] = Object.assign(p.x, {going: false}); save(); push('gig', 'add', st.gigs[p.x.id]); toast(`<i class=ic-heart aria-hidden=true></i> Saved <b>${String(p.x.a).replace(/</g, '&lt;')}</b> to <a href="${root}my-gigs.html#gigs">your gigs</a>.`); }
     if (p.k === 'artist' && p.slug && !st.artists[p.slug]) { st.artists[p.slug] = p.name; save(); push('artist', 'add', {slug: p.slug, name: p.name}); toast(`<i class=ic-heart aria-hidden=true></i> You're following <b>${String(p.name).replace(/</g, '&lt;')}</b>.`); }
+    if (p.k === 'venue' && p.slug && !st.venues[p.slug]) { st.venues[p.slug] = p.name; save(); push('venue', 'add', {slug: p.slug, name: p.name}); toast(`<i class=ic-heart aria-hidden=true></i> You're following <b>${String(p.name).replace(/</g, '&lt;')}</b>. Its gigs are on <a href="${root}my-gigs.html#artists">My gigs</a>.`); }
     if (p.k === 'rec' && p.rec) { toggleRec(p.list, p.rec, true); toast(`✓ Added <b>${String(p.rec.t).replace(/</g, '&lt;')}</b> to your <a href="${root}my-gigs.html#${p.list === 'records' ? 'records' : 'wantlist'}">${p.list === 'records' ? 'collection' : 'wantlist'}</a>.`); }
     paint(); paintRecs(); if (window.MYPAGE) MYPAGE();
   }
   document.addEventListener('acc', () => setTimeout(runPending, 50));
   document.addEventListener('click', ev => {
-    const g = ev.target.closest('button.save[data-gig]'), a = ev.target.closest('button.saveartist');
+    const g = ev.target.closest('button.save[data-gig]'), a = ev.target.closest('button.saveartist'), vb = ev.target.closest('button.savevenue');
+    if (vb) {
+      if (gate(vb, {k: 'venue', slug: vb.dataset.venue, name: vb.dataset.name}, `Follow ${vb.dataset.name}`,
+        `Create a free account (or sign in) and we'll show ${vb.dataset.name}'s gigs on My gigs and email you when new ones are announced. No password needed.`)) return;
+      const had = !!st.venues[vb.dataset.venue];
+      if (had) delete st.venues[vb.dataset.venue]; else st.venues[vb.dataset.venue] = vb.dataset.name;
+      save(); paint(); if (window.MYPAGE) MYPAGE(); push('venue', had ? 'remove' : 'add', {slug: vb.dataset.venue, name: vb.dataset.name});
+      return;
+    }
     if (g) { let x0 = {}; try { x0 = JSON.parse(g.dataset.gig); } catch (e) {} if (gate(g, {k: 'gig', x: x0}, `Save ${x0.a || 'this gig'} to your gigs`)) return; }
     if (a && gate(a, {k: 'artist', slug: a.dataset.artist, name: a.dataset.name}, `Follow ${a.dataset.name}`,
       `Create a free account (or sign in) and we'll email you as soon as ${a.dataset.name} announces Australian dates, plus presale and on-sale times. No password needed.`)) return;
