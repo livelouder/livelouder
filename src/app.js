@@ -31,7 +31,7 @@ function calUrl(s) {
     const st = new Date(Date.UTC(y, m - 1, d));
     dates = ymd(st) + '/' + ymd(new Date(st.getTime() + 864e5));
   }
-  const q = {action: 'TEMPLATE', text: s[2] + ' live', dates, location: s[4] + ', ' + s[5], details: 'Tickets and info: ' + s[7]};
+  const q = {action: 'TEMPLATE', text: s[2] + ' live', dates, location: s[4] + ', ' + s[5], details: 'Tickets and info: ' + (window.LLLINK && LLLINK.kind(s[7]) === 'info' ? 'https://livelouder.com.au/' + String(s[14] || '').replace(/^\//, '') : s[7])};
   if (s[10] && s[1]) q.ctz = s[10];
   return 'https://calendar.google.com/calendar/render?' + Object.keys(q).map(k => k + '=' + encodeURIComponent(q[k])).join('&');
 }

@@ -492,7 +492,7 @@ def gcal(s, a_name):
     else:
         dates = f"{day:%Y%m%d}/{day + dt.timedelta(days=1):%Y%m%d}"
     q = {"action": "TEMPLATE", "text": f"{a_name} live", "dates": dates,
-         "location": f"{s['venue']}, {s['suburb']}", "details": f"Tickets and info: {s['url']}"}
+         "location": f"{s['venue']}, {s['suburb']}", "details": f"Tickets and info: {s['url'] if link_kind(s['url']) != 'info' else 'https://livelouder.com.au' + gig_path(s)}"}
     tz = TZ.get(s["state"])
     if tz and s["time"]:
         q["ctz"] = tz
@@ -1971,7 +1971,7 @@ for s in shows:
     info_ = s.get("info") or ""
     tu_ = add_utm(s["url"], "gig-page")
     more_ = (f' <a class="moreinfo" href="{e(info_)}" rel="noopener" data-tk="info" data-seller="{e(link_host(info_))}" data-artist="{e(s["artist"])}">'
-             f'More info ↗</a>') if info_ and info_ != s["url"] and not re.search(r"viagogo|stubhub|twickets", info_) else ""
+             f'More info ↗</a>') if info_ and info_ != s["url"] and not re.search(r"viagogo|stubhub|twickets", info_) and link_kind(info_) != "info" else ""
     if kind_ == "venue" and s.get("status") != "sold out":
         buy_btn = f'<a class="btn big ghost" href="{e(tu_)}" rel="noopener"{track_}>Venue info ↗</a>'
         src_note = (f'No online tickets found: it may be free entry or pay at the door. Check with the '
@@ -1987,9 +1987,11 @@ for s in shows:
         buy_btn = f'<a class="btn big resale" href="{e(tu_)}" rel="noopener"{track_}>Resale tickets ↗</a>'
         src_note = f'{e(seller_)} is a fan-to-fan resale site. Check the venue for official tickets first.{more_}'
     else:
-        buy_btn = ""
-        src_note = (f'No online tickets found yet: it may be free entry or pay at the door. Check with the <a href="/venues/{venue_slug(s)}.html">venue</a>. '
-                    f'<small>Listed on <a href="{e(s["url"])}" rel="noopener" data-tk="info" data-seller="{e(seller_)}" data-artist="{e(s["artist"])}">{e(seller_)}</a>.</small>{more_}')
+        # Only on a listing site (Songkick, allevents...): no ticket page to send people to, so keep them here and
+        # point them at the venue (address, map, contact, its other gigs) rather than at a listing site.
+        buy_btn = f'<a class="btn big ghost" href="/venues/{venue_slug(s)}.html">Venue info</a>'
+        src_note = 'No online tickets found: it may be free entry or pay at the door. Check with the venue before you go.'
+
     ld = json.dumps(event_ld(s, image=pic or photo), ensure_ascii=False).replace("</", "<\\/")
     body = f"""<script type="application/ld+json">{ld}</script>
 <section class="gp-hero">{hero_img}<div class="wrap gp-in"><div>
