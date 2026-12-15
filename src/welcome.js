@@ -92,10 +92,7 @@
     return `<h2>Follow a few artists</h2><p class="wsub">We'll put their gigs first and email you when they announce a tour or tickets go on sale.</p>
       <input class="wsearch" data-wq="art" value="${esc(q)}" placeholder="Search for an artist" aria-label="Search for an artist" autocomplete="off">
       <div class="warts">${arts ? tiles : '<p class="note">Loading artists…</p>'}</div>
-      ${n ? `<p class="wcount">You're following <b>${n}</b> ${n === 1 ? 'artist' : 'artists'}.</p>` : ''}
-      <details class="wmore"><summary>Use Last.fm? Follow your top artists in one go</summary>
-        <form class="wform" data-wf="lastfm"><input name="u" placeholder="Your Last.fm username" aria-label="Last.fm username" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost">${busy === 'lfm' ? 'Looking…' : 'Follow my top artists'}</button></form>
-        ${lfm ? `<p class="note">${lfm}</p>` : '<p class="note">Works with Spotify and Apple Music too, if you scrobble to Last.fm.</p>'}</details>`;
+      ${n ? `<p class="wcount">You're following <b>${n}</b> ${n === 1 ? 'artist' : 'artists'}.</p>` : ''}`;
   }
   function stepTickets() {
     const st = MY.get(), today = MY.today, mine = Object.values(st.gigs).filter(g => g.going && g.d >= today);

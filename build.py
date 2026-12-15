@@ -363,8 +363,12 @@ for a in artists.values():
 # with, then what the venue mostly hosts. Guessed genres (bills, venue) are used for browsing but not shown on the
 # artist's page as fact.
 _need = [a for a in artists.values() if not a["gb"] and a["shows"] and a["kind"] != "event"]
-_lf = followable.lastfm_tags([a["name"] for a in sorted(_need, key=lambda a: -len(a["shows"]))], ROOT,
-                             budget=0 if os.environ.get("NO_GEOCODE") else 800)
+# Tags come from MusicBrainz now (Last.fm made API keys Pro-only in Dec 2026). Tags Last.fm gave before that
+# are still used (data/lastfm_tags.json, read only, no lookups); MusicBrainz tags win where both exist.
+_lf_old = followable.lastfm_tags([], ROOT, budget=0)
+_mb = followable.mb_tags([a["name"] for a in sorted(_need, key=lambda a: -len(a["shows"]))], ROOT,
+                         budget=0 if os.environ.get("NO_GEOCODE") else 120)
+_lf = {**_lf_old, **{k: v for k, v in _mb.items() if v.get("t")}}
 _NAME_RX = re.compile(r"\b(jazz|blues|country|folk|bluegrass|metal|punk|hip ?hop|techno|reggae|soul|funk|swing|big band|rockabilly|grunge)\b", re.I)
 _NAME_MAP = {"reggae": "Soul, blues & jazz", "swing": "Soul, blues & jazz", "big band": "Soul, blues & jazz", "rockabilly": "Rock"}
 for a in _need:

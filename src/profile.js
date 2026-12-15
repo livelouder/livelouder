@@ -418,9 +418,7 @@ document.addEventListener('DOMContentLoaded', function () {
     return `<div class="startcard" id="start"><div class="shead"><h2>Make Live Louder yours</h2><button type="button" class="linkish" data-startdone>${n ? 'Done' : 'Not now'}</button></div>
       <p class="note">Follow your artists and we'll show their gigs first, and email you when they announce a tour or tickets go on sale.</p>
       <div class="startbox"><h3>Tap who you love</h3><div class="pickgrid">${chips}</div></div>
-      <details class="startbox startmore"${lfm.msg || lfm.loading || imp.loading || imp.msg ? ' open' : ''}><summary>Use Last.fm or Discogs? Bring your music in one go</summary>
-          <form class="dgform" data-lfm><input name="u" placeholder="Your Last.fm username" aria-label="Last.fm username" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn ghost">${lfm.loading ? 'Looking…' : 'Follow my top artists'}</button></form>
-          ${lfm.msg ? `<p class="note impmsg">${lfm.msg}</p>` : '<p class="note">Uses your Last.fm listening history (works with Spotify and Apple Music if you scrobble).</p>'}
+      <details class="startbox startmore"${lfm.msg || lfm.loading || imp.loading || imp.msg ? ' open' : ''}><summary>Use Discogs? Bring your records in one go</summary>
           ${linkForm()}
       </details>${n ? `<p class="note"><b>You're following ${n} ${n === 1 ? 'artist' : 'artists'}.</b> <a href="#artists">See them →</a></p>` : ''}</div>`;
   }

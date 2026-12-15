@@ -18,6 +18,7 @@ import json
 import os
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -228,6 +229,66 @@ def deezer_related(ids, root, budget=600, max_age_days=60):
             list(ex.map(one, todo))
         p.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")))
         print(f"deezer related: looked up {sum(1 for i in todo if i in cache)} of {len(todo)}")
+    return cache
+
+
+def mb_tags(names, root, budget=120, max_age_days=90, miss_retry_days=30):
+    """MusicBrainz tags for each artist (free, replaced Last.fm in Dec 2026 when Last.fm made API keys Pro-only).
+    One search per artist; the search result already carries the artist's tags. MusicBrainz asks for no more than
+    one request a second, so a build looks up `budget` names (about 2 minutes) and the rest wait for later builds.
+    Same shape as the old Last.fm cache ({name: {"c": date, "t": [[tag, count], ...]}}), kept in data/mb_tags.json
+    between builds. Acts MusicBrainz doesn't know are tried again after `miss_retry_days`."""
+    import datetime as dt
+    p = Path(root) / "data" / "mb_tags.json"
+    try:
+        cache = json.loads(p.read_text())
+    except Exception:
+        cache = {}
+    today = dt.date.today()
+    cut = (today - dt.timedelta(days=max_age_days)).isoformat()
+    miss_cut = (today - dt.timedelta(days=miss_retry_days)).isoformat()
+
+    def stale(n):
+        x = cache.get(n)
+        if not x:
+            return True
+        return x.get("c", "") < (cut if x.get("t") else miss_cut)
+
+    todo = [n for n in dict.fromkeys(names) if n and stale(n)][:budget]
+    if not todo:
+        return cache
+    norm = lambda s: re.sub(r"[^a-z0-9]", "", re.sub(r"^the\s+", "", (s or "").lower()).replace("&", "and"))
+    done = errors = found = 0
+    for n in todo:
+        t0 = time.time()
+        try:
+            q = urllib.parse.urlencode({"query": f'artist:"{n}"', "fmt": "json", "limit": 5})
+            req = urllib.request.Request("https://musicbrainz.org/ws/2/artist?" + q,
+                                         headers={"User-Agent": "LiveLouder/1.0 (+https://livelouder.com.au; hello@livelouder.com.au)", "Accept": "application/json"})
+            try:
+                body = json.loads(urllib.request.urlopen(req, timeout=12).read())
+            except urllib.error.HTTPError as ex:
+                if ex.code != 503:   # 503 = "server busy": wait and try this name once more
+                    raise
+                time.sleep(2.5)
+                body = json.loads(urllib.request.urlopen(req, timeout=12).read())
+            hits = [h for h in body.get("artists", []) if norm(h.get("name")) == norm(n) and int(h.get("score", 0)) >= 90]
+            # several acts can share a name: prefer the Australian one, then the one with the most tags
+            hits.sort(key=lambda h: (h.get("country") != "AU", -sum(int(t.get("count", 0) or 0) for t in h.get("tags") or [])))
+            tags = [[t.get("name", ""), int(t.get("count", 0) or 0)] for t in (hits[0].get("tags") or [])][:10] if hits else []
+            tags.sort(key=lambda t: -t[1])
+            cache[n] = {"c": today.isoformat(), "t": tags}
+            done += 1
+            found += bool(tags)
+            errors = 0
+        except Exception as ex:
+            errors += 1
+            if errors >= 5:   # 5 failures in a row = MusicBrainz down or refusing us: the rest wait for the next build
+                print("musicbrainz tags: stopped", ex)
+                break
+        time.sleep(max(0, 1.1 - (time.time() - t0)))
+    p.write_text(json.dumps(cache, ensure_ascii=False, separators=(",", ":")))
+    print(f"musicbrainz tags: looked up {done} of {len(todo)}, {found} with tags")
     return cache
 
 
