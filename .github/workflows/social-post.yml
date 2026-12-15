@@ -196,6 +196,16 @@ jobs:
           git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "Check run $(date -u +%FT%H:%MZ) [skip netlify]"
           git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" reel-sample
 
+      - name: Save the Instagram pause (after Instagram restricts the account)
+        if: ${{ !inputs.sample_reel && !inputs.count_votes && !inputs.make_music && !inputs.voice_samples && !inputs.make_clips && !inputs.make_images && !inputs.check_only && always() }}
+        run: |
+          [ -f /tmp/ig_pause.json ] || exit 0
+          cd /tmp && rm -rf ip && git clone -q --depth 1 "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ip && cd ip
+          cp /tmp/ig_pause.json scripts/social/ig_pause.json
+          git add scripts/social/ig_pause.json
+          git -c user.name="Mick Wells" -c user.email="livelouder@users.noreply.github.com" commit -q -m "Instagram paused until tomorrow 5pm (account restricted) [skip netlify] [skip ci]"
+          for i in 1 2 3; do git push -q && break; git fetch -q --depth=50 origin main && git rebase -q origin/main; done
+
       - name: Save the vote post link for Thursday's email
         if: ${{ !inputs.sample_reel && !inputs.count_votes && !inputs.make_music && !inputs.voice_samples && !inputs.make_clips && !inputs.make_images && !inputs.check_only && always() }}
         run: |

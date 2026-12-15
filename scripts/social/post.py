@@ -24,7 +24,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -328,6 +328,28 @@ def make_story_video(post, reel_path, today):
         return reel_path
 
 
+PAUSE_FILE = Path(__file__).parent / "ig_pause.json"
+
+
+def instagram_paused():
+    """Until when Instagram posting is paused (an aware datetime), or None. Set after Instagram restricts the account
+    (error 2207051): trying again and again while restricted can make it last longer, so the runs leave Instagram
+    alone until 5pm the next day, then try once."""
+    try:
+        until = datetime.fromisoformat(json.loads(PAUSE_FILE.read_text())["until"])
+        return until if datetime.now(until.tzinfo) < until else None
+    except Exception:
+        return None
+
+
+def pause_instagram():
+    now = datetime.now(ZoneInfo("Australia/Sydney"))
+    until = (now + timedelta(days=1)).replace(hour=17, minute=0, second=0, microsecond=0)
+    Path("/tmp/ig_pause.json").write_text(json.dumps({"until": until.isoformat(), "reason": "Instagram restricted posting (2207051)",
+                                                       "set": now.isoformat(timespec="minutes")}))
+    return until
+
+
 def main():
     check = "--check" in sys.argv
     if not TOKEN:
@@ -388,19 +410,28 @@ def main():
             print(f"Couldn't make a sample Reel ({e})")
 
     results, failed, slowed = [], False, False
+    paused = instagram_paused()
+    if paused and ig:
+        results.append(f"Instagram: paused until {paused:%a %d %b %I:%M%p} after Instagram restricted the account; Facebook carries on")
+        ig = None
     # (Instagram music is off, so check runs no longer test its search: fewer calls to Instagram, Dec 2026)
-    jobs = [("Instagram", lambda: post_instagram(ig, post, check, reel_path) if ig else "Instagram: no account linked to the Page"),
+    jobs = [("Instagram", lambda: post_instagram(ig, post, check, reel_path) if ig else ("" if paused else "Instagram: no account linked to the Page")),
             ("Facebook", lambda: post_facebook(page, post, check, reel_path))]
     for name, job in jobs:
         try:
-            results.append(job())
+            r = job()
+            if r:
+                results.append(r)
         except GraphError as e:
             failed = True
             slowed |= e.rate_limited
             note = ""
             if e.sub == 2207051:
+                until = pause_instagram() if not check else None
+                failed = False if until else failed  # handled: no error email, Instagram just waits
                 note = (" (Instagram has temporarily restricted posting from this account, usually after a burst of"
-                        " posts or deletions. It normally lifts within a day or two; the next run will try again)")
+                        " posts or deletions. It normally lifts within a day or two"
+                        + (f"; Instagram is paused until {until:%a %d %b %I:%M%p}, then it tries once)" if until else ")"))
             elif e.rate_limited:
                 note = " (Meta says slow down; the next run will try again)"
             results.append(f"{name}: FAILED - {e}{note}")
@@ -416,7 +447,7 @@ def main():
     elif reel_path:
         story_path = reel_path
     first_image = (post.get("images") or [None])[0]
-    for name, job in [("Instagram Story", lambda: post_instagram_story(ig, check, story_path, first_image) if ig else "Instagram Story: no account linked"),
+    for name, job in [("Instagram Story", lambda: post_instagram_story(ig, check, story_path, first_image) if ig else ("Instagram Story: paused" if paused else "Instagram Story: no account linked")),
                       ("Facebook Story", lambda: post_facebook_story(page, check, story_path, first_image))]:
         if not story_path and not first_image:
             break
