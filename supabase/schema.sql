@@ -957,3 +957,24 @@ begin
 end $$;
 drop trigger if exists limit_followed_venues on public.followed_venues;
 create trigger limit_followed_venues before insert on public.followed_venues for each row execute function public.limit_venues();
+
+-- "Is this your band?" updates from artists, managers and labels (Dec 2026). Only the site's server code can touch it.
+create table if not exists public.band_submissions (
+  id uuid primary key,
+  created_at timestamptz not null default now(),
+  artist_slug text not null default '',
+  artist_name text not null,
+  role text not null default 'other',
+  name text not null default '',
+  email text not null default '',
+  bio text not null default '',
+  links jsonb not null default '{}'::jsonb,
+  photo_path text not null default '',
+  photo_credit text not null default '',
+  status text not null default 'pending',
+  reviewed_at timestamptz
+);
+create index if not exists band_submissions_status on public.band_submissions (status, artist_slug);
+create index if not exists band_submissions_email on public.band_submissions (email, created_at);
+alter table public.band_submissions enable row level security;
+revoke all on public.band_submissions from anon, authenticated;

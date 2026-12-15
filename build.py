@@ -347,6 +347,54 @@ for a in artists.values():
     pic_ = (hit or {}).get("picture", "")
     a["photo"] = a["image"] or (pic_ if REAL_PIC.search(pic_ or "") and _dz_id(pic_) not in _dzb else "")
 
+# Acts still without a photo: a free-licence photo from Wikimedia Commons where Wikidata clearly knows them
+# (src/wikiphotos.py). Each one is shown with its photographer and licence; all are listed on /photo-credits.html.
+import wikiphotos  # noqa: E402
+_rank = {n: i for i, n in enumerate(ranked)}
+WIKI = {}
+try:
+    WIKI = wikiphotos.fetch([(a["slug"], a["name"], a.get("deezer")) for a in sorted(artists.values(), key=lambda a: _rank.get(a["name"], 9e9))
+                             if a["shows"] and not a["photo"] and a["kind"] != "event"],
+                            ROOT / "data" / "wiki_photos.json", TODAY_S, offline=bool(os.environ.get("NO_GEOCODE")))
+except Exception as ex_:
+    print("wiki photos skipped:", ex_)
+for a in artists.values():
+    w_ = WIKI.get(a["slug"])
+    if w_ and not a["photo"]:
+        a["photo"], a["credit"] = w_["img"], w_
+# "Is this your band?": photos, bios and links that artists sent and Mick approved (netlify/functions/band-*.mjs).
+# Fetched each build and kept in data/band_submissions.json, so a failed fetch keeps the last good copy.
+_bands_p = ROOT / "data" / "band_submissions.json"
+BANDS = {}
+if not os.environ.get("NO_GEOCODE"):
+    try:
+        import urllib.request as _ur
+        _bj = json.loads(_ur.urlopen(_ur.Request(f"{SITE}/.netlify/functions/band-approved", headers={"User-Agent": "LiveLouder build"}), timeout=20).read())
+        if isinstance(_bj.get("artists"), dict):
+            _bands_p.write_text(json.dumps(_bj["artists"], separators=(",", ":"), ensure_ascii=False))
+    except Exception as ex_:
+        print("band updates: using saved copy:", ex_)
+try: BANDS = json.loads(_bands_p.read_text())
+except Exception: BANDS = {}
+for k_, b_ in BANDS.items():
+    a = artists.get(k_)
+    if not a:
+        continue
+    if b_.get("photo"):
+        a["photo"], a["credit"] = b_["photo"], {"own": True, "by": b_.get("credit", "")}
+    a["own_bio"], a["own_links"] = b_.get("bio", ""), {k2: v2 for k2, v2 in (b_.get("links") or {}).items() if v2}
+print(f"band updates: {len(BANDS)} approved")
+CREDIT_BY_IMG = {a["photo"]: a["credit"] for a in artists.values() if a.get("credit")}
+def credit_html(url):
+    """The credit line a Commons photo needs (photographer, licence, link), or nothing."""
+    c_ = CREDIT_BY_IMG.get(url or "")
+    if not c_:
+        return ""
+    if c_.get("own"):
+        return f'<p class="pcredit">Photo from the artist{(" · by " + e(c_["by"])) if c_.get("by") else ""}</p>'
+    lic_ = f'<a href="{e(c_["lurl"])}" target="_blank" rel="noopener license">{e(c_["lic"])}</a>' if c_.get("lurl") else e(c_["lic"])
+    return f'<p class="pcredit">Photo: <a href="{e(c_["page"])}" target="_blank" rel="noopener">{e(c_["by"])}</a>, {lic_}, via Wikimedia Commons</p>'
+
 # setlist.fm and Discogs extras (only when their keys are set in Netlify)
 extra_names = ranked[:80]
 SETS = extras.setlists(extra_names, ROOT)
@@ -821,7 +869,7 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
 <footer class="foot"><div class="wrap"><div><div class="wm">LIVE <span>LOUDER</span></div>
 <p>An independent Australian music site: news, gigs, tours, festivals, new vinyl and stories, made in the Blue Mountains, NSW.</p>
 <p>Dates change. Always check with the official ticket seller before you buy. Updated every morning.</p><p>{credit}</p></div>
-<div><p><a href="{r}gigs/index.html">Gig guide</a> · <a href="{r}this-weekend.html">This weekend</a> · <a href="{r}on-sale.html">On sale</a> · <a href="{r}tours.html">Tours</a> · <a href="{r}festivals/index.html">Festivals</a> · <a href="{r}genres/index.html">Genres</a> · <a href="{r}gigs/regional.html">Regional gigs</a> · <a href="{r}venues/index.html">Venues</a> · <a href="{r}artists/index.html">Artists A–Z</a> · <a href="{r}news/index.html">News</a> · <a href="{r}out-soon.html">Vinyl</a> · <a href="{r}most-wanted.html">Most wanted</a> · <a href="{r}stories/index.html">Stories</a> · <a href="{r}submit-a-gig.html">Submit a gig</a> · <a href="{r}about.html">About</a> · <a href="{r}how-we-work.html">How we work</a> · <a href="{r}weekly.html">Weekly email</a> · <a href="{r}contact.html">Contact</a> · <a href="{r}privacy.html">Privacy</a> · <a href="{r}terms.html">Terms</a> · <a href="{r}search.html">Search</a></p>
+<div><p><a href="{r}gigs/index.html">Gig guide</a> · <a href="{r}this-weekend.html">This weekend</a> · <a href="{r}on-sale.html">On sale</a> · <a href="{r}tours.html">Tours</a> · <a href="{r}festivals/index.html">Festivals</a> · <a href="{r}genres/index.html">Genres</a> · <a href="{r}gigs/regional.html">Regional gigs</a> · <a href="{r}venues/index.html">Venues</a> · <a href="{r}artists/index.html">Artists A–Z</a> · <a href="{r}news/index.html">News</a> · <a href="{r}out-soon.html">Vinyl</a> · <a href="{r}most-wanted.html">Most wanted</a> · <a href="{r}stories/index.html">Stories</a> · <a href="{r}submit-a-gig.html">Submit a gig</a> · <a href="{r}about.html">About</a> · <a href="{r}how-we-work.html">How we work</a> · <a href="{r}weekly.html">Weekly email</a> · <a href="{r}contact.html">Contact</a> · <a href="{r}privacy.html">Privacy</a> · <a href="{r}terms.html">Terms</a> · <a href="{r}search.html">Search</a> · <a href="{r}photo-credits.html">Photo credits</a></p>
 <p>Gigs by city: {cities}</p>
 <p>Records for the drive to the show: our friends at <a href="https://heathenrecords.com.au">Heathen Records</a>.</p>
 <p>© {TODAY.year} Live Louder</p></div></div></footer>
@@ -2019,7 +2067,7 @@ for s in shows:
 <div class="gp-acts">{buy_btn}
 <button class="save gp-save" type="button" data-gig="{e(snap)}" aria-pressed="false" aria-label="Save to My gigs"><i class=ic-heart aria-hidden=true></i></button>
 <a class="btn ghost" href="{e(gcal(s, s["artist"]))}" rel="noopener"><i class=ic-cal aria-hidden=true></i> Add to calendar</a></div>
-<p class="note gp-src">{src_note}</p></div>
+<p class="note gp-src">{src_note}</p>{credit_html(photo)}</div>
 {f'<img class="gp-photo" src="{e(photo)}" alt="{e(s["artist"])}">' if photo else ""}</div></section>
 <section class="band"><div class="wrap split"><div>
 {gig_resale(s)}{gig_answer(s)}{f'<p class="lead">{e(a["bio"])}</p>' if a.get("bio") else ""}
@@ -2198,6 +2246,22 @@ for k_, i_ in _rel_ids.items():
     if rs_: RELATED[k_] = rs_
 (OUT / "data" / "related.json").write_text(json.dumps(RELATED, separators=(",", ":")))
 print(f"related artists: {len(RELATED)} artists with similar acts on tour ({len(_drel)} looked up on Deezer)")
+def own_about(a):
+    """The bio and links an artist sent us through "Is this your band?" (approved by Mick)."""
+    if not a.get("own_bio") and not a.get("own_links"):
+        return ""
+    lab = {"web": "Website", "instagram": "Instagram", "music": "Listen"}
+    links = "".join(f'<a href="{e(u)}" target="_blank" rel="noopener">{lab.get(k, "Link")} ↗</a>' for k, u in a.get("own_links", {}).items())
+    bio = "".join(f"<p>{e(p)}</p>" for p in a.get("own_bio", "").split("\n") if p.strip())
+    links = f'<p class="ownlinks">{links}</p>' if links else ""
+    return f'<div class="ownabout">{bio}{links}<p class="note">From {e(a["name"])}</p></div>'
+
+def your_band_card(a):
+    has = a.get("own_bio") or (a.get("credit") or {}).get("own")
+    msg = "Send us a new photo, bio or links." if has else f"Send us a photo, a short bio and your links, and we'll put them on the {e(a['name'])} page. Free."
+    return (f'<div class="card ybc"><h3>{"Update" if has else "Is this your band?"}</h3><p>{msg}</p>'
+            f'<a class="btn ghost sm" href="/your-band.html?a={a["slug"]}">{"Update this page" if has else "Add your photo and bio"}</a></div>')
+
 def artist_related(a):
     me = a["slug"]
     out = ""
@@ -2347,10 +2411,10 @@ for a in artists.values():
     vinyl = HEATHEN + quote_plus(a["name"].split(" & ")[0])
     _ph = re.sub(r"/1000x1000-", "/500x500-", a.get("photo", ""))
     _hs = (f' hasph" style="--u:url(&quot;{e(_ph)}&quot;)"><span class="abg" aria-hidden="true"></span>' if _ph else f'" style="--h:{hue(a["name"])}">')
-    body = f"""<section class="page-title artist{_hs}<div class="wrap ahead"><div><h1>{e(a['name'])}</h1><p>{e(title_tour)}{" · Tribute act" if a["kind"] == "tribute" else ""}{genre}</p>{"" if is_ev else f'<button class="saveartist" id="follow" type="button" data-artist="{e(a["slug"])}" data-name="{e(a["name"])}" aria-pressed="false"><span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Follow</button>'}{SC.badge(a)}{cd}</div>{art(a, 'art hart')}</div></section>
-<section class="band"><div class="wrap split"><div>{head}{note}
+    body = f"""<section class="page-title artist{_hs}<div class="wrap ahead"><div><h1>{e(a['name'])}</h1><p>{e(title_tour)}{" · Tribute act" if a["kind"] == "tribute" else ""}{genre}</p>{"" if is_ev else f'<button class="saveartist" id="follow" type="button" data-artist="{e(a["slug"])}" data-name="{e(a["name"])}" aria-pressed="false"><span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Follow</button>'}{SC.badge(a)}{cd}{credit_html(a.get("photo"))}</div>{art(a, 'art hart')}</div></section>
+<section class="band"><div class="wrap split"><div>{head}{note}{own_about(a)}
 <h2>{len(sh)} {'show' if len(sh) == 1 else 'shows'} in Australia</h2>{dates_html}{tour_map(a['cities'])}{setlist_html}{records_html}{artist_related(a)}</div>
-<aside class="side">{listen}{follow}{otr_card(a)}<div class="card"><h3>Before the show</h3><a class="btn" href="{vinyl}" rel="noopener">Find {e(a['name'])} on vinyl ↗</a>{cal}{src}</div>{extra_cards}</aside></div></section>"""
+<aside class="side">{listen}{follow}{otr_card(a)}<div class="card"><h3>Before the show</h3><a class="btn" href="{vinyl}" rel="noopener">Find {e(a['name'])} on vinyl ↗</a>{cal}{src}</div>{extra_cards}{"" if is_ev else your_band_card(a)}</aside></div></section>"""
     # Search-result wording: what people type ("X australia tour 2027", "X tour dates") and the facts that earn the click.
     _yrs = sorted({d(x["date"]).year for x in sh})
     _yr = "–".join(str(y) for y in (_yrs[0], _yrs[-1])) if len(_yrs) > 1 else (str(_yrs[0]) if _yrs else "")
@@ -3072,6 +3136,48 @@ ab = """<section class="page-title"><div class="wrap"><h1>About</h1></div></sect
 <p>Where we link to records, that link usually goes to Heathen Records. That's how the site pays its way.</p></div></section>"""
 page("about.html", "About Live Louder", "Live Louder is an independent Australian music site: news, gigs, tours, festivals, new vinyl and stories.", ab)
 
+# ---- "Is this your band?": artists, managers and labels send a photo, bio and links (src/yourband.js, netlify/functions/band-*.mjs)
+page("your-band.html", "Is this your band? Add your photo and bio | Live Louder",
+     "Artists, managers and labels: send us a photo, a short bio and your links for your Live Louder artist page. Free.",
+     """<section class="page-title"><div class="wrap"><h1>Is this your band?</h1><p>Send us a photo, a short bio and your links, and we'll put them on your Live Louder page. It's free, and we check everything before it goes up.</p></div></section>
+<section class="band"><div class="wrap yb">
+<div id="ybdone" class="card" hidden><h2 style="margin-top:0">Thanks, got it</h2><p>We'll check it over and email you if we have any questions. Once it's approved, it shows on your page within a day.</p><p><a class="btn ghost" href="/">Back to Live Louder</a></p></div>
+<form id="ybform" class="card gigform" novalidate>
+<fieldset><legend>Which act?</legend>
+<label>Artist or band name<input id="ybartist" name="artist_name" autocomplete="off" required placeholder="Start typing your band's name"></label><input type="hidden" id="ybslug">
+<div id="ybpick" class="ybpick"></div></fieldset>
+<fieldset><legend>Photo</legend>
+<label>A press or live photo of the act<input id="ybphoto" type="file" accept="image/jpeg,image/png,image/webp"></label>
+<div id="ybprev" class="ybprev"></div>
+<label>Photographer, for the credit (optional)<input name="credit" maxlength="120" placeholder="e.g. Jess Smith"></label>
+<p class="note">Landscape photos work best. Please only send photos you have permission to share.</p></fieldset>
+<fieldset><legend>About you</legend>
+<label>Bio (a few sentences)<textarea name="bio" rows="5" maxlength="700" placeholder="Who you are, where you're from, what you sound like, and what's next."></textarea></label>
+<label>Website<input name="web" inputmode="url" placeholder="yourband.com"></label>
+<label>Instagram<input name="instagram" inputmode="url" placeholder="instagram.com/yourband"></label>
+<label>Where to listen (Spotify, Bandcamp…)<input name="music" inputmode="url"></label></fieldset>
+<fieldset><legend>Who's sending this?</legend>
+<label>Your name<input name="name" required maxlength="80" autocomplete="name"></label>
+<label>Your email<input name="email" type="email" required autocomplete="email"></label>
+<label>You are<select name="role"><option value="member">In the band / the artist</option><option value="manager">Their manager</option><option value="label">Their label</option><option value="publicist">Their publicist or agent</option><option value="other">Other</option></select></label>
+<p hidden><label>Leave this empty <input name="website_hp" tabindex="-1" autocomplete="off"></label></p>
+<label class="tog"><input type="checkbox" name="consent" value="1" required> I'm part of this act or work for them, and Live Louder can show this photo and info on its site and social posts about the act's gigs.</label></fieldset>
+<p id="ybmsg" class="ybmsg" role="alert"></p>
+<button class="btn big" type="submit">Send for checking</button>
+<p class="note">We only use your name and email to check it's really you. See our <a href="/privacy.html">privacy policy</a>.</p>
+</form></div></section><script src="/yourband.js" defer></script>""")
+
+# ---- Photo credits: every Wikimedia Commons photo on the site, with photographer and licence
+_cr = sorted((a for a in artists.values() if a.get("credit") and not a["credit"].get("own") and a["shows"]), key=lambda a: a["name"].lower())
+_crp = '<p class="pcredit">'
+_crl = "".join(f'<li><a href="/artists/{a["slug"]}.html"><b>{e(a["name"])}</b></a>{credit_html(a["photo"]).replace(_crp, " · ").replace("</p>", "")}</li>' for a in _cr)
+page("photo-credits.html", "Photo credits | Live Louder", "Who took the artist photos on Live Louder, and the licences they're shared under.",
+     f"""<section class="page-title"><div class="wrap"><h1>Photo credits</h1><p>Where our artist photos come from.</p></div></section>
+<section class="band"><div class="article"><p>Most artist photos on Live Louder come from Deezer, or from the artists themselves through <a href="/your-band.html">Is this your band?</a>.
+Some come from Wikimedia Commons, where photographers share their work under free licences. Thank you to them. Each photo is credited on the artist's page and listed here.</p>
+<p>Spot a photo of you that you'd like changed or taken down? <a href="/contact.html">Let us know</a> and we'll sort it the same day.</p>
+<h2>Wikimedia Commons photos</h2>{f'<ul class="credits">{_crl}</ul>' if _crl else '<p class="note">None yet.</p>'}</div></section>""")
+
 # ---- Contact, How we work, site search and llms.txt (trust and findability)
 ct = """<section class="page-title"><div class="wrap"><h1>Contact</h1><p>Bands, venues, labels, promoters and readers: here's how to reach us.</p></div></section>
 <section class="band"><div class="article">
@@ -3188,6 +3294,7 @@ shutil.copytree(ROOT / "src/vendor", OUT / "vendor", dirs_exist_ok=True)
 shutil.copytree(ROOT / "src/img", OUT / "img", dirs_exist_ok=True)  # photos hosted on the site (e.g. CC-licensed story photos)
 shutil.copy(ROOT / "src/account.js", OUT / "account.js")
 shutil.copy(ROOT / "src/welcome.js", OUT / "welcome.js")
+shutil.copy(ROOT / "src/yourband.js", OUT / "yourband.js")
 # For the new-account welcome (welcome.js): the cities (to find someone's edition) and the genres to pick from.
 (OUT / "data" / "setup.json").write_text(json.dumps({
     "cities": [{"name": c, "slug": slug(c), "lat": (CITY_CENTRE.get(c) or (None, None))[0], "lon": (CITY_CENTRE.get(c) or (None, None))[1]} for c in MAIN_CITIES],
