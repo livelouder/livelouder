@@ -164,11 +164,26 @@ def link_kind(u):
     return "tickets"
 def add_utm(u, campaign="gig"):
     """Tag outbound ticket links so sellers' and venues' own dashboards show the sale came from Live Louder."""
-    if not u or "utm_source=" in u or link_kind(u) == "info":
+    if not u or link_kind(u) == "info":
         return u
+    if "utm_source=" in u:
+        return impact_link(u, campaign)
     base, frag = (u.split("#", 1) + [""])[:2]
     tagged = f'{base}{"&" if "?" in base else "?"}utm_source=livelouder&utm_medium=referral&utm_campaign={campaign}'
-    return tagged + (f"#{frag}" if frag else "")
+    tagged += f"#{frag}" if frag else ""
+    return impact_link(tagged, campaign)
+
+# Ticketek affiliate program (Impact, approved 15 Dec 2026): Ticketek ticket links go through Live Louder's
+# Impact tracking link so ticket sales earn commission. subId1 records which part of the site sent the click.
+IMPACT_TICKETEK = "https://ticketekau.pxf.io/c/8359723/1070554/13713"
+IMPACT_PROPERTY = "9249738"  # livelouder.com.au, as registered in Impact
+def impact_link(u, campaign="gig"):
+    h = link_host(u)
+    if not (h == "ticketek.com.au" or h.endswith(".ticketek.com.au")) or h.startswith("marketplace."):
+        return u
+    return f"{IMPACT_TICKETEK}?u={quote(u, safe='')}&partnerpropertyid={IMPACT_PROPERTY}&subId1={quote(campaign, safe='')}"
+# Catches any Ticketek link that didn't go through add_utm (news stories, venue pages and so on).
+TICKETEK_LINK = re.compile(r'href="(https://(?:[a-z0-9-]+\.)*ticketek\.com\.au[^"]*)"')
 _vs = json.loads((ROOT / "data/venue_sources.json").read_text()) if (ROOT / "data/venue_sources.json").exists() else []
 VENUE_SITES = {(re.sub(r"[^a-z0-9]", "", x.get("venue", "").lower()), x.get("city", "")): x.get("url", "") for x in _vs if x.get("url")}
 
@@ -802,6 +817,7 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
 <script src="{r}app.js" defer></script><script src="{r}account.js" defer></script><script src="{r}friends.js" defer></script></body></html>"""
     doc = clean_links(clean_urls(doc.replace("📍", ICON_PIN)))
     doc = HEATHEN_LINK.sub(lambda m: _utm(m, "site"), doc)
+    doc = TICKETEK_LINK.sub(lambda m: 'href="' + html.escape(impact_link(html.unescape(m.group(1)), "site"), quote=True) + '"', doc)
     doc = EXT_LINK.sub(_new_tab, doc)
     p = OUT / path
     p.parent.mkdir(parents=True, exist_ok=True)

@@ -9,7 +9,7 @@ The functions only send each key once, so a rebuild never sends the same email t
 Layout uses tables and inline styles because email apps (Gmail, Outlook) ignore most CSS.
 """
 import json, html, hashlib, colorsys, re, datetime as dt
-from urllib.parse import quote_plus
+from urllib.parse import quote_plus, quote
 
 e = lambda s: html.escape(str(s), quote=True)
 RED, INK, MUTED, PAPER, LINE = "#e2391f", "#141414", "#6b6b6b", "#f2f0ec", "#e6e2dc"
@@ -94,7 +94,15 @@ def _track(h, campaign):
         if "utm_source=" in url:
             return m.group(0)
         return f'href="{url}{"&" if "?" in url else "?"}utm_source=livelouder&utm_medium=email&utm_campaign={campaign}"'
-    return re.sub(r'href="(https://(?:www\.)?heathenrecords\.com\.au[^"]*)"', add, h)
+    h = re.sub(r'href="(https://(?:www\.)?heathenrecords\.com\.au[^"]*)"', add, h)
+    # Ticketek links go through Live Louder's Impact tracking link (Ticketek affiliate program) so sales earn commission.
+    def tkt(m):
+        url = html.unescape(m.group(1))
+        if "ticketekau.pxf.io" in url or url.startswith("https://marketplace."):
+            return m.group(0)
+        return ('href="' + html.escape("https://ticketekau.pxf.io/c/8359723/1070554/13713?u=" + quote(url, safe="")
+                + "&partnerpropertyid=9249738&subId1=email-" + campaign, quote=True) + '"')
+    return re.sub(r'href="(https://(?:[a-z0-9-]+\.)*ticketek\.com\.au[^"]*)"', tkt, h)
 
 
 def _wrap(rows, preview, site, kicker):
