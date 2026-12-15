@@ -55,7 +55,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const THISY = new Date().getFullYear();
   const isNew = (h, y) => +y >= THISY && h < 1000;
   const tierName = (h, y) => isNew(h, y) ? 'New pressing' : TIERS[tierOf(h)][0];
-  const rareBadges = (h, w, y) => `<span class="vb vb-${isNew(h, y) ? 'c' : TIERS[tierOf(h)][1]}">${tierName(h, y)}</span>${w > h && h > 0 ? '<span class="vb vb-hot">🔥 In demand</span>' : ''}`;
+  const rareBadges = (h, w, y) => `<span class="vb vb-${isNew(h, y) ? 'c' : TIERS[tierOf(h)][1]}">${tierName(h, y)}</span>${w > h && h > 0 ? '<span class="vb vb-hot"><i class=ic-flame aria-hidden=true></i> In demand</span>' : ''}`;
   // Where a pressing sits on the Common → Very rare bar (each tier gets a quarter).
   const meterPos = h => { const L = Math.log10, x = Math.max(1, h);
     if (x < 250) return 75 + 25 * (1 - L(x) / L(250));
@@ -254,7 +254,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const list = j.results.slice(0, 8), st = MY.get();
     res.innerHTML = `<p class="scanok">✓ Found ${list.length === 1 ? 'it' : list.length + ' pressings with that barcode'}</p><ul class="vlist">${list.map(x => {
       const rec = {rid: x.rid, a: x.a, t: x.t, y: x.y, img: x.img, g: x.g, f: x.f, l: x.l, c: x.c, cat: x.cat}, j2 = esc(JSON.stringify(rec)), tr = x.a.split(' & ').map(tour).find(Boolean);
-      return `<li><img src="${esc(x.img)}" alt=""><div class="vi"><b>${esc(x.t)}</b><small>${esc(x.a)} · ${esc([x.c, x.l, x.cat, x.y || ''].filter(Boolean).join(' · '))}</small>${rareBadges(x.have, x.want, x.y)}<small class="hw">${n0(x.have)} have · ${n0(x.want)} want</small>${tr ? `<small class="mine">🎟 ${esc(tr.name)} ${tr.shows === 1 ? 'has a show' : 'are touring'}: next in ${esc(tr.city)}</small>` : ''}</div>
+      return `<li><img src="${esc(x.img)}" alt=""><div class="vi"><b>${esc(x.t)}</b><small>${esc(x.a)} · ${esc([x.c, x.l, x.cat, x.y || ''].filter(Boolean).join(' · '))}</small>${rareBadges(x.have, x.want, x.y)}<small class="hw">${n0(x.have)} have · ${n0(x.want)} want</small>${tr ? `<small class="mine"><i class=ic-ticket aria-hidden=true></i> ${esc(tr.name)} ${tr.shows === 1 ? 'has a show' : 'are touring'}: next in ${esc(tr.city)}</small>` : ''}</div>
         <div class="vbt"><button type="button" class="addbtn" data-addrec="${j2}" data-list="records">+ Collection</button><button type="button" class="addbtn" data-addrec="${j2}" data-list="wants">+ Wantlist</button></div></li>`; }).join('')}</ul><button type="button" class="vbtn sm" data-rescan style="margin:10px 0 0">Scan another</button>`;
     MY.paint();
   }
@@ -310,7 +310,7 @@ document.addEventListener('DOMContentLoaded', function () {
   function gigCard(x, mine) {
     const p = dparts(x.d), past = x.d < today;
     const going = mine && !past ? `<button class="going" type="button" data-id="${esc(x.id)}" aria-pressed="${!!x.going}">${x.going ? '✓ Going' : "I'm going"}</button>` : '';
-    const save = `<button class="save" type="button" data-gig="${esc(JSON.stringify({id: x.id, d: x.d, tm: x.tm, a: x.a, s: x.s, v: x.v, c: x.c, u: x.u, vs: x.vs, p: x.p}))}" aria-pressed="false" aria-label="Save">♡</button>`;
+    const save = `<button class="save" type="button" data-gig="${esc(JSON.stringify({id: x.id, d: x.d, tm: x.tm, a: x.a, s: x.s, v: x.v, c: x.c, u: x.u, vs: x.vs, p: x.p}))}" aria-pressed="false" aria-label="Save"><i class=ic-heart aria-hidden=true></i></button>`;
     return `<article class="gcard${past ? ' past' : ''}"><a class="gimg" href="${esc(gp(x))}">${art(x.s, x.a, 'gph')}
       <span class="gdate"><b>${p.d}</b>${MON[p.m - 1]}</span>${past ? '<span class="gbadge">Been there</span>' : x.going ? '<span class="gbadge on">Going</span>' : ''}</a>
       <div class="gbody"><a class="gname" href="${esc(gp(x))}">${esc(x.a)}</a>
@@ -325,12 +325,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const href = a ? `${root}artists/${esc(slug)}.html` : `${root}search.html?q=${encodeURIComponent(name)}`;
     return `<div class="atile"><a href="${href}">${art(slug, name, 'aph')}<strong>${esc(name)}</strong></a>
       <span class="anext${a && a[3] ? ' on' : ''}">${extra || next}</span>
-      <button class="saveartist" type="button" data-artist="${esc(slug)}" data-name="${esc(name)}" aria-pressed="${following}">${following ? '♥ Following' : '♡ Follow'}</button></div>`;
+      <button class="saveartist" type="button" data-artist="${esc(slug)}" data-name="${esc(name)}" aria-pressed="${following}">${following ? '<i class=ic-heart aria-hidden=true></i> Following' : '<i class=ic-heart aria-hidden=true></i> Follow'}</button></div>`;
   }
   function recCard(r, list) {
     const t = r.a.split(' & ').map(tour).find(Boolean), i = fresh(r.rid), seen = seenBy(r.a);
     return `<button class="rcard" type="button" data-rec="${esc(r.rid)}" data-from="${list}"><span class="rcv">${r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy">` : `<span class="rblank" style="--h:${hue(r.t)}">${esc(r.t.slice(0, 2).toUpperCase())}</span>`}
-      <span class="rtags">${i ? rareBadges(i.h, i.w, i.y || r.y) : ''}</span><span class="rtl">${list === 'wants' && stockFor(r) ? '<span class="vpill g">✓ In stock at Heathen</span>' : ''}${seen ? `<span class="vpill r">Seen live${seen > 1 ? ' ×' + seen : ''}</span>` : ''}${t ? '<span class="vpill">🎟 Touring</span>' : ''}</span></span>
+      <span class="rtags">${i ? rareBadges(i.h, i.w, i.y || r.y) : ''}</span><span class="rtl">${list === 'wants' && stockFor(r) ? '<span class="vpill g">✓ In stock at Heathen</span>' : ''}${seen ? `<span class="vpill r">Seen live${seen > 1 ? ' ×' + seen : ''}</span>` : ''}${t ? '<span class="vpill"><i class=ic-ticket aria-hidden=true></i> Touring</span>' : ''}</span></span>
       <strong>${esc(r.t)}</strong><span>${esc(r.a)}</span><span class="rsub">${i && i.c ? flag(i.c) + esc(i.c) + ' · ' : r.c ? flag(r.c) + esc(r.c) + ' · ' : ''}${r.y ? r.y : ''}${r.rid[0] === 'm' && list !== 'search' ? '<em class="rpick">Pick pressing</em>' : ''}</span></button>`;
   }
   // How many times you've been to see this artist (from your gig history).
@@ -360,7 +360,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const u = window.ACC && ACC.user(), md = (u && u.user_metadata) || {}, L = lists(), st = MY.get();
     const av = document.getElementById('pAv'), pr = prof(), pic = pr.avatar_url || md.avatar_url;
     if (pic) av.innerHTML = `<img src="${esc(pic)}" alt="" referrerpolicy="no-referrer">`;
-    else av.textContent = u ? (pr.display_name || md.full_name || u.email || '?')[0].toUpperCase() : '♥';
+    else av.textContent = u ? (pr.display_name || md.full_name || u.email || '?')[0].toUpperCase() : '';
+    if (!pic && !u) av.innerHTML = '<i class=ic-user aria-hidden=true></i>';
     const heroEl = document.getElementById('pHero');
     // Their own colour for the default cover and the photo circle (same colour friends see), from their username.
     const seed = pr.username || (u && u.email) || 'live louder';
@@ -371,11 +372,11 @@ document.addEventListener('DOMContentLoaded', function () {
     heroEl.style.backgroundImage = pr.banner_url ? `url('${pr.banner_url.replace(/'/g, '%27')}')` : '';
     const cam = document.getElementById('pCam'), cov = document.getElementById('pCover');
     cam.hidden = cov.hidden = !u;
-    cam.textContent = uploading === 'avatar' ? '…' : '📷';
-    cov.textContent = uploading === 'banner' ? 'Uploading…' : pr.banner_url ? '📷 Change cover' : '📷 Add a cover photo';
+    cam.innerHTML = uploading === 'avatar' ? '…' : '<i class=ic-camera aria-hidden=true></i>';
+    cov.innerHTML = uploading === 'banner' ? 'Uploading…' : '<i class=ic-camera aria-hidden=true></i> ' + (pr.banner_url ? 'Change cover' : 'Add a cover photo');
     document.getElementById('pName').textContent = u ? (pr.display_name || md.full_name || (u.email || '').split('@')[0]) : 'My gigs';
-    document.getElementById('pHandle').innerHTML = u && pr.username ? `@${esc(pr.username)}${pr.share ? '' : ' · <span class="ppriv">🔒 Private profile</span>'}` : '';
-    const bits = [pr.bio ? esc(pr.bio) : '', pr.city ? `📍 ${esc(pr.city)}` : ''].filter(Boolean);
+    document.getElementById('pHandle').innerHTML = u && pr.username ? `@${esc(pr.username)}${pr.share ? '' : ' · <span class="ppriv"><i class=ic-lock aria-hidden=true></i> Private profile</span>'}` : '';
+    const bits = [pr.bio ? esc(pr.bio) : '', pr.city ? `<i class=ic-pin aria-hidden=true></i> ${esc(pr.city)}` : ''].filter(Boolean);
     document.getElementById('pSub').innerHTML = u ? (bits.length ? bits.join(' <span class="dotsep">·</span> ') : '<a href="#settings">+ Add a short bio</a>')
       : 'Saved on this device. Sign in to keep it everywhere, post updates and see what your friends are going to.';
     document.getElementById('pCta').innerHTML = u ? `<a class="btn ghost sm" href="#settings">Edit profile</a>${pr.share && pr.username ? `<button type="button" class="btn ghost sm" data-sharelink>${copied ? 'Link copied ✓' : 'Share'}</button>` : ''}`
@@ -462,7 +463,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function phoneCard() {
     if (!window.LLAPP || LLAPP.installed()) return '';
-    const how = LLAPP.canPrompt() ? '<button type="button" class="btn installbtn">📲 Install Live Louder</button>'
+    const how = LLAPP.canPrompt() ? '<button type="button" class="btn installbtn"><i class=ic-phone aria-hidden=true></i> Install Live Louder</button>'
       : LLAPP.ios() ? '<p>On iPhone: tap the <b>Share</b> button in Safari, then <b>Add to Home Screen</b>.</p>'
       : '<p>In Chrome on Android, open the ⋮ menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</p>';
     return `<div class="card"><h3>Live Louder on your phone</h3><p>Put it on your home screen and it opens like an app, full screen, with My gigs ready to go even with no signal at the venue.</p>${how}</div>`;
@@ -512,11 +513,11 @@ document.addEventListener('DOMContentLoaded', function () {
       else {
         const items = feedItems();
         main += items.length ? FRIENDS.renderFeed(items, 60)
-          : empty('🎸', act.mode === 'me' ? 'Nothing here yet' : 'Your feed is quiet', act.mode === 'me' ? 'Write a post above, mark a gig as going, or add a record. It all shows up here.'
+          : empty('<i class=ic-music aria-hidden=true></i>', act.mode === 'me' ? 'Nothing here yet' : 'Your feed is quiet', act.mode === 'me' ? 'Write a post above, mark a gig as going, or add a record. It all shows up here.'
             : 'Follow your friends to see their posts, the gigs they\'re going to and the records they\'re buying.', `<a class="btn ghost" href="#friends">Find friends</a>`);
       }
     } else {
-      main += empty('👋', 'Sign in to post and follow friends', 'Your saved gigs work on this device already. Sign in to keep them everywhere, post updates, and see what your friends are going to.',
+      main += empty('<i class=ic-user aria-hidden=true></i>', 'Sign in to post and follow friends', 'Your saved gigs work on this device already. Sign in to keep them everywhere, post updates, and see what your friends are going to.',
         '<button type="button" class="btn" data-signin>Sign in or create an account</button>');
       const up = [...L.going, ...L.saved].filter(x => x !== next).slice(0, 4);
       if (up.length) main += head('Your gigs', '<a href="#gigs">See all →</a>') + `<div class="ggrid">${up.map(x => gigCard(x, true)).join('')}</div>`;
@@ -542,7 +543,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function gigsTab() {
     const L = lists();
-    if (!L.all.length) return empty('🎟️', 'No gigs yet', 'Save gigs from the gig guide, city pages or any artist page. Mark the ones you\'re going to, and they become your gig history afterwards.', `<a class="btn" href="${root}gigs/index.html">Browse the gig guide</a>`);
+    if (!L.all.length) return empty('<i class=ic-ticket aria-hidden=true></i>', 'No gigs yet', 'Save gigs from the gig guide, city pages or any artist page. Mark the ones you\'re going to, and they become your gig history afterwards.', `<a class="btn" href="${root}gigs/index.html">Browse the gig guide</a>`);
     let h = '';
     h += head('Going', L.going.length ? `<span class="note">${L.going.length}</span>` : '') + (L.going.length ? `<div class="ggrid">${L.going.map(x => gigCard(x, true)).join('')}</div>` : '<p class="note">Tap "I\'m going" on a saved gig to put it here.</p>');
     h += head('Saved') + (L.saved.length ? `<div class="ggrid">${L.saved.map(x => gigCard(x, true)).join('')}</div>` : '<p class="note">Nothing saved right now.</p>');
@@ -560,7 +561,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function seenTab() {
     const L = lists();
-    if (!L.been.length) return empty('🎫', 'Your gig wall starts here', 'Mark a gig as "I\'m going". After the night it moves here, where you can rate it and add your photos.', `<a class="btn" href="${root}gigs/index.html">Find a gig</a>`);
+    if (!L.been.length) return empty('<i class=ic-ticket aria-hidden=true></i>', 'Your gig wall starts here', 'Mark a gig as "I\'m going". After the night it moves here, where you can rate it and add your photos.', `<a class="btn" href="${root}gigs/index.html">Find a gig</a>`);
     loadDiary();
     const years = {};
     L.been.forEach(x => { (years[x.d.slice(0, 4)] = years[x.d.slice(0, 4)] || []).push(x); });
@@ -570,7 +571,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const list = years[y];
       h += head(`${list.length} ${list.length === 1 ? 'gig' : 'gigs'} seen in ${y}`, y === Object.keys(years).sort().reverse()[0] && me() ? '<span class="note">Tap a gig to rate it or add photos</span>' : '');
       h += `<div class="swall">${list.map(x => { const d = (dia && dia[x.id]) || {}, p = dparts(x.d);
-        return `<button type="button" class="swt${openSeen === x.id ? ' on' : ''}" data-seen="${esc(x.id)}">${bigArt(x.s, x.a, 'swimg')}${(d.photos || []).length ? `<span class="swph">📷 ${(d.photos || []).length}</span>` : ''}
+        return `<button type="button" class="swt${openSeen === x.id ? ' on' : ''}" data-seen="${esc(x.id)}">${bigArt(x.s, x.a, 'swimg')}${(d.photos || []).length ? `<span class="swph"><i class=ic-camera aria-hidden=true></i> ${(d.photos || []).length}</span>` : ''}
           <strong>${esc(x.a)}</strong><small>${p.dt.toLocaleDateString('en-AU', {day: 'numeric', month: 'short'})} · ${esc(x.v)}</small>${stars(d.rating || 0)}</button>`; }).join('')}</div>`;
     });
     return h;
@@ -598,10 +599,10 @@ document.addEventListener('DOMContentLoaded', function () {
   function shelf(list) {
     const items0 = recs(list), isCol = list === 'records';
     needRarity(items0); loadStock();
-    let h = switches(isCol ? 'records' : 'wantlist') + `<div class="addbar">${searchForm(isCol ? 'Add to your collection: search any album or artist' : 'Add to your wantlist: search any album or artist')}${navigator.mediaDevices ? '<button type="button" class="vbtn scanbtn" data-scan>📷 Scan a barcode</button>' : ''}
+    let h = switches(isCol ? 'records' : 'wantlist') + `<div class="addbar">${searchForm(isCol ? 'Add to your collection: search any album or artist' : 'Add to your wantlist: search any album or artist')}${navigator.mediaDevices ? '<button type="button" class="vbtn scanbtn" data-scan><i class=ic-camera aria-hidden=true></i> Scan a barcode</button>' : ''}
       <details class="impbox"${imp.loading || imp.msg ? ' open' : ''}><summary>Import from Discogs</summary><p class="note" style="margin-top:6px">Brings in your Discogs collection and wantlist (they need to be public). Records you already have here are kept.</p>${linkForm(false)}</details></div>`;
     h += results();
-    if (!items0.length) return h + empty(isCol ? '💿' : '🔎', isCol ? 'Your collection is empty' : 'Your wantlist is empty',
+    if (!items0.length) return h + empty(isCol ? '<i class=ic-disc aria-hidden=true></i>' : '<i class=ic-search aria-hidden=true></i>', isCol ? 'Your collection is empty' : 'Your wantlist is empty',
       isCol ? 'Search above, choose your pressing and tap <b>+ Collection</b>. Or import your records from Discogs in one go.' : 'Search above and tap <b>+ Wantlist</b> on the records you\'re after.', '');
     // Wantlist: what's in stock at Heathen Records right now
     const inStock = isCol ? [] : items0.map(r => [r, stockFor(r)]).filter(x => x[1]);
@@ -638,7 +639,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const col = recs('records');
     needRarity(col);
     let h = switches('recstats');
-    if (!col.length) return h + empty('📊', 'Nothing to count yet', 'Add some records to your collection and this page fills up: decades, genres, your rarest pressings and more.', '<a class="btn" href="#records">Add records</a>');
+    if (!col.length) return h + empty('<i class=ic-chart aria-hidden=true></i>', 'Nothing to count yet', 'Add some records to your collection and this page fills up: decades, genres, your rarest pressings and more.', '<a class="btn" href="#records">Add records</a>');
     const known = rareKnown(col), artists = new Set(col.map(r => norm(r.a))), labels = new Set(col.map(r => (fresh(r.rid) || {}).l || r.l).filter(Boolean));
     const aus = known.filter(([, i]) => i.c === 'Australia').length, rare = known.filter(([, i]) => tierOf(i.h) >= 2 && !isNew(i.h, i.y)).length;
     const seenArtists = [...new Set(lists().been.map(x => norm(x.a)))].filter(a => artists.has(a));
@@ -651,14 +652,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const topArt = Object.entries(col.reduce((o, r) => (o[r.a] = (o[r.a] || 0) + 1, o), {})).sort((a, b) => b[1] - a[1]).slice(0, 6);
     const hi = [];
     const rarest = known.filter(([, i]) => !isNew(i.h, i.y)).sort((a, b) => a[1].h - b[1].h)[0];
-    if (rarest) hi.push(`🏆 <span>Rarest: <b>${esc(rarest[0].t)}</b> by ${esc(rarest[0].a)}, ${flag(rarest[1].c)}${esc(rarest[1].c)} ${rarest[1].y || ''} pressing. Only ${n0(rarest[1].h)} Discogs collectors have it.</span>`);
+    if (rarest) hi.push(`<i class=ic-award aria-hidden=true></i> <span>Rarest: <b>${esc(rarest[0].t)}</b> by ${esc(rarest[0].a)}, ${flag(rarest[1].c)}${esc(rarest[1].c)} ${rarest[1].y || ''} pressing. Only ${n0(rarest[1].h)} Discogs collectors have it.</span>`);
     const wanted = known.filter(([, i]) => i.w > i.h).sort((a, b) => b[1].w / Math.max(1, b[1].h) - a[1].w / Math.max(1, a[1].h))[0];
-    if (wanted) hi.push(`🔥 <span>Most in demand: <b>${esc(wanted[0].t)}</b>. ${n0(wanted[1].w)} people want that pressing, ${n0(wanted[1].h)} have it.</span>`);
+    if (wanted) hi.push(`<i class=ic-flame aria-hidden=true></i> <span>Most in demand: <b>${esc(wanted[0].t)}</b>. ${n0(wanted[1].w)} people want that pressing, ${n0(wanted[1].h)} have it.</span>`);
     const oldest = col.filter(r => r.y > 1900).sort((a, b) => a.y - b.y)[0];
-    if (oldest) hi.push(`📼 <span>Oldest: <b>${esc(oldest.t)}</b> by ${esc(oldest.a)} (${oldest.y}).</span>`);
-    if (seenArtists.length) hi.push(`🎤 <span>Seen live and on your shelf: <b>${seenArtists.slice(0, 4).map(k => esc((col.find(r => norm(r.a) === k) || {}).a || k)).join(', ')}</b>.</span>`);
+    if (oldest) hi.push(`<i class=ic-disc aria-hidden=true></i> <span>Oldest: <b>${esc(oldest.t)}</b> by ${esc(oldest.a)} (${oldest.y}).</span>`);
+    if (seenArtists.length) hi.push(`<i class=ic-mic aria-hidden=true></i> <span>Seen live and on your shelf: <b>${seenArtists.slice(0, 4).map(k => esc((col.find(r => norm(r.a) === k) || {}).a || k)).join(', ')}</b>.</span>`);
     const tr = touringFromRecords();
-    if (tr.length) hi.push(`🎟 <span>${tr.length} ${tr.length === 1 ? 'artist' : 'artists'} from your crate ${tr.length === 1 ? 'is' : 'are'} touring: <b>${tr.slice(0, 4).map(x => esc(x.name)).join(', ')}</b>. <a href="#artists">See dates →</a></span>`);
+    if (tr.length) hi.push(`<i class=ic-ticket aria-hidden=true></i> <span>${tr.length} ${tr.length === 1 ? 'artist' : 'artists'} from your crate ${tr.length === 1 ? 'is' : 'are'} touring: <b>${tr.slice(0, 4).map(x => esc(x.name)).join(', ')}</b>. <a href="#artists">See dates →</a></span>`);
     h += `<div class="vtwo"><div class="vpanel"><h3>By decade</h3>${bars(Object.entries(dec).sort())}${Object.keys(gen).length ? `<h3 style="margin-top:20px">By style</h3>${bars(Object.entries(gen).sort((a, b) => b[1] - a[1]).slice(0, 8), '#7fb0e8')}` : ''}</div>
       <div class="vpanel"><h3>Highlights</h3>${hi.map(x => `<div class="vlink">${x}</div>`).join('') || '<p class="note">Checking your records on Discogs…</p>'}
         ${Object.keys(ctry).length ? `<h3 style="margin-top:20px">Where they were pressed</h3>${bars(Object.entries(ctry).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([k, v]) => [flag(k) + k, v]), '#d7b5ff')}` : ''}
@@ -686,7 +687,7 @@ document.addEventListener('DOMContentLoaded', function () {
         + `<button type="button" class="linkish small" data-removefollower="${esc(p.username)}">Remove</button>`
       : p.following ? `<button type="button" class="followbtn on" data-unfollow="${esc(p.username)}">Following</button>` : `<button type="button" class="followbtn" data-follow="${esc(p.username)}">Follow</button>`;
     const mutual = kind === 'follower' ? p.following : kind === 'following' && people && (people.followers || []).some(f => f.username === p.username);
-    const msg = mutual ? `<a class="followbtn on msgmini" href="${root}messages.html?u=${encodeURIComponent(p.username)}" aria-label="Message ${esc(p.name || p.username)}">💬</a>` : '';
+    const msg = mutual ? `<a class="followbtn on msgmini" href="${root}messages.html?u=${encodeURIComponent(p.username)}" aria-label="Message ${esc(p.name || p.username)}"><i class=ic-chat aria-hidden=true></i></a>` : '';
     return `<div class="ptile">${p.shared ? `<a href="${purl(p.username)}">` : '<div>'}${avatar(p, 'fav')}<strong>${esc(p.name || p.username)}</strong><span class="handle">@${esc(p.username)}</span>${p.shared ? '</a>' : '</div>'}
       <span class="anext">${esc(line)}</span><div class="pbtns">${btn}${msg}</div></div>`;
   }
@@ -715,11 +716,11 @@ document.addEventListener('DOMContentLoaded', function () {
     return Object.values(by).sort((a, b) => a.g.d.localeCompare(b.g.d)).slice(0, 12);
   }
   function friendsTab() {
-    if (!me()) return empty('👋', 'Follow your friends', 'Sign in, then follow your friends to see which gigs they\'re going to and what\'s in their record collection.', '<button type="button" class="btn" data-signin>Sign in or create an account</button>');
+    if (!me()) return empty('<i class=ic-user aria-hidden=true></i>', 'Follow your friends', 'Sign in, then follow your friends to see which gigs they\'re going to and what\'s in their record collection.', '<button type="button" class="btn" data-signin>Sign in or create an account</button>');
     loadPeople();
     let h = shareBox();
     let unread = 0; try { unread = (JSON.parse(sessionStorage.getItem('llMsgN') || 'null') || {}).n || 0; } catch (e) {}
-    h += `<a class="msgcta" href="${root}messages.html"><span aria-hidden="true">💬</span><span><b>Messages</b><span class="note">Chat with friends who follow you back</span></span><span class="msgcount"${unread ? '' : ' hidden'}>${unread || ''}</span><span aria-hidden="true">→</span></a>`;
+    h += `<a class="msgcta" href="${root}messages.html"><span aria-hidden="true"><i class=ic-chat aria-hidden=true></i></span><span><b>Messages</b><span class="note">Chat with friends who follow you back</span></span><span class="msgcount"${unread ? '' : ' hidden'}>${unread || ''}</span><span aria-hidden="true">→</span></a>`;
     h += `<form class="recsearch findform" data-findpeople role="search"><input name="q" type="search" placeholder="Find friends by name or username" aria-label="Find friends" value="${esc(find.q)}" autocomplete="off"><button class="btn">Search</button></form>`;
     if (find.loading) h += '<p class="note">Searching…</p>';
     else if (find.results) h += find.results.length ? `<div class="shead"><h3>People matching "${esc(find.q)}"</h3><button type="button" class="linkish" data-clearfind>Clear</button></div><div class="pgrid">${find.results.map(p => personTile(p, 'search')).join('')}</div>`
@@ -731,7 +732,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (fg.length) h += head('Your friends are going') + `<ul class="fgoing">${fg.map(({g, who}) => { const p = dparts(g.d);
       return `<li><span class="fgd"><b>${p.d}</b>${MON[p.m - 1]}</span><div class="fgtext"><a class="gname" href="${esc(gp(g))}">${esc(g.a)}</a><span class="gwhere">${esc(g.v)}, ${esc(g.c)}</span>
         <span class="fgwho">${who.slice(0, 4).map(x => avatar(x, 'fav xs')).join('')}${esc(who.length === 1 ? who[0].name + ' is going' : who[0].name + ' and ' + (who.length - 1) + (who.length === 2 ? ' other' : ' others') + ' are going')}</span></div>
-        <button class="save" type="button" data-gig="${esc(JSON.stringify({id: g.id, d: g.d, tm: g.tm, a: g.a, s: g.s, v: g.v, c: g.c, u: g.u, vs: g.vs, p: g.p}))}" aria-pressed="false" aria-label="Save">♡</button></li>`; }).join('')}</ul>`;
+        <button class="save" type="button" data-gig="${esc(JSON.stringify({id: g.id, d: g.d, tm: g.tm, a: g.a, s: g.s, v: g.v, c: g.c, u: g.u, vs: g.vs, p: g.p}))}" aria-pressed="false" aria-label="Save"><i class=ic-heart aria-hidden=true></i></button></li>`; }).join('')}</ul>`;
     h += head('Following', people.following.length ? `<span class="note">${people.following.length}</span>` : '');
     h += people.following.length ? `<div class="pgrid">${people.following.map(p => personTile(p, 'following')).join('')}</div>` : '<p class="note">You\'re not following anyone yet. Search for a friend above, or open a friend\'s Live Louder link and tap Follow.</p>';
     const fl = people.followers || [];
@@ -789,12 +790,12 @@ document.addEventListener('DOMContentLoaded', function () {
     const card = (icon, t, d) => `<div class="wfeat"><span class="wfi" aria-hidden="true">${icon}</span><b>${t}</b><span>${d}</span></div>`;
     return `<div class="welcome"><div class="wtop"><span class="ntag">Free account</span><h1>Your gigs. Your records. Your crew.</h1>
       <p>Save the gigs you're going to, keep your record collection, and see what your mates are into. Sign up in seconds with Google or your email. No password needed.</p>
-      ${local.length ? `<div class="wlocal">💾 You've got <b>${local.join(', ')}</b> saved on this device. Sign in and we'll keep them in your account.</div>` : ''}
+      ${local.length ? `<div class="wlocal"><i class=ic-phone aria-hidden=true></i> You've got <b>${local.join(', ')}</b> saved on this device. Sign in and we'll keep them in your account.</div>` : ''}
       <div class="wcta"><button type="button" class="btn big" data-signin>Create your free account</button><button type="button" class="btn ghost big" data-signin>Sign in</button></div></div>
-      <div class="wgrid">${card('🎟', 'Never miss a gig', 'Save gigs, mark the ones you\'re going to, and get a reminder before the show and when presales start.')}
-        ${card('💿', 'Your record collection', 'Add your records (or import from Discogs), pick your exact pressing and see how rare it is.')}
-        ${card('📸', 'Your Seen live wall', 'Every gig you go to lands on your wall. Rate it, add your photos, and share it.')}
-        ${card('👋', 'Your friends', 'Follow your mates, see what they\'re going to and spinning, and find your taste match.')}</div></div>`;
+      <div class="wgrid">${card('<i class=ic-ticket aria-hidden=true></i>', 'Never miss a gig', 'Save gigs, mark the ones you\'re going to, and get a reminder before the show and when presales start.')}
+        ${card('<i class=ic-disc aria-hidden=true></i>', 'Your record collection', 'Add your records (or import from Discogs), pick your exact pressing and see how rare it is.')}
+        ${card('<i class=ic-camera aria-hidden=true></i>', 'Your Seen live wall', 'Every gig you go to lands on your wall. Rate it, add your photos, and share it.')}
+        ${card('<i class=ic-user aria-hidden=true></i>', 'Your friends', 'Follow your mates, see what they\'re going to and spinning, and find your taste match.')}</div></div>`;
   }
   function render() {
     if (!me()) {
@@ -851,8 +852,8 @@ document.addEventListener('DOMContentLoaded', function () {
     const tourHtml = t ? `<div class="rtourbox"><b>${esc(t.name)} is touring Australia</b><span>${t.shows} ${t.shows === 1 ? 'show' : 'shows'}, next in ${esc(t.city)}</span><a class="btn" href="${root}artists/${esc(t.slug)}.html">Dates &amp; tickets</a></div>` : '';
     b.innerHTML = `<div class="rview"><div class="rcover">${r.img ? `<img src="${esc(r.img)}" alt="${esc(r.a)} – ${esc(r.t)} cover">` : `<span class="rblank big" style="--h:${hue(r.t)}">${esc(r.t.slice(0, 2).toUpperCase())}</span>`}</div>
       <div class="rinfo"><span class="ntag">${where}</span><h2>${esc(r.t)}</h2><p class="rart">${esc(r.a)}</p>
-      <div id="recRare">${rid[0] === 'm' ? `<div class="vlink">💿 <span>This is the album, not a particular pressing. <button type="button" class="linkish" data-pickfor="${j}"${st.records[rid] || st.wants[rid] ? ` data-swapfrom="${esc(rid)}"` : ''}>Choose your pressing</button> to see how rare yours is.</span></div>` : '<p class="note">Checking rarity on Discogs…</p>'}</div>
-      ${seenBy(r.a) ? `<div class="vlink">🎤 <span><b>You've seen ${esc(r.a)} live${seenBy(r.a) > 1 ? ' ' + seenBy(r.a) + ' times' : ''}.</b> <a href="#seen">Your Seen live wall →</a></span></div>` : ''}
+      <div id="recRare">${rid[0] === 'm' ? `<div class="vlink"><i class=ic-disc aria-hidden=true></i> <span>This is the album, not a particular pressing. <button type="button" class="linkish" data-pickfor="${j}"${st.records[rid] || st.wants[rid] ? ` data-swapfrom="${esc(rid)}"` : ''}>Choose your pressing</button> to see how rare yours is.</span></div>` : '<p class="note">Checking rarity on Discogs…</p>'}</div>
+      ${seenBy(r.a) ? `<div class="vlink"><i class=ic-mic aria-hidden=true></i> <span><b>You've seen ${esc(r.a)} live${seenBy(r.a) > 1 ? ' ' + seenBy(r.a) + ' times' : ''}.</b> <a href="#seen">Your Seen live wall →</a></span></div>` : ''}
       <div class="radd big"><button type="button" class="addbtn" data-addrec="${j}" data-list="records">+ Collection</button><button type="button" class="addbtn" data-addrec="${j}" data-list="wants">+ Wantlist</button></div>
       <dl class="rmeta">${r.y ? `<dt>Year</dt><dd>${r.y}</dd>` : ''}${r.l ? `<dt>Label</dt><dd>${esc(r.l)}</dd>` : ''}${r.f ? `<dt>Format</dt><dd>${esc(r.f)}</dd>` : ''}${r.g ? `<dt>Style</dt><dd>${esc(r.g)}</dd>` : ''}${r.add && st.records[rid] ? `<dt>Added</dt><dd>${esc(dparts(r.add).dt.toLocaleDateString('en-AU', {day: 'numeric', month: 'short', year: 'numeric'}))}</dd>` : ''}</dl>
       ${tourHtml}<div id="recMore"><p class="note">Loading tracklist…</p></div>
@@ -866,7 +867,7 @@ document.addEventListener('DOMContentLoaded', function () {
       let i = fresh(rid);
       if (!i) { try { const x = await dg('/releases/' + rid.slice(1)); if (x) { RC[rid] = i = relInfo(x); saveRC(); } } catch (e) {} }
       const box2 = document.getElementById('recRare');
-      if (box2) box2.innerHTML = !i ? '' : `<div class="vmeter"><div class="row"><b>${tierName(i.h, i.y)}${i.w > i.h && i.h ? ' · 🔥 In demand' : ''}</b><span>${n0(i.h)} Discogs collectors have this pressing · ${n0(i.w)} want it</span></div>
+      if (box2) box2.innerHTML = !i ? '' : `<div class="vmeter"><div class="row"><b>${tierName(i.h, i.y)}${i.w > i.h && i.h ? ' · <i class=ic-flame aria-hidden=true></i> In demand' : ''}</b><span>${n0(i.h)} Discogs collectors have this pressing · ${n0(i.w)} want it</span></div>
           <div class="vtrack"><i style="left:calc(${Math.max(1, Math.min(99, meterPos(i.h)))}% - 9px)"></i></div><div class="row vlabels"><span>Common</span><span>Uncommon</span><span>Rare</span><span>Very rare</span></div></div>
         <p class="rpress">${flag(i.c)}${esc(i.c || '')}${i.l ? ' · ' + esc(i.l) : ''}${i.cat ? ' · ' + esc(i.cat) : ''}${i.y ? ' · ' + i.y : ''}${i.col ? ' · <b>' + esc(i.col) + '</b>' : ''}${i.d ? ' · ' + esc(i.d) : ''}</p>
         ${i.m && (st.records[rid] || st.wants[rid]) ? `<button type="button" class="linkish small" data-changepress="${esc(rid)}" data-mid="${i.m}">Not your pressing? Change it</button>` : ''}`;

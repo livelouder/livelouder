@@ -320,7 +320,7 @@ class Scene:
             a = artists.get(slug(p_["artist"])) or {"name": p_["artist"], "slug": slug(p_["artist"]), "shows": []}
             href = f'/artists/{a["slug"]}.html' if artists.get(a["slug"]) else None
             sh = a.get("shows") or []
-            nxt = f'<span class="nx">🎟 {e(fmt(sh[0]["date"], True, False))} · {e(sh[0]["venue"])}, {e(sh[0]["city"])}</span>' if sh else '<span class="nx">No dates yet</span>'
+            nxt = f'<span class="nx"><i class=ic-ticket aria-hidden=true></i> {e(fmt(sh[0]["date"], True, False))} · {e(sh[0]["venue"])}, {e(sh[0]["city"])}</span>' if sh else '<span class="nx">No dates yet</span>'
             tag = "a" if href else "div"
             hr = f' href="{href}"' if href else ""
             if big:
@@ -340,7 +340,7 @@ class Scene:
                     f'<div><h3>{e(lb["name"])}</h3><span class="city">{e(lb.get("city", ""))} · independent label</span></div></div>'
                     + (f'<div class="faces">{faces}</div>' if faces else "")
                     + f'<span class="ro">Home of {", ".join(f"<b>{e(n)}</b>" for n in names)}{" and more" if len(lb.get("roster", [])) > 3 else ""}</span>'
-                    f'<span class="ft">{"🎟 " + str(len(ontour)) + (" act" if len(ontour) == 1 else " acts") + " on tour" if ontour else "No tours right now"}<span>See the label →</span></span></a>')
+                    f'<span class="ft">{"<i class=ic-ticket aria-hidden=true></i> " + str(len(ontour)) + (" act" if len(ontour) == 1 else " acts") + " on tour" if ontour else "No tours right now"}<span>See the label →</span></span></a>')
 
         def rise_card(a, b, h):
             why = {"New city": f'First {h.get("newcity", "")} show on Live Louder', "Back on the road": "First dates in a while",
@@ -355,9 +355,9 @@ class Scene:
         def roster_tile(n, a):
             if not a:
                 return f'<div>{ph({"name": n}, "rimg")}<b>{e(n)}</b></div>'
-            gigs_ = f'<small>🎟 {len(a["shows"])} gigs</small>' if a["shows"] else ""
+            gigs_ = f'<small><i class=ic-ticket aria-hidden=true></i> {len(a["shows"])} gigs</small>' if a["shows"] else ""
             return (f'<div><a href="/artists/{a["slug"]}.html">{ph(a, "rimg")}<b>{e(n)}</b>{gigs_}</a>'
-                    f'<button class="saveartist mini" type="button" data-artist="{e(a["slug"])}" data-name="{e(a["name"])}" aria-pressed="false"><span aria-hidden="true">♡</span> Follow</button></div>')
+                    f'<button class="saveartist mini" type="button" data-artist="{e(a["slug"])}" data-name="{e(a["name"])}" aria-pressed="false"><span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Follow</button></div>')
 
         stories = [s for s in G["stories"] if s.get("scene")]
         stories.sort(key=lambda s: s["date"], reverse=True)

@@ -44,8 +44,8 @@
   function stepWhere() {
     const l = loc(), km = ls.get('llKm') || '5';
     return `<h2>Where do you go to gigs?</h2><p class="wsub">So we can show you what's on near you.</p>
-      ${l ? `<p class="wloc">📍 <b>${esc(l.label)}</b>${l.city ? ` <span>(${esc(l.city)} edition)</span>` : ''} <button type="button" class="linkish" data-w="reloc">Change</button></p>` : `
-      <button type="button" class="btn" data-w="gps">📍 Use my location</button>
+      ${l ? `<p class="wloc"><i class=ic-pin aria-hidden=true></i> <b>${esc(l.label)}</b>${l.city ? ` <span>(${esc(l.city)} edition)</span>` : ''} <button type="button" class="linkish" data-w="reloc">Change</button></p>` : `
+      <button type="button" class="btn" data-w="gps"><i class=ic-pin aria-hidden=true></i> Use my location</button>
       <form class="wform" data-wf="town"><input name="q" placeholder="Or type your suburb, town or postcode" aria-label="Suburb, town or postcode" autocomplete="off"><button class="btn ghost">Set</button></form>`}
       ${msg ? `<p class="note">${msg}</p>` : ''}
       <h3>How far would you go?</h3>
@@ -56,7 +56,7 @@
     const m = ls.get('llMode') || '';
     const o = (v, ic, t, s) => `<button type="button" class="wbig" data-mode="${v}" aria-pressed="${m === v}"><span aria-hidden="true">${ic}</span><b>${t}</b><small>${s}</small></button>`;
     return `<h2>What are you here for?</h2><p class="wsub">We'll put that first. You can change it any time.</p>
-      <div class="wbigs">${o('gigs', '🎤', 'Gigs', 'What\'s on, tours, tickets')}${o('vinyl', '💿', 'Vinyl', 'New releases, your collection')}${o('both', '🎸', 'Both', 'The lot')}</div>`;
+      <div class="wbigs">${o('gigs', '<i class=ic-mic aria-hidden=true></i>', 'Gigs', 'What\'s on, tours, tickets')}${o('vinyl', '<i class=ic-disc aria-hidden=true></i>', 'Vinyl', 'New releases, your collection')}${o('both', '<i class=ic-music aria-hidden=true></i>', 'Both', 'The lot')}</div>`;
   }
   function stepGenres() {
     const on = new Set(W.genres || []);
@@ -115,12 +115,12 @@
   function stepAlerts() {
     const city = (loc() || {}).city || (window.LL && LL.city && LL.city()) || '';
     const n = Object.keys(MY.get().artists).length, email = window.ACC && ACC.user() && ACC.user().email;
-    const app = !window.LLAPP || LLAPP.installed() ? '' : `<div class="walert"><span aria-hidden="true">📲</span><div><b>Put Live Louder on your phone</b>
+    const app = !window.LLAPP || LLAPP.installed() ? '' : `<div class="walert"><span aria-hidden="true"><i class=ic-phone aria-hidden=true></i></span><div><b>Put Live Louder on your phone</b>
       <p>It opens like an app, with your gigs ready to go even with no signal at the venue.</p>
       ${LLAPP.canPrompt() ? '<button type="button" class="btn ghost installbtn">Install Live Louder</button>' : LLAPP.ios() ? '<p class="note">On iPhone: tap <b>Share</b> in Safari, then <b>Add to Home Screen</b>.</p>' : '<p class="note">In Chrome on Android: ⋮ menu, then <b>Add to Home screen</b>.</p>'}</div></div>`;
     return `<h2>Stay in the loop</h2><p class="wsub">Here's what we'll send to ${email ? `<b>${esc(email)}</b>` : 'your email'}. Nothing else.</p>
-      <div class="walert"><span aria-hidden="true">🔔</span><div><b>Your artists</b><p>${n ? `When any of the ${n} artists you follow announce` : 'When artists you follow announce'} Australian dates, plus presale and on-sale times.</p></div></div>
-      <div class="walert"><span aria-hidden="true">🎟️</span><div><b>Gig reminders</b><p>The day before each gig you're going to, with set times when we have them.</p></div></div>
+      <div class="walert"><span aria-hidden="true"><i class=ic-bell aria-hidden=true></i></span><div><b>Your artists</b><p>${n ? `When any of the ${n} artists you follow announce` : 'When artists you follow announce'} Australian dates, plus presale and on-sale times.</p></div></div>
+      <div class="walert"><span aria-hidden="true"><i class=ic-ticket aria-hidden=true></i></span><div><b>Gig reminders</b><p>The day before each gig you're going to, with set times when we have them.</p></div></div>
       <label class="walert wcheck"><input type="checkbox" data-weekly ${W.weekly === false ? '' : 'checked'}><div><b>Live Louder Weekly${city ? `: the ${esc(city)} edition` : ''}</b><p>Every Thursday: what's on this week, new tours and on-sales. Unsubscribe any time.</p></div></label>
       ${app}`;
   }
@@ -130,7 +130,7 @@
   function draw(keepFocus) {
     const s = STEPS[i], last = i === STEPS.length - 1;
     const act = document.activeElement, wq = act && act.dataset && act.dataset.wq, pos = wq ? act.selectionStart : 0;
-    d.innerHTML = `<button type="button" class="wx" data-w="close" aria-label="Close">×</button>
+    d.innerHTML = `<button type="button" class="wx" data-w="close" aria-label="Close"><i class=ic-x aria-hidden=true></i></button>
       <div class="wdots" aria-hidden="true">${STEPS.map((_, k) => `<span class="${k <= i ? 'on' : ''}"></span>`).join('')}</div>
       <p class="wstep">Step ${i + 1} of ${STEPS.length}</p>
       <div class="wbody">${BODY[s]()}</div>

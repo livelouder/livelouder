@@ -803,7 +803,7 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
 <div class="memenu" hidden><a class="memh" href="{r}my-gigs.html"><span class="meimg"></span><span><strong class="mename">You</strong><small>View your profile</small></span></a>
 <a href="{r}my-gigs.html#gigs"><span>{ICON_HEART} Saved gigs</span><span class="mycount" hidden></span></a><a href="{r}messages.html"><span>{ICON_CHAT} Messages</span><span class="msgcount" hidden></span></a>
 <a href="{r}my-gigs.html#friends"><span>{ICON_FRIENDS} Friends</span></a><a href="{r}my-gigs.html#settings"><span>{ICON_GEAR} Settings</span></a><button type="button" data-signout><span>Sign out</span></button></div></div>
-<button class="menu" type="button" aria-expanded="false" aria-controls="mainnav"><span aria-hidden="true">☰</span> Menu</button><nav id="mainnav" aria-label="Main">{nav}<button class="installbtn" type="button" hidden>📲 Get the app</button></nav>
+<button class="menu" type="button" aria-expanded="false" aria-controls="mainnav"><span aria-hidden="true"><i class=ic-menu aria-hidden=true></i></span> Menu</button><nav id="mainnav" aria-label="Main">{nav}<button class="installbtn" type="button" hidden><i class=ic-phone aria-hidden=true></i> Get the app</button></nav>
 <form class="hsearch" action="{r}search.html" role="search"><input type="search" name="q" placeholder="Search artists, venues, towns" aria-label="Search Live Louder"></form></div></header>{subnav}
 <main>{body}</main>
 {signup_band(r)}
@@ -815,7 +815,7 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
 <p>Records for the drive to the show: our friends at <a href="https://heathenrecords.com.au">Heathen Records</a>.</p>
 <p>© {TODAY.year} Live Louder</p></div></div></footer>
 <script src="{r}app.js" defer></script><script src="{r}account.js" defer></script><script src="{r}friends.js" defer></script></body></html>"""
-    doc = clean_links(clean_urls(doc.replace("📍", ICON_PIN)))
+    doc = clean_links(clean_urls(doc))
     doc = HEATHEN_LINK.sub(lambda m: _utm(m, "site"), doc)
     doc = TICKETEK_LINK.sub(lambda m: 'href="' + html.escape(impact_link(html.unescape(m.group(1)), "site"), quote=True) + '"', doc)
     doc = EXT_LINK.sub(_new_tab, doc)
@@ -911,10 +911,10 @@ def gig_row(s, show_artist=True, show_city=True, more=None):
         buy_ = f'<a href="{gig_path(s)}">Details →</a>'
     snap = json.dumps({"id": s["id"], "d": s["date"], "tm": s["time"], "a": s["artist"], "s": slug(s["artist"]), "v": s["venue"],
                        "c": s["city"], "u": s["url"], "vs": venue_slug(s), "p": gig_path(s)}, separators=(",", ":"))
-    save = f'<button class="save" type="button" data-gig="{e(snap)}" aria-pressed="false" title="Save to My gigs" aria-label="Save to My gigs">♡</button>'
+    save = f'<button class="save" type="button" data-gig="{e(snap)}" aria-pressed="false" title="Save to My gigs" aria-label="Save to My gigs"><i class=ic-heart aria-hidden=true></i></button>'
     return (f'<li class="gig{" th" if show_artist else ""}" data-date="{s["date"]}" data-city="{e(s["city"])}"><a class="gd" href="{gig_path(s)}" aria-label="Gig details"><b>{d(s["date"]).day}</b>'
             f'<small>{d(s["date"]).strftime("%b")}</small></a>{gthumb(s) if show_artist else ""}<div class="gi">{who}{sup}<span class="gw">{where}{t}</span>{sale}{_more_link(s, more)}</div>'
-            f'<div class="ga">{buy_}<span class="ga2"><a class="cal" href="{e(gcal(s, s["artist"]))}" rel="noopener">+ Calendar</a>{save}</span></div></li>')
+            f'<div class="ga">{buy_}<span class="ga2"><a class="cal" href="{e(gcal(s, s["artist"]))}" rel="noopener" title="Add to calendar" aria-label="Add to calendar"><i class=ic-cal aria-hidden=true></i></a>{save}</span></div></li>')
 
 def _more_link(s, more):
     if not more or more[0] < 1: return ""
@@ -1175,9 +1175,9 @@ km_opts = "".join(f'<option value="{k}" data-t="{t}"{" selected" if k == "25" el
                   (("2", "Walking distance"), ("sub", "Just my suburb"), ("5", "Within 5 km"), ("10", "Within 10 km"), ("25", "Within 25 km"),
                    ("50", "Within 50 km"), ("100", "Within 100 km"), ("200", "Within 200 km")))
 near_html = (f'<section class="band nearband" id="near"><div class="wrap"><div class="shead"><h2>Gigs near you</h2>'
-             f'<div class="nearctl"><button class="locbtn" id="nearLoc" type="button" aria-expanded="false" aria-controls="locBox">📍 <span id="nearWhere">{e(near_c)}</span> <small>Change</small></button>'
+             f'<div class="nearctl"><button class="locbtn" id="nearLoc" type="button" aria-expanded="false" aria-controls="locBox"><i class=ic-pin aria-hidden=true></i> <span id="nearWhere">{e(near_c)}</span> <small>Change</small></button>'
              f'<select id="nearKm" aria-label="How far you\'ll travel" hidden>{km_opts}</select></div></div>'
-             f'<div class="locbox" id="locBox" hidden><button class="btn" id="locGps" type="button">📍 Use my location</button>'
+             f'<div class="locbox" id="locBox" hidden><button class="btn" id="locGps" type="button"><i class=ic-pin aria-hidden=true></i> Use my location</button>'
              f'<form id="locForm" class="locform"><input name="q" placeholder="Or type your town or postcode, e.g. Blackheath" aria-label="Your town or postcode" autocomplete="address-level2"><button class="btn ghost">Set</button></form>'
              f'<label class="citypick"><span>or a city</span><select id="nearCity" aria-label="Your city"><option value="" disabled>Pick a city…</option>{city_opts_near}</select></label>'
              f'<p class="note" id="locMsg">Your location stays on this device. We only use it to sort gigs by distance.</p></div>'
@@ -1349,9 +1349,9 @@ def rel_tile(i):
     return tile(HEATHEN + quote_plus(ra + " " + rt), f"{ra} – {rt}", "Coming 2027" if rd == "2027" else ("Out now" if rd <= TODAY_S else f'Out {d(rd).strftime("%a %-d %b")}'), inner=inner, name=rt)
 t_rel = [rel_tile(i) for i in rel_rows]
 near_html = (f'<section class="hrow" id="near"><div class="wrap"><div class="hrh"><h2>Gigs near you</h2>'
-             f'<button class="locbtn" id="nearLoc" type="button" aria-expanded="false" aria-controls="locBox">📍 <span id="nearWhere">{e(near_c)}</span> <small>Change</small></button>'
+             f'<button class="locbtn" id="nearLoc" type="button" aria-expanded="false" aria-controls="locBox"><i class=ic-pin aria-hidden=true></i> <span id="nearWhere">{e(near_c)}</span> <small>Change</small></button>'
              f'<select id="nearKm" aria-label="How far you\'ll travel" hidden>{km_opts}</select><a id="nearAll" href="/gigs/index.html?city={quote(near_c)}">See all →</a></div>'
-             f'<div class="locbox" id="locBox" hidden><button class="btn" id="locGps" type="button">📍 Use my location</button>'
+             f'<div class="locbox" id="locBox" hidden><button class="btn" id="locGps" type="button"><i class=ic-pin aria-hidden=true></i> Use my location</button>'
              f'<form id="locForm" class="locform"><input name="q" placeholder="Or type your town or postcode, e.g. Blackheath" aria-label="Your town or postcode" autocomplete="address-level2"><button class="btn ghost">Set</button></form>'
              f'<label class="citypick"><span>or a city</span><select id="nearCity" aria-label="Your city"><option value="" disabled>Pick a city…</option>{city_opts_near}</select></label>'
              f'<p class="note" id="locMsg">Your location stays on this device. We only use it to sort gigs by distance.</p></div>'
@@ -1428,20 +1428,26 @@ for n in news[:30]:
 # ---------------------------------------------------------------- gig guide
 # The gig guide (search, city, genre, under-18s, free, date strip). The main guide and every city page use the same one;
 # a city page starts set to its city and has its first 150 gigs already in the page (for Google and slow phones).
+# Grey placeholder rows while the gig guide loads (style guide: shapes, not "Loading...").
+SKELETON_ROWS = '<ul class="sklist" aria-hidden="true">' + '<li><span class="sk"></span><span class="sk"></span><div><span class="sk" style="height:14px;width:55%"></span><span class="sk" style="height:12px;width:35%"></span></div><span class="sk" style="height:36px"></span></li>' * 6 + '</ul>'
 def guide_html(c=None, first="", intro="", below=""):
     opts = "".join(f"<option{' selected' if x == c else ''}>{e(x)}</option>" for x in MAIN_CITIES)
     title = (f'<h1>{e(c)} gig guide</h1><p>Every gig we know about in and around {e(c)}, from arenas to the local pub.</p>' if c
              else '<h1>Gig guide</h1><p>Every gig we know about across Australia, from arenas to the local pub.</p>')
     return f"""<section class="page-title"><div class="wrap">{title}</div></section>
-<div class="bbar" id="gbar"><div class="wrap brow"><label class="bcity"><span aria-hidden="true">📍</span><select id="city" aria-label="City"><option value="">All cities</option>{opts}</select></label>
+<div class="bbar" id="gbar"><div class="wrap brow">
 <input id="q" class="bsearch" type="search" placeholder="Search artists, venues or suburbs" aria-label="Search">
+<button type="button" class="bfbtn" id="gfOpen" aria-expanded="false" aria-controls="gfx"><i class=ic-filter aria-hidden=true></i> Filters <span class="bfn" id="gfN" hidden></span></button>
+<div class="bfx" id="gfx"><div class="bfp" role="group" aria-label="Filters"><div class="bfh"><b>Filters</b><button type="button" class="bfclose" id="gfClose" aria-label="Close filters"><i class=ic-x aria-hidden=true></i></button></div>
+<label class="bcity"><i class=ic-pin aria-hidden=true></i><select id="city" aria-label="City"><option value="">All cities</option>{opts}</select></label>
 <select id="genre" class="bsel" aria-label="Genre"><option value="">All genres</option>{"".join(f'<option value="{slug(g)}">{e(g)}</option>' for g in GENRE_LIST)}</select>
 <button type="button" class="bchip tog" id="fAge" aria-pressed="false" title="All-ages shows, and venues where under-18s can come with a parent">Under-18s welcome</button>
 <button type="button" class="bchip tog" id="fFree" aria-pressed="false">Free</button>
-<a class="bchip" href="/{f"gigs/{slug(c)}-this-weekend.html" if c else "this-weekend.html"}">This weekend →</a></div>
+<a class="bchip" href="/{f"gigs/{slug(c)}-this-weekend.html" if c else "this-weekend.html"}">This weekend →</a>
+<button type="button" class="btn bfdone" id="gfDone">Show gigs</button></div></div></div>
 <div class="wrap brow"><div class="filters dstrip" role="group" aria-label="When"><button data-when="all" aria-pressed="true"><small>Any</small><b>All</b><small>time</small></button></div></div></div>
 <section class="band tband"><div class="wrap" id="guide"{f' data-city="{e(c)}"' if c else ""}>{intro}<div id="tonight"></div>
-<div class="ghead"><h2>Coming up</h2><p class="count" id="count" aria-live="polite">Loading shows…</p></div><div id="results">{first}</div><button id="moreBtn" class="morebtn" hidden>Show more</button>
+<div class="ghead"><h2>Coming up</h2><p class="count" id="count" aria-live="polite"></p></div><div id="results">{first or SKELETON_ROWS}</div><button id="moreBtn" class="morebtn" hidden>Show more</button>
 <p class="note addgig">Know a gig we're missing? <a href="/submit-a-gig.html">Add it to the guide →</a></p>
 {below}</div></section>"""
 gg = guide_html(below=f"<noscript>{gig_list(shows[:300])}</noscript>")
@@ -1727,7 +1733,7 @@ for tn, t in towns.items():
 wk_cards = "".join(f'<a class="fcard" href="/gigs/{slug(c)}-this-weekend.html"><span class="ntag">This weekend</span><h3>{e(c)}</h3>'
                    f'<p>{weekend_counts[c]} {"gig" if weekend_counts[c] == 1 else "gigs"}</p></a>' for c in MAIN_CITIES)
 twp = (f'<section class="page-title"><div class="wrap"><h1>This weekend</h1><p>What\'s on around Australia, {e(wk_label)}.</p></div></section>'
-       f'<div class="bbar" id="wkbar"><div class="wrap brow"><label class="bcity"><span aria-hidden="true">📍</span><select id="wkcity" aria-label="City">'
+       f'<div class="bbar" id="wkbar"><div class="wrap brow"><label class="bcity"><span aria-hidden="true"><i class=ic-pin aria-hidden=true></i></span><select id="wkcity" aria-label="City">'
        + "".join(f'<option>{e(c)}</option>' for c in MAIN_CITIES) + '</select></label>'
        f'<div class="bchips" id="wkdays" role="group" aria-label="Day"><button type="button" class="on" data-d="">Whole weekend</button>'
        + "".join(f'<button type="button" data-d="{x.isoformat()}">{x.strftime("%a")} <span class="bn"></span></button>' for x in wk_days) + '</div>'
@@ -1754,7 +1760,7 @@ def venue_map(v, small=False):
     geo = v.get("geo") or []
     dest = f"{geo[0]},{geo[1]}" if geo else q
     embed = f"https://maps.google.com/maps?q={dest if geo else q}&amp;z=15&amp;output=embed"
-    near = (f'<button type="button" class="distbtn" data-lat="{geo[0]}" data-lon="{geo[1]}">📍 How far is it from me?</button><span class="distout" aria-live="polite"></span>'
+    near = (f'<button type="button" class="distbtn" data-lat="{geo[0]}" data-lon="{geo[1]}"><i class=ic-pin aria-hidden=true></i> How far is it from me?</button><span class="distout" aria-live="polite"></span>'
             if geo else "")
     vg = vguides.get(slug(v["name"] + "-" + v["city"])) or {}
     photo = (f'<figure class="vphoto"><img src="{e(vg["photo"])}" alt="{e(v["name"])}" loading="lazy"><figcaption>{e(vg.get("photo_credit", ""))}</figcaption></figure>'
@@ -1999,8 +2005,8 @@ for s in shows:
 <p class="gp-when">{e(when)}<br><a href="/venues/{venue_slug(s)}.html">{e(s["venue"])}</a>, {e(s["suburb"] if s["suburb"] and s["suburb"] != s["city"] else s["city"])}</p>
 {price}{sale_note}
 <div class="gp-acts">{buy_btn}
-<button class="save gp-save" type="button" data-gig="{e(snap)}" aria-pressed="false" aria-label="Save to My gigs">♡</button>
-<a class="btn ghost" href="{e(gcal(s, s["artist"]))}" rel="noopener">+ Calendar</a></div>
+<button class="save gp-save" type="button" data-gig="{e(snap)}" aria-pressed="false" aria-label="Save to My gigs"><i class=ic-heart aria-hidden=true></i></button>
+<a class="btn ghost" href="{e(gcal(s, s["artist"]))}" rel="noopener"><i class=ic-cal aria-hidden=true></i> Add to calendar</a></div>
 <p class="note gp-src">{src_note}</p></div>
 {f'<img class="gp-photo" src="{e(photo)}" alt="{e(s["artist"])}">' if photo else ""}</div></section>
 <section class="band"><div class="wrap split"><div>
@@ -2096,7 +2102,7 @@ def fest_item(f):
     return (f'<li class="fxi" data-slug="{f["slug"]}" data-m="{f["first"][:7]}"><a href="/festivals/{f["slug"]}.html">'
             f'<span class="fxd"><b>{d0.day}</b>{d0.strftime("%b")}</span>{fest_thumb(f)}<span class="fxt"><strong>{e(f["name"])}</strong>'
             f'<span class="fxw">{e(f["when"])} · {e(towns)}</span>{hl}</span></a>'
-            f'<button type="button" class="fxpin" aria-label="Show {e(f["name"])} on the map" title="Show on map">📍</button></li>')
+            f'<button type="button" class="fxpin" aria-label="Show {e(f["name"])} on the map" title="Show on map"><i class=ic-pin aria-hidden=true></i></button></li>')
 _fjson = json.dumps(fest_pts, ensure_ascii=False).replace("</", "<\\/")
 _months = sorted({f["first"][:7] for f in fest_pts})
 _mchips = '<button type="button" class="chip on" data-m="">All</button>' + "".join(
@@ -2329,7 +2335,7 @@ for a in artists.values():
     vinyl = HEATHEN + quote_plus(a["name"].split(" & ")[0])
     _ph = re.sub(r"/1000x1000-", "/500x500-", a.get("photo", ""))
     _hs = (f' hasph" style="--u:url(&quot;{e(_ph)}&quot;)"><span class="abg" aria-hidden="true"></span>' if _ph else f'" style="--h:{hue(a["name"])}">')
-    body = f"""<section class="page-title artist{_hs}<div class="wrap ahead"><div><h1>{e(a['name'])}</h1><p>{e(title_tour)}{" · Tribute act" if a["kind"] == "tribute" else ""}{genre}</p>{"" if is_ev else f'<button class="saveartist" id="follow" type="button" data-artist="{e(a["slug"])}" data-name="{e(a["name"])}" aria-pressed="false"><span aria-hidden="true">♡</span> Follow</button>'}{SC.badge(a)}{cd}</div>{art(a, 'art hart')}</div></section>
+    body = f"""<section class="page-title artist{_hs}<div class="wrap ahead"><div><h1>{e(a['name'])}</h1><p>{e(title_tour)}{" · Tribute act" if a["kind"] == "tribute" else ""}{genre}</p>{"" if is_ev else f'<button class="saveartist" id="follow" type="button" data-artist="{e(a["slug"])}" data-name="{e(a["name"])}" aria-pressed="false"><span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Follow</button>'}{SC.badge(a)}{cd}</div>{art(a, 'art hart')}</div></section>
 <section class="band"><div class="wrap split"><div>{head}{note}
 <h2>{len(sh)} {'show' if len(sh) == 1 else 'shows'} in Australia</h2>{dates_html}{tour_map(a['cities'])}{setlist_html}{records_html}{artist_related(a)}</div>
 <aside class="side">{listen}{follow}{otr_card(a)}<div class="card"><h3>Before the show</h3><a class="btn" href="{vinyl}" rel="noopener">Find {e(a['name'])} on vinyl ↗</a>{cal}{src}</div>{extra_cards}</aside></div></section>"""
@@ -2398,7 +2404,7 @@ page("artists/index.html", "Artists A–Z: tour dates and upcoming gigs in Austr
      f"{_az_n:,} artists with Australian tour dates and gigs, from A to Z.",
      f"""<section class="page-title"><div class="wrap"><h1>Artists A–Z</h1><p>Every artist with a gig or tour coming up in Australia. Search for anyone else to follow them before they announce dates.</p></div></section>
 <div class="bbar" id="azbar" data-soon="{_soon}"><div class="wrap brow"><input id="azq" class="bsearch" type="search" placeholder="Search {_az_n:,} artists" aria-label="Search artists">
-<div class="bchips" id="azf" role="group" aria-label="Show"><button type="button" class="on" data-f="">Everyone</button><button type="button" data-f="soon">Playing soon</button><button type="button" data-f="tour">Touring now</button><button type="button" data-f="trib">Tribute acts</button><button type="button" data-f="near">📍 Near me</button>{"".join(f'<button type="button" data-g="{e(g)}">{e(g)}</button>' for g in _azgen)}</div></div>
+<div class="bchips" id="azf" role="group" aria-label="Show"><button type="button" class="on" data-f="">Everyone</button><button type="button" data-f="soon">Playing soon</button><button type="button" data-f="tour">Touring now</button><button type="button" data-f="trib">Tribute acts</button><button type="button" data-f="near"><i class=ic-pin aria-hidden=true></i> Near me</button>{"".join(f'<button type="button" data-g="{e(g)}">{e(g)}</button>' for g in _azgen)}</div></div>
 <div class="wrap brow"><nav class="azl" aria-label="Artists by letter"><a href="/artists/" data-l="" class="on">All</a>{"".join(f'<a href="/artists/browse/{_lslug(L)}.html" data-l="{e(L)}">{e(L)}</a>' for L in _order)}</nav></div></div>
 <section class="band tband"><div class="wrap"><p class="bcount" id="azcount" aria-live="polite">{_az_n:,} artists</p>
 <div id="azlist"><section class="azsec"><h2>{e(_order[0]) if _order else ""}</h2><div class="azg">{_first}</div></section></div>
@@ -2483,7 +2489,7 @@ _tcities = sorted({r[1] for x in tour_data for r in x["d"]}, key=lambda c: (c no
 _tgen = [g for g, _ in GENRES if any(x["g"] == g for x in tour_data)]
 _tjson = json.dumps(tour_data, ensure_ascii=False).replace("</", "<\\/")
 tp = f"""<section class="page-title"><div class="wrap"><h1>Tours</h1><p>The big tours coming to Australia. Pick your city to see your dates.</p></div></section>
-<div class="bbar" id="tbar"><div class="wrap brow"><label class="bcity"><span aria-hidden="true">📍</span><select id="tcity" aria-label="Your city"><option value="">All cities</option>{"".join(f'<option>{e(c)}</option>' for c in _tcities)}</select></label>
+<div class="bbar" id="tbar"><div class="wrap brow"><label class="bcity"><span aria-hidden="true"><i class=ic-pin aria-hidden=true></i></span><select id="tcity" aria-label="Your city"><option value="">All cities</option>{"".join(f'<option>{e(c)}</option>' for c in _tcities)}</select></label>
 <input id="tq" class="bsearch" type="search" placeholder="Search artists or venues" aria-label="Search tours"><div class="bchips" id="tgen" role="group" aria-label="Genre"><button type="button" class="on" data-g="">All genres</button>{"".join(f'<button type="button" data-g="{e(g)}">{e(g)}</button>' for g in _tgen)}</div></div>
 <div class="wrap brow"><div class="bchips" id="tmonths" role="group" aria-label="Jump to month"></div></div></div>
 <section class="band tband"><div class="wrap"><p class="bcount" id="tcount" aria-live="polite">{len(tour_data)} tours</p><div id="tlist">{_tsecs}</div>
@@ -2569,11 +2575,11 @@ _so = [x for x in shows if x.get("status") == "sold out"][:12]
 _alist = "".join(f'<option value="{e(a["name"])}" data-s="{a["slug"]}"></option>' for a in sorted(artists.values(), key=lambda a: -len(a["shows"]))[:400] if a["shows"])
 osp = (f'<section class="page-title"><div class="wrap"><h1>On sale</h1><p>Presales and on-sale times, just-announced tours and sold-out shows, all in one place.</p></div></section>'
        f'<div class="bbar"><div class="wrap brow"><div class="bchips"><a class="bchip on" href="#soon">On sale soon</a><a class="bchip" href="#announced">Just announced</a>'
-       f'{"<a class=bchip href=#soldout>Sold out</a>" if _so else ""}<a class="bchip" href="#alerts">🔔 Alerts</a></div></div></div>'
+       f'{"<a class=bchip href=#soldout>Sold out</a>" if _so else ""}<a class="bchip" href="#alerts"><i class=ic-bell aria-hidden=true></i> Alerts</a></div></div></div>'
        f'<section class="band tband"><div class="wrap">'
        f'<form class="osalert" id="alerts" data-root="/"><div><strong>Never miss an on-sale</strong><span>Follow an artist and we\'ll email you before their presale starts.</span></div>'
        f'<input class="bsearch" id="osq" list="osartists" placeholder="Type an artist…" aria-label="Artist to follow"><datalist id="osartists">{_alist}</datalist>'
-       f'<button class="btn" type="submit">🔔 Follow</button><small class="osmsg" id="osmsg" hidden></small></form>'
+       f'<button class="btn" type="submit"><i class=ic-bell aria-hidden=true></i> Follow</button><small class="osmsg" id="osmsg" hidden></small></form>'
        f'<h2 id="soon" class="osh">On sale soon</h2><div style="max-width:920px">{up_html}{just_html}'
        f'<p class="note">Times shown in Sydney time (AEDT/AEST). Sale times can change: always check the ticket page. Updated {UPDATED}.</p></div>'
        + (f'<div class="ghead"><h2 id="announced" class="osh">Just announced</h2><a href="/tours.html">All tours →</a></div><div class="tgrid">{_ann_html}</div>' if _ann_html else "")
@@ -2629,15 +2635,15 @@ page("on-sale.html", "Tickets on sale soon: presales and on-sale times in Austra
 
 # ---------------------------------------------------------------- my gigs (saved on the visitor's device)
 mg = """<div id="profile" class="p2">
-<section class="pban" id="pHero"><button type="button" class="pcover" id="pCover" hidden>📷 Change cover</button></section>
+<section class="pban" id="pHero"><button type="button" class="pcover" id="pCover" hidden><i class=ic-camera aria-hidden=true></i> Change cover</button></section>
 <input type="file" accept="image/*" id="pFile" hidden>
-<div class="wrap pid"><div class="pavwrap"><div class="pav" id="pAv" aria-hidden="true">♥</div><button type="button" class="pcam" id="pCam" hidden aria-label="Change profile photo">📷</button></div>
+<div class="wrap pid"><div class="pavwrap"><div class="pav" id="pAv" aria-hidden="true"><i class=ic-user aria-hidden=true></i></div><button type="button" class="pcam" id="pCam" hidden aria-label="Change profile photo"><i class=ic-camera aria-hidden=true></i></button></div>
 <div class="pwho"><h1 id="pName">My gigs</h1><p class="phandle" id="pHandle"></p></div><div id="pCta" class="pbtns"></div></div>
 <div class="wrap"><p class="pbio" id="pSub">Your gigs, your artists and your records, all in one place.</p><p class="pstats2" id="pStats"></p></div>
 <nav class="ptabs" aria-label="My gigs sections"><div class="wrap">
 <a href="#overview" data-tab="overview">Activity</a><a href="#gigs" data-tab="gigs">Gigs</a><a href="#seen" data-tab="seen">Seen live</a>
 <a href="#records" data-tab="records">Records</a><a href="#artists" data-tab="artists">Artists</a><a href="#friends" data-tab="friends">Friends</a></div></nav>
-<section class="band pbody"><div class="wrap" id="pBody"><p class="note">Loading…</p></div></section>
+<section class="band pbody"><div class="wrap" id="pBody"><div class="skfeed" aria-label="Loading"><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div></div></div></section>
 <dialog id="recDlg" aria-label="Record details"><form method="dialog" class="sclose"><button aria-label="Close">×</button></form><div id="recBody"></div></dialog>
 </div>
 <script src="/profile.js" defer></script>"""
@@ -2645,7 +2651,7 @@ page("my-gigs.html", "My gigs | Live Louder", "Your saved gigs, followed artists
 
 # ---------------------------------------------------------------- messages (between friends who follow each other, filled in by messages.js)
 msgp = """<div id="msgs" class="msgs"><div class="wrap msgwrap">
-<aside class="mlist" id="mList" aria-label="Your conversations"><p class="note">Loading…</p></aside>
+<aside class="mlist" id="mList" aria-label="Your conversations"><div class="skfeed" aria-label="Loading"><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div></div></aside>
 <section class="mthread" id="mThread" aria-label="Conversation"></section></div></div>
 <script src="/messages.js" defer></script>"""
 page("messages.html", "Messages | Live Louder", "Chat with your friends on Live Louder.", msgp, extra_head='<meta name="robots" content="noindex">')
@@ -2653,11 +2659,11 @@ page("messages.html", "Messages | Live Louder", "Chat with your friends on Live 
 # ---------------------------------------------------------------- shared profiles (/u/<username>, filled in by people.js)
 pub = """<div id="pub" class="p2">
 <section class="pban" id="uHero"></section>
-<div class="wrap pid"><div class="pavwrap"><div class="pav" id="uAv" aria-hidden="true">♥</div></div>
-<div class="pwho"><h1 id="uName">Loading…</h1><p class="phandle" id="uHandle"></p></div><div id="uCta" class="pbtns"></div></div>
+<div class="wrap pid"><div class="pavwrap"><div class="pav" id="uAv" aria-hidden="true"><i class=ic-user aria-hidden=true></i></div></div>
+<div class="pwho"><h1 id="uName"><span class="sk skname" aria-label="Loading"></span></h1><p class="phandle" id="uHandle"></p></div><div id="uCta" class="pbtns"></div></div>
 <div class="wrap"><p class="pbio" id="uSub"></p><p class="pstats2" id="uStats"></p></div>
 <nav class="ptabs" aria-label="Profile sections"><div class="wrap" id="uTabs"></div></nav>
-<section class="band pbody"><div class="wrap" id="uBody"><p class="note">Loading…</p></div></section>
+<section class="band pbody"><div class="wrap" id="uBody"><div class="skfeed" aria-label="Loading"><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div></div></div></section>
 </div>
 <script src="/people.js" defer></script>"""
 page("u/index.html", "A Live Louder profile | Live Louder", "Gigs they're going to and their record collection, on Live Louder.", pub,
@@ -2784,7 +2790,7 @@ for name_, k_, fans_, src_ in _qrows:
     lead_ = (f'There are no Australian dates for {e(name_)} on Live Louder right now. '
              f'Follow them and we\'ll tell you as soon as they announce a tour, with presale and on-sale times.')
     body_ = (f'<section class="page-title artist{_hs2}<div class="wrap ahead"><div><h1>{e(name_)}</h1><p>No Australian dates yet</p>'
-             f'<button class="saveartist" id="follow" type="button" data-artist="{e(k_)}" data-name="{e(name_)}" aria-pressed="false"><span aria-hidden="true">♡</span> Follow</button></div>{art(a_, "art hart")}</div></section>'
+             f'<button class="saveartist" id="follow" type="button" data-artist="{e(k_)}" data-name="{e(name_)}" aria-pressed="false"><span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Follow</button></div>{art(a_, "art hart")}</div></section>'
              f'<section class="band"><div class="wrap split"><div><p class="lead answer">{lead_}</p>{"".join(parts_)}'
              f'<p class="note"><a href="/tours.html">See who is touring Australia now →</a></p></div>'
              f'<aside class="side">{listen_}{form_}</aside></div></section>')
@@ -3093,7 +3099,7 @@ if(!v||!D){l.innerHTML='';n.textContent='';gg.innerHTML='';return}
 const w=v.split(' ');const out=[];for(const r of D){const t=r._n||(r._n=norm(r[1]));if(!w.every(x=>t.includes(x)))continue;let sc=t===v?0:t.startsWith(v)?1:(' '+t).includes(' '+w[0])?2:3;out.push([sc,rank[r[0]]??9,r])}
 out.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const top=out.slice(0,60);
 n.textContent=out.length?(out.length+' result'+(out.length===1?'':'s')):'Nothing found.';
-l.innerHTML=top.map(([,,r])=>r[0]==='Follow'?'<li class="srf"><span class="srk">Artist</span><a class="srfn" href="/artists/'+esc(r[2])+'"><strong>'+esc(r[1])+'</strong></a><span class="srs">No Australian dates yet</span><button class="saveartist" type="button" data-artist="'+esc(r[2])+'" data-name="'+esc(r[1])+'" aria-pressed="false"><span aria-hidden="true">\u2661</span> Follow</button></li>':'<li><a href="'+esc(r[2])+'"><span class="srk">'+esc(r[0])+'</span><strong>'+esc(r[1])+'</strong><span class="srs">'+esc(r[3])+'</span></a></li>').join('');
+l.innerHTML=top.map(([,,r])=>r[0]==='Follow'?'<li class="srf"><span class="srk">Artist</span><a class="srfn" href="/artists/'+esc(r[2])+'"><strong>'+esc(r[1])+'</strong></a><span class="srs">No Australian dates yet</span><button class="saveartist" type="button" data-artist="'+esc(r[2])+'" data-name="'+esc(r[1])+'" aria-pressed="false"><i class=ic-heart aria-hidden=true></i> Follow</button></li>':'<li><a href="'+esc(r[2])+'"><span class="srk">'+esc(r[0])+'</span><strong>'+esc(r[1])+'</strong><span class="srs">'+esc(r[3])+'</span></a></li>').join('');
 if(window.MY&&MY.paint)MY.paint();
 gg.innerHTML='Looking for a gig on a date? <a href="/gigs/index.html?q='+encodeURIComponent(q.value)+'">Search the gig guide for \u201c'+esc(q.value)+'\u201d \u2192</a>'}
 q.value=new URLSearchParams(location.search).get('q')||'';q.addEventListener('input',run);

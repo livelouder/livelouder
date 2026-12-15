@@ -60,8 +60,8 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function renderList() {
     if (broken) { list.innerHTML = '<p class="note">Messages aren\'t switched on yet. Check back soon.</p>'; return; }
-    let h = `<div class="mlhead"><h1>Messages</h1><button type="button" class="btn sm" data-new>✎ New</button></div>`;
-    if (!convs) h += '<p class="note">Loading…</p>';
+    let h = `<div class="mlhead"><h1>Messages</h1><button type="button" class="btn sm" data-new><i class=ic-pen aria-hidden=true></i> New</button></div>`;
+    if (!convs) h += '<div class="skfeed" aria-label="Loading"><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div></div>';
     else if (!convs.length) h += `<div class="mlempty"><p><b>No messages yet.</b></p><p class="note">You can message friends who follow you back. Tap <b>New</b> to start, or find friends on the <a href="${root}my-gigs.html#friends">Friends</a> tab.</p></div>`;
     else h += '<ul class="mconvs">' + convs.map(c => `<li><a href="?u=${encodeURIComponent(c.username)}" data-open="${esc(c.username)}" class="${c.unread ? 'unread' : ''}" aria-current="${cur === c.username ? 'true' : 'false'}">
       ${face(c, 'fav sm')}<span class="mct"><span class="mcn"><b>${esc(c.name || c.username)}</b><time>${esc(ago(c.at))}</time></span>
@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', function () {
     pane.innerHTML = `<header class="mth"><button type="button" class="mback" data-back aria-label="Back to messages">‹</button>
       <a class="mwho" href="${purl(T.username)}">${face(T, 'fav sm')}<span><b>${esc(T.name || T.username)}</b><span class="handle">@${esc(T.username)}</span></span></a>
       <button type="button" class="mmenu" data-menu aria-label="More options" aria-expanded="false">⋯</button>
-      <div class="mpop" hidden><button type="button" data-report>⚑ Report a message</button><button type="button" data-block>${T.can === 'blocked_by_you' ? 'Unblock' : 'Block'} ${esc(first(T))}</button><button type="button" data-del>Delete conversation</button></div></header>
+      <div class="mpop" hidden><button type="button" data-report><i class=ic-flag aria-hidden=true></i> Report a message</button><button type="button" data-block>${T.can === 'blocked_by_you' ? 'Unblock' : 'Block'} ${esc(first(T))}</button><button type="button" data-del>Delete conversation</button></div></header>
       <div class="mscroll" aria-live="polite">${T.more ? '<button type="button" class="linkish mmore" data-older>Show earlier messages</button>' : ''}
       ${T.messages.length ? bubbles() : `<div class="mhello">${face(T, 'fav')}<p><b>Say g'day to ${esc(first(T))}</b></p><p class="note">Plan a gig, swap record tips. Messages are private between you two.</p></div>`}</div>
       ${banner}
@@ -302,7 +302,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const u = await ACC.session();
     if (!u) {
       if (started) return;
-      list.innerHTML = `<div class="empty"><div class="eicon" aria-hidden="true">💬</div><h3>Message your friends</h3><p>Sign in to chat with friends who follow you back: plan a gig, swap record tips.</p><button type="button" class="btn" data-signin>Sign in or create an account</button></div>`;
+      list.innerHTML = `<div class="empty"><div class="eicon" aria-hidden="true"><i class=ic-chat aria-hidden=true></i></div><h3>Message your friends</h3><p>Sign in to chat with friends who follow you back: plan a gig, swap record tips.</p><button type="button" class="btn" data-signin>Sign in or create an account</button></div>`;
       pane.innerHTML = '';
       box.classList.add('signedout');
       return;

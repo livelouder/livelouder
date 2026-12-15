@@ -69,7 +69,7 @@
   const stars = n => `<span class="stars" aria-label="${n} out of 5">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
   const gigLink = g => g ? `<a href="${esc(gp(g))}">${esc(g.a)}</a>` : 'a gig';
   const saveBtn = g => g && g.d >= new Date().toISOString().slice(0, 10)
-    ? `<button class="save" type="button" data-gig="${esc(JSON.stringify({id: g.id, d: g.d, tm: g.tm, a: g.a, s: g.s, v: g.v, c: g.c, u: g.u, vs: g.vs, p: g.p}))}" aria-pressed="false" aria-label="Save to My gigs">♡</button>` : '';
+    ? `<button class="save" type="button" data-gig="${esc(JSON.stringify({id: g.id, d: g.d, tm: g.tm, a: g.a, s: g.s, v: g.v, c: g.c, u: g.u, vs: g.vs, p: g.p}))}" aria-pressed="false" aria-label="Save to My gigs"><i class=ic-heart aria-hidden=true></i></button>` : '';
   // Group bursts: records someone added on the same day become one item, and so do photos from one gig.
   function group(items) {
     const out = [], idx = {};
@@ -97,8 +97,8 @@
       : p.gig ? gigCard(p.gig) : p.artist ? `<a class="fgcard" href="${root}artists/${esc(p.artist.slug)}.html">${artPic(p.artist.slug) ? `<span class="fgimg round" style="background-image:url('${esc(artPic(p.artist.slug))}')"></span>` : ''}<span><strong>${esc(p.artist.name)}</strong><small>Artist</small></span></a>` : '';
     const me = signedIn();
     return `${p.body ? `<p class="pbody">${linkify(p.body)}</p>` : ''}${tag}${p.hidden ? '<p class="note phid">Hidden while we check a report. Only you can see it.</p>' : ''}
-      <div class="pacts" data-post="${p.id}"><button type="button" class="pact${p.liked ? ' on' : ''}" data-like aria-pressed="${!!p.liked}" aria-label="Like">${p.liked ? '♥' : '♡'} <span>${p.likes || ''}</span></button>
-      <button type="button" class="pact" data-replies aria-expanded="false">💬 <span>${p.replies ? p.replies + ' ' + (p.replies === 1 ? 'reply' : 'replies') : 'Reply'}</span></button>
+      <div class="pacts" data-post="${p.id}"><button type="button" class="pact${p.liked ? ' on' : ''}" data-like aria-pressed="${!!p.liked}" aria-label="Like">${p.liked ? '<i class=ic-heart aria-hidden=true></i>' : '<i class=ic-heart aria-hidden=true></i>'} <span>${p.likes || ''}</span></button>
+      <button type="button" class="pact" data-replies aria-expanded="false"><i class=ic-chat aria-hidden=true></i> <span>${p.replies ? p.replies + ' ' + (p.replies === 1 ? 'reply' : 'replies') : 'Reply'}</span></button>
       ${me ? `<span class="pmore"><button type="button" class="pact" data-pmenu aria-label="More">⋯</button><span class="pmenu" hidden>${p.mine ? '<button type="button" data-delpost>Delete post</button>' : '<button type="button" data-report="post">Report post</button>'}</span></span>` : ''}</div>
       <div class="preplies" hidden></div>`;
   }
@@ -149,7 +149,7 @@
       + (arts.length ? `<optgroup label="Artists you follow">${arts.map(([sl, n]) => `<option value="a:${esc(sl)}">${esc(n)}</option>`).join('')}</optgroup>` : '');
     const priv = !(p.share && p.username);
     return `<form class="pcomp" data-postform>${face(meFace, 'fav sm')}<div class="pcin"><textarea name="body" maxlength="500" rows="2" placeholder="What's on your mind? A gig you're hyped for, a record you just got…" aria-label="Write a post"></textarea>
-      <div class="pcrow">${opts ? `<select name="tag" aria-label="Tag a gig or artist"><option value="">🎟 Tag a gig or artist</option>${opts}</select>` : ''}<span class="pccount">0/500</span><button class="btn sm">Post</button></div>
+      <div class="pcrow">${opts ? `<select name="tag" aria-label="Tag a gig or artist"><option value="">Tag a gig or artist</option>${opts}</select>` : ''}<span class="pccount">0/500</span><button class="btn sm">Post</button></div>
       <p class="note pcmsg">${priv ? `Your profile is private, so only you will see your posts. <a href="${root}my-gigs.html#settings">Share your profile</a> so friends can see them.` : 'Friends who follow you will see this in their feed.'}</p></div></form>`;
   }
   const postEl = el => el.closest('[data-post]');
@@ -157,7 +157,7 @@
   function setCounts(box, p) {
     if (!p) return;
     const lb = box.querySelector('[data-like]');
-    lb.classList.toggle('on', !!p.liked); lb.setAttribute('aria-pressed', !!p.liked); lb.innerHTML = `${p.liked ? '♥' : '♡'} <span>${p.likes || ''}</span>`;
+    lb.classList.toggle('on', !!p.liked); lb.setAttribute('aria-pressed', !!p.liked); lb.innerHTML = `${p.liked ? '<i class=ic-heart aria-hidden=true></i>' : '<i class=ic-heart aria-hidden=true></i>'} <span>${p.likes || ''}</span>`;
   }
   function replyHtml(r) {
     return `<li data-rid="${r.id}">${face(r.who || {}, 'fav xs')}<div><p><a class="fwho" href="${purl((r.who || {}).username)}">${esc((r.who || {}).name || (r.who || {}).username)}</a> ${linkify(r.body)} <span class="fwhen">${esc(ago(r.at))}</span></p>
@@ -168,7 +168,7 @@
     const b = acts.querySelector('[data-replies]');
     if (!box.hidden) { box.hidden = true; b.setAttribute('aria-expanded', 'false'); return; }
     box.hidden = false; b.setAttribute('aria-expanded', 'true');
-    box.innerHTML = '<p class="note">Loading…</p>';
+    box.innerHTML = '<div class="skfeed" aria-label="Loading"><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div></div>';
     const r = await ACC.rpc('post_replies_list', {pid});
     const list = r.data || [];
     box.innerHTML = `<ul class="rlist">${list.map(replyHtml).join('')}</ul>` + (signedIn()

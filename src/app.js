@@ -285,8 +285,8 @@ window.LL = (function () {
         html += `<li class="gig th"><div class="gd"><b>${dd}</b><small>${months[m - 1]}</small></div>${th}<div class="gi"><a class="gname" href="${esc(s[14] || (root + 'artists/' + s[3]))}">${esc(s[2])}</a>` +
           (s[8] ? `<span class="gsup">with ${esc(s[8])}</span>` : '') + `<span class="gw"><a class="vlink" href="${root}venues/${esc(s[11])}.html">${esc(s[4])}</a>, ${esc(s[6])} · ${day}${s[1] ? ' ' + esc(s[1]) : ''}</span>` +
           ((s[22] === 1 ? '<span class="tag free">Free</span>' : '') + (s[21] && (ageOn || s[21] !== 'u') ? `<span class="tag age age-${esc(s[21])}" title="${s[21] === 'u' || s[21] === 'g' ? 'From the venue, not the listing. Check the ticket page.' : 'From the listing'}">${AGE[s[21]]}</span>` : '')) + `</div>` +
-          `<div class="ga">${buy(s, gp)}<span class="ga2"><a class="cal" href="${esc(calUrl(s))}" target="_blank" rel="noopener">+ Calendar</a>` +
-          `<button class="save" type="button" data-gig="${esc(JSON.stringify({id: s[13], d: s[0], tm: s[1], a: s[2], s: s[3], v: s[4], c: s[6], u: s[7], vs: s[11], p: s[14]}))}" aria-pressed="false" title="Save to My gigs" aria-label="Save to My gigs">♡</button></span></div></li>`;
+          `<div class="ga">${buy(s, gp)}<span class="ga2"><a class="cal" href="${esc(calUrl(s))}" target="_blank" rel="noopener" title="Add to calendar" aria-label="Add to calendar"><i class=ic-cal aria-hidden=true></i></a>` +
+          `<button class="save" type="button" data-gig="${esc(JSON.stringify({id: s[13], d: s[0], tm: s[1], a: s[2], s: s[3], v: s[4], c: s[6], u: s[7], vs: s[11], p: s[14]}))}" aria-pressed="false" title="Save to My gigs" aria-label="Save to My gigs"><i class=ic-heart aria-hidden=true></i></button></span></div></li>`;
       }
       out.innerHTML = html + (month ? '</ul>' : '');
       if (window.MY) MY.paint();
@@ -458,7 +458,7 @@ document.addEventListener("click", function (ev) {
     }
     function setLoc(l) { l.city = nearestCity(l); saveLoc(l); if (l.city) { sel.value = l.city; LL.setCity(l.city); } box.hidden = true; btn.setAttribute('aria-expanded', 'false'); render(); }
     btn.addEventListener('click', () => { box.hidden = !box.hidden; btn.setAttribute('aria-expanded', String(!box.hidden)); if (!box.hidden && loc) sel.value = ''; });
-    // "📍 Gigs near me" in the top banner: jump down, and ask where you are if we don't know yet.
+    // "<i class=ic-pin aria-hidden=true></i> Gigs near me" in the top banner: jump down, and ask where you are if we don't know yet.
     document.querySelectorAll('[data-nearme]').forEach(a => a.addEventListener('click', e => {
       e.preventDefault();
       document.getElementById('near').scrollIntoView({behavior: 'smooth', block: 'start'});
@@ -528,11 +528,11 @@ window.MY = (function () {
       let id = ''; try { id = JSON.parse(b.dataset.gig).id; } catch (e) {}
       const on = !!st.gigs[id];
       b.setAttribute('aria-pressed', on);
-      b.textContent = on ? '♥' : '♡'; b.title = on ? 'Saved to My gigs' : 'Save to My gigs';
+      if (!b.querySelector('i')) b.innerHTML = '<i class=ic-heart aria-hidden=true></i>'; b.title = on ? 'Saved to My gigs' : 'Save to My gigs';
     });
     document.querySelectorAll('button.saveartist').forEach(b => {
       const on = !!st.artists[b.dataset.artist];
-      b.setAttribute('aria-pressed', on); b.innerHTML = on ? '<span aria-hidden="true">♥</span> Following' : '<span aria-hidden="true">♡</span> Follow';
+      b.setAttribute('aria-pressed', on); b.innerHTML = on ? '<span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Following' : '<span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Follow';
     });
   }
   // Saving needs an account. Signed out: open the sign-in box, remember what they tapped, and save it
@@ -554,8 +554,8 @@ window.MY = (function () {
     let p = null; try { p = JSON.parse(localStorage.getItem('llPending') || 'null'); localStorage.removeItem('llPending'); } catch (e) {}
     if (!p) return;
     const root = document.body.dataset.root || '';
-    if (p.k === 'gig' && p.x && !st.gigs[p.x.id]) { st.gigs[p.x.id] = Object.assign(p.x, {going: false}); save(); push('gig', 'add', st.gigs[p.x.id]); toast(`♥ Saved <b>${String(p.x.a).replace(/</g, '&lt;')}</b> to <a href="${root}my-gigs.html#gigs">your gigs</a>.`); }
-    if (p.k === 'artist' && p.slug && !st.artists[p.slug]) { st.artists[p.slug] = p.name; save(); push('artist', 'add', {slug: p.slug, name: p.name}); toast(`♥ You're following <b>${String(p.name).replace(/</g, '&lt;')}</b>.`); }
+    if (p.k === 'gig' && p.x && !st.gigs[p.x.id]) { st.gigs[p.x.id] = Object.assign(p.x, {going: false}); save(); push('gig', 'add', st.gigs[p.x.id]); toast(`<i class=ic-heart aria-hidden=true></i> Saved <b>${String(p.x.a).replace(/</g, '&lt;')}</b> to <a href="${root}my-gigs.html#gigs">your gigs</a>.`); }
+    if (p.k === 'artist' && p.slug && !st.artists[p.slug]) { st.artists[p.slug] = p.name; save(); push('artist', 'add', {slug: p.slug, name: p.name}); toast(`<i class=ic-heart aria-hidden=true></i> You're following <b>${String(p.name).replace(/</g, '&lt;')}</b>.`); }
     if (p.k === 'rec' && p.rec) { toggleRec(p.list, p.rec, true); toast(`✓ Added <b>${String(p.rec.t).replace(/</g, '&lt;')}</b> to your <a href="${root}my-gigs.html#${p.list === 'records' ? 'records' : 'wantlist'}">${p.list === 'records' ? 'collection' : 'wantlist'}</a>.`); }
     paint(); paintRecs(); if (window.MYPAGE) MYPAGE();
   }
@@ -728,7 +728,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const wantIn = wants.map(r => [r, stock.find(x => key(x[0], x[1]) === key(String(r.a).split(' & ')[0], r.t))]).filter(x => x[1]);
       const missing = stock.filter(x => !owned.has(key(x[0], x[1]))).slice(0, 2);
       if (!mine.length && !wantIn.length && !missing.length) return;
-      const row = (img, html, btn) => `<div class="gsrow">${img ? `<img src="${esc(img)}" alt="">` : '<span class="gsno">💿</span>'}<div>${html}</div>${btn || ''}</div>`;
+      const row = (img, html, btn) => `<div class="gsrow">${img ? `<img src="${esc(img)}" alt="">` : '<span class="gsno"><i class=ic-disc aria-hidden=true></i></span>'}<div>${html}</div>${btn || ''}</div>`;
       let h = '';
       if (mine.length) h += row(mine[0].img, `<b>You own ${mine.slice(0, 3).map(r => esc(r.t)).join(', ')}${mine.length > 3 ? ` and ${mine.length - 3} more` : ''}</b><small>${seen ? `You've seen ${esc(g.a)} live${seen > 1 ? ' ' + seen + ' times' : ''} · ` : ''}<a href="${root}my-gigs.html#records">Your collection</a></small>`);
       wantIn.slice(0, 2).forEach(([r, x]) => { h += row(x[3] || r.img, `<b>On your wantlist: ${esc(r.t)}</b><small>In stock at Heathen Records</small>`, `<a class="gsbtn" href="${esc(shop(x))}" target="_blank" rel="noopener">Get it →</a>`); });
@@ -777,3 +777,25 @@ document.addEventListener('DOMContentLoaded', () => {
     if (row) near.after(row);
   }
 }
+
+// Phone gig guide: city, genre and the toggles live in a sheet behind one "Filters" button, so gigs start near the top
+// of the screen. On wider screens the sheet is just part of the bar (CSS display:contents), and none of this shows.
+(() => {
+  const box = document.getElementById('gfx'), open = document.getElementById('gfOpen');
+  if (!box || !open) return;
+  const n = document.getElementById('gfN'), done = document.getElementById('gfDone'), cnt = document.getElementById('count');
+  const set = on => { box.classList.toggle('open', on); open.setAttribute('aria-expanded', on); document.documentElement.classList.toggle('sheeton', on); };
+  const paint = () => {
+    const c = document.getElementById('city'), g = document.getElementById('genre');
+    const k = (c && c.value ? 1 : 0) + (g && g.value ? 1 : 0) + box.querySelectorAll('[aria-pressed=true]').length;
+    n.textContent = k; n.hidden = !k;
+    const m = cnt && cnt.textContent.match(/^[\d,]+/);
+    if (done) done.textContent = m ? `Show ${m[0]} ${m[0] === '1' ? 'gig' : 'gigs'}` : 'Show gigs';
+  };
+  open.addEventListener('click', () => { paint(); set(true); });
+  box.addEventListener('click', ev => { if (ev.target === box || ev.target.closest('#gfClose,#gfDone')) set(false); setTimeout(paint, 60); });
+  box.addEventListener('change', () => setTimeout(paint, 60));
+  if (cnt) new MutationObserver(paint).observe(cnt, {childList: true, characterData: true, subtree: true});
+  document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && box.classList.contains('open')) set(false); });
+  paint();
+})();

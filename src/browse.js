@@ -111,7 +111,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var soon = azbar.dataset.soon, today = new Date().toISOString().slice(0, 10), mode = '', ag = '', letter = '';
     var nearBtn = azbar.querySelector('[data-f="near"]');
     var nearCity = function () { return getCity() || (window.LL && window.LL.guess()) || ''; };
-    if (nearCity()) nearBtn.textContent = '📍 ' + nearCity(); else nearBtn.hidden = true;
+    if (nearCity()) nearBtn.innerHTML = '<i class=ic-pin aria-hidden=true></i> ' + esc(nearCity()); else nearBtn.hidden = true;
     var fold = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/&/g, 'and').replace(/[^a-z0-9 ]+/g, ''); };
     var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     var dsh = function (iso) { var p = iso.split('-'); return (+p[2]) + ' ' + MON[+p[1] - 1]; };
@@ -203,7 +203,7 @@ document.addEventListener('DOMContentLoaded', function () {
       folBox.innerHTML = '<h2>No dates yet</h2><p class="note">Follow them and we\'ll tell you as soon as they announce Australian dates.</p><div class="folg">' +
         hits.map(function (x) {
           return '<div class="folt"><a href="' + root + 'artists/' + esc(x.s) + '.html">' + (window.LLPOSTER ? LLPOSTER.big(x.n, '') : '') + '<b>' + esc(x.n) + '</b></a>' +
-            '<button class="saveartist" type="button" data-artist="' + esc(x.s) + '" data-name="' + esc(x.n) + '" aria-pressed="false"><span aria-hidden="true">♡</span> Follow</button></div>';
+            '<button class="saveartist" type="button" data-artist="' + esc(x.s) + '" data-name="' + esc(x.n) + '" aria-pressed="false"><span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Follow</button></div>';
         }).join('') + '</div>';
       folBox.hidden = false; none.hidden = true;
       acount.innerHTML = esc(acount.textContent) + ' · <a href="#azfol">' + hits.length + (hits.length === 24 ? '+' : '') + ' with no dates yet ↓</a>';

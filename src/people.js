@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', function () {
       <div class="gbody"><a class="gname" href="${esc(gp(x))}">${esc(x.a)}</a>
       <span class="gwhen">${past ? p.dt.toLocaleDateString('en-AU', {day: 'numeric', month: 'short', year: 'numeric'}) : p.dt.toLocaleDateString('en-AU', {weekday: 'short', day: 'numeric', month: 'short'})}${x.tm && !past ? ' · ' + esc(x.tm) : ''}</span>
       <span class="gwhere">${esc(x.v)}, ${esc(x.c)}</span>
-      ${past ? '' : `<div class="gact"><a class="tix" href="${esc(gp(x))}">Tickets</a><button class="save" type="button" data-gig="${esc(JSON.stringify({id: x.id, d: x.d, tm: x.tm, a: x.a, s: x.s, v: x.v, c: x.c, u: x.u, vs: x.vs, p: x.p}))}" aria-pressed="false" aria-label="Save to My gigs">♡</button></div>`}</div></article>`;
+      ${past ? '' : `<div class="gact"><a class="tix" href="${esc(gp(x))}">Tickets</a><button class="save" type="button" data-gig="${esc(JSON.stringify({id: x.id, d: x.d, tm: x.tm, a: x.a, s: x.s, v: x.v, c: x.c, u: x.u, vs: x.vs, p: x.p}))}" aria-pressed="false" aria-label="Save to My gigs"><i class=ic-heart aria-hidden=true></i></button></div>`}</div></article>`;
   }
   function rec(r) {
     const j = esc(JSON.stringify({rid: r.rid, a: r.a, t: r.t, y: r.y, img: r.img, g: r.g || '', f: r.f || '', l: r.l || ''}));
@@ -41,7 +41,7 @@ document.addEventListener('DOMContentLoaded', function () {
   }
   function beenCard(x) {
     const p = dparts(x.d), n = x.rating || 0;
-    const photos = (x.photos || []).map(u => `<span class="dph"><a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Photo from ${esc(x.a)}" loading="lazy"></a>${!P.me && window.ACC && ACC.user() ? `<button type="button" class="dreport" data-rgph="${esc(u)}" title="Report this photo" aria-label="Report this photo">⚑</button>` : ''}</span>`).join('');
+    const photos = (x.photos || []).map(u => `<span class="dph"><a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Photo from ${esc(x.a)}" loading="lazy"></a>${!P.me && window.ACC && ACC.user() ? `<button type="button" class="dreport" data-rgph="${esc(u)}" title="Report this photo" aria-label="Report this photo"><i class=ic-flag aria-hidden=true></i></button>` : ''}</span>`).join('');
     return `<article class="dcard"><a class="gimg" href="${esc(gp(x))}">${photo(x.s, x.a)}<span class="gdate"><b>${p.d}</b>${MON[p.m - 1]}</span></a>
       <div class="dbody"><a class="gname" href="${esc(gp(x))}">${esc(x.a)}</a><span class="gwhere">${esc(x.v)}, ${esc(x.c)} · ${p.dt.toLocaleDateString('en-AU', {day: 'numeric', month: 'short', year: 'numeric'})}</span>
       ${n ? `<span class="stars" aria-label="${n} out of 5">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>` : ''}${x.review ? `<q class="frev">${esc(x.review)}</q>` : ''}
@@ -72,7 +72,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!P.banner) hb.classList.add('cv', 'cv' + (hue(P.username) % 3));
     hb.style.backgroundImage = P.banner ? `url('${String(P.banner).replace(/'/g, '%27')}')` : '';
     $('uHandle').innerHTML = `@${esc(P.username)}${P.follows_you ? ' <span class="fyou">Follows you</span>' : ''}`;
-    const bits = [P.bio ? esc(P.bio) : '', P.city ? `📍 ${esc(P.city)}` : '', !P.bio && P.since ? `On Live Louder since ${new Date(P.since).toLocaleDateString('en-AU', {month: 'long', year: 'numeric'})}` : ''].filter(Boolean);
+    const bits = [P.bio ? esc(P.bio) : '', P.city ? `<i class=ic-pin aria-hidden=true></i> ${esc(P.city)}` : '', !P.bio && P.since ? `On Live Louder since ${new Date(P.since).toLocaleDateString('en-AU', {month: 'long', year: 'numeric'})}` : ''].filter(Boolean);
     $('uSub').innerHTML = bits.join(' <span class="dotsep">·</span> ');
     const signedIn = window.ACC && ACC.user();
     $('uCta').innerHTML = P.me ? `<a class="btn ghost sm" href="${root}my-gigs.html#settings">Edit profile</a>`
@@ -100,11 +100,11 @@ document.addEventListener('DOMContentLoaded', function () {
     if (P.me && !P.shared) h += `<div class="sharebox"><div><span class="ntag">Only you can see this</span><p>Your profile is private. Switch on sharing in <a href="${root}my-gigs.html#settings">Settings</a> so friends can follow you.</p></div></div>`;
     if (P.me && window.FRIENDS) h += FRIENDS.composer();
     h += common_html();
-    if (!act) return h + '<p class="note">Loading…</p>';
+    if (!act) return h + '<div class="skfeed" aria-label="Loading"><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div><div><span class="sk skc"></span><div><span class="sk skw4"></span><span class="sk skw7"></span></div></div></div>';
     const next = P.gigs.filter(g => g.going)[0];
     if (next) h += `<div class="pnext"><a href="${esc(gp(next))}">${photo(next.s, next.a).replace('class="gph', 'class="pnimg')}</a><div class="pnt"><span class="ntag">${P.me ? 'Your next gig' : esc(first()) + '\'s next gig'}</span>
       <strong><a href="${esc(gp(next))}">${esc(next.a)}</a> · ${dparts(next.d).dt.toLocaleDateString('en-AU', {weekday: 'short', day: 'numeric', month: 'short'})}</strong><small>${esc(next.v)}, ${esc(next.c)}</small></div>
-      <div class="pnb"><button class="save" type="button" data-gig="${esc(JSON.stringify({id: next.id, d: next.d, tm: next.tm, a: next.a, s: next.s, v: next.v, c: next.c, u: next.u, vs: next.vs, p: next.p}))}" aria-pressed="false" aria-label="Save to My gigs">♡</button></div></div>`;
+      <div class="pnb"><button class="save" type="button" data-gig="${esc(JSON.stringify({id: next.id, d: next.d, tm: next.tm, a: next.a, s: next.s, v: next.v, c: next.c, u: next.u, vs: next.vs, p: next.p}))}" aria-pressed="false" aria-label="Save to My gigs"><i class=ic-heart aria-hidden=true></i></button></div></div>`;
     h += act.length ? (window.FRIENDS ? FRIENDS.renderFeed(act, 60) : '') : `<p class="note">${P.me ? 'Nothing here yet. Write a post, or mark a gig as going.' : esc(first()) + " hasn't posted anything yet."}</p>`;
     return h;
   }
@@ -159,7 +159,7 @@ document.addEventListener('DOMContentLoaded', function () {
       const list = years[y];
       h += head(`${list.length} ${list.length === 1 ? 'gig' : 'gigs'} seen in ${y}`);
       h += `<div class="swall">${list.map(x => { const p = dparts(x.d), n = x.rating || 0;
-        return `<button type="button" class="swt${openSeen === x.id ? ' on' : ''}" data-seen="${esc(x.id)}">${wallImg(x.s, x.a)}${(x.photos || []).length ? `<span class="swph">📷 ${x.photos.length}</span>` : ''}
+        return `<button type="button" class="swt${openSeen === x.id ? ' on' : ''}" data-seen="${esc(x.id)}">${wallImg(x.s, x.a)}${(x.photos || []).length ? `<span class="swph"><i class=ic-camera aria-hidden=true></i> ${x.photos.length}</span>` : ''}
           <strong>${esc(x.a)}</strong><small>${p.dt.toLocaleDateString('en-AU', {day: 'numeric', month: 'short'})} · ${esc(x.v)}</small>${n ? `<span class="swstars">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>` : ''}</button>`; }).join('')}</div>`;
     });
     return h;
@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function () {
     document.title = title + ' | Live Louder';
     $('uName').textContent = title;
     $('uSub').textContent = '';
-    $('uBody').innerHTML = `<div class="empty"><div class="eicon" aria-hidden="true">🔒</div><h3>${esc(title)}</h3><p>${text}</p><a class="btn" href="${root}my-gigs.html#friends">Find friends</a> <a class="btn ghost" href="${root}gigs/index.html">Browse gigs</a></div>`;
+    $('uBody').innerHTML = `<div class="empty"><div class="eicon" aria-hidden="true"><i class=ic-lock aria-hidden=true></i></div><h3>${esc(title)}</h3><p>${text}</p><a class="btn" href="${root}my-gigs.html#friends">Find friends</a> <a class="btn ghost" href="${root}gigs/index.html">Browse gigs</a></div>`;
   }
   async function load() {
     if (!uname) return notFound('Find your friends', 'Open a friend\'s Live Louder link, or search for them on the Friends tab of My gigs.');
