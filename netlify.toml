@@ -15,6 +15,12 @@
 [images]
   remote_images = ["https://cdn-images.dzcdn.net/.*", "https://upload.wikimedia.org/.*", "https://thumb.wikimedia.org/.*"]
 
+# "Add all dates to calendar": made on request (fewer files to deploy each morning)
+[[redirects]]
+  from = "/cal/:name"
+  to = "/.netlify/functions/artist-ics?a=:name"
+  status = 200
+
 # Short link for the Instagram bio (shows as livelouder.com.au/ig) that tags the visit, so Analytics counts Instagram properly.
 [[redirects]]
   from = "/ig"

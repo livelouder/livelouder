@@ -355,7 +355,7 @@ WIKI = {}
 try:
     WIKI = wikiphotos.fetch([(a["slug"], a["name"], a.get("deezer")) for a in sorted(artists.values(), key=lambda a: _rank.get(a["name"], 9e9))
                              if a["shows"] and not a["photo"] and a["kind"] != "event"],
-                            ROOT / "data" / "wiki_photos.json", TODAY_S, offline=bool(os.environ.get("NO_GEOCODE")))
+                            ROOT / "data" / "wiki_photos.json", TODAY_S, limit=120, offline=bool(os.environ.get("NO_GEOCODE")))
 except Exception as ex_:
     print("wiki photos skipped:", ex_)
 for a in artists.values():
@@ -2407,7 +2407,7 @@ for a in artists.values():
     genre = (f' · <a class="glink" href="/genres/{slug(a["gb"])}.html">{e(a["gb"])}</a>' if a["gb"] and a.get("gb_src") in ("data", "lastfm", "name")
              else (" · " + e(a["genre"]) if a["genre"] else ""))
     dates_html = gig_list(sh, show_artist=False) if sh else '<p class="note">Dates to be announced. Check the tour announcement.</p>'
-    cal = f'<a class="btn ghost" href="/artists/{a["slug"]}.ics">Add all dates to calendar</a>' if sh else ""
+    cal = f'<a class="btn ghost" href="/cal/{a["slug"]}.ics" rel="nofollow">Add all dates to calendar</a>' if sh else ""
     vinyl = HEATHEN + quote_plus(a["name"].split(" & ")[0])
     _ph = re.sub(r"/1000x1000-", "/500x500-", a.get("photo", ""))
     _hs = (f' hasph" style="--u:url(&quot;{e(_ph)}&quot;)"><span class="abg" aria-hidden="true"></span>' if _ph else f'" style="--h:{hue(a["name"])}">')
@@ -2439,7 +2439,7 @@ for a in artists.values():
     if not is_ev: extra += f'<meta name="ll-taste" content="a={a["slug"]};g={slug(a["gb"]) if a.get("gb") else ""}">'
     page(f"artists/{a['slug']}.html", a_title, desc, body, "tours.html", extra, a.get("photo", ""))
     if sh:
-        (OUT / "artists" / f"{a['slug']}.ics").write_text(ics(a))
+        pass   # calendar files are made on request now (/cal/<artist>.ics, netlify/functions/artist-ics.mjs)
 
 # Artists A–Z: every artist page linked from one list.
 _letters = {}
