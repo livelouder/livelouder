@@ -2405,7 +2405,7 @@ for s_ in shows:
 # Similar artists (Deezer), so a visitor who likes one act sees gigs by acts like them: {slug: [similar slugs with dates]}.
 _with_dates = {k_ for k_, a_ in artists.items() if a_["shows"] and a_["kind"] != "event"}
 _rel_ids = {k_: (dz.get(artists[k_]["name"]) or {}).get("id") for k_ in sorted(_with_dates, key=lambda k_: -len(artists[k_]["shows"]))}
-_drel = followable.deezer_related(list(_rel_ids.values()), ROOT, budget=0 if os.environ.get("NO_GEOCODE") else 600)
+_drel = followable.deezer_related(list(_rel_ids.values()), ROOT, budget=150 if os.environ.get("LL_CAPPED") else 0 if os.environ.get("NO_GEOCODE") else 600)
 RELATED = {}
 for k_, i_ in _rel_ids.items():
     rs_ = [slug(n_) for n_ in ((_drel.get(str(i_)) or {}).get("r") or [])] if i_ else []
@@ -2918,7 +2918,8 @@ page("u/index.html", "A Live Louder profile | Live Louder", "Gigs they're going 
 # Heathen Records stock (records in stock right now), for "in stock at Heathen" on wantlists, record pages,
 # gig pages and the daily wantlist email. Read from the shop's public product list at build time.
 def heathen_stock():
-    if os.environ.get("NO_GEOCODE"):
+    # Needed by the site, so it still runs after the 9-minute lookup cap (LL_CAPPED); skipped only in local offline builds.
+    if os.environ.get("NO_GEOCODE") and not os.environ.get("LL_CAPPED"):
         return None
     import urllib.request
     out = []
@@ -2954,9 +2955,13 @@ _hs = heathen_stock()
 if _hs is not None:
     (OUT / "data" / "heathen.json").write_text(json.dumps(_hs, ensure_ascii=False, separators=(",", ":")))
 # Artists people can follow before they have dates: see src/followable.py.
-if not os.environ.get("NO_GEOCODE"):
+# Like Heathen stock, this makes thousands of pages (some already in Google), so it must run after the 9-minute
+# lookup cap too (Dec 2026: it was skipped and the pages vanished). Past the cap it works from what's saved, with a
+# few Discogs searches (Deezer lookups stop by themselves past the cap and resume next build).
+if not os.environ.get("NO_GEOCODE") or os.environ.get("LL_CAPPED"):
     _hist = [x_["a"] for x_ in _arch.values()] + [n_ for f_ in fests for n_ in f_.get("headliners", []) + f_.get("lineup", [])] + [t_["artist"] for t_ in tours]
-    FOLLOW_ROWS, _fdz = followable.build(ROOT, OUT, artists, slug, SORTER, feed.deezer_lookup, HEATHEN_ALL, _hist)
+    FOLLOW_ROWS, _fdz = followable.build(ROOT, OUT, artists, slug, SORTER, feed.deezer_lookup, HEATHEN_ALL, _hist,
+                                         discogs_budget=10 if os.environ.get("LL_CAPPED") else None)
 else:   # offline test builds: data/followable_test.json (not in git) stands in for the real list
     _ft = ROOT / "data" / "followable_test.json"
     FOLLOW_ROWS, _fdz = (json.loads(_ft.read_text()) if _ft.exists() else []), dz
@@ -2970,7 +2975,8 @@ else:   # offline test builds: data/followable_test.json (not in git) stands in 
 # (data/quiet_indexed.json, kept between builds) so the site doesn't suddenly grow by thousands of pages.
 QUIET_MAX, QUIET_BATCH = 15000, 150
 _qrows = [r_ for r_ in FOLLOW_ROWS if r_[1] not in artists][:QUIET_MAX]
-_qalb = followable.deezer_albums([(_fdz.get(r_[0]) or {}).get("id") for r_ in _qrows], ROOT, budget=0 if os.environ.get("NO_GEOCODE") else 600)
+_qalb = followable.deezer_albums([(_fdz.get(r_[0]) or {}).get("id") for r_ in _qrows], ROOT,
+                                 budget=150 if os.environ.get("LL_CAPPED") else 0 if os.environ.get("NO_GEOCODE") else 600)
 _qnorm = lambda n_: re.sub(r"[^a-z0-9]", "", re.sub(r"^the\s+", "", n_.lower()).replace("&", "and"))
 _qstock = {}
 for x_ in (_hs or []):

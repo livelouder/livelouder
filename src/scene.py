@@ -39,17 +39,21 @@ def deezer_fans(ids, root, offline, budget=0):
     today = dt.date.today().isoformat()
     old = (dt.date.today() - dt.timedelta(days=30)).isoformat()
     # never-checked artists first (an empty cache means no small-room tours at all), then the oldest counts
-    todo = sorted([i for i in ids if str(i) not in cache or cache[str(i)][1] < old], key=lambda i: str(i) in cache)[:800 if budget else 400]
+    # a 0 may be a rate-limit error saved by an older build (Dec 2026), so zeros are re-checked too
+    todo = sorted([i for i in ids if str(i) not in cache or cache[str(i)][1] < old or not cache[str(i)][0]], key=lambda i: str(i) in cache)[:800 if budget else 400]
     if todo and not offline:
         t0 = time.time()
         def one(i):
             if budget and time.time() - t0 > budget:
                 return i, None
             try:
-                return i, int(_get(f"https://api.deezer.com/artist/{i}", timeout=6).get("nb_fan") or 0)
+                j = _get(f"https://api.deezer.com/artist/{i}", timeout=6)
+                if "error" in j or "nb_fan" not in j:   # rate-limited or missing: not "0 fans" (that would make big acts look small)
+                    return i, None
+                return i, int(j["nb_fan"] or 0)
             except Exception:
                 return i, None
-        with ThreadPoolExecutor(8) as ex:
+        with ThreadPoolExecutor(4) as ex:   # Deezer allows about 50 requests per 5 seconds
             for i, n in ex.map(one, todo):
                 if n is not None:
                     cache[str(i)] = [n, today]
@@ -58,16 +62,19 @@ def deezer_fans(ids, root, offline, budget=0):
     return {k: v[0] for k, v in cache.items()}
 
 
-def mb_country(names, root, offline, limit=45):
+def mb_country(names, root, offline, limit=45, budget=0):
     """Country of each act from MusicBrainz ("AU", another code, or "" if unknown). One request a second, as asked."""
     p = root / "data/scene_mb.json"
     cache = json.loads(p.read_text()) if p.exists() else {}
     todo = [n for n in names if not isinstance(cache.get(n), dict)][:limit]  # older entries were just a country: look again for the start year
     if todo and not offline:
+        t0 = time.time()
         for n in todo:
+            if budget and time.time() - t0 > budget:   # past the build's lookup cap: a strict time limit
+                break
             try:
                 q = urllib.parse.urlencode({"query": f'artist:"{n}"', "fmt": "json", "limit": 5})
-                hits = [h for h in _get(f"https://musicbrainz.org/ws/2/artist?{q}").get("artists", []) if _norm(h.get("name")) == _norm(n) and int(h.get("score", 0)) >= 90]
+                hits = [h for h in _get(f"https://musicbrainz.org/ws/2/artist?{q}", timeout=6 if budget else 12).get("artists", []) if _norm(h.get("name")) == _norm(n) and int(h.get("score", 0)) >= 90]
                 c, yr = "", 0
                 if hits:
                     h = hits[0]
@@ -146,7 +153,7 @@ class Scene:
             sh = [s for s in a["shows"] if s["date"] <= end]
             if len(sh) >= 2 or slug(a["name"]) in self.pick_month or slug(a["name"]) in self.label_of:
                 cand[a["slug"]] = (a, sh)
-        fans = deezer_fans(sorted({a["deezer"] for a, _ in cand.values() if a.get("deezer")}), root, offline_fans, budget=60 if self.capped else 0)
+        fans = deezer_fans(sorted({a["deezer"] for a, _ in cand.values() if a.get("deezer")}), root, offline_fans, budget=40 if self.capped else 0)
         for a, _ in cand.values():
             a["fans"] = fans.get(str(a.get("deezer"))) if a.get("deezer") else None
         if os.environ.get("SCENE_FAKE"):  # local testing only: {"artist name": fans}
@@ -159,7 +166,7 @@ class Scene:
         small = [(a, sh) for a, sh in cand.values() if a.get("fans") is not None and a["fans"] < self.small and len(sh) >= 2]
         need = sorted([a["name"] for a, sh in small if _norm(a["name"]) not in aussie_list and _norm(a["name"]) not in not_aussie],
                       key=lambda n: -len(cand[slug(n)][1]))
-        mb = mb_country(need, root, offline_fans, limit=40 if self.capped else 45)
+        mb = mb_country(need, root, offline_fans, limit=40 if self.capped else 45, budget=45 if self.capped else 0)
 
         def is_aus(a):
             n = _norm(a["name"])

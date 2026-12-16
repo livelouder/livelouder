@@ -90,7 +90,7 @@ def discogs_names(cache, budget=DISCOGS_PER_BUILD):
     return found
 
 
-def build(root, out, artists, slug, sorter, deezer_lookup, heathen, history, deezer_budget=1000):
+def build(root, out, artists, slug, sorter, deezer_lookup, heathen, history, deezer_budget=1000, discogs_budget=None):
     """Writes out/data/followable.json: [[name, slug, fans, source], ...] for followable acts with no dates right now."""
     root = Path(root)
     cp = root / "data" / "followable_cache.json"
@@ -98,7 +98,7 @@ def build(root, out, artists, slug, sorter, deezer_lookup, heathen, history, dee
         cache = json.loads(cp.read_text())
     except Exception:
         cache = {}
-    dg = discogs_names(cache)
+    dg = discogs_names(cache) if discogs_budget is None else discogs_names(cache, budget=discogs_budget)
     cand = {}   # slug -> [name, source]
     def add(n, src):
         n = sorter.tidy(_clean(n))
@@ -156,7 +156,7 @@ def deezer_albums(ids, root, budget=600, max_age_days=60):
     gate, last, stop = threading.Lock(), [0.0], threading.Event()
 
     def one(i):
-        if os.environ.get("NO_GEOCODE"):  # the build's time limit for online lookups has passed
+        if os.environ.get("NO_GEOCODE") and not os.environ.get("LL_CAPPED"):  # offline; past the 9-minute cap the caller passes a small budget instead
             return
         if stop.is_set():
             return
@@ -208,7 +208,7 @@ def deezer_related(ids, root, budget=600, max_age_days=60):
     gate, last, stop = threading.Lock(), [0.0], threading.Event()
 
     def one(i):
-        if os.environ.get("NO_GEOCODE"):  # the build's time limit for online lookups has passed
+        if os.environ.get("NO_GEOCODE") and not os.environ.get("LL_CAPPED"):  # offline; past the 9-minute cap the caller passes a small budget instead
             return
         if stop.is_set():
             return
