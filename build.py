@@ -2254,8 +2254,7 @@ for s in shows:
     seller_ = link_host(t_["url"]) if t_["ext"] else ""
     track_ = (f' data-tk="{kind_}" data-seller="{e(seller_)}" data-artist="{e(s["artist"])}" data-venue="{e(s["venue"])}" data-city="{e(s["city"])}"')
     info_ = s.get("info") or ""
-    more_ = (f' <a class="moreinfo" href="{e(info_)}" rel="noopener" data-tk="info" data-seller="{e(link_host(info_))}" data-artist="{e(s["artist"])}">'
-             f'More info ↗</a>') if info_ and info_ != s["url"] and not re.search(r"viagogo|stubhub|twickets", info_) and link_kind(info_) != "info" else ""
+    more_ = ""   # only ticket links leave the site: the gig info lives on this page
     # Same label as the gig's row in every list (tix()), as the big button here
     if t_["ext"]:
         rcls_ = " resale" if kind_ == "resale" else " ghost" if kind_ == "venue" else ""
@@ -2618,12 +2617,10 @@ for a in artists.values():
     src = ""
     if t:
         tk_ = t.get("tickets", "")
-        # every date has its own seller link -> the tour-wide page (usually the promoter's) is just "Tour info"
+        # Only ticket links leave the site (the info lives here). When every date has its own seller link, those buttons do the job.
         all_direct_ = bool(t.get("dates")) and all(len(r) > 3 and r[3] for r in t["dates"])
-        tk_lab_, tk_cls_, tk_kind_ = ("Tour info ↗", "btn ghost", "tour_info") if all_direct_ else ("Get tickets ↗", "btn", link_kind(tk_))
-        src = ((f'<p><a class="{tk_cls_}" href="{e(add_utm(tk_, "tour"))}" rel="noopener" data-tk="{tk_kind_}" data-seller="{e(link_host(tk_))}" '
-                f'data-artist="{e(a["name"])}">{tk_lab_}</a></p>') if tk_ and link_kind(tk_) != "info" else "") + \
-              f'<p><a href="{e(t["source"])}" rel="noopener" data-tk="info" data-artist="{e(a["name"])}">Tour announcement ↗</a></p>'
+        src = (f'<p><a class="btn" href="{e(add_utm(tk_, "tour"))}" rel="noopener" data-tk="{link_kind(tk_)}" data-seller="{e(link_host(tk_))}" '
+               f'data-artist="{e(a["name"])}">Get tickets ↗</a></p>') if tk_ and link_kind(tk_) != "info" and not all_direct_ else ""
     q = quote_plus(a["name"])
     player = ""
     if a.get("deezer"):
