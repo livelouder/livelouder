@@ -2252,14 +2252,21 @@ print(f"finished gig pages: {n_past}")
 # centres, a venue we already know, else an OpenStreetMap lookup on the live build (cached in data/geo.json).
 _places = json.loads((ROOT / "data/places.json").read_text()) if (ROOT / "data/places.json").exists() else {}
 _vgeo = {(v["name"].lower(), v["city"]): v["geo"] for v in venues.values() if v.get("geo")}
-def _fest_geo(town, site):
-    g_ = _places.get(town) or CITY_GEO.get(town) or _vgeo.get((site.lower(), town))
+# data/fest_places.json: festival towns looked up once (Dec 2026), keyed "Town|STATE" because many town names repeat
+# across states (Newstead, Swansea, St Albans...). Kept apart from places.json so gig towns can't pick them up.
+_fplaces = json.loads((ROOT / "data/fest_places.json").read_text()) if (ROOT / "data/fest_places.json").exists() else {}
+def _fst(d_, f):
+    """A festival site's state: metro, the festival's own "state", a gig-guide town, or a venue we know."""
+    return (CITY_STATE.get(d_[1]) or f.get("state") or (towns.get(d_[1]) or {}).get("state")
+            or next((v.get("state") for v in venues.values() if v.get("state") and v["name"].lower() == d_[2].lower() and v["city"] == d_[1]), "") or "")
+def _fest_geo(town, site, st=""):
+    g_ = _places.get(town) or CITY_GEO.get(town) or _vgeo.get((site.lower(), town)) or (_fplaces.get(f"{town}|{st}") if st else None)
     return list(g_[:2]) if g_ else None
 _fq = {}
 for f in fests:
     for d_ in f["dates"]:
-        if not _fest_geo(d_[1], d_[2]):
-            _fq["fest:" + slug(d_[1])] = (d_[2], d_[1], d_[1], "")
+        if not _fest_geo(d_[1], d_[2], _fst(d_, f)):
+            _fq["fest:" + slug(d_[1])] = (d_[2], d_[1], d_[1], _fst(d_, f))
 _fgeo = extras.geocode(_fq, ROOT, limit=0 if os.environ.get("NO_GEOCODE") else 30) if _fq else {}
 # Each festival site's state, so the state buttons filter the list by state (not just by what's in view on the map):
 # a metro or gig-guide town we know, else a venue we know, else the state of the nearest known town to its pin.
@@ -2278,7 +2285,7 @@ for f in sorted(fests, key=lambda f: min(x[0] for x in f["dates"])):
         if d_[1] in seen_:
             continue
         seen_.add(d_[1])
-        g_ = _fest_geo(d_[1], d_[2]) or (_fgeo.get("fest:" + slug(d_[1])) or [None, None])[:2]
+        g_ = _fest_geo(d_[1], d_[2], _fst(d_, f)) or (_fgeo.get("fest:" + slug(d_[1])) or [None, None])[:2]
         ll_ = g_ if g_ and g_[0] is not None else None
         pl.append({"town": d_[1], "site": d_[2], "date": d_[0], "ll": ll_,
                    "st": CITY_STATE.get(d_[1]) or f.get("state") or _fest_state(d_[1], d_[2], ll_)})  # "state" in festivals.json: the festival's state when not a metro
