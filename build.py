@@ -60,8 +60,13 @@ CITY_STATE = {m[0]: m[1] for m in feed.METROS}
 CITY_STATE.update({"Fremantle": "WA", "Meredith": "VIC", "Thirroul": "NSW"})
 
 e = lambda s: html.escape(str(s), quote=True)
+def glow(g): return g.lower().replace("r&b", "R&B")   # genre name mid-sentence: "hip hop & R&B"
 def slug(s): return re.sub(r"[^a-z0-9]+", "-", s.lower().replace("&", "and").replace("'", "")).strip("-") or "x"
 def d(s): return dt.date.fromisoformat(s)
+def fmt_long(s):
+    """Page headers: 'Thu 17 December 2026'. Lists and rows use fmt(): 'Thu 17 Dec 2026'."""
+    x = d(s)
+    return f"{x.strftime('%a')} {x.day} {x.strftime('%B %Y')}"
 def fmt(s, wd=True, yr=True):
     x = d(s)
     return (x.strftime("%a ") if wd else "") + f"{x.day} {x.strftime('%b')}" + (x.strftime(" %Y") if yr else "")
@@ -84,6 +89,25 @@ def city_list(cs, n=6):
 
 # ---------------------------------------------------------------- data
 tours = json.loads((ROOT / "data/tours.json").read_text())
+# Tour notes are shown to visitors. Drop the research notes that sometimes ride along: links, sold-out/waitlist remarks
+# (sold out shows as the red tag), and "excluded / omitted / the page lists..." working notes.
+_NOTE_DROP = re.compile(r"https?://|bit\.ly|\bexclud|\bomitted\b|\bapparently\b|\bthe page\b|\bpage only\b|\blists [\w/ ]+ as\b|"
+                        r"\bonly on \w+ page\b|\(not the\b|\bwaitlist http", re.I)
+def _public_note(n):
+    n = re.sub(r"\s*\([^()]*\)", lambda m_: "" if _NOTE_DROP.search(m_.group(0)) or re.search(r"\bnot the\b|\bexcluded\b|\bwaitlist\b", m_.group(0)) else m_.group(0), (n or "").strip())
+    sents = []
+    for sent_ in re.split(r"(?<=\.)\s+", n):
+        all_ = [c_.strip().rstrip(".") for c_ in sent_.split(";")]
+        cl_ = [c_ for c_ in all_ if c_ and not _NOTE_DROP.search(c_) and not re.search(r"\bSOLD OUT\b", c_)]
+        if cl_:
+            j_ = "; ".join(cl_)
+            sents.append(j_ if cl_[0] == all_[0] else j_[0].upper() + j_[1:])
+    return (". ".join(sents) + ".") if sents else ""
+for _t in (tours if isinstance(tours, list) else []):
+    if isinstance(_t, dict) and _t.get("note"):
+        _t["note"] = _public_note(_t["note"])
+    if isinstance(_t, dict) and _t.get("tour"):
+        _t["tour"] = re.sub(r"\s+-\s+", " – ", _t["tour"])   # site style: spaced en dash in titles
 # Real seller links behind promoter/venue links (data/ticket_links.json, written by the "Ticket links" GitHub job, Dec 2026):
 # "Tickets" goes straight to Ticketek/Ticketmaster/AXS/Oztix... instead of via frntr.co, untld.group or a promoter page.
 TICKET_LINKS = json.loads((ROOT / "data/ticket_links.json").read_text()) if (ROOT / "data/ticket_links.json").exists() else {}
@@ -339,6 +363,12 @@ _ng = [s_ for s_ in shows if artist_clean.not_a_gig(s_["artist"], _ng_hand)]
 if _ng:
     shows = [s_ for s_ in shows if not artist_clean.not_a_gig(s_["artist"], _ng_hand)]
     print(f"not gigs removed: {len(_ng)} ({', '.join(sorted({s_['artist'] for s_ in _ng})[:12])})")
+# A 5–6:59am start is a listing slip for an evening time (Bar Open lists its 6:30pm sets as "6:30"): read it as pm.
+_am = 0
+for s_ in shows:
+    if re.fullmatch(r"0[56]:\d\d", s_.get("time") or ""):
+        s_["time"] = f"{int(s_['time'][:2]) + 12}:{s_['time'][3:]}"; _am += 1
+if _am: print(f"early-morning start times read as evening: {_am}")
 _past_src = [s for s in shows if s["date"] < TODAY_S and s.get("id")]
 shows = [s for s in shows if s["date"] >= TODAY_S]
 shows.sort(key=lambda s: (s["date"], s["time"] or "99", s["artist"].lower()))
@@ -937,7 +967,7 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
         _pname = MEGA_PAGE[path][1] if path in MEGA_PAGE and MEGA_PAGE[path][0] == _sec and path != _sec else ""
         # pages that live under a listed page link back to it: "Gigs / Venues", "Scene / Labels"
         _parent = next((p_ for pre_, p_ in (("scene/labels/", "scene/labels/index.html"), ("venues/", "venues/index.html"), ("genres/", "genres/index.html"),
-                                             ("presales.html", "on-sale.html"), ("safe-tickets.html", "on-sale.html"))
+                                             ("presales.html", "on-sale.html"), ("safe-tickets.html", "on-sale.html"), ("stories/", "stories/index.html"))
                         if path.startswith(pre_) and path != p_ and p_ in MEGA_PAGE), None)
         if not _pname and path.startswith("gigs/") and path not in MEGA_PAGE:
             _parent = "gigs/regional.html"
@@ -949,6 +979,17 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
             body = body[:k_] + _crumb + body[k_:]
             if _pname:  # "Gigs / Sydney" already says it: drop the "Sydney, NSW" tag under it
                 body = re.sub(r'<span class="pbtag">' + re.escape(e(_pname)) + r'(, [A-Z]{2,3})?</span>', '', body, count=1)
+    # Pages with their own header layout (artist, news, story) get the same "Section / Page" line, just above the title.
+    # Gig pages build theirs in the gig page code ("Gigs / Melbourne").
+    if _sec and 'class="crumb"' not in body and '<h1' in body and not path.startswith("gig/"):
+        _p2 = next((p_ for pre_, p_ in (("artists/", "artists/index.html"), ("stories/", "stories/index.html"), ("news/", "news/index.html"))
+                    if path.startswith(pre_) and path != p_ and p_ in MEGA_PAGE), None)
+        _c2 = (f'<p class="crumb"><a href="{r}{_sec}">{e(next(n for n, h in NAV if h == _sec))}</a>'
+               + (f' <i>/</i> <a href="{r}{_p2}">{e(MEGA_PAGE[_p2][1])}</a>' if _p2 and _p2 != _sec else "") + '</p>')
+        h_ = body.find('<h1')
+        m_ = re.search(r'<span class="ntag">[^<]*</span>$', body[:h_])   # keep the "TOUR" / "STORY" label between crumb and title
+        if m_: h_ = m_.start()
+        body = body[:h_] + _c2 + body[h_:]
     canon = clean_urls(SITE + "/" + ("" if path == "index.html" else path))
     body = body.replace('href="/', 'href="' + r).replace('src="/', 'src="' + r).replace('action="/', 'action="' + r)
     if not image.startswith("http"):
@@ -1164,7 +1205,7 @@ def gig_list(items, more=None, **kw):
             out += ("</ul>" if month else "") + f'<h3 class="month">{m}</h3><ul class="gigs">'
             month = m
         out += gig_row(s, more=(more or {}).get(slug(s["artist"])), **kw)
-    return out + ("</ul>" if month else '<p class="note">No upcoming shows listed right now.</p>')
+    return out + ("</ul>" if month else '<p class="note">No upcoming gigs listed right now.</p>')
 
 def chips(cur=None):
     return '<nav class="chips" aria-label="Cities">' + "".join(
@@ -1309,7 +1350,7 @@ def sale_row(x, past=False):
     return (f'<li class="sale {cls}"><div class="sw"><b>{x["when"].day}</b><small>{x["when"].strftime("%b")}</small></div>'
             f'<div class="si"><a class="gname" href="{x["link"]}">{e(x["artist"])}</a><span class="stype">{label}</span>'
             f'<span class="gw">{e(sale_fmt(x["when"]))} {e(x["when"].tzname() or "")} · {e(", ".join(x["cities"][:6]))}</span>{how_}</div>'
-            f'<div class="ga"><a href="{e(x["url"])}" rel="noopener">{"Tickets" if past else "Ticket page"} ↗</a>{rem}</div></li>')
+            f'<div class="ga"><a href="{e(x["url"])}" rel="noopener">Get tickets ↗</a>{rem}</div></li>')
 
 # ---------------------------------------------------------------- home
 featured = [s for s in shows if slug(s["artist"]) in curated] or shows
@@ -1374,7 +1415,7 @@ if gotw:
     blurb = (ga["tour"] or {}).get("note") or "One of the biggest shows on the calendar this fortnight."
     gotw_html = (f'<section class="band gotw"><div class="wrap gotwrap">{art(ga, "art gart")}<div class="gtext"><span class="ntag light">Gig of the week</span>'
                  f'<h2><a href="/artists/{ga["slug"]}.html">{e(ga["name"])}</a></h2><p class="gotw-where">{e(gotw["venue"])}, {e(gotw["city"])} · {fmt(gotw["date"])}</p>'
-                 f'<p>{e(blurb)}</p><a class="btn" href="/artists/{ga["slug"]}.html">Dates, tickets &amp; a listen</a></div>'
+                 f'<p>{e(blurb)}</p><a class="btn" href="/artists/{ga["slug"]}.html#dates">Dates &amp; tickets →</a></div>'
                  f'{countdown(gotw["date"], gotw["city"])}</div></section>')
 week_html = gig_list(this_week) if this_week else '<p class="note">Check the <a href="/gigs/index.html">gig guide</a> for what is on.</p>'
 onsale_html = ""
@@ -1436,7 +1477,7 @@ if pick:
         ga_ = artists.get(slug(g_["artist"]))
         img_ = art(ga_, "art pk-art") if ga_ else ""
         when_ = f'{fmt(g_["date"])} · {e(g_.get("venue", ""))}, {e(g_.get("city", ""))}' if g_.get("date") else ""
-        link_ = f'<a class="btn" href="/artists/{slug(g_["artist"])}.html#dates">Dates &amp; tickets</a>' if ga_ else ""
+        link_ = f'<a class="btn" href="/artists/{slug(g_["artist"])}.html#dates">Dates &amp; tickets →</a>' if ga_ else ""
         cards += (f'<div class="pk">{img_}<div><span class="ntag">Gig pick</span><h3>{e(g_["artist"])}</h3><p class="pk-when">{when_}</p>'
                   f'<p>{e(g_["text"])}</p>{link_}</div></div>')
     if r_:
@@ -1638,11 +1679,12 @@ for n in news:
         nxt = a["shows"][0] if a["shows"] else None
         nxt_html = f'<p>Next show: {fmt(nxt["date"])}, {e(nxt["city"])}</p>' if nxt else ""
         side = (f'<aside class="side"><div class="card">{art(a, "art sart")}<h3><a href="/artists/{a["slug"]}.html">{e(a["name"])}</a></h3>'
-                f'{nxt_html}<a class="btn" href="/artists/{a["slug"]}.html">Dates, tickets &amp; a listen</a></div></aside>')
+                f'{nxt_html}<a class="btn" href="/artists/{a["slug"]}.html#dates">Dates &amp; tickets →</a></div></aside>')
     more = "".join(news_card(m) for m in [m for m in news if m is not n][:4])
     src_name = n.get("sourceName", "original report")
-    body = f"""<section class="band"><div class="wrap split"><article class="article" style="margin:0"><span class="ntag">{e(n['tag'])}</span><h1>{e(n['title'])}</h1>
-<p class="note byline">Live Louder news desk · edited by <a href="/about.html">Mick Wells</a> · {fmt(n['date'], False)} · <a href="/how-we-work.html">How we work</a></p>{n['body']}<p class="note">Source: <a href="{e(n['source'])}" rel="noopener">{e(src_name)} ↗</a></p></article>{side}</div></section>
+    body = f"""<section class="page-title ptlong"><div class="wrap"><span class="ntag">{e(n['tag'])}</span><h1>{e(n['title'])}</h1>
+<p class="byline">Live Louder news desk · edited by <a href="/about.html">Mick Wells</a> · {fmt(n['date'], False)} · <a href="/how-we-work.html">How we work</a></p></div></section>
+<section class="band"><div class="wrap split"><article class="article" style="margin:0">{n['body']}<p class="note">Source: <a href="{e(n['source'])}" rel="noopener">{e(src_name)} ↗</a></p></article>{side}</div></section>
 <section class="band" style="padding-top:0"><div class="wrap"><h2>More news</h2><div class="nlist cols">{more}</div></div></section>"""
     jsonld = {"@context": "https://schema.org", "@type": "NewsArticle", "headline": n["title"], "datePublished": n["date"], "dateModified": n.get("updated", n["date"]),
               "mainEntityOfPage": f"{SITE}/news/{n['slug']}.html", "isBasedOn": n.get("source", ""),
@@ -1791,7 +1833,7 @@ def place_facts(name, ss, nearby=(), weekend_url=""):
     if len(ss) >= 8 and busy:
         line.append(f'{busy[0]}{" and " + busy[1] if len(busy) > 1 else ""} are the busiest nights')
     if top_g:
-        line.append("the most-listed styles are " + (", ".join(g.lower() for g in top_g[:-1]) + " and " + top_g[-1].lower() if len(top_g) > 1 else top_g[0].lower()))
+        line.append("the most-listed styles are " + (", ".join(glow(g) for g in top_g[:-1]) + " and " + glow(top_g[-1]) if len(top_g) > 1 else glow(top_g[0])))
     if free_n:
         line.append(f'{free_n} {"gig is" if free_n == 1 else "gigs are"} free or pay at the door')
     if line:
@@ -1864,7 +1906,7 @@ for tn, t in towns.items():
         _tnear = [(n_, f"/gigs/{t2['slug']}.html") for n_, t2, _ in _tn]
         _nc = nearest_city(c)
         if _nc and _km(c, CITY_CENTRE.get(_nc, c)) <= 200: _tnear.append((f"{_nc} gig guide", f"/gigs/{slug(_nc)}.html"))
-    body = f"""<section class="page-title"><div class="wrap"><h1>Gigs in {e(tn)}</h1><p>{len(t["shows"])} upcoming {"show" if len(t["shows"]) == 1 else "shows"} in {e(tn)}{", " + e(st) if st else ""}, plus gigs nearby. Updated daily.</p></div></section>
+    body = f"""<section class="page-title"><div class="wrap"><h1>Gigs in {e(tn)}</h1><p>{len(t["shows"])} upcoming {"gig" if len(t["shows"]) == 1 else "gigs"} in {e(tn)}{", " + e(st) if st else ""}, plus gigs nearby. Updated daily.</p></div></section>
 <section class="band"><div class="wrap split"><div>{town_lead(tn, t)}{city_signup(nearest_city(t.get("centre")), tn)}{f'<p><a class="btn" href="/gigs/{t["slug"]}-this-weekend.html">This weekend in {e(tn)} →</a></p>' if len(t["shows"]) >= TOWN_WK_MIN else ""}{gig_list(t["shows"], show_city=False)}{near_list}
 {place_facts(tn, t["shows"], _tnear, f"/gigs/{t['slug']}-this-weekend.html" if len(t["shows"]) >= TOWN_WK_MIN else "")}</div>
 <aside class="side">{venue_form(tn, st, f"Missing a venue in {tn}?", f"Tell us where the bands play in and around {tn} and we'll add their gigs.")}
@@ -1983,12 +2025,12 @@ page("this-weekend.html", f"Gigs this weekend in Australia ({wk_label}) | Live L
 
 # ---------------------------------------------------------------- venues
 def fest_btn(f):
-    """'Tickets & info' button to the festival's own site or ticket page (tracked as festival_tickets)."""
+    """'Get tickets' button to the festival's own site or ticket page (tracked as festival_tickets)."""
     u = f.get("tickets") or f.get("source", "")
     if link_kind(u) == "info":
         return ""
     return (f'<p><a class="btn big" href="{e(add_utm(u, "festival"))}" rel="noopener" data-tk="festival_tickets" '
-            f'data-seller="{e(link_host(u))}" data-artist="{e(f["name"])}">Tickets &amp; info ↗</a></p>')
+            f'data-seller="{e(link_host(u))}" data-artist="{e(f["name"])}">Get tickets ↗</a></p>')
 
 def venue_map(v, small=False):
     """Map, directions and a "how far is it?" button for a venue."""
@@ -2048,10 +2090,10 @@ for k, v in venues.items():
     vdesc = ((f"What's on at {v['name']} in {v['city']}: {n} upcoming {'gig' if n == 1 else 'gigs'}" + (f", including {_vnext}" if _vnext else "") + ". "
               + ("Getting there, bag and age rules, and tickets." if g else "Dates, times, tickets and a map, plus more live music nearby."))
              if n else f"What's on at {v['name']} in {v['city']}: upcoming events and gigs, with dates and tickets.")
-    body = f"""<section class="page-title"><div class="wrap"><h1>{e(v['name'])}</h1><p>{loc} · {n} upcoming {'show' if n == 1 else 'shows'}</p>
+    body = f"""<section class="page-title"><div class="wrap"><h1>{e(v['name'])}</h1><p>{loc} · {n} upcoming {'gig' if n == 1 else 'gigs'}</p>
 <p class="vfol"><button type="button" class="savevenue" data-venue="{k}" data-name="{e(v['name'])}" aria-pressed="false"><i class=ic-heart aria-hidden=true></i> Follow venue</button><span>Get its new gigs on My gigs and by email</span></p></div></section>
 <section class="band"><div class="wrap">{venue_lead(v, loc)}{venue_map(v)}
-<p><a href="/gigs/{slug(v['city'])}.html">More gigs in {e(v['city'])}</a>{f' · <a href="/gigs/{slug(v["city"])}-this-weekend.html">This weekend in {e(v["city"])}</a>' if v['city'] in MAIN_CITIES else ' · <a href="/gigs/regional.html">More regional gigs</a>'} · <a href="/venues/index.html">All venues</a></p>
+<p><a href="/gigs/{slug(v['city'])}.html">More gigs in {e(v['city'])} →</a>{f' · <a href="/gigs/{slug(v["city"])}-this-weekend.html">This weekend in {e(v["city"])} →</a>' if v['city'] in MAIN_CITIES else ' · <a href="/gigs/regional.html">More regional gigs →</a>'} · <a href="/venues/index.html">All venues →</a></p>
 {guide}<h2>Upcoming gigs</h2>{gig_list(v['shows'], show_city=False)}</div></section>"""
     _g = next((gig_geo(x) for x in v["shows"] if gig_geo(x)[0] is not None), [])
     PLACE = ((_g[0], _g[1]) if _g else CITY_CENTRE.get(v["suburb"]) or CITY_CENTRE.get(v["city"]), v.get("state") or CITY_STATE.get(v["city"], ""))
@@ -2147,7 +2189,7 @@ def gig_resale(s):
     """Sold out: where to get a ticket safely (the seller's official resale) and what to avoid."""
     if s.get("status") != "sold out": return ""
     r_ = gigfacts.resale_for(s["url"])
-    first = (f'<p><b>Safest:</b> {e(r_["name"])}. {e(r_["how"])}</p><p><a class="btn" href="{e(r_["url"])}" rel="noopener">Find resale tickets on {e(r_["name"])} ↗</a></p>' if r_
+    first = (f'<p><b>Safest:</b> {e(r_["name"])}. {e(r_["how"])}</p><p><a class="btn" href="{e(r_["url"])}" rel="noopener">Resale: {e(r_["name"])} ↗</a></p>' if r_
              else '<p><b>Safest:</b> the official ticket seller\'s own resale or waitlist, linked from the ticket page.</p>')
     return (f'<div class="card resale"><h2 style="margin-top:0">Sold out: getting a ticket safely</h2>{first}'
             '<p>Avoid tickets offered in social media posts or comments: it\'s the most common ticket scam in Australia. In some states it\'s also illegal to resell above the original price plus 10%.</p>'
@@ -2166,7 +2208,7 @@ def gig_similar(s, a):
           and (artists.get(slug(x["artist"])) or {}).get("gb") == gb]
     xs, more = one_per_artist(xs, 6)
     if not xs: return ""
-    return f'<h2>More {e(gb.lower())} in {e(s["city"])}</h2>{gig_list(xs, more=more)}<p><a href="/genres/{slug(gb)}.html">All {e(gb.lower())} gigs →</a></p>'
+    return f'<h2>More {e(glow(gb))} in {e(s["city"])}</h2>{gig_list(xs, more=more)}<p><a href="/genres/{slug(gb)}.html">All {e(glow(gb))} gigs →</a></p>'
 
 SHOWS_BY_CITY = {}
 for _s in shows:
@@ -2238,7 +2280,7 @@ for s in shows:
     body = f"""<script type="application/ld+json">{ld}</script>
 <section class="gp-hero">{hero_img}<div class="wrap gp-in"><div>
 <div class="gp-top"><span class="gd gp-date" aria-hidden="true"><b>{d(s["date"]).day}</b><small>{d(s["date"]).strftime("%b")}</small></span><div>
-<span class="ntag">{f'<a href="{place_url(s["city"])}">{e(s["city"])}</a>' if place_url(s["city"]) else e(s["city"])}</span><h1>{e(s["artist"])}</h1>{support}</div></div>
+<p class="crumb"><a href="/gigs/index.html">Gigs</a>{f' <i>/</i> <a href="{place_url(s["city"])}">{e(s["city"])}</a>' if place_url(s["city"]) else f' <i>/</i> <span>{e(s["city"])}</span>'}</p><h1>{e(s["artist"])}</h1>{support}</div></div>
 <p class="gp-when"><a href="/venues/{venue_slug(s)}.html">{e(s["venue"])}</a>, {e(s["suburb"] if s["suburb"] and s["suburb"] != s["city"] else s["city"])} · {e(when)}</p>
 <p class="gp-tags" id="tix">{tix_tags(t_)}</p>{price}
 <div class="gp-acts">{buy_btn}
@@ -2251,7 +2293,7 @@ for s in shows:
 <p><a class="btn ghost" href="/artists/{slug(s["artist"])}.html">All about {e(s["artist"])} →</a></p>
 {gig_before_you_go(s)}{before}{more}{gig_also_venue(s, v)}{gig_similar(s, a)}</div>
 <aside class="side"><div class="card"><h3 style="margin-top:0">The venue</h3><p><a href="/venues/{venue_slug(s)}.html"><b>{e(s["venue"])}</b></a><br>{e(s["suburb"] or s["city"])}, {e(s.get("state", ""))}</p><p><button type="button" class="savevenue sm" data-venue="{venue_slug(s)}" data-name="{e(s["venue"])}" aria-pressed="false"><i class=ic-heart aria-hidden=true></i> Follow venue</button></p>{venue_map(v, small=True) if v else ""}
-<p><a href="/venues/{venue_slug(s)}.html">Venue guide and more gigs →</a></p>{f'<p><a href="{place_url(s["city"])}">More live music in {e(s["city"])} →</a></p>' if place_url(s["city"]) else ""}</div></aside></div></section>"""
+<p><a href="/venues/{venue_slug(s)}.html">Venue guide and more gigs →</a></p>{f'<p><a href="{place_url(s["city"])}">More gigs in {e(s["city"])} →</a></p>' if place_url(s["city"]) else ""}</div></aside></div></section>"""
     _sess = f' {nice_time(s["time"])}' if SESSIONS.get(_gk(s), 0) > 1 and s.get("time") else ""
     page(gig_path(s)[1:], f'{s["artist"]} at {s["venue"]}, {s["city"]} – {fmt(s["date"], False)}{_sess} | Tickets | Live Louder',
          snippet(f'{s["artist"]} live at {s["venue"]}, {s["city"]} on {fmt(s["date"])}' + (f' with {", ".join(_sup[:2])}' if (_sup := [x for x in (s.get("support") or []) if not re.match(r"(?i)\s*(all ages|ages?\b|\d+\s*\+|18\+|free\b|lic)", x)]) else "")
@@ -2293,7 +2335,7 @@ for path_, x in _arch.items():
     art_bit = (f'<h2>{e(x["a"])}\'s next dates</h2>{gig_list(nxt[:20])}' if nxt else
                f'<p>{e(x["a"])} has no upcoming dates on Live Louder right now. ' + (f'<a href="/artists/{a["slug"]}.html">See {e(x["a"])} on Live Louder</a> to follow them for new tour dates.</p>' if a else "</p>"))
     ven_bit = (f'<h2>Next at {e(x["v"])}</h2>{gig_list(v["shows"][:8], show_city=False)}<p><a href="/venues/{x["vs"]}.html">Every gig at {e(x["v"])} →</a></p>' if v.get("shows") else "")
-    body = (f'<section class="page-title"><div class="wrap"><span class="ntag">Finished</span><h1>{e(x["a"])}</h1><p>{e(x["v"])}, {e(town)} · {fmt(x["d"])}</p></div></section>'
+    body = (f'<section class="page-title"><div class="wrap"><span class="ntag">Finished</span><h1>{e(x["a"])}</h1><p>{e(x["v"])}, {e(town)} · {fmt_long(x["d"])}</p></div></section>'
             f'<section class="band"><div class="wrap"><p class="lead answer">This gig has finished: {e(x["a"])} played {e(x["v"])} in {e(town)} on {d(x["d"]).strftime("%A %-d %B %Y")}.</p>'
             f'{art_bit}{ven_bit}<p class="note"><a href="/gigs/{slug(x["c"])}.html">More gigs in {e(x["c"])} →</a></p></div></section>')
     page(path_[1:], f'{x["a"]} at {x["v"]}, {x["c"]} – {fmt(x["d"], False)} (finished) | Live Louder',
@@ -2415,13 +2457,13 @@ for f in fests:
     lineup = " · ".join(ln(n) for n in f["lineup"])
     tips = "".join(f"<li>{e(t)}</li>" for t in f["tips"])
     _fb = fest_banner(f)
-    body = f"""<section class="page-title fest{" fcol" if _fb else ""}">{_fb}<div class="wrap"><span class="ntag light">Festival guide</span><h1>{e(f['name'])}</h1><p>{e(f['when'])}</p></div></section>
+    body = f"""<section class="page-title fest{" fcol" if _fb else ""}">{_fb}<div class="wrap"><span class="ntag light">Festival guide</span><h1>{e(f['name'])}</h1><p>{e(f['when'])}</p><div class="fhrow">{fest_btn(f)}{countdown(first[0], first[1])}</div></div></section>
 <section class="band"><div class="wrap split"><div><p class="lead">{e(f['intro'])}</p>
 <h2>Dates and venues</h2><table class="ftable"><tbody>{rows}</tbody></table>
 <h2>Line-up</h2>{fest_faces(f)}<p class="headliners">{heads}</p><p class="lineup">{lineup}</p>
 <h2>Good to know</h2><ul class="tips">{tips}</ul>
-{fest_btn(f)}<p class="note">Line-up and dates from the festival announcement (<a href="{e(f['source'])}" rel="noopener" data-tk="info" data-artist="{e(f['name'])}">source ↗</a>). Always check the official festival site before you go.</p>{fest_more(f)}</div>
-<aside class="side">{countdown(first[0], first[1])}{tour_map([x[1] for x in f['dates']])}</aside></div></section>"""
+<p class="note">Line-up and dates from the festival announcement (<a href="{e(f['source'])}" rel="noopener" data-tk="info" data-artist="{e(f['name'])}">source ↗</a>). Always check the official festival site before you go.</p>{fest_more(f)}</div>
+<aside class="side">{tour_map([x[1] for x in f['dates']])}</aside></div></section>"""
     _fd = sorted(f["dates"])
     _places = [{"@type": "Place", "name": v_, "address": {"@type": "PostalAddress", "addressLocality": c_, "addressCountry": "AU"}} for _, c_, v_, _x in _fd]
     _fpic = next((photo_of(n_) for n_ in f["headliners"] + f["lineup"] if photo_of(n_)), "")
@@ -2578,7 +2620,7 @@ for a in artists.values():
         tk_ = t.get("tickets", "")
         # every date has its own seller link -> the tour-wide page (usually the promoter's) is just "Tour info"
         all_direct_ = bool(t.get("dates")) and all(len(r) > 3 and r[3] for r in t["dates"])
-        tk_lab_, tk_cls_, tk_kind_ = ("Tour info ↗", "btn ghost", "tour_info") if all_direct_ else ("Tour tickets ↗", "btn", link_kind(tk_))
+        tk_lab_, tk_cls_, tk_kind_ = ("Tour info ↗", "btn ghost", "tour_info") if all_direct_ else ("Get tickets ↗", "btn", link_kind(tk_))
         src = ((f'<p><a class="{tk_cls_}" href="{e(add_utm(tk_, "tour"))}" rel="noopener" data-tk="{tk_kind_}" data-seller="{e(link_host(tk_))}" '
                 f'data-artist="{e(a["name"])}">{tk_lab_}</a></p>') if tk_ and link_kind(tk_) != "info" else "") + \
               f'<p><a href="{e(t["source"])}" rel="noopener" data-tk="info" data-artist="{e(a["name"])}">Tour announcement ↗</a></p>'
@@ -2629,14 +2671,14 @@ for a in artists.values():
     genre = (f' · <a class="glink" href="/genres/{slug(a["gb"])}.html">{e(a["gb"])}</a>' if a["gb"] and a.get("gb_src") in ("data", "lastfm", "name")
              else (" · " + e(a["genre"]) if a["genre"] else ""))
     dates_html = gig_list(sh, show_artist=False) if sh else '<p class="note">Dates to be announced. Check the tour announcement.</p>'
-    cal = f'<a class="btn ghost" href="/cal/{a["slug"]}.ics" rel="nofollow">Add all dates to calendar</a>' if sh else ""
+    cal = f'<a class="btn ghost" href="/cal/{a["slug"]}.ics" rel="nofollow">Add all dates to calendar</a>' if len(sh) > 1 else ""
     vinyl = HEATHEN + quote_plus(a["name"].split(" & ")[0])
     _ph = re.sub(r"/1000x1000-", "/500x500-", a.get("photo", ""))
     _hs = (f' hasph" style="--u:url(&quot;{e(_ph)}&quot;)"><span class="abg" aria-hidden="true"></span>' if _ph else f'" style="--h:{hue(a["name"])}">')
     body = f"""<section class="page-title artist{_hs}<div class="wrap ahead"><div><h1>{e(a['name'])}</h1><p>{e(title_tour)}{" · Tribute act" if a["kind"] == "tribute" else ""}{genre}</p>{"" if is_ev else f'<button class="saveartist" id="follow" type="button" data-artist="{e(a["slug"])}" data-name="{e(a["name"])}" aria-pressed="false"><span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Follow</button>'}{SC.badge(a)}{cd}{credit_html(a.get("photo"))}</div>{art(a, 'art hart')}</div></section>
 <section class="band"><div class="wrap split"><div>{head}{note}{own_about(a)}
 <h2 id="dates">{len(sh)} {'show' if len(sh) == 1 else 'shows'} in Australia</h2><div class="ycity" hidden></div><div class="ydates">{dates_html}</div>{tour_map(a['cities'])}{setlist_html}{records_html}{artist_related(a)}</div>
-<aside class="side">{listen}{follow}{otr_card(a)}<div class="card"><h3>Before the show</h3><a class="btn" href="{vinyl}" rel="noopener">Find {e(a['name'])} on vinyl ↗</a>{cal}{src}</div>{extra_cards}{"" if is_ev else your_band_card(a)}</aside></div></section>"""
+<aside class="side">{listen}{follow}{otr_card(a)}{"" if is_ev and not (cal or src) else f'<div class="card"><h3>Before the show</h3>' + ("" if is_ev else f'<a class="btn" href="{vinyl}" rel="noopener">Find {e(a["name"])} on vinyl ↗</a>') + f'{cal}{src}</div>'}{extra_cards}{"" if is_ev else your_band_card(a)}</aside></div></section>"""
     # Search-result wording: what people type ("X australia tour 2027", "X tour dates") and the facts that earn the click.
     _yrs = sorted({d(x["date"]).year for x in sh})
     _yr = "–".join(str(y) for y in (_yrs[0], _yrs[-1])) if len(_yrs) > 1 else (str(_yrs[0]) if _yrs else "")
@@ -2772,7 +2814,7 @@ def tcard(x):
     so = '<span class="tc2so">Sold out</span>' if x["so"] else ""
     return (f'<article class="tc2" data-s="{x["s"]}">{img}<div class="tc2b"><h3><a href="/artists/{x["s"]}.html">{e(x["n"])}</a></h3>'
             f'<p class="tc2t">{e(x["t"])}</p><p class="tc2d"><b>{e(when)}</b>{so}</p><p class="tc2m">{e(more)}</p>'
-            f'<a class="tc2btn" href="/artists/{x["s"]}.html#dates">Dates &amp; tickets</a></div></article>')
+            f'<a class="tc2btn" href="/artists/{x["s"]}.html#dates">Dates &amp; tickets →</a></div></article>')
 _tmonths = {}
 for x in tour_data:
     k_ = x["d"][0][0][:7] if x["d"] else "9999-99"
@@ -3193,19 +3235,19 @@ page("genres/index.html", "Gigs by genre: rock, indie, pop, metal and more | Liv
 for g in GENRE_LIST:
     ga_list = sorted([a for a in artists.values() if a["gb"] == g and a["shows"]], key=lambda a: a["shows"][0]["date"])
     gshows = sorted([s for a in ga_list for s in a["shows"]], key=lambda s: (s["date"], s["time"]))
-    tcards = "".join(
-        f'<a class="card tcard" href="/artists/{a["slug"]}.html">{art(a, "art tart")}<div class="tc"><h3>{e(a["name"])}</h3>'
-        f'<div class="meta">{e((a["tour"] or {}).get("tour", ""))}</div><div><span class="first">From {e(fmt(a["shows"][0]["date"]))}</span><br><span class="meta">{e(", ".join(a["cities"]))}</span></div></div></a>'
-        for a in ga_list[:24])
+    # Same tour card as the Tours page (tcard), so a tour looks and reads the same everywhere
+    tcards = "".join(tcard({"s": a["slug"], "n": a["name"], "t": (a["tour"] or {}).get("tour", "") or "Australian tour", "g": a.get("gb", ""),
+                            "p": small_photo(a.get("photo", "")), "so": 1 if (a["tour"] or {}).get("soldout") else 0,
+                            "d": [[s_["date"], s_["city"], s_["venue"], ""] for s_ in a["shows"]]}) for a in ga_list[:24])
     others = [x for x in GENRE_LIST if x != g]
     body = (f'<section class="page-title"><div class="wrap"><h1>{e(g)} gigs</h1><p>{len(ga_list)} {"artist" if len(ga_list) == 1 else "artists"} '
-            f'touring Australia, {len(gshows):,} {"show" if len(gshows) == 1 else "shows"} coming up.</p></div></section>'
-            f'<section class="band"><div class="wrap"><h2>Who\'s touring</h2><div class="grid">{tcards}</div>'
-            f'<h2 style="margin-top:40px">Coming up: {e(g.lower())} shows</h2>{gig_list(*_g1(gshows))}'
-            + (f'<p><a class="btn" href="/gigs/index.html?genre={slug(g)}">See every {e(g.lower())} show in the gig guide →</a></p>' if len(gshows) > 100 else "") +
+            f'touring Australia, {len(gshows):,} {"gig" if len(gshows) == 1 else "gigs"} coming up.</p></div></section>'
+            f'<section class="band"><div class="wrap"><h2>Who\'s touring</h2><div class="tgrid">{tcards}</div>'
+            f'<h2 style="margin-top:40px">Coming up: {e(glow(g))} gigs</h2>{gig_list(*_g1(gshows))}'
+            + (f'<p><a class="btn" href="/gigs/index.html?genre={slug(g)}">See every {e(glow(g))} gig in the gig guide →</a></p>' if len(gshows) > 100 else "") +
             f'<h2 style="margin-top:40px;font-size:26px">Other genres</h2><nav class="chips small">' + "".join(f'<a href="/genres/{slug(x)}.html">{e(x)}</a>' for x in others) + "</nav></div></section>")
     page(f"genres/{slug(g)}.html", f"{g} gigs and tours in Australia | Live Louder",
-         f"Upcoming {g.lower()} gigs and tours in Australia: dates, venues and tickets, updated daily.", body, "genres/index.html")
+         f"Upcoming {glow(g)} gigs and tours in Australia: dates, venues and tickets, updated daily.", body, "genres/index.html")
 
 # ---------------------------------------------------------------- stories
 _st = sorted(stories, key=lambda s: s["date"], reverse=True)
@@ -3217,8 +3259,9 @@ for s in stories:
     a = artists.get(slug(s.get("artist", "")))
     link = f'<p class="note"><a href="/artists/{a["slug"]}.html">{e(a["name"])} tour dates →</a></p>' if a and a["shows"] else ""
     vinyl = HEATHEN + quote_plus(s.get("artist", ""))
-    body = f"""<section class="band"><article class="article"><h1>{e(s['title'])}</h1><p class="dek">{e(s['dek'])}</p>
-<p class="note">{fmt(s['date'], False)}</p>{s['body']}{link}
+    body = f"""<section class="page-title ptlong"><div class="wrap"><span class="ntag">{e(s.get("kind") or "Story")}</span><h1>{e(s['title'])}</h1><p>{e(s['dek'])}</p>
+<p class="byline">{fmt(s['date'], False)}</p></div></section>
+<section class="band"><article class="article">{s['body']}{link}
 <p class="note"><a href="{vinyl}" rel="noopener">Find {e(s.get('artist', ''))} on vinyl at Heathen Records ↗</a></p></article></section>"""
     page(f"stories/{s['slug']}.html", f"{s['title']} | Live Louder", s["dek"], body, "stories/index.html", "", (a or {}).get("photo", ""))
 
@@ -3365,7 +3408,7 @@ ab = """<section class="page-title"><div class="wrap"><h1>About</h1></div></sect
 <p>G'day, I'm Mick Wells. I run Live Louder, and I also run <a href="https://heathenrecords.com.au">Heathen Records</a>, an independent online record store in Blackheath, up in the Blue Mountains. I spend most of my days around records and the people who love them, and I wanted one place that tells you who's coming, what's worth seeing and which records to grab before the show.</p>
 <p>Every week I pick one gig and one record worth your time. You'll find them on the homepage and in the Live Louder Weekly. If you've got a tour, a release or a tip I should know about, email me at <a href="mailto:hello@livelouder.com.au">hello@livelouder.com.au</a>.</p>
 <p>Where we link to records, that link usually goes to Heathen Records. That's how the site pays its way.</p></div></section>"""
-page("about.html", "About Live Louder", "Live Louder is an independent Australian music site: news, gigs, tours, festivals, new vinyl and stories.", ab)
+page("about.html", "About | Live Louder", "Live Louder is an independent Australian music site: news, gigs, tours, festivals, new vinyl and stories.", ab)
 
 # ---- "Is this your band?": artists, managers and labels send a photo, bio and links (src/yourband.js, netlify/functions/band-*.mjs)
 page("your-band.html", "Is this your band? Add your photo and bio | Live Louder",
@@ -3431,7 +3474,7 @@ wkp = f"""<section class="page-title"><div class="wrap"><h1>Live Louder Weekly</
 <h2>What's in it</h2><ul class="tips"><li>This week's gigs in your city, the big ones first</li><li>Tours just announced that are coming to your city</li><li>Presales and on-sale times, so you're not stuck in the queue</li><li>A gig pick and a record pick, plus the week's music news and new vinyl</li></ul>
 <p class="note">Not near a big city? Choose the closest one: each edition includes gigs in and around it. See <a href="/privacy.html">privacy</a> for how we look after your email.</p></div></section>"""
 page("weekly.html", "Live Louder Weekly: your city's gigs every Thursday | Live Louder", "Sign up free for Live Louder Weekly: your city's gigs this week, new tours, presales and on-sales, every Thursday morning.", wkp)
-page("contact.html", "Contact Live Louder", "How to contact Live Louder: add or fix a gig, send news and tour announcements, or ask about your account.", ct)
+page("contact.html", "Contact | Live Louder", "How to contact Live Louder: add or fix a gig, send news and tour announcements, or ask about your account.", ct)
 
 hw = """<section class="page-title"><div class="wrap"><h1>How we work</h1><p>Where our gigs, news and record information come from, and how we keep it right.</p></div></section>
 <section class="band"><div class="article">
@@ -3441,7 +3484,7 @@ hw = """<section class="page-title"><div class="wrap"><h1>How we work</h1><p>Whe
 <h2>Records and artist information</h2><p>Release information comes from <a href="https://www.discogs.com/" rel="noopener">Discogs</a> (Data provided by Discogs; Live Louder is not affiliated with Discogs), artist photos and music previews from Deezer, and maps from OpenStreetMap.</p>
 <h2>Independence and money</h2><p>Live Louder isn't owned by any ticket seller, promoter or label, and nobody pays to be listed in the gig guide. Record links usually go to <a href="https://heathenrecords.com.au">Heathen Records</a>, Mick's record store, which helps the site pay its way. Some ticket links, including Ticketek's, are affiliate links, so Live Louder may earn a small commission when you buy through them. You pay the same price either way, and it has no say in which gigs we list.</p>
 <h2>Corrections</h2><p>If something's wrong, email <a href="mailto:hello@livelouder.com.au">hello@livelouder.com.au</a> with the page address. We fix gig details as soon as we can, and we update news stories with the date of the change.</p></div></section>"""
-page("how-we-work.html", "How Live Louder works: sources, independence and corrections", "Where Live Louder's gigs, news and record information come from, how often it updates, who runs it, and how to report a mistake.", hw)
+page("how-we-work.html", "How we work: sources, independence and corrections | Live Louder", "Where Live Louder's gigs, news and record information come from, how often it updates, who runs it, and how to report a mistake.", hw)
 
 _srch = []
 for a_ in artists.values():
