@@ -2280,7 +2280,8 @@ for f in sorted(fests, key=lambda f: min(x[0] for x in f["dates"])):
         seen_.add(d_[1])
         g_ = _fest_geo(d_[1], d_[2]) or (_fgeo.get("fest:" + slug(d_[1])) or [None, None])[:2]
         ll_ = g_ if g_ and g_[0] is not None else None
-        pl.append({"town": d_[1], "site": d_[2], "date": d_[0], "ll": ll_, "st": _fest_state(d_[1], d_[2], ll_)})
+        pl.append({"town": d_[1], "site": d_[2], "date": d_[0], "ll": ll_,
+                   "st": CITY_STATE.get(d_[1]) or f.get("state") or _fest_state(d_[1], d_[2], ll_)})  # "state" in festivals.json: the festival's state when not a metro
     first_ = min(x[0] for x in f["dates"])
     fest_pts.append({"slug": f["slug"], "name": f["name"], "when": f["when"], "first": first_, "last": max(x[0] for x in f["dates"]),
                      "places": pl, "head": f.get("headliners", [])[:4]})
