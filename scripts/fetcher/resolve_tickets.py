@@ -17,8 +17,9 @@ import asyncio, base64, datetime as dt, json, re, sys
 from pathlib import Path
 from urllib.parse import urlparse, unquote, parse_qsl
 
-ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else ".")
-MAX = int(sys.argv[2]) if len(sys.argv) > 2 else 2500
+_cli = __name__ == "__main__"   # build.py imports this file for is_seller_event/tidy only
+ROOT = Path(sys.argv[1] if _cli and len(sys.argv) > 1 else ".")
+MAX = int(sys.argv[2]) if _cli and len(sys.argv) > 2 else 2500
 OUT = ROOT / "data/ticket_links.json"
 TODAY = dt.date.today()
 
@@ -42,10 +43,23 @@ def host(u):
 def on(h, hosts):
     return any(h == x or h.endswith("." + x) for x in hosts)
 
+# What a seller's page for one show looks like (anything else, e.g. help pages, images, sign-up pages, is ignored).
+# Kept in step with EVENT_PAGE in build.py.
+EVENT_PAGE = re.compile(r"(ticketek\.com\.au|ticketek\.co\.nz)/shows/show\.aspx\?sh=|ticketmaster\.com(\.au)?/(event|venueartist)/"
+    r"|axs\.com/(au/)?events/\d+|//(www\.)?moshtix\.com\.au/v2/event/|oztix\.com\.au/(outlet/event/|default\.aspx\?event=)"
+    r"|\.sales\.ticketsearch\.com/sales/salesevent/\d+|events\.humanitix\.com/[^/?#]+|trybooking\.com/(au/events?/\d+|book/|[a-z0-9]{4,6}($|\?))"
+    r"|megatix\.com\.au/events/|eventbrite\.com(\.au)?/e/|dice\.fm/event/|livenation\.com\.au/event/|eventfinda\.com\.au/20\d\d/"
+    r"|stickytickets\.com\.au/[a-z0-9]{4,}|qtix\.com\.au/shop/tickets/|gotix\.com\.au/.+event|ticketebo\.com\.au/.+")
+
 def is_seller_event(u):
-    """A seller link that points at an event, not just the seller's home page."""
-    p = urlparse(u)
-    return on(host(u), SELLERS) and (len(p.path.strip("/")) > 2 or "event" in p.query.lower() or "sh=" in p.query.lower())
+    """A seller link that points at one show, not the seller's home, help or sign-up pages."""
+    return bool(u) and on(host(u), SELLERS) and bool(EVENT_PAGE.search(u.lower()))
+
+def tidy(u):
+    """Drop embed/widget bits some venues add, so the link opens the normal page."""
+    u = re.sub(r"[?&]embed$", "", u.replace("&amp;", "&"))
+    m = re.search(r"trybooking\.com/au/apiv2/events/(\d+)", u, re.I)
+    return f"https://www.trybooking.com/au/events/landing/{m.group(1)}" if m else u
 
 URL_RE = re.compile(r"https?://[^\s\"'<>\\)]+")
 
@@ -135,7 +149,8 @@ def jobs():
     def add(url, city, venue, date, shared, artist=""):
         if not url or not url.startswith("http"): return
         h = host(url)
-        if on(h, SELLERS) or on(h, SKIP): return
+        # a venue's own Oztix ticket shop (tickets.cornerhotel.com/outlet/event/...) is already the seller
+        if on(h, SELLERS) or on(h, SKIP) or "/outlet/event/" in url.lower(): return
         key = f"{url}|{city}" if shared and not on(h, SHORT) else url
         out.setdefault(key, (url, city, venue, date, artist))
     today = TODAY.isoformat()
@@ -158,6 +173,8 @@ async def main():
     todo = []
     for key, job in jobs().items():
         old = cache.get(key)
+        if old and old.get("to") and not is_seller_event(old["to"]):
+            old = None   # saved by an older, looser version of this script: look it up again
         if old:
             age = (TODAY - dt.date.fromisoformat(old.get("at", "2000-01-01"))).days
             if age < (30 if old.get("to") else 7): continue
@@ -183,6 +200,7 @@ async def main():
                 to = None
                 try: to = await asyncio.wait_for(lookup(page, url, city, venue, date, artist), 45)
                 except Exception as e: print("  error", url, type(e).__name__)
+                to = tidy(to) if to else None
                 cache[key] = {"to": to, "at": TODAY.isoformat()}
                 if to: found += 1
                 print(("  -> " + to) if to else "  ?? (left as is)", "|", url, city)

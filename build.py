@@ -73,6 +73,24 @@ def city_list(cs, n=6):
 
 # ---------------------------------------------------------------- data
 tours = json.loads((ROOT / "data/tours.json").read_text())
+# Real seller links behind promoter/venue links (data/ticket_links.json, written by the "Ticket links" GitHub job, Dec 2026):
+# "Tickets" goes straight to Ticketek/Ticketmaster/AXS/Oztix... instead of via frntr.co, untld.group or a promoter page.
+TICKET_LINKS = json.loads((ROOT / "data/ticket_links.json").read_text()) if (ROOT / "data/ticket_links.json").exists() else {}
+import importlib.util as _ilu
+_spec = _ilu.spec_from_file_location("resolve_tickets", ROOT / "scripts/fetcher/resolve_tickets.py")
+_rt = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_rt)
+def real_ticket(u, city=""):
+    """The seller's own page for this show if the Ticket links job found one, else the link as it was."""
+    if not u: return u
+    to = (TICKET_LINKS.get(f"{u}|{city}") or TICKET_LINKS.get(u) or {}).get("to")
+    return _rt.tidy(to) if to and _rt.is_seller_event(to) else u
+for _t in tours:
+    for _row in _t.get("dates", []):
+        if len(_row) > 3 and isinstance(_row[3], str) and _row[3].startswith("http"):
+            _row[3] = real_ticket(_row[3], _row[1] if len(_row) > 1 else "")
+        elif len(_row) == 3 and _t.get("tickets"):
+            _r = real_ticket(_t["tickets"], _row[1])
+            if _r != _t["tickets"]: _row.append(_r)
 rels = json.loads((ROOT / "data/releases.json").read_text())
 stories = json.loads((ROOT / "data/stories.json").read_text())
 # Image rule (Dec 2026, copyright safety): story pictures may only be record covers from Discogs, or photos
@@ -232,6 +250,8 @@ have_keys = {(slug(s["artist"]), s["date"], s["city"]) for s in shows}
 shows += [s for s in sub_ok if (slug(s["artist"]), s["date"], s["city"]) not in have_keys]
 # Gigs found on venue and ticketing pages by the daily venue gig finder task (data/gigs_found.json).
 found = json.loads((ROOT / "data/gigs_found.json").read_text()) if (ROOT / "data/gigs_found.json").exists() else []
+for _g in found:
+    if _g.get("url"): _g["url"] = real_ticket(_g["url"], _g.get("city", ""))
 have_keys = {(slug(s["artist"]), s["date"], s["city"]) for s in shows}
 n_found = 0
 for x in found:
