@@ -61,6 +61,10 @@ def show_key(u):
     h = host(u)
     m = re.search(r"(?:^|&)sh=([A-Za-z0-9]+)", p.query, re.I)
     if "ticketek" in h and m: return ("ticketek", m.group(1).upper())
+    a = re.search(r"/events?/(\d{5,})", p.path)          # AXS, Moshtix: the number is the show (promo pages share it)
+    if a and any(x in h for x in ("axs.com", "moshtix")): return (h.split(".")[-3] if h.count(".") > 1 else h, a.group(1))
+    t = re.search(r"/event/([0-9A-F]{16})", p.path, re.I)  # Ticketmaster event id
+    if t and "ticketmaster" in h: return ("ticketmaster", t.group(1).upper())
     return (h, p.path.rstrip("/").lower())
 
 def plain(u):
@@ -68,8 +72,11 @@ def plain(u):
     p = urlparse(u.replace("&amp;", "&"))
     m = re.search(r"(?:^|&)sh=([A-Za-z0-9]+)", p.query, re.I)
     if "ticketek" in host(u) and m: return f"https://premier.ticketek.com.au/shows/show.aspx?sh={m.group(1)}"
-    if any(x in host(u) for x in ("ticketmaster", "axs.com", "moshtix", "megatix", "eventbrite", "oztix")):
-        return f"{p.scheme or 'https'}://{p.netloc}{p.path}"
+    if "axs.com" in host(u):
+        a = re.match(r"(.*?/events/\d+(?:/[^/]+)?)", p.path)
+        return f"https://{p.netloc}{a.group(1) if a else p.path}"
+    if any(x in host(u) for x in ("ticketmaster", "moshtix", "megatix", "eventbrite", "oztix")):
+        return f"https://{p.netloc}{p.path}"
     return u
 
 def tidy(u):
@@ -210,7 +217,7 @@ async def main():
         old = cache.get(key)
         if old and old.get("to") and not is_seller_event(old["to"]):
             old = None   # saved by an older, looser version of this script: look it up again
-        if old and not old.get("to") and old.get("v", 1) < 3:
+        if old and not old.get("to") and old.get("v", 1) < 4:
             old = None   # not found by an older version (missed short-link hops and pages listing one show per ticket type); try again
         if old:
             age = (TODAY - dt.date.fromisoformat(old.get("at", "2000-01-01"))).days
@@ -238,7 +245,7 @@ async def main():
                 try: to = await asyncio.wait_for(lookup(page, url, city, venue, date, artist), 45)
                 except Exception as e: print("  error", url, type(e).__name__)
                 to = tidy(to) if to else None
-                cache[key] = {"to": to, "at": TODAY.isoformat(), "v": 3}
+                cache[key] = {"to": to, "at": TODAY.isoformat(), "v": 4}
                 if to: found += 1
                 print(("  -> " + to) if to else "  ?? (left as is)", "|", url, city)
             await page.close()
