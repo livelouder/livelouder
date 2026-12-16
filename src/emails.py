@@ -37,6 +37,8 @@ def _hex(h, s, l):
 
 
 def _img(src, alt, w, h, name=""):
+    if src and src.startswith("/"):   # site-relative (e.g. a photo resized by Netlify's image service): emails need the full address
+        src = "https://livelouder.com.au" + src
     if src:
         return (f'<img src="{e(src)}" alt="{e(alt)}" width="{w}" height="{h}" '
                 f'style="display:block;width:{w}px;height:{h}px;object-fit:cover;border-radius:6px;border:0">')

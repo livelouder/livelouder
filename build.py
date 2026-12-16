@@ -368,6 +368,7 @@ DZ_BLANK_SHA_500 = "06c767fe2f3f1eff9ef6f5126b627660a7e5c3e0c6e9caeb8e1799eee7e1
 _dzb_path, _dzc_path = ROOT / "data/deezer_blank.json", ROOT / "data/deezer_checked.json"
 _dzb = set(json.loads(_dzb_path.read_text()).get("blank", [])) if _dzb_path.exists() else set()
 _dzc = json.loads(_dzc_path.read_text()) if _dzc_path.exists() else {}
+_dzbig = set(json.loads(_dzb_path.read_text()).get("big_only", [])) if _dzb_path.exists() else set()
 def _dz_id(u):
     m = re.search(r"/images/artist/([0-9a-f]{20,})/", u or "")
     return m.group(1) if m else ""
@@ -376,7 +377,7 @@ def _dz_check(ids, limit=300):
     from concurrent.futures import ThreadPoolExecutor
     _old = (TODAY.date() - dt.timedelta(days=30)).isoformat()
     stale = lambda i: i not in _dzc or (_dzc[i] in (0, [0]) or (isinstance(_dzc[i], list) and not _dzc[i][0] and _dzc[i][1] < _old))
-    todo = [i for i in dict.fromkeys(ids) if i and i not in _dzb and stale(i)]
+    todo = [i for i in dict.fromkeys(ids) if i and i not in _dzb and i not in _dzbig and stale(i)]
     todo = sorted(todo, key=lambda i: i in _dzc)[:limit]   # never-checked first
     if not todo or os.environ.get("NO_GEOCODE"):
         return
@@ -398,11 +399,22 @@ def _dz_check(ids, limit=300):
     print(f"deezer photos: checked {sum(1 for _, b in res if b is not None)} new, {sum(1 for _, b in res if b)} blank")
 _dz_check([_dz_id((dz.get(a["name"]) or {}).get("picture", "")) for a in artists.values() if dz.get(a["name"])] + [_dz_id((dz.get(n) or {}).get("picture", "")) for n in _fest_acts if dz.get(n)])
 _dzb |= {i for i, b in _dzc.items() if b == 1}
+_dzb -= _dzbig
+def _dz_photo(pic_):
+    """A Deezer photo the site can show, or "". For "big only" ids (only the 1000px photo is real; Faster Horses, Dec 2026)
+    the 1000px photo goes through Netlify's image service at 600px, so nothing swaps it for a smaller (grey) Deezer size."""
+    if not REAL_PIC.search(pic_ or "") or _dz_id(pic_) in _dzb:
+        return ""
+    if _dz_id(pic_) in _dzbig:
+        big_ = re.sub(r"/\d+x\d+-", "/1000x1000-", pic_)
+        # "?v=big": a fresh address on Deezer's network (the plain one can come back as the grey copy there)
+        return "/.netlify/images?url=" + quote(big_ + "?v=big", safe="") + "&w=600&h=600&fit=cover"
+    return pic_
 for a in artists.values():
     hit = dz.get(a["name"])
     a["deezer"] = hit["id"] if hit else None
     pic_ = (hit or {}).get("picture", "")
-    a["photo"] = a["image"] or (pic_ if REAL_PIC.search(pic_ or "") and _dz_id(pic_) not in _dzb else "")
+    a["photo"] = a["image"] or _dz_photo(pic_)
 
 # Acts still without a photo: a free-licence photo from Wikimedia Commons where Wikidata clearly knows them
 # (src/wikiphotos.py). Each one is shown with its photographer and licence; all are listed on /photo-credits.html.
@@ -1405,7 +1417,7 @@ def photo_of(name):
     if a_ and (a_.get("photo") or big_img(a_)):
         return big_img(a_) or a_["photo"]
     pic_ = (dz.get(name) or {}).get("picture", "")
-    return pic_ if REAL_PIC.search(pic_ or "") and _dz_id(pic_) not in _dzb else ""
+    return _dz_photo(pic_)
 
 def rot(items, k=0):
     """Today's pick from a list (a different one each day; repeats after a while are fine)."""
@@ -2996,7 +3008,7 @@ QUIET_URLS, QUIET_ART, _q_new, _q_strong = [], {}, 0, 0
 for name_, k_, fans_, src_ in _qrows:
     hit_ = _fdz.get(name_) or {}
     pic_ = hit_.get("picture", "")
-    photo_ = pic_ if REAL_PIC.search(pic_ or "") and _dz_id(pic_) not in _dzb else ""
+    photo_ = _dz_photo(pic_)
     albums_ = [x for x in ((_qalb.get(str(hit_.get("id"))) or {}).get("a") or []) if hit_.get("id")
                and not re.search(r"(?i)a ?cappella|instrumental|karaoke|commentary|remix|\blive\b|interview|sped up|slowed", x[0])]
     albums_ = (sorted(albums_, key=lambda x: x[3] != "album")[:12])   # albums first, then EPs and singles
