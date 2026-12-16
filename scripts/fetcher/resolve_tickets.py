@@ -55,6 +55,23 @@ def is_seller_event(u):
     """A seller link that points at one show, not the seller's home, help or sign-up pages."""
     return bool(u) and on(host(u), SELLERS) and bool(EVENT_PAGE.search(u.lower()))
 
+def show_key(u):
+    """The same show reached through different ticket types (general, presale, VIP package) has one key."""
+    p = urlparse(u.replace("&amp;", "&"))
+    h = host(u)
+    m = re.search(r"(?:^|&)sh=([A-Za-z0-9]+)", p.query, re.I)
+    if "ticketek" in h and m: return ("ticketek", m.group(1).upper())
+    return (h, p.path.rstrip("/").lower())
+
+def plain(u):
+    """The seller's page for the show without ticket-type or tracking extras."""
+    p = urlparse(u.replace("&amp;", "&"))
+    m = re.search(r"(?:^|&)sh=([A-Za-z0-9]+)", p.query, re.I)
+    if "ticketek" in host(u) and m: return f"https://premier.ticketek.com.au/shows/show.aspx?sh={m.group(1)}"
+    if any(x in host(u) for x in ("ticketmaster", "axs.com", "moshtix", "megatix", "eventbrite", "oztix")):
+        return f"{p.scheme or 'https'}://{p.netloc}{p.path}"
+    return u
+
 def tidy(u):
     """Drop embed/widget bits some venues add, so the link opens the normal page."""
     u = re.sub(r"[?&]embed$", "", u.replace("&amp;", "&"))
@@ -124,6 +141,13 @@ async def lookup(page, url, city, venue, date, artist=""):
             cands.setdefault(u.split("#")[0], ["", ""])
     if not cands:
         return None
+    # one show listed several times (general sale, presale, VIP packages) counts as one
+    groups = {}
+    for u, tc in cands.items():
+        k = show_key(u)
+        if k in groups: groups[k][1][1] += " " + tc[1]
+        else: groups[k] = [plain(u), [tc[0], tc[1]]]
+    cands = {u: tc for u, tc in groups.values()}
     c, v, a = norm(city), norm(venue), norm(artist)
     short = on(host(url), SHORT)
     if len(cands) == 1:
@@ -186,8 +210,8 @@ async def main():
         old = cache.get(key)
         if old and old.get("to") and not is_seller_event(old["to"]):
             old = None   # saved by an older, looser version of this script: look it up again
-        if old and not old.get("to") and old.get("v", 1) < 2:
-            old = None   # not found by version 1, which missed short links that hop on to Ticketek; try again
+        if old and not old.get("to") and old.get("v", 1) < 3:
+            old = None   # not found by an older version (missed short-link hops and pages listing one show per ticket type); try again
         if old:
             age = (TODAY - dt.date.fromisoformat(old.get("at", "2000-01-01"))).days
             if age < (30 if old.get("to") else 7): continue
@@ -214,7 +238,7 @@ async def main():
                 try: to = await asyncio.wait_for(lookup(page, url, city, venue, date, artist), 45)
                 except Exception as e: print("  error", url, type(e).__name__)
                 to = tidy(to) if to else None
-                cache[key] = {"to": to, "at": TODAY.isoformat(), "v": 2}
+                cache[key] = {"to": to, "at": TODAY.isoformat(), "v": 3}
                 if to: found += 1
                 print(("  -> " + to) if to else "  ?? (left as is)", "|", url, city)
             await page.close()
