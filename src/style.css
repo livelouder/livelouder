@@ -2117,3 +2117,10 @@ main:has(> .page-title) .picks .shead h2{display:none}
 .ffc b{display:block;margin-top:6px;font-size:14px;line-height:1.25}
 a.ffc:hover b{color:var(--red-d)}
 @media(max-width:600px){.ffaces{grid-template-columns:repeat(4,1fr);gap:8px}.ffc b{font-size:12px}}
+/* Dropdown lists (Dec 2026): Chrome/Edge on Windows paint the open list black when the select behind it is
+   see-through (the gig guide's city picker), so dark city names were black on black until hovered.
+   Every option gets its own solid background and text colour, light or dark mode. */
+select option,select optgroup{background-color:var(--card);color:var(--ink)}
+select option:disabled{color:var(--muted)}
+.bcity select{background-color:var(--card)}
+.bcity option{color:var(--ink);background-color:var(--card)}   /* was fixed #141414 (from the old red picker): black on black in dark mode */
