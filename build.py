@@ -22,10 +22,10 @@ if not os.environ.get("NO_GEOCODE"):
     def _net_deadline():
         os.environ["NO_GEOCODE"] = "1"
         os.environ["LL_CAPPED"] = "1"
-        if int(os.environ.get("LL_LOOKUP_SECS", "540")) < 300:
+        if int(os.environ.get("LL_LOOKUP_SECS", "90")) < 300:
             os.environ["LL_QUICK"] = "1"   # one-off quick build (a change to every page): no after-cap lookups either, caches only   # (not set for a local offline build) Scene still gets a short lookup budget: src/scene.py
-        print(f"build: {int(os.environ.get('LL_LOOKUP_SECS', '540'))//60} minutes in, skipping remaining online lookups this time (they continue next build)", flush=True)
-    _t = _threading.Timer(int(os.environ.get("LL_LOOKUP_SECS", "540")), _net_deadline); _t.daemon = True; _t.start()  # 9 min. A change to every page (~10k+ files to upload) won't fit in 18 min with this: build once with a short cap, as on 17 Dec
+        print(f"build: {int(os.environ.get('LL_LOOKUP_SECS', '90'))//60} minutes in, skipping remaining online lookups this time (they continue next build)", flush=True)
+    _t = _threading.Timer(int(os.environ.get("LL_LOOKUP_SECS", "90")), _net_deadline); _t.daemon = True; _t.start()  # 9 min. A change to every page (~10k+ files to upload) won't fit in 18 min with this: build once with a short cap, as on 17 Dec
 from urllib.parse import quote_plus, quote
 
 ROOT = Path(__file__).parent
