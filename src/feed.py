@@ -159,7 +159,7 @@ def deezer_lookup(names, root, limit=120):
     last = [0.0]
 
     def one(n):
-        if stop.is_set():
+        if stop.is_set() or os.environ.get("NO_GEOCODE"):  # no network, or the build's time limit for lookups has passed
             return
         for attempt in range(3):
             with gate:  # at most ~8 requests a second overall

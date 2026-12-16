@@ -201,6 +201,8 @@ def geocode(venues, root, limit=40):
     for k, (name, suburb, city, state) in venues.items():
         if (k in cache and cache[k]) or looked >= limit:
             continue
+        if os.environ.get("NO_GEOCODE"):  # the build's time limit for online lookups has passed
+            break
         looked += 1
         hit = None
         # Last resort: the town or suburb itself (marked approximate with a third value, 1).

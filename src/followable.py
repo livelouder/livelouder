@@ -156,6 +156,8 @@ def deezer_albums(ids, root, budget=600, max_age_days=60):
     gate, last, stop = threading.Lock(), [0.0], threading.Event()
 
     def one(i):
+        if os.environ.get("NO_GEOCODE"):  # the build's time limit for online lookups has passed
+            return
         if stop.is_set():
             return
         with gate:   # ~8 requests a second, under Deezer's limit
@@ -206,6 +208,8 @@ def deezer_related(ids, root, budget=600, max_age_days=60):
     gate, last, stop = threading.Lock(), [0.0], threading.Event()
 
     def one(i):
+        if os.environ.get("NO_GEOCODE"):  # the build's time limit for online lookups has passed
+            return
         if stop.is_set():
             return
         with gate:

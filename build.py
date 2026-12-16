@@ -13,6 +13,16 @@ Run: python3 build.py   (Netlify runs this on every deploy)
 """
 import os, json, html, re, shutil, sys, hashlib, unicodedata, datetime as dt
 from pathlib import Path
+import threading as _threading
+# Netlify stops a build at 18 minutes. Lookups to Deezer, Wikipedia and the map service are slow when Netlify's saved
+# copy of their results is missing (it is only saved when a build finishes), so after 9 minutes the build stops
+# looking things up and carries on with what it has. It then finishes, saves its results, and the next build picks
+# up where this one stopped.
+if not os.environ.get("NO_GEOCODE"):
+    def _net_deadline():
+        os.environ["NO_GEOCODE"] = "1"
+        print("build: 9 minutes in, skipping remaining online lookups this time (they continue next build)", flush=True)
+    _t = _threading.Timer(540, _net_deadline); _t.daemon = True; _t.start()
 from urllib.parse import quote_plus, quote
 
 ROOT = Path(__file__).parent
@@ -343,7 +353,7 @@ for a in artists.values():
 ranked = [a["name"] for a in artists.values() if a["tour"]] + \
          [a["name"] for a in sorted(artists.values(), key=lambda a: -len(a["shows"])) if not a["tour"] and a["kind"] != "event"]
 _fest_acts = [n for f in fests for n in (f.get("headliners", []) + f.get("lineup", []))[:12]]
-dz = feed.deezer_lookup(ranked + [n for n in dict.fromkeys(_fest_acts) if n not in set(ranked)], ROOT, limit=None)
+dz = feed.deezer_lookup(ranked + [n for n in dict.fromkeys(_fest_acts) if n not in set(ranked)], ROOT, limit=600)  # at most ~75s of new lookups a build; the rest come next build
 REAL_PIC = re.compile(r"/images/artist/[0-9a-f]{20,}/")  # Deezer's blank placeholder has no picture id
 # Some Deezer picture ids just show Deezer's grey silhouette. Known ones are listed in data/deezer_blank.json;
 # new ones are found by downloading each new small photo once and comparing it with the silhouette
