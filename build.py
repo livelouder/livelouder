@@ -353,7 +353,7 @@ for a in artists.values():
 ranked = [a["name"] for a in artists.values() if a["tour"]] + \
          [a["name"] for a in sorted(artists.values(), key=lambda a: -len(a["shows"])) if not a["tour"] and a["kind"] != "event"]
 _fest_acts = [n for f in fests for n in (f.get("headliners", []) + f.get("lineup", []))[:12]]
-dz = feed.deezer_lookup(ranked + [n for n in dict.fromkeys(_fest_acts) if n not in set(ranked)], ROOT, limit=600)  # at most ~75s of new lookups a build; the rest come next build
+dz = feed.deezer_lookup(ranked + [n for n in dict.fromkeys(_fest_acts) if n not in set(ranked)], ROOT, limit=2500)  # up to ~5 min of new lookups; the 9-minute cap above still applies
 REAL_PIC = re.compile(r"/images/artist/[0-9a-f]{20,}/")  # Deezer's blank placeholder has no picture id
 # Some Deezer picture ids just show Deezer's grey silhouette. Known ones are listed in data/deezer_blank.json;
 # new ones are found by downloading each new small photo once and comparing it with the silhouette
