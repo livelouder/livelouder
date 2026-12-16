@@ -121,6 +121,13 @@ class Scene:
         for m in otw:
             for p_ in m.get("picks", []):
                 self.pick_month.setdefault(slug(p_["artist"]), m["month"])
+        # Pick of the week (Dec 2026): one new act every week, written by the weekly Scene task into "potw".
+        # The latest one dated today or earlier shows at the top of Scene and Ones to Watch, and in that week's email.
+        potw = sorted([w for w in self.data.get("potw", []) if w.get("date", "9") <= self.today_s and w.get("artist")], key=lambda w: w["date"])
+        self.potw = potw[-1] if potw else None
+        self.potw_past = list(reversed(potw[:-1]))
+        for w in potw:
+            self.pick_month.setdefault(slug(w["artist"]), w["date"][:7])
         self.lotm = next((lb for lb in self.labels if self.otw and lb["slug"] == self.otw.get("label")), self.labels[0] if self.labels else None)
 
         # candidates: acts with 2+ shows in the next 4 months
@@ -262,7 +269,10 @@ class Scene:
         otw = None
         if self.otw and self.today.day <= 7 and self.otw["month"] == self.month:
             otw = {"month": month_label(self.otw["month"]), "picks": [{"artist": p["artist"], "slug": self.slug(p["artist"]), "why": p.get("why", "")} for p in self.otw.get("picks", [])[:4]]}
-        return {"tours": tours, "otw": otw}
+        potw = None
+        if self.potw and self.potw["date"] >= (self.today - dt.timedelta(days=7)).isoformat():
+            potw = {"artist": self.potw["artist"], "slug": self.slug(self.potw["artist"]), "why": self.potw.get("why", "")}
+        return {"tours": tours, "otw": otw, "potw": potw}
 
     # -------------------------------------------------------------- pages
     def render(self):
@@ -325,10 +335,10 @@ class Scene:
             hr = f' href="{href}"' if href else ""
             if big:
                 tags = "".join(f"<span>{e(t)}</span>" for t in p_.get("tags", [])[:4])
-                return (f'<{tag} class="scbig"{hr}>{ph(a, "scbigph", f"<b class=n>#{i}</b>")}<div class="tx"><span class="ntag">This month\'s top pick</span>'
+                return (f'<{tag} class="scbig"{hr}>{ph(a, "scbigph", f"<b class=n>#{i}</b>" if i else "")}<div class="tx"><span class="ntag">{e(p_.get("_ntag") or "This month\'s top pick")}</span>'
                         f'<h3>{e(p_["artist"])}</h3><span class="g">{e(p_.get("genre", ""))}{" · " + e(p_["from"]) if p_.get("from") else ""}</span>'
                         f'<p><b>Why we\'re watching:</b> {e(p_.get("why", ""))}</p>{f"<div class=sctags>{tags}</div>" if tags else ""}{nxt}</div></{tag}>')
-            return (f'<{tag} class="sccard"{hr}>{ph(a, "scph", f"<b class=n>{i}</b>")}<div class="bd"><h3>{e(p_["artist"])}</h3>'
+            return (f'<{tag} class="sccard"{hr}>{ph(a, "scph", f"<b class=n>{i}</b>" if i else "")}<div class="bd"><h3>{e(p_["artist"])}</h3>'
                     f'<span class="g">{e(p_.get("genre", ""))}{" · " + e(p_["from"]) if p_.get("from") else ""}</span><p>{e(p_.get("why", ""))}</p>{nxt}</div></{tag}>')
 
         def label_card(lb, big=False):
@@ -367,6 +377,9 @@ class Scene:
         b = hero("Scene", "Australia's up-and-coming bands, the labels behind them, and the small-room tours worth catching before everyone else does.",
                  [artists.get(slug(p_["artist"])) for p_ in picks] + [a for a, _ in self.tours])
         b += f'<section class="band"><div class="wrap">{nav("scene/index.html")}{cityfilter()}'
+        if self.potw:
+            b += sec("Pick of the week", "scene/ones-to-watch.html", "All our picks")
+            b += otw_card(dict(self.potw, _ntag=f'Pick of the week · {fmt(self.potw["date"], True, False)}'), 0, True)
         if picks:
             b += sec(f'Ones to Watch · {month_label(self.otw["month"])}', "scene/ones-to-watch.html", "The full list")
             if self.otw.get("intro"):
@@ -402,8 +415,13 @@ class Scene:
              "Australia's up-and-coming bands, independent labels and small-room tours: Ones to Watch, label pages and tours, updated daily.", b, "scene/index.html", js)
 
         # ---------- ones to watch
-        b = hero("Ones to Watch", "Australian artists we reckon you'll be hearing a lot more of. A new list every month.", [artists.get(slug(p_["artist"])) for p_ in picks])
+        b = hero("Ones to Watch", "Australian artists we reckon you'll be hearing a lot more of. A new pick every week and a fresh list every month.", [artists.get(slug(p_["artist"])) for p_ in picks])
         b += f'<section class="band"><div class="wrap">{nav("scene/ones-to-watch.html")}'
+        if self.potw:
+            b += sec("Pick of the week")
+            b += otw_card(dict(self.potw, _ntag=f'Pick of the week · {fmt(self.potw["date"], True, False)}'), 0, True)
+            if self.potw_past[:3]:
+                b += '<div class="scgrid">' + "".join(otw_card(dict(w, _ntag=""), 0) for w in self.potw_past[:3]) + "</div>"
         if picks:
             b += sec(month_label(self.otw["month"]))
             if self.otw.get("intro"):

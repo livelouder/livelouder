@@ -233,6 +233,10 @@ def build(out, site, today, tours, shows, tm, artists, news, stories, fests, rel
                                 f"{s_['city']} · show {_fmt(s_['date'])}", link(f"artists/{slug(s_['artist'])}.html"))
                                for s_ in sorted(onsale.values(), key=lambda x: x["onsale"])[:6]])
         sc_ = scene or {}
+        if sc_.get("potw"):
+            w_ = sc_["potw"]
+            rows += _section("Scene", "Pick of the week")
+            rows += _feature(_img(photo(w_["artist"]), w_["artist"], 96, 96, w_["artist"]), w_["artist"], link(f"artists/{w_['slug']}.html"), w_["why"], "")
         if sc_.get("otw"):
             o = sc_["otw"]
             rows += _section("Scene", f"Ones to Watch: {o['month']}")
@@ -299,7 +303,7 @@ def build(out, site, today, tours, shows, tm, artists, news, stories, fests, rel
         return {"key": f"weekly-{iso[0]}-W{iso[1]:02d}" + (f"-{slug(city)}" if city else ""), "subject": subject, "preview": preview,
                 "html": _track(_wrap(rows, preview, site, (city + " · " + kicker) if city else kicker), "weekly-" + slug(city) if city else "weekly"), "built": today_s, "city": city or ""}
 
-    v2 = lambda c=None: build_weekly_v2(site, today, shows, tours, artists, slug, sales, pick, rel_dg, wanted, vote_link, weekly_picks, c, vote_pair, curated)
+    v2 = lambda c=None: build_weekly_v2(site, today, shows, tours, artists, slug, sales, pick, rel_dg, wanted, vote_link, weekly_picks, c, vote_pair, curated, (scene or {}).get("potw"))
     weekly = v2()
     weekly["editions"] = [v2(c) for c in (cities or [])]
 
@@ -393,7 +397,7 @@ def _kick(t, c=None):
     return f'<div style="{FONT};font-size:12px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:{c or RED};margin-bottom:6px">{t}</div>'
 
 
-def build_weekly_v2(site, today, shows, tours, artists, slug, sales, pick, rel_dg, wanted, vote_link, picks_file, city=None, vote_pair=None, curated=()):
+def build_weekly_v2(site, today, shows, tours, artists, slug, sales, pick, rel_dg, wanted, vote_link, picks_file, city=None, vote_pair=None, curated=(), potw=None):
     link = lambda p: f"{site}/{p}"
     a_of = lambda n: artists.get(slug(n)) or {}
     photo = lambda n: a_of(n).get("photo", "")
@@ -492,6 +496,15 @@ def build_weekly_v2(site, today, shows, tours, artists, slug, sales, pick, rel_d
                  f'<td valign="top"><div style="{HEAD};font-size:30px;line-height:1.05;color:{INK}">{e(big["artist"])} {"is coming to " + e(city) if city else "is touring"}</div>'
                  f'<div style="{FONT};font-size:15px;line-height:1.5;color:{INK};margin:8px 0 12px">{line}</div>'
                  f'<a href="{link("artists/" + slug(big["artist"]) + ".html")}" style="{FONT};font-size:15px;font-weight:bold;color:{RED};text-decoration:none">All the dates →</a></td></tr></table></td></tr>')
+    # Scene's Pick of the week: one up-and-coming Australian act, the same in every edition
+    if potw:
+        nx = next((s for s in sorted(a_of(potw["artist"]).get("shows", []), key=lambda s: (s["city"] != city, s["date"]))), None)
+        rows += (f'<tr><td style="padding:0 24px 26px">{_kick("Scene · Pick of the week")}<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>'
+                 f'<td width="120" valign="top" style="padding-right:14px"><a href="{link("artists/" + potw["slug"] + ".html")}">{_img(photo(potw["artist"]), potw["artist"], 110, 110, potw["artist"])}</a></td>'
+                 f'<td valign="top"><div style="{HEAD};font-size:26px;line-height:1.05;color:{INK}">{e(potw["artist"])}</div>'
+                 f'<div style="{FONT};font-size:14px;line-height:1.5;color:{INK};margin:6px 0 10px">{e(potw["why"])}'
+                 + (f' Next up: {e(nx["venue"])}, {e(nx["city"])}, {dt.date.fromisoformat(nx["date"]).strftime("%-d %b")}.' if nx else "") + '</div>'
+                 f'<a href="{link("artists/" + potw["slug"] + ".html")}" style="{FONT};font-size:14px;font-weight:bold;color:{RED};text-decoration:none">Have a listen →</a></td></tr></table></td></tr>')
     r_ = (pick or {}).get("record") or {}
     if r_:
         hit = (rel_dg.get(f"{r_['artist']}|{r_['title']}") or {}).get("hit") or {}
