@@ -91,6 +91,17 @@ for _g in (json.loads((ROOT / "data/gigs_found.json").read_text()) if (ROOT / "d
     _u = real_ticket(_g.get("url", ""), _g.get("city", ""))
     if _u and _rt.is_seller_event(_u):
         _SELLER_BY_SHOW.setdefault((slug(_g.get("artist", "")), _g.get("date", "")), _rt.tidy(_u))
+# Also the daily sweep of seller listings (Oztix, Humanitix, Eventbrite...): a listing on the same date whose
+# name or performers include the artist is that show.
+_SELLER_BY_DAY = {}
+for _u, _v in (json.loads((ROOT / "data/seller_events.json").read_text()) if (ROOT / "data/seller_events.json").exists() else {}).items():
+    if _rt.is_seller_event(_u) or "/outlet/event/" in _u:
+        _SELLER_BY_DAY.setdefault((_v.get("start") or "")[:10], []).append(
+            (" " + _rt.norm(" ".join([_v.get("name", "")] + list(_v.get("performers") or []))) + " ", _u))
+def _seller_listing(artist, day):
+    a = " " + _rt.norm(artist) + " "
+    hits = {u for blob, u in _SELLER_BY_DAY.get(day, []) if len(a.strip()) > 3 and a in blob}
+    return hits.pop() if len(hits) == 1 else None
 for _t in tours:
     for _row in _t.get("dates", []):
         if len(_row) > 3 and isinstance(_row[3], str) and _row[3].startswith("http"):
@@ -100,7 +111,7 @@ for _t in tours:
             if _r != _t["tickets"]: _row.append(_r)
         _have = _row[3] if len(_row) > 3 and isinstance(_row[3], str) else ""
         if not (_have and _rt.is_seller_event(_have)):
-            _seller = _SELLER_BY_SHOW.get((slug(_t.get("artist", "")), _row[0]))
+            _seller = _SELLER_BY_SHOW.get((slug(_t.get("artist", "")), _row[0])) or _seller_listing(_t.get("artist", ""), _row[0])
             if _seller:
                 if len(_row) > 3: _row[3] = _seller
                 else: _row.append(_seller)

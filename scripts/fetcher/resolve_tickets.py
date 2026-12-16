@@ -53,6 +53,7 @@ EVENT_PAGE = re.compile(r"(ticketek\.com\.au|ticketek\.co\.nz)/shows/show\.aspx\
 
 def is_seller_event(u):
     """A seller link that points at one show, not the seller's home, help or sign-up pages."""
+    if u and "/outlet/event/" in u.lower(): return True   # Oztix shops under a venue's own name (tickets.cornerhotel.com)
     return bool(u) and on(host(u), SELLERS) and bool(EVENT_PAGE.search(u.lower()))
 
 def show_key(u):
