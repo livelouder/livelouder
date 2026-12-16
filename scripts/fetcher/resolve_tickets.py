@@ -26,7 +26,7 @@ TODAY = dt.date.today()
 # Where tickets are actually sold. A link already on one of these is left alone.
 SELLERS = ("ticketek.com.au", "ticketmaster.com.au", "ticketmaster.com", "axs.com", "moshtix.com.au", "oztix.com.au",
            "humanitix.com", "eventbrite.com.au", "eventbrite.com", "trybooking.com", "stickytickets.com.au", "dice.fm",
-           "megatix.com.au", "ticketsearch.com", "gotix.com.au", "livenation.com.au", "eventfinda.com.au", "ticketebo.com.au",
+           "megatix.com.au", "ticketsearch.com", "gotix.com.au", "eventfinda.com.au", "ticketebo.com.au",
            "ticketswap.com", "tickettailor.com", "qtix.com.au", "ticketmaster.co.nz", "ticketek.co.nz")
 # Not ticket links at all (listings, news, social, resale): leave alone. Kept in step with build.py INFO/RESALE hosts.
 SKIP = ("songkick.com", "jambase.com", "allevents.in", "musick.com.au", "tasguide.com.au", "pubsandevents.com.au", "bandsintown.com",
@@ -48,7 +48,7 @@ def on(h, hosts):
 EVENT_PAGE = re.compile(r"(ticketek\.com\.au|ticketek\.co\.nz)/shows/show\.aspx\?sh=|ticketmaster\.com(\.au)?/(event|venueartist)/"
     r"|axs\.com/(au/)?events/\d+|//(www\.)?moshtix\.com\.au/v2/event/|oztix\.com\.au/(outlet/event/|default\.aspx\?event=)"
     r"|\.sales\.ticketsearch\.com/sales/salesevent/\d+|events\.humanitix\.com/[^/?#]+|trybooking\.com/(au/events?/\d+|book/|[a-z0-9]{4,6}($|\?))"
-    r"|megatix\.com\.au/events/|eventbrite\.com(\.au)?/e/|dice\.fm/event/|livenation\.com\.au/event/|eventfinda\.com\.au/20\d\d/"
+    r"|megatix\.com\.au/events/|eventbrite\.com(\.au)?/e/|dice\.fm/event/|eventfinda\.com\.au/20\d\d/"
     r"|stickytickets\.com\.au/[a-z0-9]{4,}|qtix\.com\.au/shop/tickets/|gotix\.com\.au/.+event|ticketebo\.com\.au/.+")
 
 def is_seller_event(u):
@@ -84,16 +84,27 @@ def norm(s):
 
 async def lookup(page, url, city, venue, date, artist=""):
     """Open url; return the one seller link for this show, or None."""
-    try:
-        await page.goto(url, wait_until="domcontentloaded", timeout=25000)
-        try: await page.wait_for_load_state("networkidle", timeout=8000)
+    hops = []   # every page the browser was sent to on the way (short links often hop 2-3 times)
+    def on_req(r):
+        try:
+            if r.is_navigation_request() and r.frame == page.main_frame: hops.append(r.url)
         except Exception: pass
-    except Exception:
-        # a redirect straight to a seller sometimes "fails" because the seller blocks bots, but page.url still shows where it went
-        pass
+    page.on("request", on_req)
+    try:
+        try:
+            await page.goto(url, wait_until="domcontentloaded", timeout=25000)
+            try: await page.wait_for_load_state("networkidle", timeout=8000)
+            except Exception: pass
+        except Exception:
+            # a redirect straight to a seller often "fails" because sellers like Ticketek block data-centre browsers,
+            # but the hop to the seller's page was still made, so it is in hops
+            pass
+    finally:
+        page.remove_listener("request", on_req)
     final = page.url
-    if is_seller_event(final):
-        return final
+    for u in [final] + hops[::-1]:
+        if is_seller_event(u):
+            return u
     try:
         links = await page.eval_on_selector_all("a[href]", """els => els.map(a => {
             let t = a.innerText || '', p = a;
@@ -175,6 +186,8 @@ async def main():
         old = cache.get(key)
         if old and old.get("to") and not is_seller_event(old["to"]):
             old = None   # saved by an older, looser version of this script: look it up again
+        if old and not old.get("to") and old.get("v", 1) < 2:
+            old = None   # not found by version 1, which missed short links that hop on to Ticketek; try again
         if old:
             age = (TODAY - dt.date.fromisoformat(old.get("at", "2000-01-01"))).days
             if age < (30 if old.get("to") else 7): continue
@@ -201,7 +214,7 @@ async def main():
                 try: to = await asyncio.wait_for(lookup(page, url, city, venue, date, artist), 45)
                 except Exception as e: print("  error", url, type(e).__name__)
                 to = tidy(to) if to else None
-                cache[key] = {"to": to, "at": TODAY.isoformat()}
+                cache[key] = {"to": to, "at": TODAY.isoformat(), "v": 2}
                 if to: found += 1
                 print(("  -> " + to) if to else "  ?? (left as is)", "|", url, city)
             await page.close()
