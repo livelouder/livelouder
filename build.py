@@ -353,6 +353,7 @@ for a in artists.values():
 ranked = [a["name"] for a in artists.values() if a["tour"]] + \
          [a["name"] for a in sorted(artists.values(), key=lambda a: -len(a["shows"])) if not a["tour"] and a["kind"] != "event"]
 _fest_acts = [n for f in fests for n in (f.get("headliners", []) + f.get("lineup", []))[:12]]
+_fest_acts = [s_["artist"] for s_ in stories + held_stories if s_.get("artist")] + _fest_acts  # story acts too, so every story has a picture
 dz = feed.deezer_lookup(ranked + [n for n in dict.fromkeys(_fest_acts) if n not in set(ranked)], ROOT, limit=2500)  # up to ~5 min of new lookups; the 9-minute cap above still applies
 REAL_PIC = re.compile(r"/images/artist/[0-9a-f]{20,}/")  # Deezer's blank placeholder has no picture id
 # Some Deezer picture ids just show Deezer's grey silhouette. Known ones are listed in data/deezer_blank.json;
@@ -1165,8 +1166,13 @@ def story_pic(s, cls):
     src = s.get("image") or (STORY_IMG.search(s.get("body", "")) or [None, None])[1]
     if src:
         return f'<div class="{cls}"><img src="{e(html.unescape(src))}" alt="" loading="lazy"></div>'
-    a = artists.get(slug(s.get("artist", ""))) or ({"name": s["artist"], "gb": ""} if s.get("artist") else None)
-    return art(a, cls) if a else poster(s["title"], "", cls, "div")
+    a = artists.get(slug(s.get("artist", "")))
+    if a:
+        return art(a, cls)
+    pic_ = photo_of(s["artist"]) if s.get("artist") else ""
+    if pic_:
+        return f'<div class="{cls}"><img src="{e(pic_)}" alt="{e(s["artist"])}" loading="lazy"></div>'
+    return poster(s.get("artist") or s["title"], "", cls, "div")
 
 def story_ncard(s, big=False):
     """A story in the same card as a news item."""
