@@ -2261,6 +2261,16 @@ for f in fests:
         if not _fest_geo(d_[1], d_[2]):
             _fq["fest:" + slug(d_[1])] = (d_[2], d_[1], d_[1], "")
 _fgeo = extras.geocode(_fq, ROOT, limit=0 if os.environ.get("NO_GEOCODE") else 30) if _fq else {}
+# Each festival site's state, so the state buttons filter the list by state (not just by what's in view on the map):
+# a metro or gig-guide town we know, else a venue we know, else the state of the nearest known town to its pin.
+_vstate = {(v["name"].lower(), v["city"]): v.get("state") for v in venues.values() if v.get("state")}
+_known = [(c_, CITY_STATE[c_]) for c_ in CITY_STATE if CITY_CENTRE.get(c_)] + [(tn_, t_["state"]) for tn_, t_ in towns.items() if t_.get("state") and t_.get("centre")]
+_kpts = [((CITY_CENTRE.get(n_) or towns[n_]["centre"]), st_) for n_, st_ in _known]
+def _fest_state(town, site, ll):
+    st_ = CITY_STATE.get(town) or (towns.get(town) or {}).get("state") or _vstate.get((site.lower(), town))
+    if st_ or not ll:
+        return st_ or ""
+    return min(_kpts, key=lambda k_: (k_[0][0] - ll[0]) ** 2 + (k_[0][1] - ll[1]) ** 2)[1] if _kpts else ""
 fest_pts = []
 for f in sorted(fests, key=lambda f: min(x[0] for x in f["dates"])):
     pl, seen_ = [], set()
@@ -2269,7 +2279,8 @@ for f in sorted(fests, key=lambda f: min(x[0] for x in f["dates"])):
             continue
         seen_.add(d_[1])
         g_ = _fest_geo(d_[1], d_[2]) or (_fgeo.get("fest:" + slug(d_[1])) or [None, None])[:2]
-        pl.append({"town": d_[1], "site": d_[2], "date": d_[0], "ll": g_ if g_ and g_[0] is not None else None})
+        ll_ = g_ if g_ and g_[0] is not None else None
+        pl.append({"town": d_[1], "site": d_[2], "date": d_[0], "ll": ll_, "st": _fest_state(d_[1], d_[2], ll_)})
     first_ = min(x[0] for x in f["dates"])
     fest_pts.append({"slug": f["slug"], "name": f["name"], "when": f["when"], "first": first_, "last": max(x[0] for x in f["dates"]),
                      "places": pl, "head": f.get("headliners", [])[:4]})

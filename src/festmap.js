@@ -30,7 +30,7 @@ function festMapStart() {
     WA: [[-35.2, 112.9], [-13.6, 129]], SA: [[-38.1, 129], [-25.9, 141]], TAS: [[-43.7, 144.5], [-39.5, 148.5]],
     ACT: [[-35.95, 148.75], [-35.1, 149.4]], NT: [[-26, 129], [-10.9, 138]] };
 
-  var items = {}, markers = {}, month = '';
+  var items = {}, markers = {}, month = '', st = '';
   document.querySelectorAll('.flist .fxi').forEach(function (li) { items[li.dataset.slug] = li; });
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   var root = document.body.dataset.root || '/';
@@ -67,8 +67,10 @@ function festMapStart() {
       ms[0].openPopup();
     }
   }
+  function inState(f) { return !st || f.places.some(function (p) { return p.st === st; }); }
   function visible(f) {
     if (month && f.first.slice(0, 7) !== month) return false;
+    if (st) return inState(f);   // a state button: that state's festivals, wherever the map is
     var b = map.getBounds();
     var ms = markers[f.slug] || [];
     return !ms.length || ms.some(function (m) { return b.contains(m.getLatLng()); });
@@ -78,14 +80,15 @@ function festMapStart() {
     var n = 0, total = 0;
     fests.forEach(function (f) {
       var inMonth = !month || f.first.slice(0, 7) === month;
-      if (inMonth) total++;
+      if (inMonth && (!st || inState(f))) total++;
       var v = visible(f);
       if (v) n++;
       if (items[f.slug]) items[f.slug].hidden = !v;
       (markers[f.slug] || []).forEach(function (m) { m.setStyle({ opacity: inMonth ? 1 : 0, fillOpacity: inMonth ? 1 : 0 }); });
     });
     var zoomedIn = n < total;
-    count.innerHTML = n + (n === 1 ? ' festival' : ' festivals') + (zoomedIn ? ' in this area · <button type="button" class="linkish" data-z="AU">Show all ' + total + '</button>' : '');
+    count.innerHTML = n + (n === 1 ? ' festival' : ' festivals') + (st ? ' in ' + st + ' · <button type="button" class="linkish" data-z="AU">All of Australia</button>'
+      : zoomedIn ? ' in this area · <button type="button" class="linkish" data-z="AU">Show all ' + total + '</button>' : '');
   }
   map.on('moveend', update);
   map.fitBounds(AU);
@@ -99,7 +102,14 @@ function festMapStart() {
   });
   document.addEventListener('click', function (ev) {
     var z = ev.target.closest && ev.target.closest('[data-z]');
-    if (z) { var s = STATES[z.dataset.z]; map.flyToBounds(s ? L.latLngBounds(s) : AU, { duration: 0.7 }); return; }
+    if (z) {
+      var s = STATES[z.dataset.z];
+      st = s ? z.dataset.z : '';
+      document.querySelectorAll('.fctl [data-z]').forEach(function (x) { x.classList.toggle('on', !!st && x.dataset.z === st); });
+      map.flyToBounds(s ? L.latLngBounds(s) : AU, { duration: 0.7 });
+      update();
+      return;
+    }
     var pin = ev.target.closest && ev.target.closest('.fxpin');
     if (pin) { var li = pin.closest('.fxi'); pick(li.dataset.slug, true); if (window.innerWidth < 900) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   });
