@@ -134,10 +134,32 @@ window.LL = (function () {
   const guess = () => { try { return zones[Intl.DateTimeFormat().resolvedOptions().timeZone] || ''; } catch (e) { return ''; } };
   return {city: get, guess: guess, setCity: c => { try { localStorage.setItem('llCity', c); } catch (e) {} }};
 })();
-// Mobile menu.
+// The menu (Dec 2026): one header menu. Desktop: each item opens a full-width panel (click, or hover with a short grace
+// period). Phone: Menu (header or bottom bar) opens a full-screen menu with search at the top and the sections as an accordion.
 {
-  const btn = document.querySelector('.top .menu'), top = document.querySelector('.top');
-  if (btn) btn.addEventListener('click', () => { const open = top.classList.toggle('open'); btn.setAttribute('aria-expanded', open); });
+  const top = document.querySelector('.top'), btns = [...document.querySelectorAll('.top .menu, .tbmenu')];
+  const items = [...document.querySelectorAll('.top nav .nd')];
+  const phone = () => matchMedia('(max-width:760px)').matches;
+  const setItem = (nd, on) => { nd.classList.toggle('open', on); const b = nd.querySelector('.ndx'); if (b) b.setAttribute('aria-expanded', on); };
+  const closeAll = except => items.forEach(nd => nd !== except && setItem(nd, false));
+  const setMenu = on => {
+    top.classList.toggle('open', on); document.documentElement.classList.toggle('menuon', on);
+    btns.forEach(b => b.setAttribute('aria-expanded', on));
+    if (on && phone()) { const cur = items.find(nd => nd.querySelector('.ndt[aria-current]')); if (cur) setItem(cur, true); }
+    if (!on) closeAll();
+  };
+  btns.forEach(b => b.addEventListener('click', () => setMenu(!top.classList.contains('open'))));
+  items.forEach(nd => {
+    const x = nd.querySelector('.ndx'); let t;
+    if (!x) return;
+    x.addEventListener('click', e => { e.stopPropagation(); const on = !nd.classList.contains('open'); if (!phone()) closeAll(nd); setItem(nd, on); });
+    nd.addEventListener('mouseenter', () => { if (phone() || !matchMedia('(hover:hover)').matches) return; clearTimeout(t); closeAll(nd); setItem(nd, true); });
+    nd.addEventListener('mouseleave', () => { if (phone()) return; t = setTimeout(() => setItem(nd, false), 220); });
+  });
+  document.addEventListener('click', e => { if (!phone() && !e.target.closest('.top nav')) closeAll(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (top.classList.contains('open')) setMenu(false); else closeAll(); } });
+  // A same-page link (Near me) should still close the menu
+  top.addEventListener('click', e => { if (e.target.closest('nav a') && phone()) setMenu(false); });
 }
 // Pre-fill the city on the newsletter signup.
 {

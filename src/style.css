@@ -2014,3 +2014,86 @@ a.gd:hover{color:var(--red)!important;background:none!important}
 .ownlinks{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:700}
 .ybc p{font-size:15px;color:var(--muted)}
 .yb [hidden]{display:none!important}
+
+/* ===== MENUS (Dec 2026 overhaul): one header menu with full-width panels, phone bottom bar + full-screen menu,
+   "Section / Page" label above titles, footer site map. No second menu bar, no tabs on pages. ===== */
+.ic-chev{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.4%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m6 9 6 6 6-6%22/%3E%3C/svg%3E")}
+.subnav,.scnav,.hslinks,.sccrumb{display:none!important}
+.top nav .nd::after{display:none}
+.top nav .nd .ndm{display:none!important}
+.top nav .nd.open .ndm{display:block!important}
+.top nav .ndx{display:inline-flex;align-items:center;justify-content:center;width:22px;margin-left:-4px;padding:0;border:0;background:none;color:#a9a49c;cursor:pointer}
+.top nav .ndx i{width:15px;height:15px;transition:transform .15s}
+.top nav .nd.open .ndx i{transform:rotate(180deg)}
+.top nav .ndx:hover{color:#fff}
+.mh{margin:0 0 8px;font:700 12px "Archivo",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mnfoot{display:none}
+@media(min-width:761px){
+ .top nav .nd{position:static;align-items:center}
+ .top nav .ndm{position:absolute!important;left:0!important;right:0;top:100%!important;z-index:60;min-width:0!important;padding:0!important;border:0!important;border-radius:0!important;
+  background:var(--bg)!important;color:var(--ink);border-bottom:1px solid var(--line)!important;box-shadow:0 18px 40px rgba(0,0,0,.18)!important}
+ .top nav .ndm .wrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,240px));gap:20px 44px;padding-top:24px;padding-bottom:28px}
+ .top nav .ndm a{display:block;padding:6px 0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:var(--ink)!important;font:600 15px "Archivo",sans-serif;white-space:normal}
+ .top nav .ndm a small{display:block;margin-top:1px;font-weight:400;font-size:13px;color:var(--muted)}
+ .top nav .ndm a:hover{color:var(--red-d)!important;text-decoration:underline;text-underline-offset:3px}
+ .top nav .ndm a[aria-current]{color:var(--red-d)!important}
+}
+/* Phone: bottom bar + full-screen menu */
+.tabbar{display:none}
+@media(max-width:760px){
+ body{padding-bottom:calc(62px + env(safe-area-inset-bottom))}
+ .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:101;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:58px;padding:0;border:0;background:none;color:var(--muted);font:600 11px "Archivo",sans-serif;text-decoration:none;cursor:pointer}
+ .tabbar i{width:22px;height:22px}
+ .tabbar [aria-current],.tabbar [aria-expanded=true]{color:var(--ink)}
+ .tabbar [aria-current] i,.tabbar [aria-expanded=true] i{background:var(--red-d)}
+ html.menuon .tbmenu i{--ic:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M6 6l12 12M18 6 6 18%22/%3E%3C/svg%3E")}
+ html.sheeton .tabbar{display:none}
+ .toast,.lltoast{bottom:calc(74px + env(safe-area-inset-bottom))}
+ .top .menu{display:none!important}
+ html.menuon,html.menuon body{overflow:hidden}
+ .top.open{position:fixed;inset:0;z-index:100;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+ .top.open .wrap{flex-wrap:wrap}
+ .top.open .hsearch{display:block!important;order:3;width:100%;padding:6px 0 10px}
+ .top.open .hsearch input{width:100%;min-height:46px;font-size:16px}
+ .top.open nav{display:flex!important;order:4}
+ .top nav .nd{flex-direction:row!important;flex-wrap:wrap;align-items:center;border-top:1px solid #2a2a2a}
+ .top nav .nd .ndt{flex:1;border:0!important;padding:15px 2px!important;font:400 26px/1 "Anton",sans-serif!important;letter-spacing:.01em;box-shadow:none!important;background:none!important}
+ .top nav .nd .ndt[aria-current]{color:#fff}
+ .top nav .ndx{width:48px;height:48px;margin:0;color:#f6f5f2}
+ .top nav .ndx i{width:20px;height:20px}
+ .top nav .ndm{position:static!important;width:100%;padding:0 0 12px!important;background:none!important;border:0!important;box-shadow:none!important}
+ .top nav .ndm .wrap{display:block;padding:0}
+ .top nav .ndm .mcol{margin:0 0 10px}
+ .top nav .ndm .mh{color:#8e897f;margin:6px 0 2px}
+ .top nav .ndm a{display:block;padding:8px 0!important;font-size:16px!important;color:#e4e0d8!important}
+ .top nav .ndm a small{display:none}
+ .top nav .ndm a[aria-current]{color:#fff!important;font-weight:700}
+ .top.open .mnfoot{display:flex;gap:10px;padding:18px 0 6px;border-top:1px solid #2a2a2a}
+ .mnfoot .btn{flex:1;justify-content:center;border:0!important;box-shadow:none!important;background:#f6f5f2!important;color:#141414!important}
+ .mnfoot .btn.ghost{background:transparent!important;color:#f6f5f2!important;border:1px solid #6a665f!important}
+ .top nav .mnfoot a{font-size:15px;padding:12px 10px!important;border-radius:var(--r)!important}
+}
+/* Where you are: "Section / Page" above the page title */
+.crumb{margin:0 0 8px;font:600 13px "Archivo",sans-serif;letter-spacing:.02em;color:#bdb8ae}
+.crumb a{color:inherit;text-decoration:none}.crumb a:hover{color:#fff;text-decoration:underline}
+.crumb i{font-style:normal;opacity:.5;margin:0 2px}.crumb span{color:#e9e5dd}
+/* Footer site map */
+.foot .wrap{grid-template-columns:minmax(0,1fr);gap:22px}
+.fmap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:22px;padding:22px 0;border-top:1px solid #2e2e2e;border-bottom:1px solid #2e2e2e}
+.fmap div{display:flex;flex-direction:column;gap:7px;font-size:14px}
+.fmap .fh{margin:0 0 2px;opacity:1;font:700 12px "Archivo",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8e897f}
+.fmap .fh a{color:#f6f5f2}
+@media(max-width:900px){.fmap{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.fmap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Chips filter, the header navigates: link lists on pages are plain links, not pills */
+nav.chips{gap:4px 18px!important}
+nav.chips a{border:0!important;background:none!important;padding:4px 0!important;min-height:0!important;color:var(--ink)!important;font-weight:600;text-decoration:underline;text-decoration-color:var(--fl);text-underline-offset:4px}
+nav.chips a:hover{text-decoration-color:var(--ink)}
+nav.chips a[aria-current]{text-decoration-color:var(--red);text-decoration-thickness:2px}
+/* Label logos: black, like the no-photo posters */
+.sclogo{background:var(--poster)!important;color:#f6f5f2!important}
+.top nav .ndm .wrap{align-items:start;flex-wrap:nowrap;justify-content:start}
+.page-title .crumb,.page-title p.crumb{margin:0 0 8px;max-width:none;font:600 13px "Archivo",sans-serif!important;letter-spacing:.02em;color:#bdb8ae;opacity:1}
+.top nav .ndm a[aria-current]{box-shadow:none!important}
+@media(max-width:760px){.top nav .ndm .wrap:has(> .mcol:only-child) .mh{display:none}}

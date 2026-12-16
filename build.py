@@ -572,13 +572,30 @@ SC = scene.Scene(globals())  # Scene section: small-room tours, on the rise, lab
 have_feed = bool(tm)
 
 # ---------------------------------------------------------------- helpers
-NAV = [("Gigs", "gigs/index.html"), ("Tours", "tours.html"), ("Festivals", "festivals/index.html"), ("News", "news/index.html"), ("Vinyl", "out-soon.html")]
+NAV = [("Gigs", "gigs/index.html"), ("Tours", "tours.html"), ("Festivals", "festivals/index.html"), ("Scene", "scene/index.html"), ("News", "news/index.html"), ("Vinyl", "out-soon.html")]
+# The one menu (Dec 2026 menu overhaul): each header item opens one panel of plain columns. Every page has exactly one
+# home here. There's no second menu bar under the header and no tabs on pages; a small "Section / Page" label above the
+# page title says where you are. The footer lists the same things as the site map. (name, link, optional one-line note)
+MEGA = {
+    "gigs/index.html": [("Find a gig", [("Gig guide", "gigs/index.html", "Every gig in Australia"), ("This weekend", "this-weekend.html", ""),
+                                        ("Near me", "index.html#near", ""), ("On sale soon", "on-sale.html", "Presales and on-sale times")]),
+                        ("By city", [("Sydney", "gigs/sydney.html", ""), ("Melbourne", "gigs/melbourne.html", ""), ("Brisbane", "gigs/brisbane.html", ""),
+                                     ("Adelaide", "gigs/adelaide.html", ""), ("Perth", "gigs/perth.html", ""), ("Regional towns", "gigs/regional.html", "")]),
+                        ("Browse", [("Venues", "venues/index.html", ""), ("Genres", "genres/index.html", ""), ("Submit a gig", "submit-a-gig.html", "")])],
+    "tours.html": [("Tours", [("All tours", "tours.html", "Every artist touring Australia"), ("Small-room tours", "scene/tours.html", "Up-and-coming Aussie acts on the road")]),
+                   ("Artists", [("Artists A–Z", "artists/index.html", ""), ("Is this your band?", "your-band.html", "Add your photo and bio")])],
+    "festivals/index.html": [("Festivals", [("All festivals", "festivals/index.html", "Line-ups, dates and tickets")])],
+    "scene/index.html": [("Scene", [("Scene overview", "scene/index.html", "Up-and-coming Australian music"), ("Ones to Watch", "scene/ones-to-watch.html", "Our picks to see before they blow up"),
+                                    ("Labels", "scene/labels/index.html", "Australian independent labels")])],
+    "news/index.html": [("Read", [("Latest news", "news/index.html", ""), ("Stories", "stories/index.html", "Guides, interviews and longer reads")])],
+    "out-soon.html": [("Vinyl", [("Out soon on vinyl", "out-soon.html", ""), ("Most wanted", "most-wanted.html", ""), ("Mick's picks", "picks.html", "")])]}
+MEGA_PAGE = {h: (sec, n) for sec, cols in MEGA.items() for _, links in cols for n, h, _ in links}
 # Pages that live under each menu item (for highlighting the menu, and the small sub-menu under the header).
 NAV_GROUP = {"this-weekend.html": "gigs/index.html", "on-sale.html": "gigs/index.html", "genres/index.html": "gigs/index.html",
              "gigs/regional.html": "gigs/index.html", "venues/index.html": "gigs/index.html", "submit-a-gig.html": "gigs/index.html",
              "artists/index.html": "tours.html", "scene/tours.html": "tours.html", "most-wanted.html": "out-soon.html", "picks.html": "out-soon.html",
-             "stories/index.html": "news/index.html", "scene/index.html": "news/index.html", "scene/ones-to-watch.html": "news/index.html",
-             "scene/labels/index.html": "news/index.html"}
+             "stories/index.html": "news/index.html", "scene/ones-to-watch.html": "scene/index.html", "scene/labels/index.html": "scene/index.html",
+             "your-band.html": "tours.html"}
 SUBNAV = {"gigs/index.html": [("Gig guide", "gigs/index.html"), ("Near me", "index.html#near"), ("This weekend", "this-weekend.html"), ("Regional", "gigs/regional.html"),
                               ("Venues", "venues/index.html"), ("On sale soon", "on-sale.html"), ("Genres", "genres/index.html"), ("Submit a gig", "submit-a-gig.html")],
           "tours.html": [("All tours", "tours.html"), ("Small-room tours", "scene/tours.html"), ("Artists A–Z", "artists/index.html")],
@@ -878,15 +895,25 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
     PLACE = None
     # The "not found" page can be shown at any address (e.g. /artists/typo.html), so its links must start from the root.
     r = "/" if path == "404.html" else "../" * path.count("/")
-    group = NAV_GROUP.get(active, active)
+    group = NAV_GROUP.get(path) or (MEGA_PAGE[path][0] if path in MEGA_PAGE else NAV_GROUP.get(active, active))
+    def _mcol(t_, links_):
+        return (f'<div class="mcol"><p class="mh">{e(t_)}</p>' + "".join(
+            f'<a href="{r}{h2}"{" aria-current=page" if h2 == path else ""}>{e(n2)}{f"<small>{e(s2)}</small>" if s2 else ""}</a>' for n2, h2, s2 in links_) + '</div>')
     nav = "".join(
         f'<div class="nd"><a class="ndt" href="{r}{h}"{" aria-current=page" if h == group else ""}>{e(n)}</a>'
-        + (f'<div class="ndm">' + "".join(f'<a href="{r}{h2}">{e(n2)}</a>' for n2, h2 in NAV_DROP[h]) + '</div>' if len(NAV_DROP.get(h, [])) > 1 else "")
+        + (f'<button type="button" class="ndx" aria-expanded="false" aria-label="More in {e(n)}"><i class=ic-chev aria-hidden=true></i></button>'
+           f'<div class="ndm"><div class="wrap">' + "".join(_mcol(t_, l_) for t_, l_ in MEGA[h]) + '</div></div>' if h in MEGA and sum(len(l_) for _, l_ in MEGA[h]) > 1 else "")
         + '</div>' for n, h in NAV)
     subnav = ""
-    if group in SUBNAV:
-        subnav = ('<nav class="subnav" aria-label="In this section"><div class="wrap">' + "".join(
-            f'<a href="{r}{h}"{" aria-current=page" if h in (path, active) else ""}>{e(n)}</a>' for n, h in SUBNAV[group]) + '</div></nav>')
+    # Where you are: a small "Section / Page" label above the page title (instead of a second menu)
+    _sec = group if group in MEGA else None
+    if _sec and 'class="page-title' in body:
+        _sname = next(n for n, h in NAV if h == _sec)
+        _pname = MEGA_PAGE[path][1] if path in MEGA_PAGE and MEGA_PAGE[path][0] == _sec and path != _sec else ("Labels" if path.startswith("scene/labels/") and path != "scene/labels/index.html" else "")
+        _crumb = f'<p class="crumb"><a href="{r}{_sec}">{e(_sname)}</a>' + (f' <i>/</i> <span>{e(_pname)}</span>' if _pname else "") + '</p>'
+        i_ = body.find('class="page-title'); j_ = body.find('<div class="wrap', i_); k_ = body.find('>', j_) + 1
+        if i_ >= 0 and j_ > 0 and body[k_:k_ + 20].find('class="crumb"') < 0:
+            body = body[:k_] + _crumb + body[k_:]
     canon = clean_urls(SITE + "/" + ("" if path == "index.html" else path))
     body = body.replace('href="/', 'href="' + r).replace('src="/', 'src="' + r).replace('action="/', 'action="' + r)
     if not image.startswith("http"):
@@ -898,6 +925,14 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
     og_img += site_ld(path, title, canon)
     credit = "Event data from Ticketmaster. Music previews from Deezer." if have_feed else "Music previews from Deezer."
     cities = " · ".join(f'<a href="{r}gigs/{slug(c)}.html">{e(c)}</a>' for c in MAIN_CITIES[:8]) + f' · <a href="{r}gigs/regional.html">Regional</a>'
+    # Phone bar along the bottom of the screen: the things people use most, always in thumb reach
+    _tb = [("Gigs", "gigs/index.html", "ticket"), ("Near me", "index.html#near", "pin"), ("Search", "search.html", "search"), ("My gigs", "my-gigs.html", "heart")]
+    tabbar = "".join(f'<a href="{r}{h}"{" aria-current=page" if (h == path or (h == "gigs/index.html" and group == h)) else ""}><i class=ic-{ic} aria-hidden=true></i>{n}</a>' for n, h, ic in _tb)
+    tabbar += '<button type="button" class="tbmenu" aria-controls="mainnav" aria-expanded="false"><i class=ic-menu aria-hidden=true></i>Menu</button>'
+    # Footer site map: every page once, in the same groups as the header menu
+    fmap = "".join(f'<div><p class="fh"><a href="{r}{h}">{e(n)}</a></p>' + "".join(f'<a href="{r}{h2}">{e(n2)}</a>' for _, l_ in MEGA.get(h, []) for n2, h2, _ in l_ if h2 != h and "#" not in h2 and not h2.startswith("gigs/") or h2 == "gigs/regional.html") + '</div>' for n, h in NAV)
+    fmap += (f'<div><p class="fh">Live Louder</p><a href="{r}my-gigs.html">My gigs</a><a href="{r}weekly.html">Weekly email</a><a href="{r}about.html">About</a><a href="{r}how-we-work.html">How we work</a>'
+             f'<a href="{r}contact.html">Contact</a><a href="{r}search.html">Search</a><a href="{r}privacy.html">Privacy</a><a href="{r}terms.html">Terms</a><a href="{r}photo-credits.html">Photo credits</a></div>')
     doc = f"""<!DOCTYPE html>
 <html lang="en-AU"><head>{GA_HEAD}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name='impact-site-verification' value='753f3bb9-d2b4-4447-9ab0-315ba500c16b'>
@@ -916,17 +951,17 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
 <div class="memenu" hidden><a class="memh" href="{r}my-gigs.html"><span class="meimg"></span><span><strong class="mename">You</strong><small>View your profile</small></span></a>
 <a href="{r}my-gigs.html#gigs"><span>{ICON_HEART} Saved gigs</span><span class="mycount" hidden></span></a><a href="{r}messages.html"><span>{ICON_CHAT} Messages</span><span class="msgcount" hidden></span></a>
 <a href="{r}my-gigs.html#friends"><span>{ICON_FRIENDS} Friends</span></a><a href="{r}my-gigs.html#settings"><span>{ICON_GEAR} Settings</span></a><button type="button" data-signout><span>Sign out</span></button></div></div>
-<button class="menu" type="button" aria-expanded="false" aria-controls="mainnav"><span aria-hidden="true"><i class=ic-menu aria-hidden=true></i></span> Menu</button><nav id="mainnav" aria-label="Main">{nav}<button class="installbtn" type="button" hidden><i class=ic-phone aria-hidden=true></i> Get the app</button></nav>
+<button class="menu" type="button" aria-expanded="false" aria-controls="mainnav"><span aria-hidden="true"><i class=ic-menu aria-hidden=true></i></span> Menu</button><nav id="mainnav" aria-label="Main">{nav}<button class="installbtn" type="button" hidden><i class=ic-phone aria-hidden=true></i> Get the app</button><div class="mnfoot"><a class="btn" href="{r}my-gigs.html"><i class=ic-heart aria-hidden=true></i> My gigs</a><a class="btn ghost" href="{r}weekly.html"><i class=ic-bell aria-hidden=true></i> Weekly email</a></div></nav>
 <form class="hsearch" action="{r}search.html" role="search"><input type="search" name="q" placeholder="Search artists, venues, towns" aria-label="Search Live Louder"></form></div></header>{subnav}
 <main>{body}</main>
 {signup_band(r)}
 <footer class="foot"><div class="wrap"><div><div class="wm">LIVE <span>LOUDER</span></div>
 <p>An independent Australian music site: news, gigs, tours, festivals, new vinyl and stories, made in the Blue Mountains, NSW.</p>
 <p>Dates change. Always check with the official ticket seller before you buy. Updated every morning.</p><p>{credit}</p></div>
-<div><p><a href="{r}gigs/index.html">Gig guide</a> · <a href="{r}this-weekend.html">This weekend</a> · <a href="{r}on-sale.html">On sale</a> · <a href="{r}tours.html">Tours</a> · <a href="{r}festivals/index.html">Festivals</a> · <a href="{r}genres/index.html">Genres</a> · <a href="{r}gigs/regional.html">Regional gigs</a> · <a href="{r}venues/index.html">Venues</a> · <a href="{r}artists/index.html">Artists A–Z</a> · <a href="{r}news/index.html">News</a> · <a href="{r}out-soon.html">Vinyl</a> · <a href="{r}most-wanted.html">Most wanted</a> · <a href="{r}stories/index.html">Stories</a> · <a href="{r}submit-a-gig.html">Submit a gig</a> · <a href="{r}about.html">About</a> · <a href="{r}how-we-work.html">How we work</a> · <a href="{r}weekly.html">Weekly email</a> · <a href="{r}contact.html">Contact</a> · <a href="{r}privacy.html">Privacy</a> · <a href="{r}terms.html">Terms</a> · <a href="{r}search.html">Search</a> · <a href="{r}photo-credits.html">Photo credits</a></p>
-<p>Gigs by city: {cities}</p>
+<nav class="fmap" aria-label="Site map">{fmap}</nav><div><p>Gigs by city: {cities}</p>
 <p>Records for the drive to the show: our friends at <a href="https://heathenrecords.com.au">Heathen Records</a>.</p>
 <p>© {TODAY.year} Live Louder</p></div></div></footer>
+<nav class="tabbar" aria-label="Quick links">{tabbar}</nav>
 <script src="{r}app.js" defer></script><script src="{r}account.js" defer></script><script src="{r}friends.js" defer></script></body></html>"""
     doc = clean_links(clean_urls(doc))
     doc = HEATHEN_LINK.sub(lambda m: _utm(m, "site"), doc)
@@ -1485,7 +1520,7 @@ promo_html = ((f'<section class="band gvpromo"><div class="wrap gvwrap"><div><sp
 home = f"""{hero_x}
 <section class="hsbar"><div class="wrap"><h1 class="vh">Live Louder: every gig in Australia, the tours, festivals, news and records</h1>
 <form class="hsform" action="/search.html" role="search"><input type="search" name="q" placeholder="Search artists, venues or towns" aria-label="Search Live Louder"></form>
-<nav class="hslinks" aria-label="Quick links"><a href="/gigs/index.html">Gig guide</a><a href="/this-weekend.html">This weekend</a><a href="/on-sale.html">On sale</a><a href="/my-gigs.html">My gigs</a></nav></div></section>
+</div></section>
 {near_html}
 <section class="band ffeedband" id="ffeed" hidden></section>
 {hrow("Just announced", "/tours.html", t_just)}

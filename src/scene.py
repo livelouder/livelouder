@@ -290,7 +290,7 @@ class Scene:
         tabs = [("Overview", "scene/index.html"), ("Ones to Watch", "scene/ones-to-watch.html"), ("Small-room tours", "scene/tours.html"), ("Labels", "scene/labels/index.html")]
 
         def nav(cur):
-            return '<nav class="scnav" aria-label="Scene">' + "".join(f'<a href="/{h}"{" aria-current=page" if h == cur else ""}>{n}</a>' for n, h in tabs) + "</nav>"
+            return ""   # the header menu covers these now (Dec 2026 menu overhaul): no tabs on the page
 
         def sec(h, link=None, ltext=""):
             return f'<div class="scsec"><h2>{h}</h2>{f"<a href=/{link}>{ltext} →</a>" if link else ""}</div>'
@@ -446,7 +446,7 @@ class Scene:
             ro = [(n, artists.get(slug(n))) for n in lb.get("roster", [])]
             gigs = sorted([s for _, a in ro if a for s in a["shows"]], key=lambda s: s["date"])
             b = hero(lb["name"], f'Label Watch · {lb.get("city", "")}', [a for _, a in ro])
-            b += f'<section class="band"><div class="wrap"><p class="sccrumb"><a href="/scene/index.html">Scene</a> › <a href="/scene/labels/index.html">Labels</a> › {e(lb["name"])}</p>'
+            b += '<section class="band"><div class="wrap">'
             b += (f'<div class="sclhead"><span class="sclogo big" style="background:{e(lb.get("colour", "#e2391f"))}">{e(lb.get("short") or re.sub(r"[^A-Za-z]", "", lb["name"])[:2].upper())}</span>'
                   f'<div><h2>{e(lb["name"])}</h2><span class="g">Independent label · {e(lb.get("city", ""))}{" · since " + str(lb["since"]) if lb.get("since") else ""}</span>'
                   f'<div class="stats"><span><b>{len(ro)}</b>{"act" if len(ro) == 1 else "acts"} on the roster</span><span><b>{len(gigs)}</b>{"gig" if len(gigs) == 1 else "gigs"} coming up</span></div></div>'
