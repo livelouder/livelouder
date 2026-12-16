@@ -371,6 +371,28 @@ for s_ in shows:
     if re.fullmatch(r"0[56]:\d\d", s_.get("time") or ""):
         s_["time"] = f"{int(s_['time'][:2]) + 12}:{s_['time'][3:]}"; _am += 1
 if _am: print(f"early-morning start times read as evening: {_am}")
+# Names as sellers write them use " - "; the site style is a spaced en dash. Slugs and addresses don't change (slug() drops both).
+# Support lines also get split when a seller crams a whole bill into one (" - " between 3+ acts), and lose listing junk
+# like "Dec 20 - Free Entry" or "Saturday DEC 19th".
+_JUNK = re.compile(r"^(?:free entry|free|(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*(?: (?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}(?:st|nd|rd|th)?)?|"
+                   r"(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}(?:st|nd|rd|th)?|\*?night \d\*?|australia|cleveland)$", re.I)
+def _dash(x): return re.sub(r"\s+-\s+", " – ", x or "").strip()
+def _clean_support(xs):
+    out = []
+    for x in xs or []:
+        x = re.sub(r"^starring\s+", "", (x or "").strip(), flags=re.I)
+        x = re.sub(r"\s+(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]* \d{1,2}(?:st|nd|rd|th)?(?=\s+-\s+|$)", "", x, flags=re.I)
+        x = re.sub(r"\s*\*night \d\*", "", x, flags=re.I)
+        parts = [p_.strip() for p_ in re.split(r"\s+-\s+", x) if p_.strip()]
+        parts = [p_ for p_ in parts if not _JUNK.match(p_)] or parts[:1]
+        if len(parts) >= 3:
+            out += [p_.title() if p_.isupper() and len(p_) > 4 else p_ for p_ in parts]
+        else:
+            out.append(" – ".join(parts))
+    return list(dict.fromkeys(o_ for o_ in out if o_))
+for s_ in shows:
+    s_["artist"] = _dash(s_["artist"]); s_["venue"] = _dash(s_["venue"])
+    if isinstance(s_.get("support"), list): s_["support"] = _clean_support(s_["support"])
 _past_src = [s for s in shows if s["date"] < TODAY_S and s.get("id")]
 shows = [s for s in shows if s["date"] >= TODAY_S]
 shows.sort(key=lambda s: (s["date"], s["time"] or "99", s["artist"].lower()))
@@ -2306,6 +2328,12 @@ for s in shows:
 _arch_p = ROOT / "data" / "gig_archive.json"
 try: _arch = json.loads(_arch_p.read_text())
 except Exception: _arch = {}
+# Past gigs from before Netlify's saved archive was lost (Dec 2026), so their finished pages come back instead of 404s.
+try:
+    for k_, v_ in json.loads((ROOT / "data" / "gig_archive_seed.json").read_text()).items():
+        _arch.setdefault(k_, v_)
+except Exception:
+    pass
 for s_ in _past_src + shows:
     _arch[gig_path(s_)] = {"a": s_["artist"], "v": s_["venue"], "vs": venue_slug(s_), "c": s_["city"], "sub": s_.get("suburb") or "",
                            "st": s_.get("state", ""), "d": s_["date"], "t": s_.get("time") or ""}
@@ -2329,6 +2357,7 @@ print(f"moved gig addresses redirected: {len(MOVED_GIGS)}")
 n_past = 0
 for path_, x in _arch.items():
     if path_ in _live_paths or x["d"] >= TODAY_S: continue
+    x = dict(x, a=_dash(x["a"]), v=_dash(x["v"]))
     a = artists.get(slug(x["a"])) or {}
     v = venues.get(x["vs"]) or {}
     town = x["sub"] if x["sub"] and x["sub"] != x["c"] else x["c"]
