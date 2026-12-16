@@ -1158,6 +1158,22 @@ def news_card(n, big=False):
 def story_card(s):
     return f'<a class="storycard" href="/stories/{s["slug"]}.html"><h3>{e(s["title"])}</h3><p>{e(s["dek"])}</p></a>'
 
+STORY_IMG = re.compile(r'<img[^>]+src="([^"]+)"')
+def story_pic(s, cls):
+    """A story's picture (Dec 2026): its own "image" if set, else the first photo in the story (Wikimedia Commons, credited
+    in the story), else the photo of the act it's about, else the black poster with the act's name. Same look as the news cards."""
+    src = s.get("image") or (STORY_IMG.search(s.get("body", "")) or [None, None])[1]
+    if src:
+        return f'<div class="{cls}"><img src="{e(html.unescape(src))}" alt="" loading="lazy"></div>'
+    a = artists.get(slug(s.get("artist", ""))) or ({"name": s["artist"], "gb": ""} if s.get("artist") else None)
+    return art(a, cls) if a else poster(s["title"], "", cls, "div")
+
+def story_ncard(s, big=False):
+    """A story in the same card as a news item."""
+    para = f'<p>{e(s["dek"])}</p>' if big else ""
+    return (f'<a class="ncard{" big" if big else ""}" href="/stories/{s["slug"]}.html">{story_pic(s, "art nart")}<div class="nbody"><span class="ntag">{e(s.get("kind") or "Story")}</span>'
+            f'<h3>{e(s["title"])}</h3>{para}<span class="ndate">{fmt(s["date"], False)}</span></div></a>')
+
 if OUT.exists():
     shutil.rmtree(OUT)
 OUT.mkdir()
@@ -3078,8 +3094,10 @@ for g in GENRE_LIST:
          f"Upcoming {g.lower()} gigs and tours in Australia: dates, venues and tickets, updated daily.", body, "genres/index.html")
 
 # ---------------------------------------------------------------- stories
-si = '<section class="page-title"><div class="wrap"><h1>Stories</h1><p>Albums, artists and the shows worth catching.</p></div></section><section class="band"><div class="wrap" style="max-width:860px">'
-si += "".join(f'<a class="storycard" href="/stories/{s["slug"]}.html"><h3>{e(s["title"])}</h3><p>{e(s["dek"])}</p><p class="note">{fmt(s["date"], False)}</p></a>' for s in sorted(stories, key=lambda s: s["date"], reverse=True)) + "</div></section>"
+_st = sorted(stories, key=lambda s: s["date"], reverse=True)
+si = ('<section class="page-title"><div class="wrap"><h1>Stories</h1><p>Albums, artists and the shows worth catching.</p></div></section><section class="band"><div class="wrap">'
+      + (f'<div class="newsgrid">{story_ncard(_st[0], True)}<div class="nlist">{"".join(story_ncard(s) for s in _st[1:5])}</div></div>' if _st else "")
+      + f'<div class="grid ngrid">{"".join(story_ncard(s, True) for s in _st[5:])}</div></div></section>')
 page("stories/index.html", "Music stories | Live Louder", "Album guides, artist primers and stories from Australian music.", si, "stories/index.html")
 for s in stories:
     a = artists.get(slug(s.get("artist", "")))
