@@ -84,6 +84,13 @@ def real_ticket(u, city=""):
     if not u: return u
     to = (TICKET_LINKS.get(f"{u}|{city}") or TICKET_LINKS.get(u) or {}).get("to")
     return _rt.tidy(to) if to and _rt.is_seller_event(to) else u
+# The venue gig finder often already has the seller's own page for a tour date (e.g. AXS from the Hordern's site),
+# even when the tour's link is only a promoter sign-up page. Same artist + same date = same show.
+_SELLER_BY_SHOW = {}
+for _g in (json.loads((ROOT / "data/gigs_found.json").read_text()) if (ROOT / "data/gigs_found.json").exists() else []):
+    _u = real_ticket(_g.get("url", ""), _g.get("city", ""))
+    if _u and _rt.is_seller_event(_u):
+        _SELLER_BY_SHOW.setdefault((slug(_g.get("artist", "")), _g.get("date", "")), _rt.tidy(_u))
 for _t in tours:
     for _row in _t.get("dates", []):
         if len(_row) > 3 and isinstance(_row[3], str) and _row[3].startswith("http"):
@@ -91,6 +98,12 @@ for _t in tours:
         elif len(_row) == 3 and _t.get("tickets"):
             _r = real_ticket(_t["tickets"], _row[1])
             if _r != _t["tickets"]: _row.append(_r)
+        _have = _row[3] if len(_row) > 3 and isinstance(_row[3], str) else ""
+        if not (_have and _rt.is_seller_event(_have)):
+            _seller = _SELLER_BY_SHOW.get((slug(_t.get("artist", "")), _row[0]))
+            if _seller:
+                if len(_row) > 3: _row[3] = _seller
+                else: _row.append(_seller)
 rels = json.loads((ROOT / "data/releases.json").read_text())
 stories = json.loads((ROOT / "data/stories.json").read_text())
 # Image rule (Dec 2026, copyright safety): story pictures may only be record covers from Discogs, or photos
