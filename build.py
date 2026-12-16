@@ -354,6 +354,7 @@ ranked = [a["name"] for a in artists.values() if a["tour"]] + \
          [a["name"] for a in sorted(artists.values(), key=lambda a: -len(a["shows"])) if not a["tour"] and a["kind"] != "event"]
 _fest_acts = [n for f in fests for n in (f.get("headliners", []) + f.get("lineup", []))[:12]]
 _fest_acts = [s_["artist"] for s_ in stories + held_stories if s_.get("artist")] + _fest_acts  # story acts too, so every story has a picture
+_fest_acts = [n_["artist"] for n_ in news[:40] if n_.get("artist")] + _fest_acts  # and the acts in the latest news (homepage banner)
 dz = feed.deezer_lookup(ranked + [n for n in dict.fromkeys(_fest_acts) if n not in set(ranked)], ROOT, limit=2500)  # up to ~5 min of new lookups; the 9-minute cap above still applies
 REAL_PIC = re.compile(r"/images/artist/[0-9a-f]{20,}/")  # Deezer's blank placeholder has no picture id
 # Some Deezer picture ids just show Deezer's grey silhouette. Known ones are listed in data/deezer_blank.json;
@@ -1482,12 +1483,12 @@ slides = []
 a_ = rot(big_tours[:10])
 if a_:
     used.add(a_["slug"]); slides.append(hslide("Tour", a_["name"], tour_line(a_), f'/artists/{a_["slug"]}.html', "Tickets", photo_of(a_["name"])))
-nw_ = rot(news[:6])
+# News slide: a recent story whose act has a photo. Never a collage of other acts (that put strangers' faces on a story).
+nw_ = rot([n_ for n_ in news[:12] if n_.get("artist") and photo_of(n_["artist"])][:6]) or rot(news[:6])
 if nw_:
     na_ = nw_.get("artist", "")
     used.add(slug(na_))
-    slides.append(hslide("News", nw_["title"], (lambda t_: t_ if len(t_) <= 140 else t_[:140].rsplit(" ", 1)[0] + "…")(plain(nw_["body"]).split(". ")[0].rstrip(".") + "."), f'/news/{nw_["slug"]}.html', "Read", photo_of(na_) if na_ else "",
-                         None if (na_ and photo_of(na_)) else [n_.get("artist", "") for n_ in news[:12]]))
+    slides.append(hslide("News", nw_["title"], (lambda t_: t_ if len(t_) <= 140 else t_[:140].rsplit(" ", 1)[0] + "…")(plain(nw_["body"]).split(". ")[0].rstrip(".") + "."), f'/news/{nw_["slug"]}.html', "Read", photo_of(na_) if na_ else ""))
 f_ = rot(soon_fests[:8])
 if f_:
     acts = f_.get("headliners", []) + f_.get("lineup", [])
@@ -2308,16 +2309,42 @@ def fest_more(f):
 def ln(n):
     a = artists.get(slug(n))
     return f'<a href="/artists/{a["slug"]}.html">{e(n)}</a>' if a else e(n)
+def fest_banner(f):
+    """Festival page header (Dec 2026): a collage of the line-up's photos behind the title, like the homepage festival slide.
+    4+ photos fill two rows of four; 1-3 photos sit side by side; none keeps the plain dark band."""
+    acts = list(dict.fromkeys(f.get("headliners", []) + f.get("lineup", [])))
+    pics = list(dict.fromkeys(p_ for p_ in (photo_of(x) for x in acts[:24]) if p_))[:8]
+    if not pics:
+        return ""
+    n = 8 if len(pics) >= 4 else len(pics)
+    style = "" if n == 8 else f' style="grid-template-columns:repeat({n},1fr);grid-template-rows:1fr"'
+    cells = "".join(f'<img src="{e(small_photo(pics[i % len(pics)], "500x500"))}" alt="" loading="{"eager" if i < 4 else "lazy"}" decoding="async">' for i in range(n))
+    return f'<span class="hmcol"{style} aria-hidden="true">{cells}</span><span class="hmsh" aria-hidden="true"></span>'
+
+def fest_faces(f):
+    """Headliners (then the line-up) with photos, as a row of artist tiles under "Line-up"."""
+    acts = list(dict.fromkeys(f.get("headliners", []) + f.get("lineup", [])))
+    out = []
+    for n_ in acts:
+        p_ = photo_of(n_)
+        if not p_: continue
+        a_ = artists.get(slug(n_))
+        inner = f'<img src="{e(small_photo(p_, "250x250"))}" alt="" loading="lazy" decoding="async"><b>{e(n_)}</b>'
+        out.append(f'<a class="ffc" href="/artists/{a_["slug"]}.html">{inner}</a>' if a_ else f'<span class="ffc">{inner}</span>')
+        if len(out) == 8: break
+    return f'<div class="ffaces">{"".join(out)}</div>' if len(out) >= 2 else ""
+
 for f in fests:
     rows = "".join(f"<tr><td>{fmt(dd)}</td><td>{e(c)}</td><td>{e(v)}</td><td>{e(x)}</td></tr>" for dd, c, v, x in f["dates"])
     first = f["dates"][0]
     heads = " · ".join(ln(n) for n in f["headliners"])
     lineup = " · ".join(ln(n) for n in f["lineup"])
     tips = "".join(f"<li>{e(t)}</li>" for t in f["tips"])
-    body = f"""<section class="page-title fest"><div class="wrap"><span class="ntag light">Festival guide</span><h1>{e(f['name'])}</h1><p>{e(f['when'])}</p></div></section>
+    _fb = fest_banner(f)
+    body = f"""<section class="page-title fest{" fcol" if _fb else ""}">{_fb}<div class="wrap"><span class="ntag light">Festival guide</span><h1>{e(f['name'])}</h1><p>{e(f['when'])}</p></div></section>
 <section class="band"><div class="wrap split"><div><p class="lead">{e(f['intro'])}</p>
 <h2>Dates and venues</h2><table class="ftable"><tbody>{rows}</tbody></table>
-<h2>Line-up</h2><p class="headliners">{heads}</p><p class="lineup">{lineup}</p>
+<h2>Line-up</h2>{fest_faces(f)}<p class="headliners">{heads}</p><p class="lineup">{lineup}</p>
 <h2>Good to know</h2><ul class="tips">{tips}</ul>
 {fest_btn(f)}<p class="note">Line-up and dates from the festival announcement (<a href="{e(f['source'])}" rel="noopener" data-tk="info" data-artist="{e(f['name'])}">source ↗</a>). Always check the official festival site before you go.</p>{fest_more(f)}</div>
 <aside class="side">{countdown(first[0], first[1])}{tour_map([x[1] for x in f['dates']])}</aside></div></section>"""

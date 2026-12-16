@@ -2104,3 +2104,16 @@ nav.chips a[aria-current]{text-decoration-color:var(--red);text-decoration-thick
 .fctl .chip:not(.on):hover{background:var(--card);border-color:var(--ink);color:var(--ink)}
 .page-title.pb{padding-top:clamp(26px,4vw,44px)}
 main:has(> .page-title) .picks .shead h2{display:none}
+/* Festivals list: rows the month/state filters hide must really disappear (.fxi is display:flex) */
+.flist .fxi[hidden]{display:none!important}
+/* Festival pages: line-up photo collage behind the title, and headliner photo tiles */
+.page-title.fest.fcol{position:relative;overflow:hidden;isolation:isolate;min-height:clamp(260px,32vw,420px);display:flex;align-items:flex-end}
+.page-title.fest.fcol .hmcol,.page-title.fest.fcol .hmsh{z-index:-1}
+.page-title.fest.fcol .wrap{width:100%}
+.page-title.fest.fcol h1{text-shadow:0 2px 18px rgba(0,0,0,.5)}
+.ffaces{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin:6px 0 16px}
+.ffc{display:block;color:var(--ink);text-decoration:none}
+.ffc img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:center 25%;border-radius:var(--ri)}
+.ffc b{display:block;margin-top:6px;font-size:14px;line-height:1.25}
+a.ffc:hover b{color:var(--red-d)}
+@media(max-width:600px){.ffaces{grid-template-columns:repeat(4,1fr);gap:8px}.ffc b{font-size:12px}}
