@@ -1,0 +1,56 @@
+# Live Louder ticket links: finds the real ticket-seller page behind promoter/venue links (frntr.co, untld.group,
+# bit.ly, promoter tour pages...) so "Tickets" goes straight to Ticketek, Ticketmaster, AXS, Oztix etc.
+# Saves data/ticket_links.json; build.py uses it. Runs daily before the 7am rebuild, and when this job changes.
+# Commits say [skip netlify]: the 7am rebuild publishes the changes (no extra deploys).
+name: Ticket links
+
+on:
+  schedule:
+    - cron: "41 18 * * *"   # ~5:41am Sydney in summer, after the morning gig fetcher, before the 7am rebuild
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/fetcher/resolve_tickets.py"
+      - ".github/workflows/ticket-links.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ticket-links
+  cancel-in-progress: false
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install -q playwright
+          python -m playwright install --with-deps chromium > /dev/null
+      - name: Look up ticket links
+        run: python3 scripts/fetcher/resolve_tickets.py . 2500 2>&1 | tee /tmp/ticket-links-log.txt | tail -400
+      - name: Save
+        run: |
+          git config user.name "Mick Wells"
+          git config user.email "livelouder@users.noreply.github.com"
+          cp data/ticket_links.json /tmp/ticket_links.json
+          for attempt in 1 2 3 4; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            cp /tmp/ticket_links.json data/ticket_links.json
+            if git diff --quiet -- data/ticket_links.json && git ls-files --error-unmatch data/ticket_links.json >/dev/null 2>&1; then echo "nothing changed"; break; fi
+            git add data/ticket_links.json
+            git commit -q -m "$(cat /tmp/ticket_links_summary.txt) [skip netlify]"
+            if git push -q origin HEAD:main; then echo "saved"; break; fi
+            echo "someone else pushed, retrying"; sleep 15
+          done
