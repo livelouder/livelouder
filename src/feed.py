@@ -142,7 +142,7 @@ def fetch(root):
         return json.loads(cache.read_text()) if cache.exists() else []
 
 
-def deezer_lookup(names, root, limit=120):
+def deezer_lookup(names, root, limit=120, after_cap=False):
     """Finds Deezer artist ids and photos for the given artist names (for the
     'Hear them before you go' player and artist photos). Results are cached in data/deezer.json.
     Several names are looked up at once, kept under Deezer's limit (50 requests per 5 seconds).
@@ -159,7 +159,8 @@ def deezer_lookup(names, root, limit=120):
     last = [0.0]
 
     def one(n):
-        if stop.is_set() or os.environ.get("NO_GEOCODE"):  # no network, or the build's time limit for lookups has passed
+        # no network, or the build's time limit for lookups has passed (after_cap: the caller set a small limit for that case)
+        if stop.is_set() or (os.environ.get("NO_GEOCODE") and not (after_cap and os.environ.get("LL_CAPPED"))):
             return
         for attempt in range(3):
             with gate:  # at most ~8 requests a second overall

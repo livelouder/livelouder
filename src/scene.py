@@ -59,7 +59,9 @@ def deezer_fans(ids, root, offline, budget=0):
                     cache[str(i)] = [n, today]
         p.write_text(json.dumps(cache, separators=(",", ":")))
         print(f"scene: deezer fans checked for {len(todo)} artists")
-    return {k: v[0] for k, v in cache.items()}
+    # a 0 is treated as unknown: older builds saved Deezer rate-limit errors as 0, which put acts like King Gizzard
+    # on the small-room list. Zeros keep being re-checked (see todo above) and count once a real number comes back.
+    return {k: v[0] for k, v in cache.items() if v[0]}
 
 
 def mb_country(names, root, offline, limit=45, budget=0):

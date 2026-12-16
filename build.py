@@ -2961,7 +2961,8 @@ if _hs is not None:
 if not os.environ.get("NO_GEOCODE") or os.environ.get("LL_CAPPED"):
     _hist = [x_["a"] for x_ in _arch.values()] + [n_ for f_ in fests for n_ in f_.get("headliners", []) + f_.get("lineup", [])] + [t_["artist"] for t_ in tours]
     FOLLOW_ROWS, _fdz = followable.build(ROOT, OUT, artists, slug, SORTER, feed.deezer_lookup, HEATHEN_ALL, _hist,
-                                         discogs_budget=10 if os.environ.get("LL_CAPPED") else None)
+                                         discogs_budget=40 if os.environ.get("LL_CAPPED") else None,
+                                         deezer_budget=250 if os.environ.get("LL_CAPPED") else 1000)
 else:   # offline test builds: data/followable_test.json (not in git) stands in for the real list
     _ft = ROOT / "data" / "followable_test.json"
     FOLLOW_ROWS, _fdz = (json.loads(_ft.read_text()) if _ft.exists() else []), dz
