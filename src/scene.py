@@ -32,17 +32,21 @@ def month_label(m):
 
 
 # ------------------------------------------------------------------ lookups (cached between builds)
-def deezer_fans(ids, root, offline):
-    """Deezer fan counts by artist id, refreshed every 30 days."""
+def deezer_fans(ids, root, offline, budget=0):
+    """Deezer fan counts by artist id, refreshed every 30 days. budget: stop starting new lookups after this many seconds (0 = no limit)."""
     p = root / "data/scene_fans.json"
     cache = json.loads(p.read_text()) if p.exists() else {}
     today = dt.date.today().isoformat()
     old = (dt.date.today() - dt.timedelta(days=30)).isoformat()
-    todo = [i for i in ids if str(i) not in cache or cache[str(i)][1] < old][:400]
+    # never-checked artists first (an empty cache means no small-room tours at all), then the oldest counts
+    todo = sorted([i for i in ids if str(i) not in cache or cache[str(i)][1] < old], key=lambda i: str(i) in cache)[:800 if budget else 400]
     if todo and not offline:
+        t0 = time.time()
         def one(i):
+            if budget and time.time() - t0 > budget:
+                return i, None
             try:
-                return i, int(_get(f"https://api.deezer.com/artist/{i}").get("nb_fan") or 0)
+                return i, int(_get(f"https://api.deezer.com/artist/{i}", timeout=6).get("nb_fan") or 0)
             except Exception:
                 return i, None
         with ThreadPoolExecutor(8) as ex:
@@ -104,6 +108,11 @@ class Scene:
         self.today_s = self.today.isoformat()
         self.month = self.today_s[:7]
         offline = bool(os.environ.get("NO_GEOCODE"))
+        # Past the build's 9-minute lookup cap (but online), Scene still does a short, bounded set of lookups: without Deezer
+        # fan counts and MusicBrainz countries there are no small-room tours at all (Dec 2026: the saved cache was lost and
+        # the cap kept these lookups from ever running again). About 1-1.5 minutes at most.
+        self.capped = bool(os.environ.get("LL_CAPPED"))
+        offline_fans = offline and not self.capped
         slug, artists, shows = G["slug"], G["artists"], G["shows"]
         self.slug = slug
         self.labels = self.data.get("labels", [])
@@ -137,7 +146,7 @@ class Scene:
             sh = [s for s in a["shows"] if s["date"] <= end]
             if len(sh) >= 2 or slug(a["name"]) in self.pick_month or slug(a["name"]) in self.label_of:
                 cand[a["slug"]] = (a, sh)
-        fans = deezer_fans(sorted({a["deezer"] for a, _ in cand.values() if a.get("deezer")}), root, offline)
+        fans = deezer_fans(sorted({a["deezer"] for a, _ in cand.values() if a.get("deezer")}), root, offline_fans, budget=60 if self.capped else 0)
         for a, _ in cand.values():
             a["fans"] = fans.get(str(a.get("deezer"))) if a.get("deezer") else None
         if os.environ.get("SCENE_FAKE"):  # local testing only: {"artist name": fans}
@@ -150,7 +159,7 @@ class Scene:
         small = [(a, sh) for a, sh in cand.values() if a.get("fans") is not None and a["fans"] < self.small and len(sh) >= 2]
         need = sorted([a["name"] for a, sh in small if _norm(a["name"]) not in aussie_list and _norm(a["name"]) not in not_aussie],
                       key=lambda n: -len(cand[slug(n)][1]))
-        mb = mb_country(need, root, offline)
+        mb = mb_country(need, root, offline_fans, limit=40 if self.capped else 45)
 
         def is_aus(a):
             n = _norm(a["name"])

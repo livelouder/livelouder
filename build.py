@@ -21,6 +21,7 @@ import threading as _threading
 if not os.environ.get("NO_GEOCODE"):
     def _net_deadline():
         os.environ["NO_GEOCODE"] = "1"
+        os.environ["LL_CAPPED"] = "1"   # (not set for a local offline build) Scene still gets a short lookup budget: src/scene.py
         print("build: 9 minutes in, skipping remaining online lookups this time (they continue next build)", flush=True)
     _t = _threading.Timer(540, _net_deadline); _t.daemon = True; _t.start()
 from urllib.parse import quote_plus, quote
