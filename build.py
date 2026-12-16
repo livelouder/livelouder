@@ -22,8 +22,8 @@ if not os.environ.get("NO_GEOCODE"):
     def _net_deadline():
         os.environ["NO_GEOCODE"] = "1"
         os.environ["LL_CAPPED"] = "1"   # (not set for a local offline build) Scene still gets a short lookup budget: src/scene.py
-        print("build: 7 minutes in, skipping remaining online lookups this time (they continue next build)", flush=True)
-    _t = _threading.Timer(420, _net_deadline); _t.daemon = True; _t.start()  # 7 min: leaves room to upload ~12k changed pages inside Netlify's 18-minute limit
+        print(f"build: {int(os.environ.get('LL_LOOKUP_SECS', '90'))//60} minutes in, skipping remaining online lookups this time (they continue next build)", flush=True)
+    _t = _threading.Timer(int(os.environ.get("LL_LOOKUP_SECS", "90")), _net_deadline); _t.daemon = True; _t.start()  # 7 min: leaves room to upload ~12k changed pages inside Netlify's 18-minute limit
 from urllib.parse import quote_plus, quote
 
 ROOT = Path(__file__).parent
