@@ -2080,12 +2080,12 @@ a.gd:hover{color:var(--red)!important;background:none!important}
 .crumb i{font-style:normal;opacity:.5;margin:0 2px}.crumb span{color:#e9e5dd}
 /* Footer site map */
 .foot .wrap{grid-template-columns:minmax(0,1fr);gap:22px}
-.fmap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:22px;padding:22px 0;border-top:1px solid #2e2e2e;border-bottom:1px solid #2e2e2e}
-.fmap div{display:flex;flex-direction:column;gap:7px;font-size:14px}
-.fmap .fh{margin:0 0 2px;opacity:1;font:700 12px "Archivo",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8e897f}
-.fmap .fh a{color:#f6f5f2}
-@media(max-width:900px){.fmap{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:520px){.fmap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sitemap{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:22px;padding:22px 0;border-top:1px solid #2e2e2e;border-bottom:1px solid #2e2e2e}
+.sitemap div{display:flex;flex-direction:column;gap:7px;font-size:14px}
+.sitemap .fh{margin:0 0 2px;opacity:1;font:700 12px "Archivo",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8e897f}
+.sitemap .fh a{color:#f6f5f2}
+@media(max-width:900px){.sitemap{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.sitemap{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Chips filter, the header navigates: link lists on pages are plain links, not pills */
 nav.chips{gap:4px 18px!important}
 nav.chips a{border:0!important;background:none!important;padding:4px 0!important;min-height:0!important;color:var(--ink)!important;font-weight:600;text-decoration:underline;text-decoration-color:var(--fl);text-underline-offset:4px}
@@ -2097,3 +2097,10 @@ nav.chips a[aria-current]{text-decoration-color:var(--red);text-decoration-thick
 .page-title .crumb,.page-title p.crumb{margin:0 0 8px;max-width:none;font:600 13px "Archivo",sans-serif!important;letter-spacing:.02em;color:#bdb8ae;opacity:1}
 .top nav .ndm a[aria-current]{box-shadow:none!important}
 @media(max-width:760px){.top nav .ndm .wrap:has(> .mcol:only-child) .mh{display:none}}
+/* Consistency pass (Dec 2026) */
+.bchips button{flex:0 0 auto}
+#vcity{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+.fctl .chip.on{background:var(--ink)!important;border-color:var(--ink)!important;color:var(--bg)!important}
+.fctl .chip:not(.on):hover{background:var(--card);border-color:var(--ink);color:var(--ink)}
+.page-title.pb{padding-top:clamp(26px,4vw,44px)}
+main:has(> .page-title) .picks .shead h2{display:none}

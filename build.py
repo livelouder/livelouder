@@ -909,11 +909,21 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
     _sec = group if group in MEGA else None
     if _sec and 'class="page-title' in body:
         _sname = next(n for n, h in NAV if h == _sec)
-        _pname = MEGA_PAGE[path][1] if path in MEGA_PAGE and MEGA_PAGE[path][0] == _sec and path != _sec else ("Labels" if path.startswith("scene/labels/") and path != "scene/labels/index.html" else "")
-        _crumb = f'<p class="crumb"><a href="{r}{_sec}">{e(_sname)}</a>' + (f' <i>/</i> <span>{e(_pname)}</span>' if _pname else "") + '</p>'
+        _pname = MEGA_PAGE[path][1] if path in MEGA_PAGE and MEGA_PAGE[path][0] == _sec and path != _sec else ""
+        # pages that live under a listed page link back to it: "Gigs / Venues", "Scene / Labels"
+        _parent = next((p_ for pre_, p_ in (("scene/labels/", "scene/labels/index.html"), ("venues/", "venues/index.html"), ("genres/", "genres/index.html"),
+                                             ("presales.html", "on-sale.html"), ("safe-tickets.html", "on-sale.html"))
+                        if path.startswith(pre_) and path != p_ and p_ in MEGA_PAGE), None)
+        if not _pname and path.startswith("gigs/") and path not in MEGA_PAGE:
+            _parent = "gigs/regional.html"
+        _crumb = (f'<p class="crumb"><a href="{r}{_sec}">{e(_sname)}</a>' + (f' <i>/</i> <span>{e(_pname)}</span>' if _pname else "")
+                  + (f' <i>/</i> <a href="{r}{_parent}">{e(MEGA_PAGE[_parent][1])}</a>' if _parent and not _pname else "") + '</p>')
         i_ = body.find('class="page-title'); j_ = body.find('<div class="wrap', i_); k_ = body.find('>', j_) + 1
-        if i_ >= 0 and j_ > 0 and body[k_:k_ + 20].find('class="crumb"') < 0:
+        # only plain title bands (the artist header has its own layout)
+        if i_ >= 0 and j_ > 0 and body[j_:k_] == '<div class="wrap">' and body[k_:k_ + 20].find('class="crumb"') < 0:
             body = body[:k_] + _crumb + body[k_:]
+            if _pname:  # "Gigs / Sydney" already says it: drop the "Sydney, NSW" tag under it
+                body = re.sub(r'<span class="pbtag">' + re.escape(e(_pname)) + r'(, [A-Z]{2,3})?</span>', '', body, count=1)
     canon = clean_urls(SITE + "/" + ("" if path == "index.html" else path))
     body = body.replace('href="/', 'href="' + r).replace('src="/', 'src="' + r).replace('action="/', 'action="' + r)
     if not image.startswith("http"):
@@ -958,7 +968,7 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
 <footer class="foot"><div class="wrap"><div><div class="wm">LIVE <span>LOUDER</span></div>
 <p>An independent Australian music site: news, gigs, tours, festivals, new vinyl and stories, made in the Blue Mountains, NSW.</p>
 <p>Dates change. Always check with the official ticket seller before you buy. Updated every morning.</p><p>{credit}</p></div>
-<nav class="fmap" aria-label="Site map">{fmap}</nav><div><p>Gigs by city: {cities}</p>
+<nav class="sitemap" aria-label="Site map">{fmap}</nav><div><p>Gigs by city: {cities}</p>
 <p>Records for the drive to the show: our friends at <a href="https://heathenrecords.com.au">Heathen Records</a>.</p>
 <p>© {TODAY.year} Live Louder</p></div></div></footer>
 <nav class="tabbar" aria-label="Quick links">{tabbar}</nav>
