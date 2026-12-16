@@ -50,6 +50,28 @@ EVENT_RX = re.compile(
     r"\bpart [ivx]+$|\b(?:courses?|workshop|class)\b|\bcomp\b|\bawards?\b|\bmarket\b|"
     r"\bend of (?:year|term)\b|\bkids?'? (?:disco|show|concert)|\bfor kids\b|\bschool\b|\bconservatorium\b|\bstudents?\b|\bprom\b|\bproms\b|\bvariety\b|\bmusicals?\b",
     re.I)
+# Not gigs at all (Dec 2026: "Happy Hour", a kids' disco, expos and a leadership breakfast were getting into the guide).
+# These are dropped from the gig guide whatever source they came from. Kept narrow on purpose: whole phrases only, so acts
+# like Swimming Paul, The Milk Carton Kids or Eric Church are never caught. Names can also be listed by hand in
+# data/artist_kinds.json under "not_gig".
+NOT_GIG_RX = re.compile(
+    r"\bhappy hours?\b|\bkid'?s'? disco\b|\bkids? (?:party|club|craft)\b|\bexpo\b|\bconference\b|\bseminar\b|\bnetworking\b|"
+    r"\b(?:leadership|business|networking|networking) breakfast\b|\bpro[- ]?wrestling\b|\bwrestling (?:league|live|show)\b|"
+    r"\b(?:beginners?'?|ukulele|guitar|piano|dance|line danc\w*|singing|drum(?:ming)?|salsa|swing dance) (?:course|class|classes|lessons?|workshop)s?\b|"
+    r"\bcocktail (?:trail|masterclass|class)\b|\bplate race\b|\brace (?:day|weekend|meeting)\b|\btrivia\b|\bkaraoke\b|\bbingo\b|\bquiz night\b|"
+    r"\bmeat tray\b|\bmembers'? (?:draw|raffle)\b|\braffle\b|\bsound bath\b|\byoga\b|\bmeditation\b|\bbook club\b|\bopen day\b|\bAGM\b|"
+    r"\bfranchis(?:e|ing)\b|\bspeed dating\b|\b(?:paint|sip) (?:and|&|n'?) (?:sip|paint)\b|\bcomedy (?:night|show|gala|debate)\b|"
+    r"\bstand-?up comedy\b|\bmagic show\b|\bstory ?time\b|^gallery bar$|^front bar$|^beer garden$|\bpokies\b|\bkeno\b|"
+    r"\bink (?:&|and|n) drink\b|\bflash day\b|\bon canvas\b|\blibrary\b|\((?:intermediate|beginners?|advanced)\)|\bterm (?:one|two|three|four|[1-4])\b|"
+    r"\bdance (?:&|and) cheer\b|\btattoo (?:expo|convention|festival)\b|\bhorror con\b|\bcomic con\b|\bconversations #\d",
+    re.I)
+
+
+def not_a_gig(name, by_hand=()):
+    n = re.sub(r"\s+", " ", (name or "").strip())
+    return bool(NOT_GIG_RX.search(n)) or _slug(n) in by_hand
+
+
 TRIBUTE_RX = re.compile(
     r"tribute|\bexperience\b|\b(?:the )?(?:music|songs|hits) of\b|\bplays the songs\b|\bstory\b|\bperforms?\b|\bplays\b|"
     r"\bforever\b|\brevival\b|\brevivial\b|\blegends? of\b|\bgreatest hits\b|\bsalute\b|\bhonou?ring\b|\bremembering\b|"

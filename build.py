@@ -329,6 +329,16 @@ print(f"duplicate gigs removed: {_n0 - len(shows)}")
 SESSIONS = {}   # several sessions on one day (festival-style time slots): their pages put the time in the title
 for s_ in shows: SESSIONS[_gk(s_)] = SESSIONS.get(_gk(s_), 0) + 1
 print("artist names: {renamed} tidied, {merged} merged, {event} events, {tribute} tribute acts".format(**SORTER.counts))
+# Not gigs (happy hours, kids' discos, expos, courses...: artist_clean.NOT_GIG_RX, plus names listed by hand)
+_ng_hand = set()
+try:
+    _ng_hand = {artist_clean._slug(n) for n in json.loads((ROOT / "data/artist_kinds.json").read_text()).get("not_gig", [])}
+except Exception:
+    pass
+_ng = [s_ for s_ in shows if artist_clean.not_a_gig(s_["artist"], _ng_hand)]
+if _ng:
+    shows = [s_ for s_ in shows if not artist_clean.not_a_gig(s_["artist"], _ng_hand)]
+    print(f"not gigs removed: {len(_ng)} ({', '.join(sorted({s_['artist'] for s_ in _ng})[:12])})")
 _past_src = [s for s in shows if s["date"] < TODAY_S and s.get("id")]
 shows = [s for s in shows if s["date"] >= TODAY_S]
 shows.sort(key=lambda s: (s["date"], s["time"] or "99", s["artist"].lower()))
