@@ -121,7 +121,7 @@ class Scene:
         # fan counts and MusicBrainz countries there are no small-room tours at all (Dec 2026: the saved cache was lost and
         # the cap kept these lookups from ever running again). About 1-1.5 minutes at most.
         self.capped = bool(os.environ.get("LL_CAPPED"))
-        offline_fans = offline and not self.capped
+        offline_fans = offline and (not self.capped or bool(os.environ.get("LL_QUICK")))   # quick build: cached counts only
         slug, artists, shows = G["slug"], G["artists"], G["shows"]
         self.slug = slug
         self.labels = self.data.get("labels", [])

@@ -115,7 +115,7 @@ def build(root, out, artists, slug, sorter, deezer_lookup, heathen, history, dee
         add(n, "discogs_au" if scope == "au" else "discogs")
     # Deezer check (cached; new names are spread over builds)
     need = [v[0] for k, v in cand.items() if v[1] != "heathen" and k not in artists]
-    dz = deezer_lookup([v[0] for v in cand.values() if v[1] == "heathen"] + need, root, limit=deezer_budget, after_cap=bool(os.environ.get("LL_CAPPED")))
+    dz = deezer_lookup([v[0] for v in cand.values() if v[1] == "heathen"] + need, root, limit=deezer_budget, after_cap=bool(os.environ.get("LL_CAPPED")) and not os.environ.get("LL_QUICK"))
     rows = []
     for k, (n, src) in cand.items():
         if k in artists and artists[k].get("shows"):

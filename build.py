@@ -21,7 +21,9 @@ import threading as _threading
 if not os.environ.get("NO_GEOCODE"):
     def _net_deadline():
         os.environ["NO_GEOCODE"] = "1"
-        os.environ["LL_CAPPED"] = "1"   # (not set for a local offline build) Scene still gets a short lookup budget: src/scene.py
+        os.environ["LL_CAPPED"] = "1"
+        if int(os.environ.get("LL_LOOKUP_SECS", "540")) < 300:
+            os.environ["LL_QUICK"] = "1"   # one-off quick build (a change to every page): no after-cap lookups either, caches only   # (not set for a local offline build) Scene still gets a short lookup budget: src/scene.py
         print(f"build: {int(os.environ.get('LL_LOOKUP_SECS', '540'))//60} minutes in, skipping remaining online lookups this time (they continue next build)", flush=True)
     _t = _threading.Timer(int(os.environ.get("LL_LOOKUP_SECS", "540")), _net_deadline); _t.daemon = True; _t.start()  # 9 min. A change to every page (~10k+ files to upload) won't fit in 18 min with this: build once with a short cap, as on 17 Dec
 from urllib.parse import quote_plus, quote
@@ -2500,7 +2502,7 @@ for s_ in shows:
 # Similar artists (Deezer), so a visitor who likes one act sees gigs by acts like them: {slug: [similar slugs with dates]}.
 _with_dates = {k_ for k_, a_ in artists.items() if a_["shows"] and a_["kind"] != "event"}
 _rel_ids = {k_: (dz.get(artists[k_]["name"]) or {}).get("id") for k_ in sorted(_with_dates, key=lambda k_: -len(artists[k_]["shows"]))}
-_drel = followable.deezer_related(list(_rel_ids.values()), ROOT, budget=150 if os.environ.get("LL_CAPPED") else 0 if os.environ.get("NO_GEOCODE") else 600)
+_drel = followable.deezer_related(list(_rel_ids.values()), ROOT, budget=(0 if os.environ.get("LL_QUICK") else 150) if os.environ.get("LL_CAPPED") else 0 if os.environ.get("NO_GEOCODE") else 600)
 RELATED = {}
 for k_, i_ in _rel_ids.items():
     rs_ = [slug(n_) for n_ in ((_drel.get(str(i_)) or {}).get("r") or [])] if i_ else []
@@ -3054,8 +3056,8 @@ if _hs is not None:
 if not os.environ.get("NO_GEOCODE") or os.environ.get("LL_CAPPED"):
     _hist = [x_["a"] for x_ in _arch.values()] + [n_ for f_ in fests for n_ in f_.get("headliners", []) + f_.get("lineup", [])] + [t_["artist"] for t_ in tours]
     FOLLOW_ROWS, _fdz = followable.build(ROOT, OUT, artists, slug, SORTER, feed.deezer_lookup, HEATHEN_ALL, _hist,
-                                         discogs_budget=40 if os.environ.get("LL_CAPPED") else None,
-                                         deezer_budget=250 if os.environ.get("LL_CAPPED") else 1000)
+                                         discogs_budget=(0 if os.environ.get("LL_QUICK") else 40) if os.environ.get("LL_CAPPED") else None,
+                                         deezer_budget=(1 if os.environ.get("LL_QUICK") else 250) if os.environ.get("LL_CAPPED") else 1000)
 else:   # offline test builds: data/followable_test.json (not in git) stands in for the real list
     _ft = ROOT / "data" / "followable_test.json"
     FOLLOW_ROWS, _fdz = (json.loads(_ft.read_text()) if _ft.exists() else []), dz
@@ -3070,7 +3072,7 @@ else:   # offline test builds: data/followable_test.json (not in git) stands in 
 QUIET_MAX, QUIET_BATCH = 15000, 150
 _qrows = [r_ for r_ in FOLLOW_ROWS if r_[1] not in artists][:QUIET_MAX]
 _qalb = followable.deezer_albums([(_fdz.get(r_[0]) or {}).get("id") for r_ in _qrows], ROOT,
-                                 budget=150 if os.environ.get("LL_CAPPED") else 0 if os.environ.get("NO_GEOCODE") else 600)
+                                 budget=(0 if os.environ.get("LL_QUICK") else 150) if os.environ.get("LL_CAPPED") else 0 if os.environ.get("NO_GEOCODE") else 600)
 _qnorm = lambda n_: re.sub(r"[^a-z0-9]", "", re.sub(r"^the\s+", "", n_.lower()).replace("&", "and"))
 _qstock = {}
 for x_ in (_hs or []):
