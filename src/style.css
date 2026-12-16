@@ -2124,3 +2124,20 @@ select option,select optgroup{background-color:var(--card);color:var(--ink)}
 select option:disabled{color:var(--muted)}
 .bcity select{background-color:var(--card)}
 .bcity option{color:var(--ink);background-color:var(--card)}   /* was fixed #141414 (from the old red picker): black on black in dark mode */
+
+/* Signed-in header button (Dec 2026, option A): your photo + first name in the same plain style as "Sign in".
+   Messages moved into the account menu; a red dot on the photo means unread messages. */
+.top .meavbtn{display:inline-flex;align-items:center;gap:8px;position:relative;padding:6px 4px;border:0;background:none;color:#f6f5f2;font:700 15px "Archivo",system-ui,sans-serif;letter-spacing:.01em;cursor:pointer;white-space:nowrap}
+.top .meavbtn:hover{opacity:.8}
+.top .meavbtn .meimg{width:26px;height:26px;border:0;font-size:13px}
+.top .meavbtn .meimg b{font-size:12px}
+.top .meavbtn .ic-chev{width:12px;height:12px;opacity:.7;transition:transform .15s}
+.top .meavbtn[aria-expanded=true] .ic-chev{transform:rotate(180deg)}
+.top .meavbtn .medot{position:absolute;top:4px;left:23px;width:10px;height:10px;min-width:0;padding:0;margin:0;border-radius:50%;background:var(--red);border:2px solid #141414;font-size:0;line-height:0}
+.top .meavbtn .medot[hidden]{display:none}
+.top .mecaret,.top .msglink{display:none!important}
+.top .memenu{right:0;top:calc(100% + 8px)}
+.top .memenu .meimg{width:42px;height:42px}
+.top .memenu .meimg b{font-size:17px}
+@media(max-width:760px){.top .meavbtn{font-size:14px;gap:7px}.top .memenu{right:-4px;width:min(270px,calc(100vw - 24px))}}
+.top .meavbtn .meimg{background:#4a463f!important;box-shadow:0 0 0 1px rgba(246,245,242,.18)}

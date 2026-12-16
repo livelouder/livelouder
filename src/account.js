@@ -368,6 +368,9 @@
     let h = 0; for (const ch of String(p.username || (user && user.email) || 'x')) h = (h * 31 + ch.charCodeAt(0)) % 360;
     document.querySelectorAll('.meimg').forEach(el => { el.style.setProperty('--h', h); el.innerHTML = pic ? `<img src="${escH(pic)}" alt="" referrerpolicy="no-referrer">` : `<b>${escH(name[0].toUpperCase())}</b>`; });
     document.querySelectorAll('.mename').forEach(el => { el.textContent = name; });
+    // Header button (Dec 2026): photo + first name, styled like "Sign in"
+    const first = String(name).trim().split(/\s+/)[0] || 'You';
+    document.querySelectorAll('.mefirst').forEach(el => { el.textContent = first.length > 12 ? first.slice(0, 11) + '…' : first; });
   }
   let menuWired = false;
   function wireMenu() {
@@ -385,7 +388,7 @@
     document.querySelectorAll('.mylink').forEach(a => { a.classList.toggle('in', !!user); a.hidden = !!user; });
     document.querySelectorAll('.meav').forEach(a => { a.hidden = !user; });
     if (user) { meCard(); wireMenu(); }
-    document.querySelectorAll('.msglink').forEach(a => { a.hidden = !user; });
+    // Messages lives in the account menu now (with an unread count, and a red dot on your photo)
     document.dispatchEvent(new CustomEvent('acc'));
   }
 
