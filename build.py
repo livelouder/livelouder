@@ -1052,6 +1052,47 @@ def gthumb(s):
     return (f'<a class="gth poster ps ps-{poster_style(s["artist"], a_.get("gb", ""))}" href="{gig_path(s)}" tabindex="-1" aria-hidden="true" '
             f'style="--h:{hue(s["artist"])}"><span class="pn">{e(ini)}</span></a>')
 
+# ---------------------------------------------------------------- one set of ticket wording (Dec 2026)
+# Every list row (here and in app.js) and every gig page use these, so the same gig never says "Tickets" in one place and
+# something else in another. Only what we actually know is shown: no waitlist or reminder buttons we can't back up.
+def nice_time(t):
+    """'19:30' -> '7:30pm', '12:00' -> '12pm' (same as niceTime() in app.js). Anything else stays as it is."""
+    m_ = re.fullmatch(r"(\d{1,2}):(\d{2})", (t or "").strip())
+    if not m_:
+        return t or ""
+    h_, mi_ = int(m_.group(1)), m_.group(2)
+    return f'{h_ % 12 or 12}{"" if mi_ == "00" else ":" + mi_}{"am" if h_ < 12 else "pm"}'
+
+def onsale_when(o):
+    """'2026-12-19T10:00' -> 'Fri 19 Dec, 10am' (time only when we know it)."""
+    x_ = d(o[:10])
+    return f'{x_.strftime("%a")} {x_.day} {x_.strftime("%b")}' + (f', {nice_time(o[11:16])}' if len(o) >= 16 and o[11:16] != "00:00" else "")
+
+def tix(s, campaign="gig"):
+    """What to say about tickets for a gig: {"tags": [(class, text)], "label", "url", "ext", "kind"}."""
+    kind = link_kind(s["url"])
+    if venue_link(s):
+        kind = "venue"   # the venue's own site: no online tickets found (free, or pay at the door)
+    tu = add_utm(s["url"], campaign)
+    tags = [("free", "Free")] if gigfacts.is_free(s) else []
+    if s.get("status") == "sold out":
+        rs = gigfacts.resale_for(s["url"])
+        return {"tags": [("soldout", "Sold out")], "kind": "resale" if rs or kind == "resale" else kind, "ext": True,
+                "url": rs["url"] if rs else tu,
+                "label": f'Resale: {rs["name"]}' if rs else ("Resale tickets" if kind == "resale" else "Check for resale")}
+    if kind == "venue":
+        return {"tags": tags, "kind": "venue", "ext": True, "url": tu, "label": "Venue info"}
+    if kind == "tickets":
+        soon = bool(s.get("onsale")) and s["onsale"][:10] > TODAY_S
+        return {"tags": tags, "kind": "tickets", "ext": True, "url": tu, "label": f'On sale {onsale_when(s["onsale"])}' if soon else "Get tickets"}
+    if kind == "resale":
+        return {"tags": tags, "kind": "resale", "ext": True, "url": tu, "label": "Resale tickets"}
+    # only on a listing site (Songkick and the like): nowhere to buy, so point to the venue's page here
+    return {"tags": tags, "kind": "info", "ext": False, "url": f"/venues/{venue_slug(s)}.html", "label": "Venue info"}
+
+def tix_tags(t_):
+    return "".join(f'<span class="tag {c_}">{e(x_)}</span>' for c_, x_ in t_["tags"])
+
 def gig_row(s, show_artist=True, show_city=True, more=None):
     """more: (how many other shows this artist has in the list it came from, their other cities or None).
     Used by one_per_artist() lists, so a touring act gets one row with '+3 more dates' instead of four rows."""
@@ -1059,28 +1100,18 @@ def gig_row(s, show_artist=True, show_city=True, more=None):
     sup = f'<span class="gsup">with {e(", ".join(s["support"]))}</span>' if s["support"] and show_artist else ""
     where = f'<a class="vlink" href="/venues/{venue_slug(s)}.html">{e(s["venue"])}</a>' + (", " + e(s["city"]) if show_city else "")
     wd = d(s["date"]).strftime("%a")
-    t = f" · {wd} {e(s['time'])}" if s["time"] else f" · {wd}"
-    sale = ""
-    if s["onsale"] and s["onsale"][:10] > TODAY_S:
-        sale = f'<span class="tag">On sale {fmt(s["onsale"][:10], False, False)}</span>'
-    kind_ = link_kind(s["url"])
-    if venue_link(s):
-        kind_ = "venue"  # the venue's own website: no online tickets found (free, or pay at the door)
-    track_ = (f' data-tk="{kind_}" data-seller="{e(link_host(s["url"]))}" data-artist="{e(s["artist"])}" data-venue="{e(s["venue"])}" '
+    t = f" · {wd} {e(nice_time(s['time']))}" if s["time"] else f" · {wd}"
+    t_ = tix(s)
+    sale = tix_tags(t_)
+    track_ = (f' data-tk="{t_["kind"]}" data-seller="{e(link_host(t_["url"]) if t_["ext"] else "")}" data-artist="{e(s["artist"])}" data-venue="{e(s["venue"])}" '
               f'data-city="{e(s["city"])}"')
-    tu_ = add_utm(s["url"])
-    if kind_ == "venue" and s.get("status") != "sold out":
-        buy_ = f'<a href="{e(tu_)}" rel="noopener"{track_}>Venue info ↗</a>'
-    elif s.get("status") == "sold out":
-        _rs = gigfacts.resale_for(s["url"])
-        buy_ = (f'<span class="tag soldout">Sold out</span><a href="{e(_rs["url"] if _rs else tu_)}" rel="noopener"{track_}>{e(_rs["name"]) if _rs else ("Resale" if kind_ == "resale" else "Waitlist / resale")} ↗</a>'
-                f'<a class="safe" href="/safe-tickets.html">Buying safely →</a>')
-    elif kind_ == "tickets":
-        buy_ = f'<a href="{e(tu_)}" rel="noopener"{track_}>Tickets ↗</a>'
-    elif kind_ == "resale":
-        buy_ = f'<a class="resale" href="{e(tu_)}" rel="noopener"{track_}>Resale tickets ↗</a>'
+    if t_["ext"]:
+        rcls_ = ' class="resale"' if t_["kind"] == "resale" else ""
+        buy_ = f'<a{rcls_} href="{e(t_["url"])}" rel="noopener"{track_}>{e(t_["label"])} ↗</a>'
+        if s.get("status") == "sold out":
+            buy_ += '<a class="safe" href="/safe-tickets.html">Buying safely →</a>'
     else:
-        buy_ = f'<a href="{gig_path(s)}">Details →</a>'
+        buy_ = f'<a href="{e(t_["url"])}">{e(t_["label"])} →</a>'
     snap = json.dumps({"id": s["id"], "d": s["date"], "tm": s["time"], "a": s["artist"], "s": slug(s["artist"]), "v": s["venue"],
                        "c": s["city"], "u": s["url"], "vs": venue_slug(s), "p": gig_path(s)}, separators=(",", ":"))
     save = f'<button class="save" type="button" data-gig="{e(snap)}" aria-pressed="false" title="Save to My gigs" aria-label="Save to My gigs"><i class=ic-heart aria-hidden=true></i></button>'
@@ -1395,7 +1426,7 @@ if pick:
         ga_ = artists.get(slug(g_["artist"]))
         img_ = art(ga_, "art pk-art") if ga_ else ""
         when_ = f'{fmt(g_["date"])} · {e(g_.get("venue", ""))}, {e(g_.get("city", ""))}' if g_.get("date") else ""
-        link_ = f'<a class="btn" href="/artists/{slug(g_["artist"])}.html">Dates &amp; tickets</a>' if ga_ else ""
+        link_ = f'<a class="btn" href="/artists/{slug(g_["artist"])}.html#dates">Dates &amp; tickets</a>' if ga_ else ""
         cards += (f'<div class="pk">{img_}<div><span class="ntag">Gig pick</span><h3>{e(g_["artist"])}</h3><p class="pk-when">{when_}</p>'
                   f'<p>{e(g_["text"])}</p>{link_}</div></div>')
     if r_:
@@ -1684,7 +1715,9 @@ def gig_score(s):
                                            slug(artists[slug(s["artist"])]["gb"]) if artists.get(slug(s["artist"])) and artists[slug(s["artist"])]["gb"] else "", s["id"], gig_path(s)] + gig_geo(s) + [s.get("status", ""), gig_score(s),   # [19] score
                                            ((artists.get(slug(s["artist"])) or {}).get("kind") or "artist")[0],   # [20] a/t/e
                                            gigfacts.age_of(s, (vguides.get(venue_slug(s)) or {}).get("age", "")), 1 if gigfacts.is_free(s) else 0,   # [21] age [22] free
-                                           "v" if venue_link(s) else ""]   # [23] "v" = link is the venue's own site (no online tickets found)
+                                           "v" if venue_link(s) else "",   # [23] "v" = link is the venue's own site (no online tickets found)
+                                           s["onsale"] if s.get("onsale") and s["onsale"][:10] > TODAY_S else "",   # [24] on-sale time, if still to come
+                                           (lambda r_: [r_["name"], r_["url"]] if r_ else "")(gigfacts.resale_for(s["url"]) if s.get("status") == "sold out" else None)]   # [25] official resale
                                           for s in shows], separators=(",", ":")))
 
 
@@ -2077,7 +2110,7 @@ page("venues/index.html", "Live music venues in Australia: every venue's gig gui
 # ---- extra help on each gig page, so it's worth landing on from Google
 def gig_answer(s):
     town = s["suburb"] if s["suburb"] and s["suburb"] != s["city"] else s["city"]
-    t = f' at {s["time"]}' if s["time"] else ""
+    t = f' at {nice_time(s["time"])}' if s["time"] else ""
     seller = link_host(s["url"]) if link_kind(s["url"]) in ("tickets", "resale") else ""
     sup = f', with {", ".join(s["support"][:3])} supporting' if s.get("support") else ""
     tail = (f' Tickets are through {e(seller)}' + (f', from {e(s["price"])} at last check.' if s.get("price") else '.')) if seller else ""
@@ -2136,12 +2169,13 @@ for s in shows:
     a = artists.get(slug(s["artist"])) or {}
     v = venues.get(venue_slug(s)) or {}
     wd = d(s["date"]).strftime("%A")
-    when = f'{wd} {fmt(s["date"], False)}' + (f' · {s["time"]}' if s["time"] else "")
+    when = f'{d(s["date"]).strftime("%a")} {d(s["date"]).day} {d(s["date"]).strftime("%B %Y")}' + (f' · {nice_time(s["time"])}' if s["time"] else " · Time to be confirmed")
     pic = big_img(a) if a else ""
     photo = a.get("photo", "") if a else ""
     hero_img = (f'<div class="gp-bg" style="background-image:url(&quot;{e(pic or photo)}&quot;)"></div>' if (pic or photo) else "")
     sold = "on sale soon" if s.get("onsale") and s["onsale"][:10] > TODAY_S else ""
     price = (f'<p class="gp-price"><b>{e(s["price"])}</b> <span>ticket prices at last check, plus fees. Check the ticket page for the latest.</span></p>' if s.get("price")
+             else "" if gigfacts.is_free(s) or s.get("status") == "sold out" or venue_link(s)
              else '<p class="gp-price"><span>Prices are on the ticket page.</span></p>')
     sale_note = f'<p class="note">Tickets on sale {fmt(s["onsale"][:10])}.</p>' if sold else ""
     snap = json.dumps({"id": s["id"], "d": s["date"], "tm": s["time"], "a": s["artist"], "s": slug(s["artist"]), "v": s["venue"],
@@ -2163,41 +2197,40 @@ for s in shows:
         before = (f'<h2>Before the show</h2><p class="note">Get to know the records before you go, or tick off the ones you own.</p>'
                   f'<div class="recs four">{cards}</div>')
     support = f'<p class="gp-sup">with {e(", ".join(s["support"]))}</p>' if s["support"] else ""
-    kind_ = link_kind(s["url"])
-    if venue_link(s):
-        kind_ = "venue"
-    seller_ = link_host(s["url"])
+    t_ = tix(s, "gig-page")
+    kind_ = t_["kind"]
+    seller_ = link_host(t_["url"]) if t_["ext"] else ""
     track_ = (f' data-tk="{kind_}" data-seller="{e(seller_)}" data-artist="{e(s["artist"])}" data-venue="{e(s["venue"])}" data-city="{e(s["city"])}"')
     info_ = s.get("info") or ""
-    tu_ = add_utm(s["url"], "gig-page")
     more_ = (f' <a class="moreinfo" href="{e(info_)}" rel="noopener" data-tk="info" data-seller="{e(link_host(info_))}" data-artist="{e(s["artist"])}">'
              f'More info ↗</a>') if info_ and info_ != s["url"] and not re.search(r"viagogo|stubhub|twickets", info_) and link_kind(info_) != "info" else ""
-    if kind_ == "venue" and s.get("status") != "sold out":
-        buy_btn = f'<a class="btn big ghost" href="{e(tu_)}" rel="noopener"{track_}>Venue info ↗</a>'
+    # Same label as the gig's row in every list (tix()), as the big button here
+    if t_["ext"]:
+        rcls_ = " resale" if kind_ == "resale" else " ghost" if kind_ == "venue" else ""
+        buy_btn = f'<a class="btn big{rcls_}" href="{e(t_["url"])}" rel="noopener"{track_}>{e(t_["label"])} ↗</a>'
+    else:
+        buy_btn = f'<a class="btn big ghost" href="{e(t_["url"])}">{e(t_["label"])}</a>'
+    if s.get("status") == "sold out":
+        src_note = (f'Sold out at {e(link_host(s["url"]))}.' + (f' {e(t_["label"].replace("Resale: ", ""))} is the official resale.' if t_["label"].startswith("Resale: ") else "")
+                    + f' <a href="/safe-tickets.html">Buying safely →</a>{more_}')
+    elif kind_ == "venue":
         src_note = (f'No online tickets found: it may be free entry or pay at the door. Check with the '
                     f'<a href="{e(s["url"])}" rel="noopener">venue</a> before you go.{more_}')
-    elif s.get("status") == "sold out":
-        buy_btn = (f'<span class="btn big soldout" aria-disabled="true">Sold out</span>'
-                   f'<a class="btn ghost" href="{e(tu_)}" rel="noopener"{track_}>Waitlist / resale ↗</a>')
-        src_note = f'Sold out at {e(seller_)}.{more_}'
     elif kind_ == "tickets":
-        buy_btn = f'<a class="btn big" href="{e(tu_)}" rel="noopener"{track_}>Get tickets ↗</a>'
-        src_note = f'Tickets through {e(seller_)}. Always buy from the official seller.{more_}'
+        src_note = (f'Tickets through {e(seller_)}' + (f', on sale {e(onsale_when(s["onsale"]))}' if t_["label"].startswith("On sale") else "")
+                    + f'. Always buy from the official seller.{more_}')
     elif kind_ == "resale":
-        buy_btn = f'<a class="btn big resale" href="{e(tu_)}" rel="noopener"{track_}>Resale tickets ↗</a>'
         src_note = f'{e(seller_)} is a fan-to-fan resale site. Check the venue for official tickets first.{more_}'
     else:
-        # Only on a listing site (Songkick, allevents...): no ticket page to send people to, so keep them here and
-        # point them at the venue (address, map, contact, its other gigs) rather than at a listing site.
-        buy_btn = f'<a class="btn big ghost" href="/venues/{venue_slug(s)}.html">Venue info</a>'
         src_note = 'No online tickets found: it may be free entry or pay at the door. Check with the venue before you go.'
 
     ld = json.dumps(event_ld(s, image=pic or photo), ensure_ascii=False).replace("</", "<\\/")
     body = f"""<script type="application/ld+json">{ld}</script>
 <section class="gp-hero">{hero_img}<div class="wrap gp-in"><div>
-<span class="ntag">{f'<a href="{place_url(s["city"])}">{e(s["city"])}</a>' if place_url(s["city"]) else e(s["city"])} · {e(d(s["date"]).strftime("%-d %B %Y"))}</span><h1>{e(s["artist"])}</h1>{support}
-<p class="gp-when">{e(when)}<br><a href="/venues/{venue_slug(s)}.html">{e(s["venue"])}</a>, {e(s["suburb"] if s["suburb"] and s["suburb"] != s["city"] else s["city"])}</p>
-{price}{sale_note}
+<div class="gp-top"><span class="gd gp-date" aria-hidden="true"><b>{d(s["date"]).day}</b><small>{d(s["date"]).strftime("%b")}</small></span><div>
+<span class="ntag">{f'<a href="{place_url(s["city"])}">{e(s["city"])}</a>' if place_url(s["city"]) else e(s["city"])}</span><h1>{e(s["artist"])}</h1>{support}</div></div>
+<p class="gp-when"><a href="/venues/{venue_slug(s)}.html">{e(s["venue"])}</a>, {e(s["suburb"] if s["suburb"] and s["suburb"] != s["city"] else s["city"])} · {e(when)}</p>
+<p class="gp-tags" id="tix">{tix_tags(t_)}</p>{price}
 <div class="gp-acts">{buy_btn}
 <button class="save gp-save" type="button" data-gig="{e(snap)}" aria-pressed="false" aria-label="Save to My gigs"><i class=ic-heart aria-hidden=true></i></button>
 <a class="btn ghost" href="{e(gcal(s, s["artist"]))}" rel="noopener"><i class=ic-cal aria-hidden=true></i> Add to calendar</a></div>
@@ -2209,7 +2242,7 @@ for s in shows:
 {gig_before_you_go(s)}{before}{more}{gig_also_venue(s, v)}{gig_similar(s, a)}</div>
 <aside class="side"><div class="card"><h3 style="margin-top:0">The venue</h3><p><a href="/venues/{venue_slug(s)}.html"><b>{e(s["venue"])}</b></a><br>{e(s["suburb"] or s["city"])}, {e(s.get("state", ""))}</p><p><button type="button" class="savevenue sm" data-venue="{venue_slug(s)}" data-name="{e(s["venue"])}" aria-pressed="false"><i class=ic-heart aria-hidden=true></i> Follow venue</button></p>{venue_map(v, small=True) if v else ""}
 <p><a href="/venues/{venue_slug(s)}.html">Venue guide and more gigs →</a></p>{f'<p><a href="{place_url(s["city"])}">More live music in {e(s["city"])} →</a></p>' if place_url(s["city"]) else ""}</div></aside></div></section>"""
-    _sess = f' {s["time"]}' if SESSIONS.get(_gk(s), 0) > 1 and s.get("time") else ""
+    _sess = f' {nice_time(s["time"])}' if SESSIONS.get(_gk(s), 0) > 1 and s.get("time") else ""
     page(gig_path(s)[1:], f'{s["artist"]} at {s["venue"]}, {s["city"]} – {fmt(s["date"], False)}{_sess} | Tickets | Live Louder',
          snippet(f'{s["artist"]} live at {s["venue"]}, {s["city"]} on {fmt(s["date"])}' + (f' with {", ".join(_sup[:2])}' if (_sup := [x for x in (s.get("support") or []) if not re.match(r"(?i)\s*(all ages|ages?\b|\d+\s*\+|18\+|free\b|lic)", x)]) else "")
                  + f'. Start time, tickets and prices, how to get there, and more live music in {s["city"]}.', 165), body, "gigs/index.html", _taste_meta(s), pic or photo)
@@ -2592,7 +2625,7 @@ for a in artists.values():
     _hs = (f' hasph" style="--u:url(&quot;{e(_ph)}&quot;)"><span class="abg" aria-hidden="true"></span>' if _ph else f'" style="--h:{hue(a["name"])}">')
     body = f"""<section class="page-title artist{_hs}<div class="wrap ahead"><div><h1>{e(a['name'])}</h1><p>{e(title_tour)}{" · Tribute act" if a["kind"] == "tribute" else ""}{genre}</p>{"" if is_ev else f'<button class="saveartist" id="follow" type="button" data-artist="{e(a["slug"])}" data-name="{e(a["name"])}" aria-pressed="false"><span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Follow</button>'}{SC.badge(a)}{cd}{credit_html(a.get("photo"))}</div>{art(a, 'art hart')}</div></section>
 <section class="band"><div class="wrap split"><div>{head}{note}{own_about(a)}
-<h2>{len(sh)} {'show' if len(sh) == 1 else 'shows'} in Australia</h2>{dates_html}{tour_map(a['cities'])}{setlist_html}{records_html}{artist_related(a)}</div>
+<h2 id="dates">{len(sh)} {'show' if len(sh) == 1 else 'shows'} in Australia</h2><div class="ycity" hidden></div><div class="ydates">{dates_html}</div>{tour_map(a['cities'])}{setlist_html}{records_html}{artist_related(a)}</div>
 <aside class="side">{listen}{follow}{otr_card(a)}<div class="card"><h3>Before the show</h3><a class="btn" href="{vinyl}" rel="noopener">Find {e(a['name'])} on vinyl ↗</a>{cal}{src}</div>{extra_cards}{"" if is_ev else your_band_card(a)}</aside></div></section>"""
     # Search-result wording: what people type ("X australia tour 2027", "X tour dates") and the facts that earn the click.
     _yrs = sorted({d(x["date"]).year for x in sh})
@@ -2729,7 +2762,7 @@ def tcard(x):
     so = '<span class="tc2so">Sold out</span>' if x["so"] else ""
     return (f'<article class="tc2" data-s="{x["s"]}">{img}<div class="tc2b"><h3><a href="/artists/{x["s"]}.html">{e(x["n"])}</a></h3>'
             f'<p class="tc2t">{e(x["t"])}</p><p class="tc2d"><b>{e(when)}</b>{so}</p><p class="tc2m">{e(more)}</p>'
-            f'<a class="tc2btn" href="/artists/{x["s"]}.html">Dates &amp; tickets</a></div></article>')
+            f'<a class="tc2btn" href="/artists/{x["s"]}.html#dates">Dates &amp; tickets</a></div></article>')
 _tmonths = {}
 for x in tour_data:
     k_ = x["d"][0][0][:7] if x["d"] else "9999-99"

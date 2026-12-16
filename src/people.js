@@ -30,7 +30,7 @@ document.addEventListener('DOMContentLoaded', function () {
       <div class="gbody"><a class="gname" href="${esc(gp(x))}">${esc(x.a)}</a>
       <span class="gwhen">${past ? p.dt.toLocaleDateString('en-AU', {day: 'numeric', month: 'short', year: 'numeric'}) : p.dt.toLocaleDateString('en-AU', {weekday: 'short', day: 'numeric', month: 'short'})}${x.tm && !past ? ' · ' + esc(x.tm) : ''}</span>
       <span class="gwhere">${esc(x.v)}, ${esc(x.c)}</span>
-      ${past ? '' : `<div class="gact"><a class="tix" href="${esc(gp(x))}">Tickets</a><button class="save" type="button" data-gig="${esc(JSON.stringify({id: x.id, d: x.d, tm: x.tm, a: x.a, s: x.s, v: x.v, c: x.c, u: x.u, vs: x.vs, p: x.p}))}" aria-pressed="false" aria-label="Save to My gigs"><i class=ic-heart aria-hidden=true></i></button></div>`}</div></article>`;
+      ${past ? '' : `<div class="gact"><a class="tix" href="${esc(gp(x))}">Gig details →</a><button class="save" type="button" data-gig="${esc(JSON.stringify({id: x.id, d: x.d, tm: x.tm, a: x.a, s: x.s, v: x.v, c: x.c, u: x.u, vs: x.vs, p: x.p}))}" aria-pressed="false" aria-label="Save to My gigs"><i class=ic-heart aria-hidden=true></i></button></div>`}</div></article>`;
   }
   function rec(r) {
     const j = esc(JSON.stringify({rid: r.rid, a: r.a, t: r.t, y: r.y, img: r.img, g: r.g || '', f: r.f || '', l: r.l || ''}));

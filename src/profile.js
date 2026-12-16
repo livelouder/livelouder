@@ -314,9 +314,9 @@ document.addEventListener('DOMContentLoaded', function () {
     return `<article class="gcard${past ? ' past' : ''}"><a class="gimg" href="${esc(gp(x))}">${art(x.s, x.a, 'gph')}
       <span class="gdate"><b>${p.d}</b>${MON[p.m - 1]}</span>${past ? '<span class="gbadge">Been there</span>' : x.going ? '<span class="gbadge on">Going</span>' : ''}</a>
       <div class="gbody"><a class="gname" href="${esc(gp(x))}">${esc(x.a)}</a>
-      <span class="gwhen">${past ? p.dt.toLocaleDateString('en-AU', {day: 'numeric', month: 'short', year: 'numeric'}) : esc(when(x.d))}${x.tm && !past ? ' · ' + esc(x.tm) : ''}</span>
+      <span class="gwhen">${past ? p.dt.toLocaleDateString('en-AU', {day: 'numeric', month: 'short', year: 'numeric'}) : esc(when(x.d))}${x.tm && !past ? ' · ' + esc(window.LLTIME ? LLTIME(x.tm) : x.tm) : ''}</span>
       <span class="gwhere">${esc(x.v)}, ${esc(x.c)}</span>
-      <div class="gact">${past ? '' : `<a class="tix" href="${esc(x.u)}" target="_blank" rel="noopener">Tickets</a>`}${going}${save}</div></div></article>`;
+      <div class="gact">${past ? '' : `<a class="tix" href="${esc(x.u)}" target="_blank" rel="noopener">Get tickets ↗</a>`}${going}${save}</div></div></article>`;
   }
   function artistTile(slug, name, extra) {
     const a = arts[slug], following = !!MY.get().artists[slug];
@@ -499,7 +499,7 @@ document.addEventListener('DOMContentLoaded', function () {
     let h = setupCard() + startCard() + rateNudge(L);
     if (next) {
       h += `<div class="pnext"><a href="${esc(gp(next))}">${art(next.s, next.a, 'pnimg')}</a><div class="pnt"><span class="ntag">${next.going ? 'Your next gig' : 'Coming up'}</span>
-        <strong><a href="${esc(gp(next))}">${esc(next.a)}</a> · ${esc(when(next.d))}${next.tm ? ', ' + esc(next.tm) : ''}</strong><small>${esc(next.v)}, ${esc(next.c)}</small></div>
+        <strong><a href="${esc(gp(next))}">${esc(next.a)}</a> · ${esc(when(next.d))}${next.tm ? ', ' + esc(window.LLTIME ? LLTIME(next.tm) : next.tm) : ''}</strong><small>${esc(next.v)}, ${esc(next.c)}</small></div>
         <div class="pnb">${next.going ? '' : `<button class="going" type="button" data-id="${esc(next.id)}" aria-pressed="false">I'm going</button>`}<a class="btn sm" href="${esc(next.u)}" target="_blank" rel="noopener">Tickets</a></div></div>`;
     }
     // main column: write a post, then the feed

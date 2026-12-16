@@ -1,3 +1,7 @@
+// '19:30' -> '7:30pm': the one time format for the whole site (same as nice_time() in build.py)
+function niceTime(x) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(x || '').trim()); if (!m) return x || '';
+  const h = +m[1]; return `${h % 12 || 12}${m[2] === '00' ? '' : ':' + m[2]}${h < 12 ? 'am' : 'pm'}`; }
+window.LLTIME = niceTime;
 // Ticket links: same rules as link_kind() in build.py. 'tickets' = buy here, 'resale' (Tixel etc.), 'info' = listing/news page.
 window.LLLINK = (() => {
   const RESALE = ['tixel.com', 'viagogo.com', 'viagogo.com.au', 'stubhub.com', 'stubhub.com.au', 'twickets.live', 'ticketswap.com'];
@@ -241,14 +245,32 @@ window.LL = (function () {
     const weekend = () => { const dow = now.getDay(); return [[5, 6, 0].includes(dow) ? today : addDays(5 - dow), addDays((7 - dow) % 7)]; };
     const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
     const longM = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-    const buy = (s, gp) => {
-      const k = LLLINK.kind(s[7]), tk = `data-tk="${k}" data-seller="${esc(LLLINK.host(s[7]))}" data-artist="${esc(s[2])}" data-venue="${esc(s[4])}" data-city="${esc(s[6])}"`;
-      const tu = LLLINK.utm(s[7]);
-      if (s[23] === 'v' && k === 'tickets' && s[18] !== 'sold out') return `<a href="${esc(tu)}" target="_blank" rel="noopener" ${tk.replace('data-tk="tickets"', 'data-tk="venue"')}>Venue info ↗</a>`;
-      if (s[18] === 'sold out') return `<span class="tag soldout">Sold out</span><a href="${esc(tu)}" target="_blank" rel="noopener" ${tk}>${k === 'resale' ? 'Resale' : 'Waitlist / resale'} ↗</a>`;
-      if (k === 'tickets') return `<a href="${esc(tu)}" target="_blank" rel="noopener" ${tk}>Tickets ↗</a>`;
-      if (k === 'resale') return `<a class="resale" href="${esc(tu)}" target="_blank" rel="noopener" ${tk}>Resale tickets ↗</a>`;
-      return `<a href="${gp}">Details →</a>`;
+    // Ticket wording: the same rules and words as tix() in build.py, so a gig reads the same in every list and on its own page.
+    const DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+    const onsaleWhen = o => { const [y, m, dd] = o.slice(0, 10).split('-').map(Number), x = new Date(y, m - 1, dd);
+      const tm = o.length >= 16 && o.slice(11, 16) !== '00:00' ? ', ' + niceTime(o.slice(11, 16)) : '';
+      return `${DOW[x.getDay()]} ${dd} ${months[m - 1]}${tm}`; };
+    const tix = s => {
+      let k = LLLINK.kind(s[7]);
+      if (s[23] === 'v' && k === 'tickets') k = 'venue';
+      const tags = s[22] === 1 ? [['free', 'Free']] : [];
+      if (s[18] === 'sold out') {
+        const rs = Array.isArray(s[25]) ? s[25] : null;
+        return {tags: [['soldout', 'Sold out']], kind: rs || k === 'resale' ? 'resale' : k, ext: true, url: rs ? rs[1] : LLLINK.utm(s[7]),
+                label: rs ? 'Resale: ' + rs[0] : k === 'resale' ? 'Resale tickets' : 'Check for resale'};
+      }
+      if (k === 'venue') return {tags, kind: k, ext: true, url: LLLINK.utm(s[7]), label: 'Venue info'};
+      if (k === 'tickets') return {tags, kind: k, ext: true, url: LLLINK.utm(s[7]), label: s[24] ? 'On sale ' + onsaleWhen(s[24]) : 'Get tickets'};
+      if (k === 'resale') return {tags, kind: k, ext: true, url: LLLINK.utm(s[7]), label: 'Resale tickets'};
+      return {tags, kind: 'info', ext: false, url: root + 'venues/' + s[11] + '.html', label: 'Venue info'};
+    };
+    const tixTags = t => t.tags.map(([c, x]) => `<span class="tag ${c}">${x}</span>`).join('');
+    const buy = (s, gp, t) => {
+      t = t || tix(s);
+      if (!t.ext) return `<a href="${esc(t.url)}">${t.label} →</a>`;
+      const tk = `data-tk="${t.kind}" data-seller="${esc(LLLINK.host(t.url))}" data-artist="${esc(s[2])}" data-venue="${esc(s[4])}" data-city="${esc(s[6])}"`;
+      return `<a${t.kind === 'resale' ? ' class="resale"' : ''} href="${esc(t.url)}" target="_blank" rel="noopener" ${tk}>${esc(t.label)} ↗</a>` +
+        (s[18] === 'sold out' ? `<a class="safe" href="${root}safe-tickets.html">Buying safely →</a>` : '');
     };
     const strip = document.querySelector('#gbar .filters') || guide.querySelector('.filters');
     const tonightEl = document.getElementById('tonight');
@@ -302,13 +324,13 @@ window.LL = (function () {
         if (mk !== month) { const lab = s[0] === today ? 'Tonight' : s[0] === addDays(1) ? 'Tomorrow' : new Date(y, m - 1, dd).toLocaleDateString('en-AU', {weekday: 'long', day: 'numeric', month: 'long'});
           html += (month ? '</ul>' : '') + `<h3 class="month gday">${lab} <span class="gdn">${perDay[s[0]]} ${perDay[s[0]] === 1 ? 'gig' : 'gigs'}</span></h3><ul class="gigs">`; month = mk; }
         const day = new Date(y, m - 1, dd).toLocaleDateString('en-AU', {weekday: 'short'});
-        const u = pic(pics.a[s[3]] || pics.v[s[11]]), gp = esc(s[14] || (root + 'artists/' + s[3]));
+        const u = pic(pics.a[s[3]] || pics.v[s[11]]), gp = esc(s[14] || (root + 'artists/' + s[3])), t = tix(s);
         const th = u ? `<a class="gth" href="${gp}" tabindex="-1" aria-hidden="true"><img src="${esc(u)}" alt="" loading="lazy" width="58" height="58"></a>`
           : LLPOSTER.small(s[2], s[12], gp);
         html += `<li class="gig th"><div class="gd"><b>${dd}</b><small>${months[m - 1]}</small></div>${th}<div class="gi"><a class="gname" href="${esc(s[14] || (root + 'artists/' + s[3]))}">${esc(s[2])}</a>` +
-          (s[8] ? `<span class="gsup">with ${esc(s[8])}</span>` : '') + `<span class="gw"><a class="vlink" href="${root}venues/${esc(s[11])}.html">${esc(s[4])}</a>, ${esc(s[6])} · ${day}${s[1] ? ' ' + esc(s[1]) : ''}</span>` +
-          ((s[22] === 1 ? '<span class="tag free">Free</span>' : '') + (s[21] && (ageOn || s[21] !== 'u') ? `<span class="tag age age-${esc(s[21])}" title="${s[21] === 'u' || s[21] === 'g' ? 'From the venue, not the listing. Check the ticket page.' : 'From the listing'}">${AGE[s[21]]}</span>` : '')) + `</div>` +
-          `<div class="ga">${buy(s, gp)}<span class="ga2"><a class="cal" href="${esc(calUrl(s))}" target="_blank" rel="noopener" title="Add to calendar" aria-label="Add to calendar"><i class=ic-cal aria-hidden=true></i></a>` +
+          (s[8] ? `<span class="gsup">with ${esc(s[8])}</span>` : '') + `<span class="gw"><a class="vlink" href="${root}venues/${esc(s[11])}.html">${esc(s[4])}</a>, ${esc(s[6])} · ${day}${s[1] ? ' ' + esc(niceTime(s[1])) : ''}</span>` +
+          (tixTags(t) + (s[21] && (ageOn || s[21] !== 'u') ? `<span class="tag age age-${esc(s[21])}" title="${s[21] === 'u' || s[21] === 'g' ? 'From the venue, not the listing. Check the ticket page.' : 'From the listing'}">${AGE[s[21]]}</span>` : '')) + `</div>` +
+          `<div class="ga">${buy(s, gp, t)}<span class="ga2"><a class="cal" href="${esc(calUrl(s))}" target="_blank" rel="noopener" title="Add to calendar" aria-label="Add to calendar"><i class=ic-cal aria-hidden=true></i></a>` +
           `<button class="save" type="button" data-gig="${esc(JSON.stringify({id: s[13], d: s[0], tm: s[1], a: s[2], s: s[3], v: s[4], c: s[6], u: s[7], vs: s[11], p: s[14]}))}" aria-pressed="false" title="Save to My gigs" aria-label="Save to My gigs"><i class=ic-heart aria-hidden=true></i></button></span></div></li>`;
       }
       out.innerHTML = html + (month ? '</ul>' : '');
@@ -835,4 +857,25 @@ document.addEventListener('DOMContentLoaded', () => {
   if (cnt) new MutationObserver(paint).observe(cnt, {childList: true, characterData: true, subtree: true});
   document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && box.classList.contains('open')) set(false); });
   paint();
+})();
+
+// Artist page, arriving from Tours ("Dates & tickets", #dates): if you've picked a city (?c=Sydney from Tours, or your saved
+// city), that city's next show is pinned above the full run, which stays in date order underneath.
+(() => {
+  const box = document.querySelector('.ycity');
+  if (!box) return;
+  let c = '';
+  try { c = new URLSearchParams(location.search).get('c') || localStorage.getItem('llCity') || ''; } catch (e) {}
+  if (!c) return;
+  const list = box.nextElementSibling;
+  if (!list) return;
+  const rows = [...list.querySelectorAll('li.gig')].filter(li => (li.dataset.city || '').toLowerCase() === c.toLowerCase());
+  const all = list.querySelectorAll('li.gig');
+  if (!rows.length || all.length < 2 || all[0] === rows[0]) return;   // nothing to pin, or it's already first
+  const ul = document.createElement('ul'); ul.className = 'gigs';
+  ul.appendChild(rows[0].cloneNode(true));
+  box.innerHTML = `<p class="ycl"><i class=ic-pin aria-hidden=true></i> Next in ${c.replace(/[<>&"]/g, '')}` +
+    (rows.length > 1 ? ` <span>· ${rows.length - 1} more ${rows.length === 2 ? 'show' : 'shows'} there below</span>` : '') + '</p>';
+  box.appendChild(ul);
+  box.hidden = false;
 })();
