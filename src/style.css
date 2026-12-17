@@ -2204,3 +2204,6 @@ select option:disabled{color:var(--muted)}
 /* Title bands are now just the title (and a short fact line), so the photo bands are slimmer too */
 .page-title.pb{min-height:clamp(150px,17vw,220px)}
 @media(max-width:600px){.page-title.pb{min-height:132px}}
+/* Maps (Leaflet) keep their own layers inside the map: without this its panes and zoom buttons (z-index 400-1000)
+   sat on top of the phone menu on the Festivals and Regional pages */
+.leaflet-container,#fmap,#regmap{position:relative;z-index:0;isolation:isolate}
