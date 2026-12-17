@@ -1674,13 +1674,21 @@ def _touring(s_):
     k_ = slug(s_["artist"]); r_ = _reach.get(k_, set())
     return k_ in _tour_slugs or (len(r_) >= 3 and len({c__ for _d, c__ in r_}) >= 2)
 def _local_pick(c_=None):
-    xs_ = [s_ for s_ in shows if TODAY_S <= s_["date"] <= _wk_end and (c_ is None or s_["city"] == c_) and ART_KIND.get(slug(s_["artist"])) != "e"]
+    # A big banner needs a photo: only acts with one. Touring acts first; if a city has none with a photo this week,
+    # look two weeks, then a month ahead. No photo act at all: no city slide (that city keeps the national one).
+    for days_ in (7, 14, 31):
+        end_ = (TODAY.date() + dt.timedelta(days=days_)).isoformat()
+        xs_ = [s_ for s_ in shows if TODAY_S <= s_["date"] <= end_ and (c_ is None or s_["city"] == c_)
+               and ART_KIND.get(slug(s_["artist"])) != "e" and photo_of(s_["artist"])]
+        if any(_touring(s_) for s_ in xs_) or days_ == 31:
+            break
     if not xs_: return None
-    return max(xs_, key=lambda s_: (_touring(s_), bool(photo_of(s_["artist"])), (dz.get(s_["artist"]) or {}).get("fans", 0) or 0, -int(s_["date"].replace("-", ""))))
+    return max(xs_, key=lambda s_: (_touring(s_), (dz.get(s_["artist"]) or {}).get("fans", 0) or 0, -int(s_["date"].replace("-", ""))))
 def _local_slide(s_, c_):
     when_ = ("Tonight" if s_["date"] == TODAY_S else d(s_["date"]).strftime("%a %-d %b")) + (f' {nice_time(s_["time"])}' if s_.get("time") else "")
     place_ = s_.get("suburb") or s_["city"]
-    h_ = hslide(f"Big this week · {c_}" if c_ else "Big gig this week", s_["artist"], f'{s_["venue"]}, {place_} · {when_}', gig_path(s_), "Get tickets", photo_of(s_["artist"]))
+    soon_ = s_["date"] <= _wk_end
+    h_ = hslide((f"Big this week · {c_}" if soon_ else f"Coming up · {c_}") if c_ else "Big gig this week", s_["artist"], f'{s_["venue"]}, {place_} · {when_}', gig_path(s_), "Get tickets", photo_of(s_["artist"]))
     return h_.replace('<a class="hxs"', f'<a class="hxs hxlocal" data-city="{e(c_ or "")}"', 1)
 _nat = _local_pick()
 LOCAL_TPL = ""
