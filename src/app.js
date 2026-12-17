@@ -956,3 +956,23 @@ document.addEventListener('click', async ev => {
   document.body.appendChild(t); setTimeout(() => t.classList.add('on'), 20);
   setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 400); }, 3500);
 });
+
+// Gig pages on phones: a slim "Get tickets" bar above the menu once the main button has scrolled out of view.
+(function () {
+  const btn = document.querySelector('.gp-acts > a.btn.big'), sv = document.querySelector('.gp-acts .gp-save[data-gig]');
+  if (!btn || !('IntersectionObserver' in window)) return;
+  let g = {}; try { g = JSON.parse(sv ? sv.dataset.gig : '{}'); } catch (e) {}
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+  let when = '';
+  if (g.d) { const [y, m, d] = g.d.split('-').map(Number); when = (window.llDay && llDay(g.d, g.tm)) || (x => `${x.toLocaleDateString('en-AU', {weekday: 'short'})} ${d} ${x.toLocaleDateString('en-AU', {month: 'short'})}`)(new Date(y, m - 1, d)); if (g.tm) when += ' ' + niceTime(g.tm); }
+  const name = (document.querySelector('.gp-in h1') || {}).textContent || g.a || '';
+  const bar = document.createElement('div'); bar.className = 'gpbar'; bar.setAttribute('aria-hidden', 'true');
+  bar.innerHTML = `<div><b>${esc(name)}</b><span>${esc([when, g.v].filter(Boolean).join(' · '))}</span></div>`;
+  const b2 = btn.cloneNode(true); b2.classList.remove('big'); b2.tabIndex = -1;
+  if (/^https?:/.test(b2.getAttribute('href') || '')) { b2.target = '_blank'; b2.rel = 'noopener'; }
+  bar.appendChild(b2); document.body.appendChild(bar);
+  new IntersectionObserver(([en]) => {
+    const past = !en.isIntersecting && en.boundingClientRect.top < 0;
+    bar.classList.toggle('on', past); document.body.classList.toggle('gpbaron', past);
+  }).observe(btn);
+})();
