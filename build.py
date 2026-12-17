@@ -1784,18 +1784,34 @@ def _fresh(x_):
 nw_ = rot([n_ for n_ in news[:12] if n_.get("artist") and photo_of(n_["artist"]) and _fresh(n_)][:6]) or rot([n_ for n_ in news[:6] if _fresh(n_)])
 st_ = rot([x_ for x_ in all_stories[:6] if _fresh(x_)])
 if nw_ and st_ and st_.get("date", "") > nw_.get("date", ""):
-    sa_ = st_.get("artist", "")
+    sa_ = st_.get("artist", ""); used.add(slug(sa_))
     slides.append(hslide(st_.get("kind", "Story"), st_["title"], st_.get("dek", ""), f'/stories/{st_["slug"]}.html', "Read", photo_of(sa_) if sa_ else ""))
 elif nw_ or st_:
     nw_ = nw_ or st_
-    na_ = nw_.get("artist", "")
+    na_ = nw_.get("artist", ""); used.add(slug(na_))
     if nw_ is st_:
         slides.append(hslide(st_.get("kind", "Story"), st_["title"], st_.get("dek", ""), f'/stories/{st_["slug"]}.html', "Read", photo_of(na_) if na_ else ""))
     else:
         slides.append(hslide("News", nw_["title"], (lambda t_: t_ if len(t_) <= 140 else t_[:140].rsplit(" ", 1)[0] + "…")(plain(nw_["body"]).split(". ")[0].rstrip(".") + "."), f'/news/{nw_["slug"]}.html', "Read", photo_of(na_) if na_ else ""))
+# Slide 4: the biggest act going on sale this week (general sale in the next 7 days, or opened in the last 2).
+# Ticket clicks earn commission, and an on-sale is when people are ready to buy. No sale with a photo: the record pick.
+_os_from, _os_to = now_syd - dt.timedelta(days=2), now_syd + dt.timedelta(days=7)
+_os = {}
+for x_ in sales.values():
+    k_ = slug(x_["artist"])
+    if (x_["kind"] == "General sale" and _os_from <= x_["when"] <= _os_to and k_ not in used and photo_of(x_["artist"])
+            and artists.get(k_) and artists[k_]["shows"] and ART_KIND.get(k_) != "e"):
+        if k_ not in _os or x_["when"] < _os[k_]["when"]: _os[k_] = x_
+_os_pick = max(_os.values(), key=lambda x_: ((dz.get(x_["artist"]) or {}).get("fans", 0) or 0, len(artists[slug(x_["artist"])]["shows"]))) if _os else None
 rp = (pick or {}).get("record") or {}
 rp_cover = ((REL_DG.get(f'{rp.get("artist")}|{rp.get("title")}') or {}).get("hit") or {}).get("cover", "") if rp else ""
-if rp and rp_cover:  # every day now (was every second day, swapping with New on vinyl)
+if _os_pick:
+    a_ = artists[slug(_os_pick["artist"])]; used.add(a_["slug"])
+    if _os_pick["when"] > now_syd:   # not open yet: say when, link to the artist page
+        slides.append(hslide(f'On sale {onsale_when(_os_pick["when"].strftime("%Y-%m-%dT%H:%M"))}', a_["name"], tour_line(a_), f'/artists/{a_["slug"]}.html', "Dates & tickets", photo_of(a_["name"])))
+    else:   # open now. The artist page, not the sale link: tours often only have the promoter's page, and the artist page has the ticket buttons
+        slides.append(hslide("On sale now", a_["name"], tour_line(a_), f'/artists/{a_["slug"]}.html', "Dates & tickets", photo_of(a_["name"])))
+elif rp and rp_cover:
     slides.append(hslide("Mick's record pick", rp["title"], f'{rp["artist"]} · {rp["text"][:110]}', HEATHEN + quote_plus(rp["artist"] + " " + rp["title"]), "Find it on vinyl ↗", cover=rp_cover))
 elif rel_cov:
     (rd, ra, rt, rf), rc = rot(rel_cov[:10], 1)
