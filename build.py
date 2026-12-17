@@ -448,6 +448,9 @@ for s_ in shows:
     if re.fullmatch(r"0[56]:\d\d", s_.get("time") or ""):
         s_["time"] = f"{int(s_['time'][:2]) + 12}:{s_['time'][3:]}"; _am += 1
 if _am: print(f"early-morning start times read as evening: {_am}")
+# 11:59pm is a stand-in some sellers use for "time not set" (Pond at The Triffid): show it as time to be confirmed.
+for s_ in shows:
+    if (s_.get("time") or "") == "23:59": s_["time"] = ""
 # Names as sellers write them use " - "; the site style is a spaced en dash. Slugs and addresses don't change (slug() drops both).
 # Support lines also get split when a seller crams a whole bill into one (" - " between 3+ acts), and lose listing junk
 # like "Dec 20 - Free Entry" or "Saturday DEC 19th".
@@ -2807,10 +2810,10 @@ for a in artists.values():
         records_html = (f'<h2>Essential records</h2><div class="recs">{cards}</div>'
                         f'<p class="note">Record data from <a href="{e(dg.get("url") or "https://www.discogs.com")}" rel="noopener">Discogs ↗</a></p>')
     follow = "" if is_ev else (f'<form class="card follow" name="follow" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field">'
-              f'<h3>Never miss {e(a["name"])} tickets</h3><p>Get presale alerts: we\'ll email you when new Australian dates are announced, and when presales and tickets go on sale.</p>'
+              f'<h3>Never miss {e(a["name"])} tickets</h3><p>Follow {e(a["name"])} and we\'ll email you when new Australian dates are announced, and when presales and tickets go on sale.</p>'
               f'<input type="hidden" name="form-name" value="follow"><input type="hidden" name="artist" value="{e(a["name"])}">'
               f'<p hidden><label>Leave this empty <input name="bot-field"></label></p>'
-              f'<input type="email" name="email" required placeholder="Your email" aria-label="Email address"><button class="btn">Get presale alerts</button></form>')
+              f'<input type="email" name="email" required placeholder="Your email" aria-label="Email address"><button class="btn">Follow</button></form>')
     extra_cards = "".join(story_card(s) for s in stories if slug(s.get("artist", "")) == a["slug"]) + \
         "".join(news_card(n) for n in [n for n in news if slug(n.get("artist", "")) == a["slug"]][:3])
     cd = countdown(sh[0]["date"], f'{sh[0]["venue"]}, {sh[0]["city"]}') if sh else ""
