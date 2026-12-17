@@ -1549,8 +1549,19 @@ def tour_card(t):
     return (f'<a class="card tcard" href="/artists/{a["slug"]}.html">{art(a, "art tart")}<div class="tc"><h3>{e(t["artist"])}</h3><div class="meta">{e(t["tour"])}</div>'
             f'<div><span class="first">From {e(first)}</span><br><span class="meta">{e(where)}</span></div></div></a>')
 
+# A festival's place line. One regional town gets its state ("Texas, QLD" reads as the US otherwise); metros and
+# multi-town tours stay as plain names.
+_FP_STATE = {}
+for _k in (json.loads((ROOT / "data/fest_places.json").read_text()) if (ROOT / "data/fest_places.json").exists() else {}):
+    _t, _, _s = _k.partition("|"); _FP_STATE.setdefault(_t, _s)
+def fest_where(f, towns_=None, sep=", "):
+    ts_ = list(dict.fromkeys(towns_ if towns_ is not None else [x[1] for x in f["dates"]]))
+    if len(ts_) == 1 and ts_[0] not in CITY_STATE:
+        st_ = f.get("state") or _FP_STATE.get(ts_[0]) or ((globals().get("towns") or {}).get(ts_[0]) or {}).get("state")
+        if st_: return f"{ts_[0]}{sep}{st_}"
+    return ", ".join(ts_)
 def fest_card(f):
-    places = ", ".join(x[1] for x in f["dates"])
+    places = fest_where(f)
     return (f'<a class="fcard" href="/festivals/{f["slug"]}.html"><span class="ntag">Festival guide</span><h3>{e(f["name"])}</h3>'
             f'<p>{e(f["when"])} · {e(places)}</p><p class="meta">{e(", ".join(f["headliners"]))} and more</p></a>')
 
@@ -1762,34 +1773,34 @@ if _nat:
     _lc = {c_: _local_pick(c_) for c_ in MAIN_CITIES}
     LOCAL_TPL = ('<template id="hxlocal">' + "".join(_local_slide(x_, c_) for c_, x_ in _lc.items() if x_) + '</template>'
                  '<script>window.LLCITIES=' + json.dumps({c_: CITY_CENTRE[c_] for c_, x_ in _lc.items() if x_ and CITY_CENTRE.get(c_)}) + '</script>')
-a_ = rot(big_tours[:10])
+# Four slides only (Dec 2026): with no autoplay few visitors click past the second or third, so each one has to count.
+# 1 big gig near you (above), 2 the biggest tour, 3 one news item or story (whichever is newer), 4 the record pick.
+# Never the same act twice. Festivals and Just announced have their own sections further down the homepage.
+a_ = rot([x for x in big_tours[:12] if x["slug"] not in used][:10])
 if a_:
-    used.add(a_["slug"]); slides.append(hslide("Tour", a_["name"], tour_line(a_), f'/artists/{a_["slug"]}.html', "Tickets", photo_of(a_["name"])))
-# News slide: a recent story whose act has a photo. Never a collage of other acts (that put strangers' faces on a story).
-nw_ = rot([n_ for n_ in news[:12] if n_.get("artist") and photo_of(n_["artist"])][:6]) or rot(news[:6])
-if nw_:
-    na_ = nw_.get("artist", "")
-    used.add(slug(na_))
-    slides.append(hslide("News", nw_["title"], (lambda t_: t_ if len(t_) <= 140 else t_[:140].rsplit(" ", 1)[0] + "…")(plain(nw_["body"]).split(". ")[0].rstrip(".") + "."), f'/news/{nw_["slug"]}.html', "Read", photo_of(na_) if na_ else ""))
-f_ = rot(soon_fests[:8])
-if f_:
-    acts = f_.get("headliners", []) + f_.get("lineup", [])
-    slides.append(hslide("Festival", f_["name"], f'{f_["when"]} · {", ".join(dict.fromkeys(x[1] for x in f_["dates"]))}', f'/festivals/{f_["slug"]}.html', "Line-up", collage_names=acts[:12]))
-st_ = rot(all_stories[:6])
-if st_:
+    used.add(a_["slug"]); slides.append(hslide("Tour", a_["name"], tour_line(a_), f'/artists/{a_["slug"]}.html', "Dates & tickets", photo_of(a_["name"])))
+def _fresh(x_):
+    return not x_.get("artist") or slug(x_["artist"]) not in used
+nw_ = rot([n_ for n_ in news[:12] if n_.get("artist") and photo_of(n_["artist"]) and _fresh(n_)][:6]) or rot([n_ for n_ in news[:6] if _fresh(n_)])
+st_ = rot([x_ for x_ in all_stories[:6] if _fresh(x_)])
+if nw_ and st_ and st_.get("date", "") > nw_.get("date", ""):
     sa_ = st_.get("artist", "")
     slides.append(hslide(st_.get("kind", "Story"), st_["title"], st_.get("dek", ""), f'/stories/{st_["slug"]}.html', "Read", photo_of(sa_) if sa_ else ""))
-t2 = rot([x for x in new_tours[:8] if x["slug"] not in used], 3) or rot([x for x in big_tours[10:20] if x["slug"] not in used], 3)
-if t2:
-    used.add(t2["slug"]); slides.append(hslide("Just announced", t2["name"], tour_line(t2), f'/artists/{t2["slug"]}.html', "Tickets", photo_of(t2["name"])))
+elif nw_ or st_:
+    nw_ = nw_ or st_
+    na_ = nw_.get("artist", "")
+    if nw_ is st_:
+        slides.append(hslide(st_.get("kind", "Story"), st_["title"], st_.get("dek", ""), f'/stories/{st_["slug"]}.html', "Read", photo_of(na_) if na_ else ""))
+    else:
+        slides.append(hslide("News", nw_["title"], (lambda t_: t_ if len(t_) <= 140 else t_[:140].rsplit(" ", 1)[0] + "…")(plain(nw_["body"]).split(". ")[0].rstrip(".") + "."), f'/news/{nw_["slug"]}.html', "Read", photo_of(na_) if na_ else ""))
 rp = (pick or {}).get("record") or {}
 rp_cover = ((REL_DG.get(f'{rp.get("artist")}|{rp.get("title")}') or {}).get("hit") or {}).get("cover", "") if rp else ""
-if rp and rp_cover and DAY % 2 == 0:
-    slides.append(hslide("Mick's record pick", rp["title"], f'{rp["artist"]} · {rp["text"][:110]}', HEATHEN + quote_plus(rp["artist"] + " " + rp["title"]), "Find it on vinyl", cover=rp_cover))
+if rp and rp_cover:  # every day now (was every second day, swapping with New on vinyl)
+    slides.append(hslide("Mick's record pick", rp["title"], f'{rp["artist"]} · {rp["text"][:110]}', HEATHEN + quote_plus(rp["artist"] + " " + rp["title"]), "Find it on vinyl ↗", cover=rp_cover))
 elif rel_cov:
     (rd, ra, rt, rf), rc = rot(rel_cov[:10], 1)
     out = "Out now" if rd != "2027" and rd <= TODAY_S else ("Coming 2027" if rd == "2027" else f'Out {d(rd).strftime("%-d %b")}')
-    slides.append(hslide(f"New on vinyl · {ra}", rt, f"{rf} · {out}" if rf else out, HEATHEN + quote_plus(ra + " " + rt), "Find it on vinyl", cover=rc))
+    slides.append(hslide(f"New on vinyl · {ra}", rt, f"{rf} · {out}" if rf else out, HEATHEN + quote_plus(ra + " " + rt), "Find it on vinyl ↗", cover=rc))
 dots = "".join(f'<button type="button" class="cdot" data-i="{i}" aria-label="Show slide {i + 1}"></button>' for i in range(len(slides)))
 hero_x = (f'<section class="hx full" aria-roledescription="carousel" aria-label="Featured"><div class="hxtrack">{"".join(slides)}</div>'
           f'<button type="button" class="hxgo prev" data-hx="-1" aria-label="Previous">‹</button><button type="button" class="hxgo next" data-hx="1" aria-label="Next">›</button>'
@@ -2633,7 +2644,7 @@ def fest_thumb(f):
 FEST_BY_SLUG = {f_["slug"]: f_ for f_ in fests}
 def fest_item(f):
     d0 = d(f["first"])
-    towns = ", ".join(dict.fromkeys(p_["town"] for p_ in f["places"]))
+    towns = fest_where(FEST_BY_SLUG.get(f["slug"], {}), [p_["town"] for p_ in f["places"]])
     hl = (f'<span class="fxh">{e(", ".join(f["head"]))}</span>') if f["head"] else '<span class="fxh">Line-up to be announced</span>'
     return (f'<li class="fxi" data-slug="{f["slug"]}" data-m="{f["first"][:7]}"><a href="/festivals/{f["slug"]}.html">'
             f'<span class="fxd"><b>{d0.day}</b>{d0.strftime("%b")}</span>{fest_thumb(f)}<span class="fxt"><strong>{e(f["name"])}</strong>'
@@ -2718,10 +2729,10 @@ for f in fests:
     _fwhen = (fmt(f["dates"][0][0], False) + ("" if len(f["dates"]) == 1 else " – " + fmt(f["dates"][-1][0], False))) if f["dates"] else f["when"]
     _ftown = list(dict.fromkeys(x[1] for x in f["dates"]))
     _ftitle = (f"{f['name']}: line-up, dates & tickets ({len(_ftown)} towns) | Live Louder" if len(_ftown) > 2
-               else f"{f['name']} {(_ftown[0] + ' ') if len(_ftown) == 1 and _ftown[0].lower() not in f['name'].lower() else ''}line-up, dates & tickets | Live Louder")
+               else f"{f['name']} {(fest_where(f, sep=' ') + ' ') if len(_ftown) == 1 and _ftown[0].lower() not in f['name'].lower() else ''}line-up, dates & tickets | Live Louder")
     page(f"festivals/{f['slug']}.html", _ftitle,
          snippet((f"{f['name']} line-up" + (f": {', '.join(f['headliners'][:3])} and more" if f.get('headliners') else "") + f". {_fwhen}"
-                  + (f" in {city_list(_ftown, 5)}" if _ftown else "") + ". Tickets, set times, getting there and tips.")),
+                  + (f" in {fest_where(f) if len(_ftown) == 1 else city_list(_ftown, 5)}" if _ftown else "") + ". Tickets, set times, getting there and tips.")),
          body, "festivals/index.html", _fh, _fpic)
 
 
