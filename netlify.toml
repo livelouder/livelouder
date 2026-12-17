@@ -40,3 +40,10 @@
   [headers.values]
     Access-Control-Allow-Origin = "https://heathenrecords.com.au"
     Cache-Control = "public, max-age=3600"
+
+# Artists who aren't touring have no file: answer with a tiny 404 instead of the full "page not found" page,
+# so Heathen's record pages don't download ~12 KB for nothing.
+[[redirects]]
+  from = "/data/touring/*"
+  to = "/data/touring-none.json"
+  status = 404

@@ -3735,6 +3735,7 @@ for a_ in artists.values():
     _touring[k_] = [a_["slug"], len(sh_), sh_[0]["date"], list(dict.fromkeys(x["city"] for x in sh_))[:4]]
 # One tiny file per artist (site/data/touring/<key>.json), so a product page asks only about its own artist.
 (OUT / "data" / "touring").mkdir(parents=True, exist_ok=True)
+(OUT / "data" / "touring-none.json").write_text("{}")
 for k_, (s_, n_, d_, c_) in _touring.items():
     (OUT / "data" / "touring" / f"{k_}.json").write_text(json.dumps({"s": s_, "n": n_, "d": d_, "c": c_}, separators=(",", ":"), ensure_ascii=False))
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
