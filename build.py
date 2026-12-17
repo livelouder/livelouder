@@ -2017,6 +2017,38 @@ def place_facts(name, ss, nearby=(), weekend_url=""):
         out.append(f'<h3>More live music near {e(name)}</h3><nav class="chips small">' + "".join(f'<a href="{u}">{e(n)}</a>' for n, u in nearby) + "</nav>")
     return f'<section class="placefacts"><h2>Live music in {e(name)}</h2>{"".join(out)}</section>'
 
+# Areas inside the big cities (data/areas.json): each gig goes to the area with the nearest point to its venue. Only
+# gigs whose venue we've placed on the map count (a gig we only know as "Sydney" stays on the city page). The city page
+# gets one plain line of area links; each area gets its own page. No extra filters on the guide itself.
+try: AREAS = {k_: v_ for k_, v_ in json.loads((ROOT / "data/areas.json").read_text()).items() if not k_.startswith("_")}
+except Exception: AREAS = {}
+from collections import Counter as _Counter
+AREA_MIN = 8   # an area needs this many upcoming gigs for its own page and link
+def area_of(s_):
+    pts_ = AREAS.get(s_["city"])
+    if not pts_: return ""
+    g_ = gig_geo(s_)
+    if g_[2] == 2 or g_[0] is None: return ""
+    best_, bd_ = "", 1e9
+    for name_, ps_ in pts_:
+        for la_, lo_ in ps_:
+            dd_ = _km((g_[0], g_[1]), (la_, lo_))
+            if dd_ < bd_: best_, bd_ = name_, dd_
+    return best_ if bd_ <= 35 else ""
+CITY_AREAS = {}   # city -> [(area, slug, shows)]
+for c_ in AREAS:
+    by_ = {}
+    for s_ in shows:
+        if s_["city"] == c_:
+            a_ = area_of(s_)
+            if a_: by_.setdefault(a_, []).append(s_)
+    CITY_AREAS[c_] = [(a_, f"{slug(c_)}-{slug(a_)}", by_[a_]) for a_, _p in AREAS[c_] if len(by_.get(a_, [])) >= AREA_MIN]
+def area_line(c_, here_=""):
+    xs_ = CITY_AREAS.get(c_) or []
+    if not xs_: return ""
+    return ('<p class="arealine"><b>Areas:</b> ' + " · ".join(
+        (f'<span aria-current="page">{e(a_)}</span>' if sl_ == here_ else f'<a href="/gigs/{sl_}.html">{e(a_)}</a>') for a_, sl_, _x in xs_)
+        + (f' · <a href="/gigs/{slug(c_)}.html">All {e(c_)}</a>' if here_ else "") + '</p>')
 for c in MAIN_CITIES:
     cs = [s for s in shows if s["city"] == c]
     counts = {}
@@ -2035,11 +2067,24 @@ for c in MAIN_CITIES:
         _ct = sorted(((t_["name"], t_) for t_ in _towns_pre.values() if t_.get("centre") and _km(CITY_CENTRE[c], t_["centre"]) <= 150 and len(t_["shows"]) >= 3),
                      key=lambda x: -len(x[1]["shows"]))[:12]
         _cnear = [(n_, f"/gigs/{t_['slug']}.html") for n_, t_ in _ct]
-    body = guide_html(c, first=gig_list(cs[:150], show_city="suburb"), intro=city_lead,
+    body = guide_html(c, first=gig_list(cs[:150], show_city="suburb"), intro=city_lead + area_line(c),
                       below=f"{place_facts(c, cs, _cnear, f'/gigs/{slug(c)}-this-weekend.html')}{city_signup(c)}{chips(c)}{vchips}")
     PLACE = (CITY_CENTRE.get(c), CITY_STATE.get(c, ""))
     page(f"gigs/{slug(c)}.html", f"{c} gig guide: live music this week & this weekend | Live Louder",
          f"What's on in {c}: {len(cs):,} upcoming gigs" + (f" at venues like {_top3[0]} and {_top3[1]}" if len(_top3) >= 2 else "") + ". Live music this week, this weekend and every venue, updated daily.", body, "gigs/index.html")
+
+for c_, xs_ in CITY_AREAS.items():
+    for a_, sl_, as_ in xs_:
+        _w7 = (TODAY.date() + dt.timedelta(days=7)).isoformat()
+        subs_ = [x_ for x_, _n in sorted(_Counter((s_.get("suburb") or "") for s_ in as_ if (s_.get("suburb") or "") not in ("", c_)).items(), key=lambda kv: -kv[1])][:5]
+        lead_ = (f'<p class="lead answer">There are {len(as_):,} upcoming gigs in {e(a_)}, {e(c_)} on Live Louder, {sum(1 for s_ in as_ if s_["date"] <= _w7)} of them in the next seven days'
+                 + (f', at venues in {e(", ".join(subs_[:-1]))} and {e(subs_[-1])}' if len(subs_) > 1 else "") + '.</p>')
+        body_ = (f'<section class="page-title"><div class="wrap"><span class="pbtag">{e(c_)}</span><h1>Gigs in {e(a_)}</h1><p>Live music in {e(a_)}, {e(c_)}: every gig we know about, updated daily.</p></div></section>'
+                 f'<section class="band"><div class="wrap">{lead_}{area_line(c_, sl_)}{gig_list(as_[:200], show_city="suburb")}'
+                 f'<p class="note"><a href="/gigs/{slug(c_)}.html">All gigs in {e(c_)} →</a> · <a href="/gigs/{slug(c_)}-this-weekend.html">This weekend in {e(c_)} →</a></p></div></section>')
+        page(f"gigs/{sl_}.html", f"Gigs in {a_}, {c_}: live music this week | Live Louder",
+             f"What's on in {a_}, {c_}: {len(as_):,} upcoming gigs" + (f" in {', '.join(subs_[:3])} and nearby" if subs_ else "") + ". Updated daily.", body_, "gigs/index.html")
+print("city areas: " + "; ".join(f"{c_} " + ", ".join(f"{a_} {len(x_)}" for a_, _s, x_ in xs_) for c_, xs_ in CITY_AREAS.items()))
 
 # ---------------------------------------------------------------- regional towns: a page for every town with gigs
 TOWN_WK_PAGES = []
