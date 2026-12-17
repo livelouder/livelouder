@@ -526,7 +526,9 @@ for s_ in shows: _rooms_of.setdefault(slug(s_["artist"]), set()).add(slug(s_["ve
 _dz_drop = []
 for n_ in list(dz):
     k_, f_ = slug(n_), ((dz.get(n_) or {}).get("fans", 0) or 0)
-    if k_ in DZ_WRONG or (f_ >= 50000 and k_ in _rooms_of and not _is_touring(k_) and not (_rooms_of[k_] & _big_rooms)):
+    # The automatic size check (b) also caught real acts on one-off dates (Fatboy Slim, Fat Freddy's Drop, Cookin' On 3
+    # Burners), so for now only the hand list applies; the banner keeps its own touring-act rule.
+    if k_ in DZ_WRONG:
         _dz_drop.append(f"{n_} ({f_:,})"); dz.pop(n_, None)
 if _dz_drop: print(f"deezer matches not trusted (namesake of a bigger act): {len(_dz_drop)} ({', '.join(_dz_drop[:10])})")
 REAL_PIC = re.compile(r"/images/artist/[0-9a-f]{20,}/")  # Deezer's blank placeholder has no picture id
