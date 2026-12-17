@@ -451,6 +451,7 @@ def _clean_support(xs):
     return list(dict.fromkeys(o_ for o_ in out if o_))
 for s_ in shows:
     s_["artist"] = _dash(s_["artist"]); s_["venue"] = _dash(s_["venue"])
+    if (s_.get("suburb") or "").isupper() and len(s_["suburb"]) > 3: s_["suburb"] = s_["suburb"].title()   # "CURRUMBIN" -> "Currumbin"
     if isinstance(s_.get("support"), list): s_["support"] = _clean_support(s_["support"])
 _past_src = [s for s in shows if s["date"] < TODAY_S and s.get("id")]
 shows = [s for s in shows if s["date"] >= TODAY_S]
@@ -1663,10 +1664,19 @@ slides = []
 # visitor's saved city, or a rough location from /api/geo (no popup), picks which one shows. Until then it's the
 # biggest gig in the country this week. Biggest = largest Deezer following among acts with a photo.
 _wk_end = (TODAY.date() + dt.timedelta(days=7)).isoformat()
+# Only touring acts can headline it: on our Tours list, or playing 3+ dates across 2+ cities. A local band that shares
+# a name with a famous act ("Tank" at a Newtown pub, matched on Deezer to the US singer) would otherwise win on fans.
+_tour_slugs = {slug(t_["artist"]) for t_ in tours}
+_reach = {}
+for s_ in shows:
+    if s_["date"] >= TODAY_S: _reach.setdefault(slug(s_["artist"]), set()).add((s_["date"], s_["city"]))
+def _touring(s_):
+    k_ = slug(s_["artist"]); r_ = _reach.get(k_, set())
+    return k_ in _tour_slugs or (len(r_) >= 3 and len({c__ for _d, c__ in r_}) >= 2)
 def _local_pick(c_=None):
     xs_ = [s_ for s_ in shows if TODAY_S <= s_["date"] <= _wk_end and (c_ is None or s_["city"] == c_) and ART_KIND.get(slug(s_["artist"])) != "e"]
     if not xs_: return None
-    return max(xs_, key=lambda s_: (bool(photo_of(s_["artist"])), (dz.get(s_["artist"]) or {}).get("fans", 0) or 0, -int(s_["date"].replace("-", ""))))
+    return max(xs_, key=lambda s_: (_touring(s_), bool(photo_of(s_["artist"])), (dz.get(s_["artist"]) or {}).get("fans", 0) or 0, -int(s_["date"].replace("-", ""))))
 def _local_slide(s_, c_):
     when_ = ("Tonight" if s_["date"] == TODAY_S else d(s_["date"]).strftime("%a %-d %b")) + (f' {nice_time(s_["time"])}' if s_.get("time") else "")
     place_ = s_.get("suburb") or s_["city"]
