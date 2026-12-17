@@ -1102,15 +1102,18 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
                                              ("presales.html", "on-sale.html"), ("safe-tickets.html", "on-sale.html"), ("stories/", "stories/index.html"))
                         if path.startswith(pre_) and path != p_ and p_ in MEGA_PAGE), None)
         if not _pname and path.startswith("gigs/") and path not in MEGA_PAGE:
-            _parent = "gigs/regional.html"
+            # a big city's weekend and area pages sit under that city ("Gigs / Sydney"); towns under Regional towns
+            _parent = next((f"gigs/{slug(c_)}.html" for c_ in MAIN_CITIES if path.startswith(f"gigs/{slug(c_)}-") and f"gigs/{slug(c_)}.html" in MEGA_PAGE),
+                           "gigs/regional.html")
         _crumb = (f'<p class="crumb"><a href="{r}{_sec}">{e(_sname)}</a>' + (f' <i>/</i> <span>{e(_pname)}</span>' if _pname else "")
                   + (f' <i>/</i> <a href="{r}{_parent}">{e(MEGA_PAGE[_parent][1])}</a>' if _parent and not _pname else "") + '</p>')
         i_ = body.find('class="page-title'); j_ = body.find('<div class="wrap', i_); k_ = body.find('>', j_) + 1
         # only plain title bands (the artist header has its own layout)
         if i_ >= 0 and j_ > 0 and body[j_:k_] == '<div class="wrap">' and body[k_:k_ + 20].find('class="crumb"') < 0:
             body = body[:k_] + _crumb + body[k_:]
-            if _pname:  # "Gigs / Sydney" already says it: drop the "Sydney, NSW" tag under it
-                body = re.sub(r'<span class="pbtag">' + re.escape(e(_pname)) + r'(, [A-Z]{2,3})?</span>', '', body, count=1)
+            _say = _pname or (MEGA_PAGE[_parent][1] if _parent and _parent != "gigs/regional.html" and _parent in MEGA_PAGE else "")
+            if _say:  # "Gigs / Sydney" already says it: drop the "Sydney, NSW" tag under it
+                body = re.sub(r'<span class="pbtag">' + re.escape(e(_say)) + r'(, [A-Z]{2,3})?</span>', '', body, count=1)
     # Pages with their own header layout (artist, news, story) get the same "Section / Page" line, just above the title.
     # Gig pages build theirs in the gig page code ("Gigs / Melbourne").
     if _sec and 'class="crumb"' not in body and '<h1' in body and not path.startswith("gig/"):
@@ -2067,8 +2070,8 @@ for c in MAIN_CITIES:
         _ct = sorted(((t_["name"], t_) for t_ in _towns_pre.values() if t_.get("centre") and _km(CITY_CENTRE[c], t_["centre"]) <= 150 and len(t_["shows"]) >= 3),
                      key=lambda x: -len(x[1]["shows"]))[:12]
         _cnear = [(n_, f"/gigs/{t_['slug']}.html") for n_, t_ in _ct]
-    body = guide_html(c, first=gig_list(cs[:150], show_city="suburb"), intro=city_lead + area_line(c),
-                      below=f"{place_facts(c, cs, _cnear, f'/gigs/{slug(c)}-this-weekend.html')}{city_signup(c)}{chips(c)}{vchips}")
+    body = guide_html(c, first=gig_list(cs[:150], show_city="suburb"), intro=area_line(c),
+                      below=f"{city_lead}{place_facts(c, cs, _cnear, f'/gigs/{slug(c)}-this-weekend.html')}{city_signup(c)}{chips(c)}{vchips}")
     PLACE = (CITY_CENTRE.get(c), CITY_STATE.get(c, ""))
     page(f"gigs/{slug(c)}.html", f"{c} gig guide: live music this week & this weekend | Live Louder",
          f"What's on in {c}: {len(cs):,} upcoming gigs" + (f" at venues like {_top3[0]} and {_top3[1]}" if len(_top3) >= 2 else "") + ". Live music this week, this weekend and every venue, updated daily.", body, "gigs/index.html")
@@ -2080,7 +2083,7 @@ for c_, xs_ in CITY_AREAS.items():
         lead_ = (f'<p class="lead answer">There are {len(as_):,} upcoming gigs in {e(a_)}, {e(c_)} on Live Louder, {sum(1 for s_ in as_ if s_["date"] <= _w7)} of them in the next seven days'
                  + (f', at venues in {e(", ".join(subs_[:-1]))} and {e(subs_[-1])}' if len(subs_) > 1 else "") + '.</p>')
         body_ = (f'<section class="page-title"><div class="wrap"><span class="pbtag">{e(c_)}</span><h1>Gigs in {e(a_)}</h1><p>Live music in {e(a_)}, {e(c_)}: every gig we know about, updated daily.</p></div></section>'
-                 f'<section class="band"><div class="wrap">{lead_}{area_line(c_, sl_)}{gig_list(as_[:200], show_city="suburb")}'
+                 f'<section class="band"><div class="wrap">{area_line(c_, sl_)}{gig_list(as_[:200], show_city="suburb")}{lead_}'
                  f'<p class="note"><a href="/gigs/{slug(c_)}.html">All gigs in {e(c_)} →</a> · <a href="/gigs/{slug(c_)}-this-weekend.html">This weekend in {e(c_)} →</a></p></div></section>')
         page(f"gigs/{sl_}.html", f"Gigs in {a_}, {c_}: live music this week | Live Louder",
              f"What's on in {a_}, {c_}: {len(as_):,} upcoming gigs" + (f" in {', '.join(subs_[:3])} and nearby" if subs_ else "") + ". Updated daily.", body_, "gigs/index.html")
@@ -2124,7 +2127,7 @@ for tn, t in towns.items():
         _nc = nearest_city(c)
         if _nc and _km(c, CITY_CENTRE.get(_nc, c)) <= 200: _tnear.append((f"{_nc} gig guide", f"/gigs/{slug(_nc)}.html"))
     body = f"""<section class="page-title"><div class="wrap"><h1>Gigs in {e(tn)}</h1><p>{len(t["shows"])} upcoming {"gig" if len(t["shows"]) == 1 else "gigs"} in {e(tn)}{", " + e(st) if st else ""}, plus gigs nearby. Updated daily.</p></div></section>
-<section class="band"><div class="wrap split"><div>{town_lead(tn, t)}{city_signup(nearest_city(t.get("centre")), tn)}{f'<p><a class="btn" href="/gigs/{t["slug"]}-this-weekend.html">This weekend in {e(tn)} →</a></p>' if len(t["shows"]) >= TOWN_WK_MIN else ""}{gig_list(t["shows"], show_city=False)}{near_list}
+<section class="band"><div class="wrap split"><div>{gig_list(t["shows"], show_city=False)}{f'<p><a class="btn" href="/gigs/{t["slug"]}-this-weekend.html">This weekend in {e(tn)} →</a></p>' if len(t["shows"]) >= TOWN_WK_MIN else ""}{near_list}{town_lead(tn, t)}{city_signup(nearest_city(t.get("centre")), tn)}
 {place_facts(tn, t["shows"], _tnear, f"/gigs/{t['slug']}-this-weekend.html" if len(t["shows"]) >= TOWN_WK_MIN else "")}</div>
 <aside class="side">{venue_form(tn, st, f"Missing a venue in {tn}?", f"Tell us where the bands play in and around {tn} and we'll add their gigs.")}
 <div class="card"><h3>Playing in {e(tn)}?</h3><p>Add your show to the guide. It's free.</p><a class="btn" href="/submit-a-gig.html">Submit a gig</a></div></aside></div></section>"""
@@ -2191,8 +2194,7 @@ for c in MAIN_CITIES:
     _per = ", ".join(f'{sum(1 for s in ws if s["date"] == dd.isoformat())} on {dd.strftime("%A")}' for dd in wk_days)
     _wlead = (f'<p class="lead answer">{len(ws)} {"gig" if len(ws) == 1 else "gigs"} in {e(c)} this weekend ({e(wk_label)}): {_per}.{pick_txt}</p>' if ws else "")
     body = (f'<section class="page-title"><div class="wrap"><h1>This weekend in {e(c)}</h1><p>{len(ws)} {"gig" if len(ws) == 1 else "gigs"} on {e(wk_label)}.{pick_txt}</p></div></section>'
-            f'<section class="band" style="padding-bottom:0"><div class="wrap">{_wlead}{city_signup(c)}</div></section>'
-            f'<section class="band"><div class="wrap">{days_html}'
+            f'<section class="band"><div class="wrap">{area_line(c)}{days_html}{_wlead}{city_signup(c)}'
             f'<p class="note" style="margin-top:28px"><a href="/gigs/{slug(c)}.html">All upcoming gigs in {e(c)} →</a><br>Other cities this weekend: {others}</p></div></section>')
     PLACE = (CITY_CENTRE.get(c), CITY_STATE.get(c, ""))
     page(f"gigs/{slug(c)}-this-weekend.html", f"Gigs in {c} this weekend ({wk_label}) | Live Louder",
@@ -2216,7 +2218,7 @@ for tn, t in towns.items():
                  + (f' The next gig is {e(nxt[0]["artist"])} at {e(nxt[0]["venue"])} on {fmt(nxt[0]["date"], True, False)}.' if nxt else "") + "</p>")
     after_ = f'<h2 style="margin-top:34px">Coming up after this weekend</h2>{gig_list(nxt, more=_nmore, show_city="suburb")}' if nxt else ""
     body = (f'<section class="page-title"><div class="wrap"><h1>This weekend in {e(tn)}</h1><p>{len(ws)} {"gig" if len(ws) == 1 else "gigs"} on {e(wk_label)}.</p></div></section>'
-            f'<section class="band"><div class="wrap">{lead_}{city_signup(nearest_city(t.get("centre")), tn)}{days_html}{after_}'
+            f'<section class="band"><div class="wrap">{days_html}{after_}{lead_}{city_signup(nearest_city(t.get("centre")), tn)}'
             f'<p class="note" style="margin-top:28px"><a href="/gigs/{t["slug"]}.html">All upcoming gigs in {e(tn)} →</a> · <a href="/gigs/regional.html">Regional gigs</a></p></div></section>')
     PLACE = (t.get("centre"), t.get("state", ""))
     page(f"gigs/{t['slug']}-this-weekend.html", f"Gigs in {tn} this weekend ({wk_label}) | Live Louder",
@@ -2309,9 +2311,9 @@ for k, v in venues.items():
              if n else f"What's on at {v['name']} in {v['city']}: upcoming events and gigs, with dates and tickets.")
     body = f"""<section class="page-title"><div class="wrap"><h1>{e(v['name'])}</h1><p>{loc} · {n} upcoming {'gig' if n == 1 else 'gigs'}</p>
 <p class="vfol"><button type="button" class="savevenue" data-venue="{k}" data-name="{e(v['name'])}" aria-pressed="false"><i class=ic-heart aria-hidden=true></i> Follow venue</button><span>Get its new gigs on My gigs and by email</span></p></div></section>
-<section class="band"><div class="wrap">{venue_lead(v, loc)}{venue_map(v)}
+<section class="band"><div class="wrap">{f'<h2>Upcoming gigs</h2>' + gig_list(v['shows'], show_city=False) if v['shows'] else ''}{venue_lead(v, loc)}{guide}{venue_map(v)}
 <p><a href="/gigs/{slug(v['city'])}.html">More gigs in {e(v['city'])} →</a>{f' · <a href="/gigs/{slug(v["city"])}-this-weekend.html">This weekend in {e(v["city"])} →</a>' if v['city'] in MAIN_CITIES else ' · <a href="/gigs/regional.html">More regional gigs →</a>'} · <a href="/venues/index.html">All venues →</a></p>
-{guide}<h2>Upcoming gigs</h2>{gig_list(v['shows'], show_city=False)}</div></section>"""
+</div></section>"""
     _g = next((gig_geo(x) for x in v["shows"] if gig_geo(x)[0] is not None), [])
     PLACE = ((_g[0], _g[1]) if _g else CITY_CENTRE.get(v["suburb"]) or CITY_CENTRE.get(v["city"]), v.get("state") or CITY_STATE.get(v["city"], ""))
     _addr = {"@type": "PostalAddress", "addressLocality": v["suburb"], "addressRegion": v.get("state") or CITY_STATE.get(v["city"], ""), "addressCountry": "AU"}
@@ -3138,11 +3140,11 @@ osp = (f'<section class="page-title"><div class="wrap"><h1>On sale</h1><p>Presal
        f'<div class="bbar"><div class="wrap brow"><div class="bchips"><a class="bchip on" href="#soon">On sale soon</a><a class="bchip" href="#announced">Just announced</a>'
        f'{"<a class=bchip href=#soldout>Sold out</a>" if _so else ""}<a class="bchip" href="#alerts"><i class=ic-bell aria-hidden=true></i> Alerts</a></div></div></div>'
        f'<section class="band tband"><div class="wrap">'
+       f'<h2 id="soon" class="osh" style="margin-top:0">On sale soon</h2><div style="max-width:920px">{up_html}{just_html}'
+       f'<p class="note">Times shown in Sydney time (AEDT/AEST). Sale times can change: always check the ticket page. Updated {UPDATED}.</p></div>'
        f'<form class="osalert" id="alerts" data-root="/"><div><strong>Never miss an on-sale</strong><span>Follow an artist and we\'ll email you before their presale starts.</span></div>'
        f'<input class="bsearch" id="osq" list="osartists" placeholder="Type an artist…" aria-label="Artist to follow"><datalist id="osartists">{_alist}</datalist>'
        f'<button class="btn" type="submit"><i class=ic-bell aria-hidden=true></i> Follow</button><small class="osmsg" id="osmsg" hidden></small></form>'
-       f'<h2 id="soon" class="osh">On sale soon</h2><div style="max-width:920px">{up_html}{just_html}'
-       f'<p class="note">Times shown in Sydney time (AEDT/AEST). Sale times can change: always check the ticket page. Updated {UPDATED}.</p></div>'
        + (f'<div class="ghead"><h2 id="announced" class="osh">Just announced</h2><a href="/tours.html">All tours →</a></div><div class="tgrid">{_ann_html}</div>' if _ann_html else "")
        + (f'<h2 id="soldout" class="osh">Sold out</h2><p class="note">The official seller says these are sold out. Tap through for the waitlist or official resale.</p>{gig_list(_so)}' if _so else "")
        + '</div></section>')
