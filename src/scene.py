@@ -309,11 +309,13 @@ class Scene:
             return f'<div class="{cls} noph" style="--h:{G["hue"](a["name"] if a else "x")}">{extra}</div>'
 
         def hero(title, sub, a_list):
+            # title bands: the title and at most a short fact line ("Label Watch · Melbourne"), no descriptive sentence
+            if not re.search(r"\d|·", sub or ""): sub = ""
             u = next((pic(a) for a in a_list if a and pic(a)), "")
             if not u:
-                return f'<section class="page-title"><div class="wrap"><h1>{e(title)}</h1><p>{e(sub)}</p></div></section>'
+                return f'<section class="page-title"><div class="wrap"><h1>{e(title)}</h1>{f"<p>{e(sub)}</p>" if sub else ""}</div></section>'
             return (f'<section class="page-title pb pb-blur"><div class="pbg" aria-hidden="true" style="background-image:url(&quot;{e(u)}&quot;)"></div>'
-                    f'<img class="pbsharp" src="{e(u)}" alt="" aria-hidden="true"><div class="wrap"><h1>{e(title)}</h1><p>{e(sub)}</p></div></section>')
+                    f'<img class="pbsharp" src="{e(u)}" alt="" aria-hidden="true"><div class="wrap"><h1>{e(title)}</h1>{f"<p>{e(sub)}</p>" if sub else ""}</div></section>')
 
         tabs = [("Overview", "scene/index.html"), ("Ones to Watch", "scene/ones-to-watch.html"), ("Small-room tours", "scene/tours.html"), ("Labels", "scene/labels/index.html")]
 

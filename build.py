@@ -1114,6 +1114,17 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
             _say = _pname or (MEGA_PAGE[_parent][1] if _parent and _parent != "gigs/regional.html" and _parent in MEGA_PAGE else "")
             if _say:  # "Gigs / Sydney" already says it: drop the "Sydney, NSW" tag under it
                 body = re.sub(r'<span class="pbtag">' + re.escape(e(_say)) + r'(, [A-Z]{2,3})?</span>', '', body, count=1)
+    # Title bands are the title and, at most, one short line of facts ("89 gigs · 18–20 Dec", "Kirrawee, Sydney · 1 upcoming
+    # gig"). The descriptive sentence many pages had under the title ("Every gig we know about in and around Sydney, from
+    # arenas to the local pub.") is dropped here: it pushed the listings down, and Google gets it from the page description.
+    # Kept: news and story standfirsts (ptlong), and any line with a number in it (dates, counts).
+    _pt = re.search(r'<section class="page-title(?![^"]*ptlong)[^"]*"[^>]*>', body)
+    if _pt:
+        _h = body.find('</h1>', _pt.end())
+        if _h > 0:
+            _m = re.match(r'\s*<p>((?:(?!</p>).)*)</p>', body[_h + 5:], re.S)
+            if _m and not re.search(r"\d", re.sub(r"<[^>]+>", "", _m.group(1))):
+                body = body[:_h + 5] + body[_h + 5 + _m.end():]
     # Pages with their own header layout (artist, news, story) get the same "Section / Page" line, just above the title.
     # Gig pages build theirs in the gig page code ("Gigs / Melbourne").
     if _sec and 'class="crumb"' not in body and '<h1' in body and not path.startswith("gig/"):
@@ -2126,7 +2137,7 @@ for tn, t in towns.items():
         _tnear = [(n_, f"/gigs/{t2['slug']}.html") for n_, t2, _ in _tn]
         _nc = nearest_city(c)
         if _nc and _km(c, CITY_CENTRE.get(_nc, c)) <= 200: _tnear.append((f"{_nc} gig guide", f"/gigs/{slug(_nc)}.html"))
-    body = f"""<section class="page-title"><div class="wrap"><h1>Gigs in {e(tn)}</h1><p>{len(t["shows"])} upcoming {"gig" if len(t["shows"]) == 1 else "gigs"} in {e(tn)}{", " + e(st) if st else ""}, plus gigs nearby. Updated daily.</p></div></section>
+    body = f"""<section class="page-title"><div class="wrap"><h1>Gigs in {e(tn)}</h1><p>{len(t["shows"])} upcoming {"gig" if len(t["shows"]) == 1 else "gigs"}</p></div></section>
 <section class="band"><div class="wrap split"><div>{gig_list(t["shows"], show_city=False)}{f'<p><a class="btn" href="/gigs/{t["slug"]}-this-weekend.html">This weekend in {e(tn)} →</a></p>' if len(t["shows"]) >= TOWN_WK_MIN else ""}{near_list}{town_lead(tn, t)}{city_signup(nearest_city(t.get("centre")), tn)}
 {place_facts(tn, t["shows"], _tnear, f"/gigs/{t['slug']}-this-weekend.html" if len(t["shows"]) >= TOWN_WK_MIN else "")}</div>
 <aside class="side">{venue_form(tn, st, f"Missing a venue in {tn}?", f"Tell us where the bands play in and around {tn} and we'll add their gigs.")}
@@ -2150,7 +2161,7 @@ def town_card(t, i):
             f'<span class="pcb"><strong>{e(t["name"])}</strong><span>{e(t["state"])}{" · " if t["state"] else ""}<b>{len(t["shows"])} {"gig" if len(t["shows"]) == 1 else "gigs"}</b> coming up</span>{nxt}</span></a>')
 _tjs = json.dumps([[t["name"], t["slug"], t["state"], round(t["centre"][0], 4), round(t["centre"][1], 4), len(t["shows"])] for t in _tlist if t.get("centre")], ensure_ascii=False).replace("</", "<\\/")
 _stc = {st: sum(1 for t in _tlist if t["state"] == st) for st in STATES}
-reg_body = f"""<section class="page-title"><div class="wrap"><h1>Regional gigs</h1><p>{sum(len(t["shows"]) for t in _tlist):,} gigs in {len(_tlist)} towns outside the big cities. More towns are added every day.</p></div></section>
+reg_body = f"""<section class="page-title"><div class="wrap"><h1>Regional gigs</h1><p>{sum(len(t["shows"]) for t in _tlist):,} gigs · {len(_tlist)} towns</p></div></section>
 <div class="bbar" id="regbar"><div class="wrap brow"><input id="regq" class="bsearch" type="search" placeholder="Search a town" aria-label="Search towns">
 <div class="bchips" id="regst" role="group" aria-label="State"><button type="button" class="on" data-st="">All states</button>{"".join(f'<button type="button" data-st="{st}">{st} <span class="bn">{_stc[st]}</span></button>' for st in STATES if _stc.get(st))}</div></div></div>
 <section class="band tband"><div class="wrap"><div class="regw"><div class="regmap"><div id="regmap" role="region" aria-label="Map of regional towns with gigs"></div></div>
@@ -2193,7 +2204,7 @@ for c in MAIN_CITIES:
     others = " · ".join(f'<a href="/gigs/{slug(x)}-this-weekend.html">{e(x)}</a>' for x in MAIN_CITIES if x != c)
     _per = ", ".join(f'{sum(1 for s in ws if s["date"] == dd.isoformat())} on {dd.strftime("%A")}' for dd in wk_days)
     _wlead = (f'<p class="lead answer">{len(ws)} {"gig" if len(ws) == 1 else "gigs"} in {e(c)} this weekend ({e(wk_label)}): {_per}.{pick_txt}</p>' if ws else "")
-    body = (f'<section class="page-title"><div class="wrap"><h1>This weekend in {e(c)}</h1><p>{len(ws)} {"gig" if len(ws) == 1 else "gigs"} on {e(wk_label)}.{pick_txt}</p></div></section>'
+    body = (f'<section class="page-title"><div class="wrap"><h1>This weekend in {e(c)}</h1><p>{len(ws)} {"gig" if len(ws) == 1 else "gigs"} · {e(wk_label)}</p></div></section>'
             f'<section class="band"><div class="wrap">{area_line(c)}{days_html}{_wlead}{city_signup(c)}'
             f'<p class="note" style="margin-top:28px"><a href="/gigs/{slug(c)}.html">All upcoming gigs in {e(c)} →</a><br>Other cities this weekend: {others}</p></div></section>')
     PLACE = (CITY_CENTRE.get(c), CITY_STATE.get(c, ""))
@@ -2217,7 +2228,7 @@ for tn, t in towns.items():
         lead_ = (f'<p class="lead answer">Nothing is listed in {e(tn)} this weekend ({e(wk_label)}) yet.'
                  + (f' The next gig is {e(nxt[0]["artist"])} at {e(nxt[0]["venue"])} on {fmt(nxt[0]["date"], True, False)}.' if nxt else "") + "</p>")
     after_ = f'<h2 style="margin-top:34px">Coming up after this weekend</h2>{gig_list(nxt, more=_nmore, show_city="suburb")}' if nxt else ""
-    body = (f'<section class="page-title"><div class="wrap"><h1>This weekend in {e(tn)}</h1><p>{len(ws)} {"gig" if len(ws) == 1 else "gigs"} on {e(wk_label)}.</p></div></section>'
+    body = (f'<section class="page-title"><div class="wrap"><h1>This weekend in {e(tn)}</h1><p>{len(ws)} {"gig" if len(ws) == 1 else "gigs"} · {e(wk_label)}</p></div></section>'
             f'<section class="band"><div class="wrap">{days_html}{after_}{lead_}{city_signup(nearest_city(t.get("centre")), tn)}'
             f'<p class="note" style="margin-top:28px"><a href="/gigs/{t["slug"]}.html">All upcoming gigs in {e(tn)} →</a> · <a href="/gigs/regional.html">Regional gigs</a></p></div></section>')
     PLACE = (t.get("centre"), t.get("state", ""))
@@ -2229,7 +2240,7 @@ for tn, t in towns.items():
     TOWN_WK_PAGES.append(f"gigs/{t['slug']}-this-weekend.html")
 wk_cards = "".join(f'<a class="fcard" href="/gigs/{slug(c)}-this-weekend.html"><span class="ntag">This weekend</span><h3>{e(c)}</h3>'
                    f'<p>{weekend_counts[c]} {"gig" if weekend_counts[c] == 1 else "gigs"}</p></a>' for c in MAIN_CITIES)
-twp = (f'<section class="page-title"><div class="wrap"><h1>This weekend</h1><p>What\'s on around Australia, {e(wk_label)}.</p></div></section>'
+twp = (f'<section class="page-title"><div class="wrap"><h1>This weekend</h1><p>{e(wk_label)}</p></div></section>'
        f'<div class="bbar" id="wkbar"><div class="wrap brow"><label class="bcity"><span aria-hidden="true"><i class=ic-pin aria-hidden=true></i></span><select id="wkcity" aria-label="City">'
        + "".join(f'<option>{e(c)}</option>' for c in MAIN_CITIES) + '</select></label>'
        f'<div class="bchips" id="wkdays" role="group" aria-label="Day"><button type="button" class="on" data-d="">Whole weekend</button>'
@@ -2286,7 +2297,7 @@ def venue_lead(v, loc):
             f'Next up is {e(nxt["artist"])} on {fmt(nxt["date"], True, False)}{more}.</p>')
 
 for k, v in venues.items():
-    loc = e(v["city"]) if v["suburb"] == v["city"] else f'{e(v["suburb"])}, {e(v["city"])}'
+    loc = e(v["city"]) if v["suburb"] == v["city"] else e(v["suburb"]) if v["city"] in v["suburb"] else f'{e(v["suburb"])}, {e(v["city"])}'
     n = len(v["shows"])
     maps = "https://www.google.com/maps/search/?api=1&amp;query=" + quote_plus(f"{v['name']}, {v['suburb']} Australia")
     g = vguides.get(k) or {}
@@ -2367,7 +2378,7 @@ _vsorted = sorted(venues.items(), key=lambda kv: -len(kv[1]["shows"]))
 _vgroups = [c for c in MAIN_CITIES if any(v["city"] == c for v in venues.values())] + ["Regional"]
 page("venues/index.html", "Live music venues in Australia: every venue's gig guide | Live Louder",
      f"Gig guides for {len(venues):,} live music venues across Australia, from capital city band rooms to regional pubs, clubs and theatres.",
-     f"""<section class="page-title"><div class="wrap"><h1>Venues</h1><p>{len(venues):,} live music venues around Australia, from stadiums to the corner pub.</p></div></section>
+     f"""<section class="page-title"><div class="wrap"><h1>Venues</h1><p>{len(venues):,} venues</p></div></section>
 <div class="bbar" id="vbar"><div class="wrap brow"><input id="vq" class="bsearch" type="search" placeholder="Search {len(venues):,} venues by name or suburb" aria-label="Search venues">
 <div class="bchips" id="vcity" role="group" aria-label="City"><button type="button" class="on" data-c="">All</button>{"".join(f'<button type="button" data-c="{e(c)}">{e(c)}</button>' for c in _vgroups)}</div>
 <select id="vsort" class="bsel" aria-label="Sort"><option value="s">Most gigs</option><option value="n">A–Z</option></select></div></div>
@@ -2834,7 +2845,7 @@ for a in artists.values():
     t = a["tour"]
     sh = a["shows"]
     title_tour = (t["tour"] if t and t["tour"] not in ("Australian tour",) else "Australian tour")
-    if sh and str(d(sh[0]['date']).year) not in title_tour: title_tour += f" {d(sh[0]['date']).year}"
+    if sh and not re.search(r"\b20\d\d\b|'\d\d\b", title_tour): title_tour += f" {d(sh[0]['date']).year}"   # no "Tour 2027 2026"
     is_ev = a["kind"] == "event"   # a show name, not an artist: no follow, hidden from search engines
     if is_ev:
         title_tour = "Event"
@@ -2981,7 +2992,7 @@ for L in _order:
     _nav = " ".join(f'<a href="/artists/browse/{_lslug(x)}.html"{" aria-current=page" if x == L else ""}>{e(x)}</a>' for x in _order)
     page(f"artists/browse/{_lslug(L)}.html", f"Artists starting with {L}: Australian tour dates and gigs | Live Louder",
          f"{len(_letters[L])} artists starting with {L} with gigs or tours coming up in Australia.",
-         f"""<section class="page-title"><div class="wrap"><h1>Artists: {e(L)}</h1><p>{len(_letters[L])} artists with gigs or tours coming up in Australia. <a href="/artists/">Back to Artists A–Z</a></p></div></section>
+         f"""<section class="page-title"><div class="wrap"><h1>Artists: {e(L)}</h1><p>{len(_letters[L])} artists with dates</p></div></section>
 <section class="band"><div class="wrap"><p class="azlnav">{_nav}</p><ul class="azlist">{_lis}</ul></div></section>""", "artists/index.html")
 
 # ---------------------------------------------------------------- tours
@@ -3127,9 +3138,8 @@ if upcoming_sales:
     if gen:
         up_html += '<h2>General on-sales</h2><ul class="sales">' + "".join(sale_row(x) for x in gen) + "</ul>"
 else:
-    up_html = ('<p class="lead">No on-sales are listed for the next three weeks just yet. We add them as tours are announced, '
-               'so check back, or <a href="/tours.html">follow an artist</a> and we\'ll email you when their tickets go on sale.</p>')
-just_html = ('<h2 style="margin-top:36px">On sale in the last week</h2><ul class="sales">' + "".join(sale_row(x, True) for x in just_sales[:20]) + "</ul>") if just_sales else ""
+    up_html = ""   # nothing coming up: the page opens on "On sale in the last week" instead of an empty section
+just_html = ('<h2 style="margin-top:36px" class="osh">On sale in the last week</h2><ul class="sales">' + "".join(sale_row(x, True) for x in just_sales[:20]) + "</ul>") if just_sales else ""
 # On sale: one hub with alerts, on-sale times, just-announced tours and sold-out shows, so it's never empty.
 _td = {x["s"]: x for x in tour_data}
 _ann = [t for t in sorted(tours, key=lambda t: t.get("added", ""), reverse=True) if _td.get(slug(t["artist"]))][:8]
@@ -3137,10 +3147,10 @@ _ann_html = "".join(tcard(_td[slug(t["artist"])]).replace('<p class="tc2t">', f'
 _so = [x for x in shows if x.get("status") == "sold out"][:12]
 _alist = "".join(f'<option value="{e(a["name"])}" data-s="{a["slug"]}"></option>' for a in sorted(artists.values(), key=lambda a: -len(a["shows"]))[:400] if a["shows"])
 osp = (f'<section class="page-title"><div class="wrap"><h1>On sale</h1><p>Presales and on-sale times, just-announced tours and sold-out shows, all in one place.</p></div></section>'
-       f'<div class="bbar"><div class="wrap brow"><div class="bchips"><a class="bchip on" href="#soon">On sale soon</a><a class="bchip" href="#announced">Just announced</a>'
+       f'<div class="bbar"><div class="wrap brow"><div class="bchips">{"<a class=\'bchip on\' href=#soon>On sale soon</a>" if up_html else ""}<a class="bchip{"" if up_html else " on"}" href="#announced">Just announced</a>'
        f'{"<a class=bchip href=#soldout>Sold out</a>" if _so else ""}<a class="bchip" href="#alerts"><i class=ic-bell aria-hidden=true></i> Alerts</a></div></div></div>'
        f'<section class="band tband"><div class="wrap">'
-       f'<h2 id="soon" class="osh" style="margin-top:0">On sale soon</h2><div style="max-width:920px">{up_html}{just_html}'
+       + (f'<h2 id="soon" class="osh" style="margin-top:0">On sale soon</h2>' if up_html else "") + f'<div style="max-width:920px">{up_html}{just_html.replace("margin-top:36px", "margin-top:0") if not up_html else just_html}'
        f'<p class="note">Times shown in Sydney time (AEDT/AEST). Sale times can change: always check the ticket page. Updated {UPDATED}.</p></div>'
        f'<form class="osalert" id="alerts" data-root="/"><div><strong>Never miss an on-sale</strong><span>Follow an artist and we\'ll email you before their presale starts.</span></div>'
        f'<input class="bsearch" id="osq" list="osartists" placeholder="Type an artist…" aria-label="Artist to follow"><datalist id="osartists">{_alist}</datalist>'
@@ -3466,8 +3476,7 @@ for g in GENRE_LIST:
                             "p": small_photo(a.get("photo", "")), "so": 1 if (a["tour"] or {}).get("soldout") else 0,
                             "d": [[s_["date"], s_["city"], s_["venue"], ""] for s_ in a["shows"]]}) for a in ga_list[:24])
     others = [x for x in GENRE_LIST if x != g]
-    body = (f'<section class="page-title"><div class="wrap"><h1>{e(g)} gigs</h1><p>{len(ga_list)} {"artist" if len(ga_list) == 1 else "artists"} '
-            f'touring Australia, {len(gshows):,} {"gig" if len(gshows) == 1 else "gigs"} coming up.</p></div></section>'
+    body = (f'<section class="page-title"><div class="wrap"><h1>{e(g)} gigs</h1><p>{len(gshows):,} {"gig" if len(gshows) == 1 else "gigs"} · {len(ga_list)} {"artist" if len(ga_list) == 1 else "artists"} touring</p></div></section>'
             f'<section class="band"><div class="wrap"><h2>Who\'s touring</h2><div class="tgrid">{tcards}</div>'
             f'<h2 style="margin-top:40px">Coming up: {e(glow(g))} gigs</h2>{gig_list(*_g1(gshows))}'
             + (f'<p><a class="btn" href="/gigs/index.html?genre={slug(g)}">See every {e(glow(g))} gig in the gig guide →</a></p>' if len(gshows) > 100 else "") +
