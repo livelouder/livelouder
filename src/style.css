@@ -2207,3 +2207,13 @@ select option:disabled{color:var(--muted)}
 /* Maps (Leaflet) keep their own layers inside the map: without this its panes and zoom buttons (z-index 400-1000)
    sat on top of the phone menu on the Festivals and Regional pages */
 .leaflet-container,#fmap,#regmap{position:relative;z-index:0;isolation:isolate}
+/* Share buttons (Dec 2026): an icon beside Follow / the heart; a small "Share" link in news and story bylines */
+.llshare{display:inline-flex;align-items:center;justify-content:center;width:42px;min-height:42px;margin:14px 0 0 8px;padding:0;vertical-align:top;border:1px solid rgba(255,255,255,.45);border-radius:var(--r);background:transparent;color:#fff;font-size:18px;cursor:pointer}
+.llshare:hover,.gp-share:hover{border-color:#fff!important}
+.fhrow .llshare{margin:0;min-height:44px;width:44px}
+.gp-share{font-size:20px!important}
+.linkshare{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.linkshare .ic-share{font-size:.95em;vertical-align:-1px}
+@media (max-width:700px){.page-title.pb-photo{background-image:var(--pbs)!important}}
+.gp-acts .gp-share{border-radius:50%!important}
+.fhrow .llshare{height:56px;min-height:0;width:56px}

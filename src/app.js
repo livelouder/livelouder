@@ -1,3 +1,12 @@
+// "Tonight" / "Today" (before 5pm) / "Tomorrow" for a gig's date, else null. Used on gig rows and cards.
+function llDay(iso, time) {
+  const p = n => String(n).padStart(2, '0'), f = x => `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`;
+  const t = new Date(), tm = new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1);
+  if (iso === f(t)) return time && time < '17:00' ? 'Today' : 'Tonight';
+  return iso === f(tm) ? 'Tomorrow' : null;
+}
+function llDays(root) { (root || document).querySelectorAll('.wd[data-d]').forEach(w => { const x = llDay(w.dataset.d, w.dataset.t); if (x) w.textContent = x; }); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => llDays()); else llDays();
 // '19:30' -> '7:30pm': the one time format for the whole site (same as nice_time() in build.py)
 function niceTime(x) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(x || '').trim()); if (!m) return x || '';
   const h = +m[1]; return `${h % 12 || 12}${m[2] === '00' ? '' : ':' + m[2]}${h < 12 ? 'am' : 'pm'}`; }
@@ -328,7 +337,7 @@ window.LL = (function () {
         if (mk !== month) { const lab = s[0] === today ? 'Tonight' : s[0] === addDays(1) ? 'Tomorrow' : new Date(y, m - 1, dd).toLocaleDateString('en-AU', {weekday: 'long', day: 'numeric', month: 'long'});
           html += (month ? '</ul>' : '') + `<h3 class="month gday">${lab} <span class="gdn">${perDay[s[0]]} ${perDay[s[0]] === 1 ? 'gig' : 'gigs'}</span></h3><ul class="gigs">`; month = mk; }
         const day = new Date(y, m - 1, dd).toLocaleDateString('en-AU', {weekday: 'short'});
-        const u = pic(pics.a[s[3]] || pics.v[s[11]]), gp = esc(s[14] || (root + 'artists/' + s[3])), t = tix(s);
+        const u = pic(pics.a[s[3]] || pics.v[s[11]]).replace('/500x500-', '/120x120-'), gp = esc(s[14] || (root + 'artists/' + s[3])), t = tix(s);
         const th = u ? `<a class="gth" href="${gp}" tabindex="-1" aria-hidden="true"><img src="${esc(u)}" alt="" loading="lazy" width="58" height="58"></a>`
           : LLPOSTER.small(s[2], s[12], gp);
         html += `<li class="gig th"><div class="gd"><b>${dd}</b><small>${months[m - 1]}</small></div>${th}<div class="gi"><a class="gname" href="${esc(s[14] || (root + 'artists/' + s[3]))}">${esc(s[2])}</a>` +
@@ -416,7 +425,7 @@ document.addEventListener("click", function (ev) {
     const hueOf = n => { let h = 0; for (const ch of n) h = (h * 31 + ch.charCodeAt(0)) % 360; return h; };
     function stub(s, d, approx, n) {
       const [y, m, dd] = s[0].split('-').map(Number);
-      const day = new Date(y, m - 1, dd).toLocaleDateString('en-AU', {weekday: 'short'});
+      const day = llDay(s[0], s[1]) || new Date(y, m - 1, dd).toLocaleDateString('en-AU', {weekday: 'short'});
       const far = d == null ? '' : `<em class="km">${approx ? 'about ' : ''}${d < 1 ? 'under 1' : d < 10 ? d.toFixed(0) : Math.round(d / 5) * 5} km</em>`;
       const town = s[5] && s[5] !== s[6] ? s[5] : s[6];
       const u = pic(pics.a[s[3]] || pics.v[s[11]]);
@@ -932,3 +941,18 @@ document.addEventListener('DOMContentLoaded', () => {
   box.appendChild(ul);
   box.hidden = false;
 })();
+
+// Share buttons: the phone's own share sheet (Messages, WhatsApp, Instagram...) where there is one, else copy the link.
+document.addEventListener('click', async ev => {
+  const b = ev.target.closest('[data-share]'); if (!b) return;
+  ev.preventDefault();
+  const m = n => (document.querySelector(`meta[property="${n}"]`) || {}).content || '';
+  const url = (document.querySelector('link[rel=canonical]') || {}).href || location.href.split('#')[0];
+  const title = m('og:title') || document.title;
+  if (navigator.share) { try { await navigator.share({title, url}); } catch (e) {} return; }
+  let ok = false; try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {}
+  const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status');
+  t.textContent = ok ? 'Link copied. Paste it anywhere to share.' : url;
+  document.body.appendChild(t); setTimeout(() => t.classList.add('on'), 20);
+  setTimeout(() => { t.classList.remove('on'); setTimeout(() => t.remove(), 400); }, 3500);
+});

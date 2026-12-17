@@ -998,7 +998,8 @@ def banner(path, body):
     covers = list(dict.fromkeys(re.findall(r'https://i\.discogs\.com/[^"&\s]+', body)))
     def photo(id_, label="", pos="center"):
         tag = f'<span class="pbtag">{e(label)}</span>' if label else ""
-        return (f'<section class="page-title pb pb-photo" style="background-image:url(&quot;{UNS(id_)}&quot;);background-position:{pos}">', tag)
+        # phones get an 800px photo (--pbs, see style.css); the 1800px one was 400 KB and slowed city pages most
+        return (f'<section class="page-title pb pb-photo" style="background-image:url(&quot;{UNS(id_)}&quot;);--pbs:url(&quot;{UNS(id_, 800)}&quot;);background-position:{pos}">', tag)
     def row(list_):
         list_ = (list_ * 3)[:10]
         return ('<section class="page-title pb pb-row"><div class="pbg" aria-hidden="true">' +
@@ -1074,7 +1075,16 @@ def site_ld(path, title, canon):
     if not items: return ""
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": items}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
-def page(path, title, desc, body, active=None, extra_head="", image=""):
+def share_image(u):
+    """A shared link's picture as a 1200x630 card (the shape Facebook, WhatsApp and Messages show). Artist photos are
+    square, so Netlify's image service crops them, keeping the top (where the faces are). Unsplash crops its own."""
+    if "images.unsplash.com" in u:
+        return re.sub(r"\?.*$", "", u) + "?w=1200&h=630&fit=crop&q=70"
+    if re.match(r"https://(cdn-images\.dzcdn\.net|upload\.wikimedia\.org|thumb\.wikimedia\.org)/", u):
+        return SITE + "/.netlify/images?url=" + quote(u, safe="") + "&w=1200&h=630&fit=cover&position=top&fm=jpg&q=80"
+    return u
+
+def page(path, title, desc, body, active=None, extra_head="", image="", share=None):
     global PLACE
     if '<section class="page-title">' in body:
         b_ = banner(path, body)
@@ -1143,9 +1153,13 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
     if not image.startswith("http"):
         m_ = OG_PIC.search(body)
         image = (m_.group(0).replace("&amp;", "&") if m_ else SITE + "/og-default.png")
-        if "images.unsplash.com" in image and "?" not in image: image += "?w=1200&q=70"
-    og_img = (f'<meta property="og:image" content="{e(image)}"><meta property="og:type" content="{"article" if path.startswith(("news/", "stories/")) and not path.endswith("index.html") else "website"}">'
-              f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(title)}"><meta name="twitter:description" content="{e(desc)}"><meta name="twitter:image" content="{e(image)}">')
+    image = share_image(image)
+    # What a shared link shows (Facebook, WhatsApp, Messages...): a short title of its own, e.g. "underscores · Metro Theatre,
+    # Sydney · Fri 18 Dec". The page title stays as it is for Google. The site name shows separately, so it's dropped here.
+    sh_title, sh_desc = share or (re.sub(r"\s*\|\s*(Tickets\s*\|\s*)?Live Louder$", "", title) or title, desc)
+    og_img = (f'<meta property="og:image" content="{e(image)}">' + ('<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' if "w=1200" in image else "")
+              + f'<meta property="og:type" content="{"article" if path.startswith(("news/", "stories/")) and not path.endswith("index.html") else "website"}">'
+              f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(sh_title)}"><meta name="twitter:description" content="{e(sh_desc)}"><meta name="twitter:image" content="{e(image)}">')
     og_img += site_ld(path, title, canon)
     credit = "Event data from Ticketmaster. Music previews from Deezer." if have_feed else "Music previews from Deezer."
     cities = " · ".join(f'<a href="{r}gigs/{slug(c)}.html">{e(c)}</a>' for c in MAIN_CITIES[:8]) + f' · <a href="{r}gigs/regional.html">Regional</a>'
@@ -1161,7 +1175,7 @@ def page(path, title, desc, body, active=None, extra_head="", image=""):
 <html lang="en-AU"><head>{GA_HEAD}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name='impact-site-verification' value='753f3bb9-d2b4-4447-9ab0-315ba500c16b'>
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon}">
-<meta property="og:title" content="{e(title)}"><meta property="og:description" content="{e(desc)}"><meta property="og:site_name" content="Live Louder"><meta property="og:url" content="{canon}">{og_img}
+<meta property="og:title" content="{e(sh_title)}"><meta property="og:description" content="{e(sh_desc)}"><meta property="og:site_name" content="Live Louder"><meta property="og:url" content="{canon}">{og_img}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="alternate" type="application/rss+xml" title="Live Louder news" href="{SITE}/news/feed.xml">
@@ -1244,7 +1258,7 @@ def gcard(s, extra=""):
 def gthumb(s):
     """Small square picture for a gig row: artist photo, else venue photo, else a colourful poster with initials."""
     a_ = artists.get(slug(s["artist"])) or {}
-    u_ = re.sub(r"/1000x1000-", "/250x250-", a_.get("photo") or big_img(a_) or (vguides.get(venue_slug(s)) or {}).get("photo", ""))
+    u_ = re.sub(r"/1000x1000-", "/120x120-", a_.get("photo") or big_img(a_) or (vguides.get(venue_slug(s)) or {}).get("photo", ""))
     if u_:
         return f'<a class="gth" href="{gig_path(s)}" tabindex="-1" aria-hidden="true"><img src="{e(u_)}" alt="{e(s["artist"])}" loading="lazy" width="58" height="58"></a>'
     ini = "".join(w[0] for w in re.findall(r"[A-Za-z0-9]+", s["artist"])[:2]).upper()
@@ -1300,7 +1314,8 @@ def gig_row(s, show_artist=True, show_city=True, more=None):
     # show_city: True = "Venue, City" (national lists); "suburb" = "Venue, Suburb" (a city's own guide, where the city says nothing)
     place_ = (s.get("suburb") or s["city"]) if show_city == "suburb" else s["city"] if show_city else ""
     where = f'<a class="vlink" href="/venues/{venue_slug(s)}.html">{e(s["venue"])}</a>' + (", " + e(place_) if place_ else "")
-    wd = d(s["date"]).strftime("%a")
+    # the weekday becomes "Tonight", "Today" or "Tomorrow" in the browser (src/app.js llDay), so it's right after midnight too
+    wd = f'<span class="wd" data-d="{s["date"]}" data-t="{e(s["time"] or "")}">{d(s["date"]).strftime("%a")}</span>'
     t = f" · {wd} {e(nice_time(s['time']))}" if s["time"] else f" · {wd}"
     t_ = tix(s)
     sale = tix_tags(t_)
@@ -1898,7 +1913,7 @@ for n in news:
     more = "".join(news_card(m) for m in [m for m in news if m is not n][:4])
     src_name = n.get("sourceName", "original report")
     body = f"""<section class="page-title ptlong"><div class="wrap"><span class="ntag">{e(n['tag'])}</span><h1>{e(n['title'])}</h1>
-<p class="byline">Live Louder news desk · edited by <a href="/about.html">Mick Wells</a> · {fmt(n['date'], False)} · <a href="/how-we-work.html">How we work</a></p></div></section>
+<p class="byline">Live Louder news desk · edited by <a href="/about.html">Mick Wells</a> · {fmt(n['date'], False)} · <a href="/how-we-work.html">How we work</a> · <button class="linkshare" type="button" data-share><i class=ic-share aria-hidden=true></i> Share</button></p></div></section>
 <section class="band"><div class="wrap split"><article class="article" style="margin:0">{n['body']}<p class="note">Source: <a href="{e(n['source'])}" rel="noopener">{e(src_name)} ↗</a></p></article>{side}</div></section>
 <section class="band" style="padding-top:0"><div class="wrap"><h2>More news</h2><div class="nlist cols">{more}</div></div></section>"""
     jsonld = {"@context": "https://schema.org", "@type": "NewsArticle", "headline": n["title"], "datePublished": n["date"], "dateModified": n.get("updated", n["date"]),
@@ -2483,7 +2498,7 @@ for s in shows:
     when = f'{d(s["date"]).strftime("%a")} {d(s["date"]).day} {d(s["date"]).strftime("%B %Y")}' + (f' · {nice_time(s["time"])}' if s["time"] else " · Time to be confirmed")
     pic = big_img(a) if a else ""
     photo = a.get("photo", "") if a else ""
-    hero_img = (f'<div class="gp-bg" style="background-image:url(&quot;{e(pic or photo)}&quot;)"></div>' if (pic or photo) else "")
+    hero_img = (f'<div class="gp-bg" style="background-image:url(&quot;{e(small_photo(pic or photo))}&quot;)"></div>' if (pic or photo) else "")   # blurred: a small photo looks the same
     sold = "on sale soon" if s.get("onsale") and s["onsale"][:10] > TODAY_S else ""
     price = (f'<p class="gp-price"><b>{e(s["price"])}</b> <span>ticket prices at last check, plus fees. Check the ticket page for the latest.</span></p>' if s.get("price")
              else "" if gigfacts.is_free(s) or s.get("status") == "sold out" or venue_link(s)
@@ -2542,7 +2557,7 @@ for s in shows:
 <p class="gp-when"><a href="/venues/{venue_slug(s)}.html">{e(s["venue"])}</a>, {e(s["suburb"] if s["suburb"] and s["suburb"] != s["city"] else s["city"])} · {e(when)}</p>
 <p class="gp-tags" id="tix">{tix_tags(t_)}</p>{price}
 <div class="gp-acts">{buy_btn}
-<button class="save gp-save" type="button" data-gig="{e(snap)}" aria-pressed="false" aria-label="Save to My gigs"><i class=ic-heart aria-hidden=true></i></button>
+<button class="save gp-save" type="button" data-gig="{e(snap)}" aria-pressed="false" aria-label="Save to My gigs"><i class=ic-heart aria-hidden=true></i></button><button class="gp-save gp-share" type="button" data-share aria-label="Share this gig"><i class=ic-share aria-hidden=true></i></button>
 <a class="btn ghost" href="{e(gcal(s, s["artist"]))}" rel="noopener"><i class=ic-cal aria-hidden=true></i> Add to calendar</a></div>
 <p class="note gp-src">{src_note}</p>{credit_html(photo)}</div>
 {f'<img class="gp-photo" src="{e(photo)}" alt="{e(s["artist"])}">' if photo else ""}</div></section>
@@ -2555,7 +2570,9 @@ for s in shows:
     _sess = f' {nice_time(s["time"])}' if SESSIONS.get(_gk(s), 0) > 1 and s.get("time") else ""
     page(gig_path(s)[1:], f'{s["artist"]} at {s["venue"]}, {s["city"]} – {fmt(s["date"], False)}{_sess} | Tickets | Live Louder',
          snippet(f'{s["artist"]} live at {s["venue"]}, {s["city"]} on {fmt(s["date"])}' + (f' with {", ".join(_sup[:2])}' if (_sup := [x for x in (s.get("support") or []) if not re.match(r"(?i)\s*(all ages|ages?\b|\d+\s*\+|18\+|free\b|lic)", x)]) else "")
-                 + f'. Start time, tickets and prices, how to get there, and more live music in {s["city"]}.', 165), body, "gigs/index.html", _taste_meta(s), pic or photo)
+                 + f'. Start time, tickets and prices, how to get there, and more live music in {s["city"]}.', 165), body, "gigs/index.html", _taste_meta(s), pic or photo,
+         share=(f'{s["artist"]} · {s["venue"]}, {s["suburb"] if s["suburb"] and s["suburb"] != s["city"] else s["city"]} · {d(s["date"]).strftime("%a %-d %b")}{" " + nice_time(s["time"]) if s.get("time") else ""}',
+                (f'With {", ".join(_sup[:2])}. ' if _sup else "") + "Tickets, times and venue info on Live Louder."))
 
 # ---------------------------------------------------------------- finished gigs
 # A gig page stays up for a year after the show, marked as finished and pointing to the artist's next dates and the venue's
@@ -2722,7 +2739,7 @@ for f in fests:
     lineup = " · ".join(ln(n) for n in f["lineup"])
     tips = "".join(f"<li>{e(t)}</li>" for t in f["tips"])
     _fb = fest_banner(f)
-    body = f"""<section class="page-title fest{" fcol" if _fb else ""}">{_fb}<div class="wrap"><span class="ntag light">Festival guide</span><h1>{e(f['name'])}</h1><p>{e(f['when'])}</p><div class="fhrow">{fest_btn(f)}{countdown(first[0], first[1])}</div></div></section>
+    body = f"""<section class="page-title fest{" fcol" if _fb else ""}">{_fb}<div class="wrap"><span class="ntag light">Festival guide</span><h1>{e(f['name'])}</h1><p>{e(f['when'])}</p><div class="fhrow">{fest_btn(f)}<button class="llshare" type="button" data-share aria-label="Share"><i class=ic-share aria-hidden=true></i></button>{countdown(first[0], fest_where(f) if len(set(x[1] for x in f["dates"])) == 1 else first[1])}</div></div></section>
 <section class="band"><div class="wrap split"><div><p class="lead">{e(f['intro'])}</p>
 <h2>Dates and venues</h2><table class="ftable"><tbody>{rows}</tbody></table>
 <h2>Line-up</h2>{fest_faces(f)}<p class="headliners">{heads}</p><p class="lineup">{lineup}</p>
@@ -2749,7 +2766,9 @@ for f in fests:
     page(f"festivals/{f['slug']}.html", _ftitle,
          snippet((f"{f['name']} line-up" + (f": {', '.join(f['headliners'][:3])} and more" if f.get('headliners') else "") + f". {_fwhen}"
                   + (f" in {fest_where(f) if len(_ftown) == 1 else city_list(_ftown, 5)}" if _ftown else "") + ". Tickets, set times, getting there and tips.")),
-         body, "festivals/index.html", _fh, _fpic)
+         body, "festivals/index.html", _fh, _fpic,
+         share=(f"{f['name']} · {f['when']}" + (f" · {fest_where(f) if len(_ftown) == 1 else city_list(_ftown, 3)}" if _ftown else ""),
+                (f"{', '.join(f['headliners'][:3])} and more. " if f.get('headliners') else "") + "Line-up, tickets and tips on Live Louder."))
 
 
 # ---- links between artists: who they share bills and festivals with, and who's like them on the road
@@ -2938,7 +2957,7 @@ for a in artists.values():
     vinyl = HEATHEN + quote_plus(a["name"].split(" & ")[0])
     _ph = re.sub(r"/1000x1000-", "/500x500-", a.get("photo", ""))
     _hs = (f' hasph" style="--u:url(&quot;{e(_ph)}&quot;)"><span class="abg" aria-hidden="true"></span>' if _ph else f'" style="--h:{hue(a["name"])}">')
-    body = f"""<section class="page-title artist{_hs}<div class="wrap ahead"><div><h1>{e(a['name'])}</h1><p>{e(title_tour)}{" · Tribute act" if a["kind"] == "tribute" else ""}{genre}</p>{"" if is_ev else f'<button class="saveartist" id="follow" type="button" data-artist="{e(a["slug"])}" data-name="{e(a["name"])}" aria-pressed="false"><span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Follow</button>'}{SC.badge(a)}{cd}{credit_html(a.get("photo"))}</div>{art(a, 'art hart')}</div></section>
+    body = f"""<section class="page-title artist{_hs}<div class="wrap ahead"><div><h1>{e(a['name'])}</h1><p>{e(title_tour)}{" · Tribute act" if a["kind"] == "tribute" else ""}{genre}</p>{"" if is_ev else f'<button class="saveartist" id="follow" type="button" data-artist="{e(a["slug"])}" data-name="{e(a["name"])}" aria-pressed="false"><span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Follow</button><button class="llshare" type="button" data-share aria-label="Share"><i class=ic-share aria-hidden=true></i></button>'}{SC.badge(a)}{cd}{credit_html(a.get("photo"))}</div>{art(a, 'art hart')}</div></section>
 <section class="band"><div class="wrap split"><div>{head}{note}{own_about(a)}
 <h2 id="dates">{len(sh)} {'show' if len(sh) == 1 else 'shows'} in Australia</h2><div class="ycity" hidden></div><div class="ydates">{dates_html}</div>{tour_map(a['cities'])}{setlist_html}{records_html}{artist_related(a)}</div>
 <aside class="side">{listen}{follow}{otr_card(a)}{"" if is_ev and not (cal or src) else f'<div class="card"><h3>Before the show</h3>' + ("" if is_ev else f'<a class="btn" href="{vinyl}" rel="noopener">Find {e(a["name"])} on vinyl ↗</a>') + f'{cal}{src}</div>'}{extra_cards}{"" if is_ev else your_band_card(a)}</aside></div></section>"""
@@ -2964,7 +2983,9 @@ for a in artists.values():
     if is_ev:
         extra += '<meta name="robots" content="noindex,follow">'
     if not is_ev: extra += f'<meta name="ll-taste" content="a={a["slug"]};g={slug(a["gb"]) if a.get("gb") else ""}">'
-    page(f"artists/{a['slug']}.html", a_title, desc, body, "tours.html", extra, a.get("photo", ""))
+    _sh_bits = [a["name"], title_tour] + ([f'{len(sh)} {"date" if len(sh) == 1 else "dates"}'] if len(sh) > 1 else [])
+    page(f"artists/{a['slug']}.html", a_title, desc, body, "tours.html", extra, a.get("photo", ""),
+         share=(" · ".join(b_ for b_ in _sh_bits if b_), desc))
     if sh:
         pass   # calendar files are made on request now (/cal/<artist>.ics, netlify/functions/artist-ics.mjs)
 
@@ -3402,7 +3423,7 @@ for name_, k_, fans_, src_ in _qrows:
     lead_ = (f'There are no Australian dates for {e(name_)} on Live Louder right now. '
              f'Follow them and we\'ll tell you as soon as they announce a tour, with presale and on-sale times.')
     body_ = (f'<section class="page-title artist{_hs2}<div class="wrap ahead"><div><h1>{e(name_)}</h1><p>No Australian dates yet</p>'
-             f'<button class="saveartist" id="follow" type="button" data-artist="{e(k_)}" data-name="{e(name_)}" aria-pressed="false"><span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Follow</button></div>{art(a_, "art hart")}</div></section>'
+             f'<button class="saveartist" id="follow" type="button" data-artist="{e(k_)}" data-name="{e(name_)}" aria-pressed="false"><span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Follow</button><button class="llshare" type="button" data-share aria-label="Share"><i class=ic-share aria-hidden=true></i></button></div>{art(a_, "art hart")}</div></section>'
              f'<section class="band"><div class="wrap split"><div><p class="lead answer">{lead_}</p>{"".join(parts_)}'
              f'<p class="note"><a href="/tours.html">See who is touring Australia now →</a></p></div>'
              f'<aside class="side">{listen_}{form_}</aside></div></section>')
@@ -3524,7 +3545,7 @@ for s in stories:
     link = f'<p class="note"><a href="/artists/{a["slug"]}.html">{e(a["name"])} tour dates →</a></p>' if a and a["shows"] else ""
     vinyl = HEATHEN + quote_plus(s.get("artist", ""))
     body = f"""<section class="page-title ptlong"><div class="wrap"><span class="ntag">{e(s.get("kind") or "Story")}</span><h1>{e(s['title'])}</h1><p>{e(s['dek'])}</p>
-<p class="byline">{fmt(s['date'], False)}</p></div></section>
+<p class="byline">{fmt(s['date'], False)} · <button class="linkshare" type="button" data-share><i class=ic-share aria-hidden=true></i> Share</button></p></div></section>
 <section class="band"><article class="article">{s['body']}{link}
 <p class="note"><a href="{vinyl}" rel="noopener">Find {e(s.get('artist', ''))} on vinyl at Heathen Records ↗</a></p></article></section>"""
     page(f"stories/{s['slug']}.html", f"{s['title']} | Live Louder", s["dek"], body, "stories/index.html", "", (a or {}).get("photo", ""))
