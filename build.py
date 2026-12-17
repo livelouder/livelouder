@@ -1079,7 +1079,7 @@ def site_ld(path, title, canon):
 # after upload, so ~15,000 changed pages can't fit in its 18 minutes. ROLLOUT_PHASE = 1 gives half the pages (by a hash
 # of their address) the new share tags, share buttons, friendly dates and smaller images, and builds the other half
 # exactly as before; ROLLOUT_PHASE = 0 is everything new. Set back to 0 straight after the first half is live.
-ROLLOUT_PHASE = 1
+ROLLOUT_PHASE = 0
 def _late(path):
     return ROLLOUT_PHASE == 1 and int(hashlib.md5(path.encode()).hexdigest(), 16) % 2 == 1
 def _as_before(body):
