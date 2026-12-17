@@ -2176,9 +2176,12 @@ select option:disabled{color:var(--muted)}
 .page-title .fhrow{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:18px}
 .page-title .fhrow p{margin:0}
 .page-title .fhrow .count-box{margin:0}
-/* Homepage: "Not in Sydney? Change" for the gig-near-you slide */
+/* Homepage: the city for the gig-near-you slide ("📍 Melbourne  Change"), small, at the top of the banner so it never covers the slide's button */
 .hx{position:relative}
-.hx .hxcity,.hx .hxcitysel{position:absolute;left:50%;transform:translateX(-50%);bottom:44px;z-index:3;font:600 13px/1 var(--sans,inherit);border-radius:999px;padding:8px 14px;border:1px solid rgba(255,255,255,.35);background:rgba(20,18,16,.72);color:#f3efe8;cursor:pointer;backdrop-filter:blur(4px)}
+.hx .hxcity,.hx .hxcitysel{position:absolute;left:50%;transform:translateX(-50%);top:14px;z-index:3;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  font:600 12px/1 var(--sans,inherit);border-radius:999px;padding:6px 11px;border:1px solid rgba(255,255,255,.3);background:rgba(20,18,16,.7);color:#f3efe8;cursor:pointer;backdrop-filter:blur(4px)}
 .hx .hxcity b{font-weight:800}
+.hx .hxcity .hxch{color:#ff8f7a;text-decoration:underline;text-underline-offset:2px}
 .hx .hxcity:hover{background:rgba(20,18,16,.9)}
 .hx .hxcitysel option{color:#111}
+@media (max-width:700px){.hx .hxcity,.hx .hxcitysel{top:10px;font-size:11px;padding:5px 9px}}

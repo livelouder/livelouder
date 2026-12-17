@@ -1711,7 +1711,7 @@ elif rel_cov:
 dots = "".join(f'<button type="button" class="cdot" data-i="{i}" aria-label="Show slide {i + 1}"></button>' for i in range(len(slides)))
 hero_x = (f'<section class="hx full" aria-roledescription="carousel" aria-label="Featured"><div class="hxtrack">{"".join(slides)}</div>'
           f'<button type="button" class="hxgo prev" data-hx="-1" aria-label="Previous">‹</button><button type="button" class="hxgo next" data-hx="1" aria-label="Next">›</button>'
-          f'<div class="cdots">{dots}</div><button type="button" class="hxcity" hidden>Not in <b></b>? Change</button></section>{LOCAL_TPL}'
+          f'<div class="cdots">{dots}</div><button type="button" class="hxcity" hidden><i class=ic-pin aria-hidden=true></i><b></b><span class="hxch">Change</span></button></section>{LOCAL_TPL}'
           '<script>(function(){var done=0;function go(){if(done)return;done=1;document.querySelectorAll("img.hmbg[data-src]").forEach(function(i){if(i.dataset.srcset)i.srcset=i.dataset.srcset;i.src=i.dataset.src;i.removeAttribute("data-src")})}if(document.readyState==="complete")go();else{addEventListener("load",go);setTimeout(go,2500)}})()</script>') if slides else ""
 
 # ---- rows of tiles

@@ -137,7 +137,10 @@ window.LL = (function () {
   const get = () => { try { return localStorage.getItem('llCity') || ''; } catch (e) { return ''; } };
   // Best guess without asking: the rough location the homepage got from /.netlify/functions/geo this visit, else the time zone.
   const guess = () => { try { return sessionStorage.getItem('llGeoCity') || zones[Intl.DateTimeFormat().resolvedOptions().timeZone] || ''; } catch (e) { return ''; } };
-  return {city: get, guess: guess, setCity: c => { try { localStorage.setItem('llCity', c); } catch (e) {} }};
+  // Every part of the page that shows "your city" (the banner's gig near you, Gigs near you) listens for 'llcity',
+  // so changing it in one place changes it everywhere straight away.
+  const tell = (c, saved) => { try { document.dispatchEvent(new CustomEvent('llcity', {detail: {city: c, saved}})); } catch (e) {} };
+  return {city: get, guess: guess, tell, setCity: c => { try { localStorage.setItem('llCity', c); } catch (e) {} tell(c, true); }};
 })();
 // The menu (Dec 2026): one header menu. Desktop: each item opens a full-width panel (click, or hover with a short grace
 // period). Phone: Menu (header or bottom bar) opens a full-screen menu with search at the top and the sections as an accordion.
@@ -513,6 +516,13 @@ document.addEventListener("click", function (ev) {
     if (location.hash === '#near' && !loc) { box.hidden = false; btn.setAttribute('aria-expanded', 'true'); }
     km.addEventListener('change', () => { kmMine = true; try { localStorage.setItem('llKm', km.value); } catch (e) {} render(); });
     sel.addEventListener('change', () => { if (!sel.value) return; saveLoc(null); LL.setCity(sel.value); box.hidden = true; render(); });
+    document.addEventListener('llcity', ev => {   // changed on the banner, or this visit's location guess arrived
+      const {city, saved} = ev.detail || {};
+      if (!city || !has(city) || sel.value === city) return;
+      if (!saved && (LL.city() || loc)) return;   // a guess never overrides a city or spot they chose
+      if (saved) saveLoc(null);
+      sel.value = city; render();
+    });
     $('locGps').addEventListener('click', () => {
       if (!navigator.geolocation) { msg.textContent = "Your browser can't share your location. Type your town instead."; return; }
       msg.textContent = 'Finding you…';
@@ -688,14 +698,16 @@ window.MY = (function () {
     const near = (lat, lon) => { let best = '', bd = 250; const r = x => x * Math.PI / 180;
       for (const [c, [la, lo]] of Object.entries(cities)) { const d = 6371 * Math.acos(Math.min(1, Math.sin(r(lat)) * Math.sin(r(la)) + Math.cos(r(lat)) * Math.cos(r(la)) * Math.cos(r(lo - lon)))); if (d < bd) { bd = d; best = c; } }
       return best; };
-    const saved = LL.city();
+    let spot = null; try { spot = JSON.parse(localStorage.getItem('llLoc') || 'null'); } catch (e) {}
+    const saved = LL.city() || (spot && spot.city) || '';
+    document.addEventListener('llcity', ev => { const c = (ev.detail || {}).city; if (c) show(c); });
     if (!(saved && show(saved))) {
       show(LL.guess());   // straight away: this visit's location guess, or the time zone (same city as "Gigs near you")
       let asked = null; try { asked = sessionStorage.getItem('llGeoCity'); } catch (e) {}
       if (asked === null) fetch('/.netlify/functions/geo').then(r => r.ok ? r.json() : null).then(g => {
         const c = g && g.lat != null ? near(+g.lat, +g.lon) : '';
         try { sessionStorage.setItem('llGeoCity', c); } catch (e) {}
-        if (c && !LL.city()) show(c);
+        if (c && !LL.city()) LL.tell(c, false);   // updates the banner and Gigs near you together
       }).catch(() => {});
     }
     if (btn) btn.addEventListener('click', () => {
@@ -731,6 +743,8 @@ window.MY = (function () {
       const r = ((cur - off) % n + n) % n;
       all.forEach((s, j) => { const on = j === cur || (s.classList.contains('copy') && ((j - off) % n + n) % n === r && j === cur); s.classList.toggle('on', on); if (!s.classList.contains('copy')) s.tabIndex = j === cur ? 0 : -1; });
       dots.forEach((d, j) => d.setAttribute('aria-current', j === r));
+      const cb = document.querySelector('.hx .hxcity');   // the city pill belongs to the gig-near-you slide only
+      if (cb) cb.style.visibility = all[cur] && all[cur].classList.contains('hxlocal') ? '' : 'hidden';
       // The slide on show and the ones either side load their picture straight away, even if the rest of the page
       // (and so the lazy banner pictures) is still loading on a slow phone connection.
       [cur - 1, cur, cur + 1].forEach(j => { const im = all[j] && all[j].querySelector('img.hmbg[data-src]');
