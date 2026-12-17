@@ -22,10 +22,10 @@ if not os.environ.get("NO_GEOCODE"):
     def _net_deadline():
         os.environ["NO_GEOCODE"] = "1"
         os.environ["LL_CAPPED"] = "1"
-        if int(os.environ.get("LL_LOOKUP_SECS", "540")) < 300:
+        if int(os.environ.get("LL_LOOKUP_SECS", "90")) < 300:
             os.environ["LL_QUICK"] = "1"   # one-off quick build (a change to every page): no after-cap lookups either, caches only   # (not set for a local offline build) Scene still gets a short lookup budget: src/scene.py
-        print(f"build: {int(os.environ.get('LL_LOOKUP_SECS', '540'))//60} minutes in, skipping remaining online lookups this time (they continue next build)", flush=True)
-    _t = _threading.Timer(int(os.environ.get("LL_LOOKUP_SECS", "540")), _net_deadline); _t.daemon = True; _t.start()  # 9 min. A change to every page (~10k+ files to upload) won't fit in 18 min with this: build once with a short cap, as on 17 Dec
+        print(f"build: {int(os.environ.get('LL_LOOKUP_SECS', '90'))//60} minutes in, skipping remaining online lookups this time (they continue next build)", flush=True)
+    _t = _threading.Timer(int(os.environ.get("LL_LOOKUP_SECS", "90")), _net_deadline); _t.daemon = True; _t.start()  # 9 min. A change to every page (~10k+ files to upload) won't fit in 18 min with this: build once with a short cap, as on 17 Dec
 from urllib.parse import quote_plus, quote, urlparse as _urlparse
 
 ROOT = Path(__file__).parent
@@ -1075,6 +1075,23 @@ def site_ld(path, title, canon):
     if not items: return ""
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": items}, ensure_ascii=False).replace("</", "<\\/") + "</script>"
 
+# Rolling out a change that touches every page in two deploys (Dec 2026): Netlify needs about 0.05s per changed file
+# after upload, so ~15,000 changed pages can't fit in its 18 minutes. ROLLOUT_PHASE = 1 gives half the pages (by a hash
+# of their address) the new share tags, share buttons, friendly dates and smaller images, and builds the other half
+# exactly as before; ROLLOUT_PHASE = 0 is everything new. Set back to 0 straight after the first half is live.
+ROLLOUT_PHASE = 1
+def _late(path):
+    return ROLLOUT_PHASE == 1 and int(hashlib.md5(path.encode()).hexdigest(), 16) % 2 == 1
+def _as_before(body):
+    body = re.sub(r'<span class="wd" data-d="[^"]*" data-t="[^"]*">([^<]*)</span>', r"\1", body)
+    body = body.replace("/120x120-", "/250x250-")
+    body = re.sub(r'(<div class="gp-bg" style="background-image:url\(&quot;[^&]*?)/500x500-', r"\1/1000x1000-", body)
+    body = re.sub(r';--pbs:url\(&quot;[^"]*?&quot;\)', "", body)
+    body = re.sub(r'<button class="gp-save gp-share"[^>]*>.*?</button>', "", body)
+    body = re.sub(r'<button class="llshare"[^>]*>.*?</button>', "", body)
+    body = re.sub(r' · <button class="linkshare"[^>]*>.*?</button>', "", body)
+    return body
+
 def share_image(u):
     """A shared link's picture as a 1200x630 card (the shape Facebook, WhatsApp and Messages show). Artist photos are
     square, so Netlify's image service crops them, keeping the top (where the faces are). Unsplash crops its own."""
@@ -1086,6 +1103,9 @@ def share_image(u):
 
 def page(path, title, desc, body, active=None, extra_head="", image="", share=None):
     global PLACE
+    late_ = _late(path)
+    if late_:
+        body = _as_before(body)
     if '<section class="page-title">' in body:
         b_ = banner(path, body)
         if b_:
@@ -1153,10 +1173,13 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
     if not image.startswith("http"):
         m_ = OG_PIC.search(body)
         image = (m_.group(0).replace("&amp;", "&") if m_ else SITE + "/og-default.png")
-    image = share_image(image)
+    if late_:
+        if "images.unsplash.com" in image and "?" not in image: image += "?w=1200&q=70"
+    else:
+        image = share_image(image)
     # What a shared link shows (Facebook, WhatsApp, Messages...): a short title of its own, e.g. "underscores · Metro Theatre,
     # Sydney · Fri 18 Dec". The page title stays as it is for Google. The site name shows separately, so it's dropped here.
-    sh_title, sh_desc = share or (re.sub(r"\s*\|\s*(Tickets\s*\|\s*)?Live Louder$", "", title) or title, desc)
+    sh_title, sh_desc = (title, desc) if late_ else share or (re.sub(r"\s*\|\s*(Tickets\s*\|\s*)?Live Louder$", "", title) or title, desc)
     og_img = (f'<meta property="og:image" content="{e(image)}">' + ('<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">' if "w=1200" in image else "")
               + f'<meta property="og:type" content="{"article" if path.startswith(("news/", "stories/")) and not path.endswith("index.html") else "website"}">'
               f'<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="{e(sh_title)}"><meta name="twitter:description" content="{e(sh_desc)}"><meta name="twitter:image" content="{e(image)}">')
@@ -1204,6 +1227,8 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
     doc = HEATHEN_LINK.sub(lambda m: _utm(m, "site"), doc)
     doc = TICKETEK_LINK.sub(lambda m: 'href="' + html.escape(impact_link(html.unescape(m.group(1)), "site"), quote=True) + '"', doc)
     doc = EXT_LINK.sub(_new_tab, doc)
+    if late_:
+        doc = _as_before(doc)
     p = OUT / path
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(doc)
