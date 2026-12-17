@@ -358,6 +358,8 @@ print(f"duplicate gigs removed: {_n0 - len(shows)}")
 # Weaker match without a shared link: same venue, day and start time, and one name contains the other.
 try: _fans = {k_: (v_ or {}).get("fans", 0) or 0 for k_, v_ in json.loads((ROOT / "data/deezer.json").read_text()).items() if isinstance(v_, dict)}
 except Exception: _fans = {}
+try: _fans = {k_: v_ for k_, v_ in _fans.items() if slug(k_) not in {slug(n_) for n_ in json.loads((ROOT / "data/deezer_wrong.json").read_text()).get("names", [])}}
+except Exception: pass
 _n_by_slug = {}
 for s_ in shows: _n_by_slug[slug(s_["artist"])] = _n_by_slug.get(slug(s_["artist"]), 0) + 1
 def _lnk(u_):   # one event's ticket link however it was copied: no query, no trailing slash or "/tickets"
@@ -502,6 +504,31 @@ _fest_acts = [n for f in fests for n in (f.get("headliners", []) + f.get("lineup
 _fest_acts = [s_["artist"] for s_ in stories + held_stories if s_.get("artist")] + _fest_acts  # story acts too, so every story has a picture
 _fest_acts = [n_["artist"] for n_ in news[:40] if n_.get("artist")] + _fest_acts  # and the acts in the latest news (homepage banner)
 dz = feed.deezer_lookup(ranked + [n for n in dict.fromkeys(_fest_acts) if n not in set(ranked)], ROOT, limit=2500)  # up to ~5 min of new lookups; the 9-minute cap above still applies
+# Deezer matches on name only, so a local band can pick up a famous namesake's fans and photo ("Tank" at a Newtown pub
+# got the US singer). Drop a match when (a) it's on the hand list data/deezer_wrong.json, or (b) it claims a big
+# following (50k+) for an act that isn't touring (not on Tours, under 3 dates in 2 cities) and only plays rooms where
+# touring acts don't play. Dropped = no fans, photo or player for that name; everything that ranks by following uses dz.
+try: DZ_WRONG = {slug(n_) for n_ in json.loads((ROOT / "data/deezer_wrong.json").read_text()).get("names", [])}
+except Exception: DZ_WRONG = set()
+_tour_set = {slug(t_["artist"]) for t_ in tours}
+_reach0 = {}
+for s_ in shows:
+    if s_["date"] >= TODAY_S: _reach0.setdefault(slug(s_["artist"]), set()).add((s_["date"], s_["city"]))
+def _is_touring(k_):
+    r_ = _reach0.get(k_, set())
+    return k_ in _tour_set or (len(r_) >= 3 and len({c_ for _d, c_ in r_}) >= 2)
+_tour_rooms = {}
+for s_ in shows:
+    if _is_touring(slug(s_["artist"])): _tour_rooms.setdefault(slug(s_["venue"] + "-" + s_["city"]), set()).add(slug(s_["artist"]))
+_big_rooms = {v_ for v_, a_ in _tour_rooms.items() if len(a_) >= 2}
+_rooms_of = {}
+for s_ in shows: _rooms_of.setdefault(slug(s_["artist"]), set()).add(slug(s_["venue"] + "-" + s_["city"]))
+_dz_drop = []
+for n_ in list(dz):
+    k_, f_ = slug(n_), ((dz.get(n_) or {}).get("fans", 0) or 0)
+    if k_ in DZ_WRONG or (f_ >= 50000 and k_ in _rooms_of and not _is_touring(k_) and not (_rooms_of[k_] & _big_rooms)):
+        _dz_drop.append(f"{n_} ({f_:,})"); dz.pop(n_, None)
+if _dz_drop: print(f"deezer matches not trusted (namesake of a bigger act): {len(_dz_drop)} ({', '.join(_dz_drop[:10])})")
 REAL_PIC = re.compile(r"/images/artist/[0-9a-f]{20,}/")  # Deezer's blank placeholder has no picture id
 # Some Deezer picture ids just show Deezer's grey silhouette. Known ones are listed in data/deezer_blank.json;
 # new ones are found by downloading each new small photo once and comparing it with the silhouette
@@ -3212,6 +3239,9 @@ else:   # offline test builds: data/followable_test.json (not in git) stands in 
     _ft = ROOT / "data" / "followable_test.json"
     FOLLOW_ROWS, _fdz = (json.loads(_ft.read_text()) if _ft.exists() else []), dz
     (OUT / "data").mkdir(parents=True, exist_ok=True)
+    (OUT / "data" / "followable.json").write_text(json.dumps(FOLLOW_ROWS, ensure_ascii=False, separators=(",", ":")))
+if DZ_WRONG:   # a wrong Deezer match never becomes a follow page with someone else's photo and fans
+    FOLLOW_ROWS = [r_ for r_ in FOLLOW_ROWS if slug(r_[0]) not in DZ_WRONG]
     (OUT / "data" / "followable.json").write_text(json.dumps(FOLLOW_ROWS, ensure_ascii=False, separators=(",", ":")))
 
 # ---------------------------------------------------------------- artists with no dates yet
