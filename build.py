@@ -360,12 +360,14 @@ try: _fans = {k_: (v_ or {}).get("fans", 0) or 0 for k_, v_ in json.loads((ROOT 
 except Exception: _fans = {}
 _n_by_slug = {}
 for s_ in shows: _n_by_slug[slug(s_["artist"])] = _n_by_slug.get(slug(s_["artist"]), 0) + 1
+def _lnk(u_):   # one event's ticket link however it was copied: no query, no trailing slash or "/tickets"
+    return re.sub(r"/tickets?$", "", (u_ or "").split("?")[0].split("#")[0].rstrip("/"), flags=re.I)
 _url_dates = {}
 for s_ in shows:
-    u_ = (s_.get("url") or "").split("?")[0].rstrip("/")
+    u_ = _lnk(s_.get("url"))
     if u_: _url_dates.setdefault(u_, set()).add(s_["date"])
 def _ev_link(s_):
-    u_ = (s_.get("url") or "").split("?")[0].rstrip("/")
+    u_ = _lnk(s_.get("url"))
     return u_ if u_ and len(_url_dates.get(u_, ())) == 1 and _urlparse(u_).path.strip("/") else ""
 _JUNKNAME = re.compile(r"press image|\b\d{3,4}\s*x\s*\d{3,4}\b|\bFB$|\bAlt$|^an evening$", re.I)
 def _rank(s_):   # who heads the merged gig: a real act over an event label or scraped junk, then Deezer following, then listings elsewhere, then fuller name
@@ -376,22 +378,38 @@ def _root(x_):
     while _par.get(x_, x_) != x_: x_ = _par[x_]
     return x_
 def _join(a_, b_): _par[_root(id(a_))] = _root(id(b_))
-_by_link, _by_vt = {}, {}
+_by_link, _by_day = {}, {}
+_VSTOP = {"the", "hotel", "bar", "club", "room", "theatre", "music", "hall", "live", "lounge", "venue", "centre", "center", "and"}
+def _vwords(s_): return {w_ for w_ in slug(s_["venue"]).split("-") if len(w_) > 3 and w_ not in _VSTOP}
 for s_ in shows:
     if artist_clean.not_a_gig(s_["artist"]): continue   # dropped further down anyway; never let one head a merged gig
-    vk_ = slug(s_["venue"] + "-" + s_["city"])
     l_ = _ev_link(s_)
-    if l_:
-        k_ = (s_["date"], vk_, l_)
+    if l_:   # same event link on the same day in the same city: one gig, even if the venue is spelt differently
+        k_ = (s_["date"], s_["city"], l_)
         if k_ in _by_link: _join(s_, _by_link[k_])
         else: _by_link[k_] = s_
-    if (s_.get("time") or "").strip():
-        _by_vt.setdefault((s_["date"], vk_, s_["time"]), []).append(s_)
-for g_ in _by_vt.values():
+    _by_day.setdefault((s_["date"], s_["city"]), []).append(s_)
+# Without a shared link: same day and city, one act's name inside the other's ("William Crighton" / "William Crighton &
+# Beans On Toast"), same venue (or venue names sharing a real word: "The Baroque Room" / "Baroque Room (Carrington
+# Hotel)"), and the same start time or one of them without a time.
+import difflib as _difflib
+def _nk(x_): return re.sub(r"^the-", "", slug(re.sub(r"\([^)]*\)", "", x_)))   # "The Kings of Country Rock", "Flook (UK/Ireland)"
+_SESS = re.compile(r"\b(matinee|early|evening|late|session|afternoon)\b", re.I)
+for g_ in _by_day.values():
+    if len(g_) < 2: continue
     for i_, a_ in enumerate(g_):
         for b_ in g_[i_ + 1:]:
-            x_, y_ = slug(a_["artist"]), slug(b_["artist"])
-            if x_ != y_ and len(x_) > 3 and len(y_) > 3 and (x_ in y_ or y_ in x_): _join(a_, b_)
+            x_, y_ = _nk(a_["artist"]), _nk(b_["artist"])
+            if len(x_) <= 3 or len(y_) <= 3: continue
+            # same act: identical, one inside the other, or a typo apart ("Surely Shirley" / "Surley Shirley")
+            if not (x_ == y_ or x_ in y_ or y_ in x_ or _difflib.SequenceMatcher(None, x_, y_).ratio() >= 0.9): continue
+            # same venue, or names sharing a real word that isn't the suburb or city ("Crowbar" / "Crowbar Brisbane",
+            # but not "Brunswick Ballroom" / "Brunswick Artists' Bar"); and not an early and a late session
+            place_ = set(slug(a_.get("suburb") or "").split("-")) | set(slug(a_["city"]).split("-")) | set(slug(b_.get("suburb") or "").split("-"))
+            same_v_ = slug(a_["venue"]) == slug(b_["venue"]) or bool((_vwords(a_) & _vwords(b_)) - place_)
+            if (_SESS.search(a_["venue"]) or _SESS.search(b_["venue"])) and slug(a_["venue"]) != slug(b_["venue"]): same_v_ = False
+            ta_, tb_ = (a_.get("time") or "").strip(), (b_.get("time") or "").strip()
+            if same_v_ and (ta_ == tb_ or not ta_ or not tb_): _join(a_, b_)
 _groups = {}
 for s_ in shows:
     _groups.setdefault(_root(id(s_)), []).append(s_)
