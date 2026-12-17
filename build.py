@@ -26,7 +26,7 @@ if not os.environ.get("NO_GEOCODE"):
             os.environ["LL_QUICK"] = "1"   # one-off quick build (a change to every page): no after-cap lookups either, caches only   # (not set for a local offline build) Scene still gets a short lookup budget: src/scene.py
         print(f"build: {int(os.environ.get('LL_LOOKUP_SECS', '540'))//60} minutes in, skipping remaining online lookups this time (they continue next build)", flush=True)
     _t = _threading.Timer(int(os.environ.get("LL_LOOKUP_SECS", "540")), _net_deadline); _t.daemon = True; _t.start()  # 9 min. A change to every page (~10k+ files to upload) won't fit in 18 min with this: build once with a short cap, as on 17 Dec
-from urllib.parse import quote_plus, quote
+from urllib.parse import quote_plus, quote, urlparse as _urlparse
 
 ROOT = Path(__file__).parent
 sys.path.insert(0, str(ROOT / "src"))
@@ -352,6 +352,65 @@ _n0 = len(shows)
 shows[:] = [s_ for s_ in _kept if (s_.get("time") or "").strip() or _gk(s_) not in _timed]
 DUP_GIGS += [(s_, _first[_gk(s_)]) for s_ in _kept if not (s_.get("time") or "").strip() and _gk(s_) in _timed]
 print(f"duplicate gigs removed: {_n0 - len(shows)}")
+# Same gig listed under two names ("Peter Garrett" and "Peter Garrett & The Alter Egos"), or one bill split into a listing per act.
+# The ticket link is the event id: same day + same venue + the same event-specific link = one gig. A link counts as
+# event-specific when it's used on that one date only (a venue's general What's-on page covers many dates).
+# Weaker match without a shared link: same venue, day and start time, and one name contains the other.
+try: _fans = {k_: (v_ or {}).get("fans", 0) or 0 for k_, v_ in json.loads((ROOT / "data/deezer.json").read_text()).items() if isinstance(v_, dict)}
+except Exception: _fans = {}
+_n_by_slug = {}
+for s_ in shows: _n_by_slug[slug(s_["artist"])] = _n_by_slug.get(slug(s_["artist"]), 0) + 1
+_url_dates = {}
+for s_ in shows:
+    u_ = (s_.get("url") or "").split("?")[0].rstrip("/")
+    if u_: _url_dates.setdefault(u_, set()).add(s_["date"])
+def _ev_link(s_):
+    u_ = (s_.get("url") or "").split("?")[0].rstrip("/")
+    return u_ if u_ and len(_url_dates.get(u_, ())) == 1 and _urlparse(u_).path.strip("/") else ""
+_JUNKNAME = re.compile(r"press image|\b\d{3,4}\s*x\s*\d{3,4}\b|\bFB$|\bAlt$|^an evening$", re.I)
+def _rank(s_):   # who heads the merged gig: a real act over an event label or scraped junk, then Deezer following, then listings elsewhere, then fuller name
+    f_ = _fans.get(s_["artist"], 0)
+    return (ART_KIND.get(slug(s_["artist"])) != "e", not _JUNKNAME.search(s_["artist"]), f_ > 0, f_, _n_by_slug.get(slug(s_["artist"]), 0), len(s_["artist"]))
+_par = {}   # union-find over listings that are the same gig
+def _root(x_):
+    while _par.get(x_, x_) != x_: x_ = _par[x_]
+    return x_
+def _join(a_, b_): _par[_root(id(a_))] = _root(id(b_))
+_by_link, _by_vt = {}, {}
+for s_ in shows:
+    if artist_clean.not_a_gig(s_["artist"]): continue   # dropped further down anyway; never let one head a merged gig
+    vk_ = slug(s_["venue"] + "-" + s_["city"])
+    l_ = _ev_link(s_)
+    if l_:
+        k_ = (s_["date"], vk_, l_)
+        if k_ in _by_link: _join(s_, _by_link[k_])
+        else: _by_link[k_] = s_
+    if (s_.get("time") or "").strip():
+        _by_vt.setdefault((s_["date"], vk_, s_["time"]), []).append(s_)
+for g_ in _by_vt.values():
+    for i_, a_ in enumerate(g_):
+        for b_ in g_[i_ + 1:]:
+            x_, y_ = slug(a_["artist"]), slug(b_["artist"])
+            if x_ != y_ and len(x_) > 3 and len(y_) > 3 and (x_ in y_ or y_ in x_): _join(a_, b_)
+_groups = {}
+for s_ in shows:
+    _groups.setdefault(_root(id(s_)), []).append(s_)
+_drop, MERGED_GIGS = set(), []
+for g_ in _groups.values():
+    if len(g_) < 2: continue
+    head_ = max(g_, key=_rank)
+    for o_ in g_:
+        if o_ is head_: continue
+        so_, sh_ = slug(o_["artist"]), slug(head_["artist"])
+        if not (so_ in sh_ or sh_ in so_) and ART_KIND.get(so_) != "e" and not _JUNKNAME.search(o_["artist"]):   # another act on the bill: keep as support
+            head_["support"] = list(dict.fromkeys((head_.get("support") or []) + [o_["artist"]] + [x_ for x_ in (o_.get("support") or []) if slug(x_) != sh_]))
+        for f_ in ("time", "url", "image", "genre", "onsale", "info"):
+            if not head_.get(f_) and o_.get(f_): head_[f_] = o_[f_]
+        _drop.add(id(o_)); DUP_GIGS.append((o_, head_)); MERGED_GIGS.append((o_["artist"], head_["artist"], head_["venue"], head_["date"]))
+if _drop:
+    shows[:] = [s_ for s_ in shows if id(s_) not in _drop]
+    json.dump(MERGED_GIGS, open("/tmp/merged.json", "w")) if os.environ.get("LL_DEBUG_MERGE") else None
+    print(f"same gig under two listings merged: {len(_drop)} (e.g. {'; '.join(f'{a_} into {b_}' for a_, b_, _v, _d in MERGED_GIGS[:6])})")
 SESSIONS = {}   # several sessions on one day (festival-style time slots): their pages put the time in the title
 for s_ in shows: SESSIONS[_gk(s_)] = SESSIONS.get(_gk(s_), 0) + 1
 print("artist names: {renamed} tidied, {merged} merged, {event} events, {tribute} tribute acts".format(**SORTER.counts))
@@ -1173,7 +1232,9 @@ def gig_row(s, show_artist=True, show_city=True, more=None):
     Used by one_per_artist() lists, so a touring act gets one row with '+3 more dates' instead of four rows."""
     who = f'<a class="gname" href="{gig_path(s)}">{e(s["artist"])}</a>' if show_artist else ""
     sup = f'<span class="gsup">with {e(", ".join(s["support"]))}</span>' if s["support"] and show_artist else ""
-    where = f'<a class="vlink" href="/venues/{venue_slug(s)}.html">{e(s["venue"])}</a>' + (", " + e(s["city"]) if show_city else "")
+    # show_city: True = "Venue, City" (national lists); "suburb" = "Venue, Suburb" (a city's own guide, where the city says nothing)
+    place_ = (s.get("suburb") or s["city"]) if show_city == "suburb" else s["city"] if show_city else ""
+    where = f'<a class="vlink" href="/venues/{venue_slug(s)}.html">{e(s["venue"])}</a>' + (", " + e(place_) if place_ else "")
     wd = d(s["date"]).strftime("%a")
     t = f" · {wd} {e(nice_time(s['time']))}" if s["time"] else f" · {wd}"
     t_ = tix(s)
@@ -1598,6 +1659,27 @@ all_stories = sorted(stories, key=lambda x: x["date"], reverse=True)
 rel_cov = [(i, ((REL_DG.get(f"{i[1]}|{i[2]}") or {}).get("hit") or {}).get("cover", "")) for i in rels["items"] if (i[0] == "2027" or i[0] >= (TODAY.date() - dt.timedelta(days=14)).isoformat())]
 rel_cov = [(i, c) for i, c in rel_cov if c]
 slides = []
+# First slide: the biggest gig near you this week. The page carries one slide per main city (in a <template>); the
+# visitor's saved city, or a rough location from /api/geo (no popup), picks which one shows. Until then it's the
+# biggest gig in the country this week. Biggest = largest Deezer following among acts with a photo.
+_wk_end = (TODAY.date() + dt.timedelta(days=7)).isoformat()
+def _local_pick(c_=None):
+    xs_ = [s_ for s_ in shows if TODAY_S <= s_["date"] <= _wk_end and (c_ is None or s_["city"] == c_) and ART_KIND.get(slug(s_["artist"])) != "e"]
+    if not xs_: return None
+    return max(xs_, key=lambda s_: (bool(photo_of(s_["artist"])), (dz.get(s_["artist"]) or {}).get("fans", 0) or 0, -int(s_["date"].replace("-", ""))))
+def _local_slide(s_, c_):
+    when_ = ("Tonight" if s_["date"] == TODAY_S else d(s_["date"]).strftime("%a %-d %b")) + (f' {nice_time(s_["time"])}' if s_.get("time") else "")
+    place_ = s_.get("suburb") or s_["city"]
+    h_ = hslide(f"Big this week · {c_}" if c_ else "Big gig this week", s_["artist"], f'{s_["venue"]}, {place_} · {when_}', gig_path(s_), "Get tickets", photo_of(s_["artist"]))
+    return h_.replace('<a class="hxs"', f'<a class="hxs hxlocal" data-city="{e(c_ or "")}"', 1)
+_nat = _local_pick()
+LOCAL_TPL = ""
+if _nat:
+    used.add(slug(_nat["artist"]))
+    slides.append(_local_slide(_nat, ""))
+    _lc = {c_: _local_pick(c_) for c_ in MAIN_CITIES}
+    LOCAL_TPL = ('<template id="hxlocal">' + "".join(_local_slide(x_, c_) for c_, x_ in _lc.items() if x_) + '</template>'
+                 '<script>window.LLCITIES=' + json.dumps({c_: CITY_CENTRE[c_] for c_, x_ in _lc.items() if x_ and CITY_CENTRE.get(c_)}) + '</script>')
 a_ = rot(big_tours[:10])
 if a_:
     used.add(a_["slug"]); slides.append(hslide("Tour", a_["name"], tour_line(a_), f'/artists/{a_["slug"]}.html', "Tickets", photo_of(a_["name"])))
@@ -1629,7 +1711,7 @@ elif rel_cov:
 dots = "".join(f'<button type="button" class="cdot" data-i="{i}" aria-label="Show slide {i + 1}"></button>' for i in range(len(slides)))
 hero_x = (f'<section class="hx full" aria-roledescription="carousel" aria-label="Featured"><div class="hxtrack">{"".join(slides)}</div>'
           f'<button type="button" class="hxgo prev" data-hx="-1" aria-label="Previous">‹</button><button type="button" class="hxgo next" data-hx="1" aria-label="Next">›</button>'
-          f'<div class="cdots">{dots}</div></section>'
+          f'<div class="cdots">{dots}</div><button type="button" class="hxcity" hidden>Not in <b></b>? Change</button></section>{LOCAL_TPL}'
           '<script>(function(){var done=0;function go(){if(done)return;done=1;document.querySelectorAll("img.hmbg[data-src]").forEach(function(i){if(i.dataset.srcset)i.srcset=i.dataset.srcset;i.src=i.dataset.src;i.removeAttribute("data-src")})}if(document.readyState==="complete")go();else{addEventListener("load",go);setTimeout(go,2500)}})()</script>') if slides else ""
 
 # ---- rows of tiles
@@ -1887,7 +1969,7 @@ for c in MAIN_CITIES:
         _ct = sorted(((t_["name"], t_) for t_ in _towns_pre.values() if t_.get("centre") and _km(CITY_CENTRE[c], t_["centre"]) <= 150 and len(t_["shows"]) >= 3),
                      key=lambda x: -len(x[1]["shows"]))[:12]
         _cnear = [(n_, f"/gigs/{t_['slug']}.html") for n_, t_ in _ct]
-    body = guide_html(c, first=gig_list(cs[:150], show_city=False), intro=city_lead,
+    body = guide_html(c, first=gig_list(cs[:150], show_city="suburb"), intro=city_lead,
                       below=f"{place_facts(c, cs, _cnear, f'/gigs/{slug(c)}-this-weekend.html')}{city_signup(c)}{chips(c)}{vchips}")
     PLACE = (CITY_CENTRE.get(c), CITY_STATE.get(c, ""))
     page(f"gigs/{slug(c)}.html", f"{c} gig guide: live music this week & this weekend | Live Louder",
@@ -1989,7 +2071,7 @@ for c in MAIN_CITIES:
     for dd in wk_days:
         ds = [s for s in ws if s["date"] == dd.isoformat()]
         if ds:
-            days_html += f'<h2 style="font-size:30px;margin-top:30px">{dd.strftime("%A %-d %B")}</h2>{gig_list(ds, show_city=False)}'
+            days_html += f'<h2 style="font-size:30px;margin-top:30px">{dd.strftime("%A %-d %B")}</h2>{gig_list(ds, show_city="suburb")}'
     picks = [s for s in ws if slug(s["artist"]) in curated][:3]
     pick_txt = (" Big ones: " + ", ".join(e(p["artist"]) + f' at {e(p["venue"])}' for p in picks) + ".") if picks else ""
     if not days_html:
@@ -2013,7 +2095,7 @@ for tn, t in towns.items():
     days_html = ""
     for dd in wk_days:
         ds = [s for s in ws if s["date"] == dd.isoformat()]
-        if ds: days_html += f'<h2 style="font-size:30px;margin-top:30px">{dd.strftime("%A %-d %B")}</h2>{gig_list(ds, show_city=False)}'
+        if ds: days_html += f'<h2 style="font-size:30px;margin-top:30px">{dd.strftime("%A %-d %B")}</h2>{gig_list(ds, show_city="suburb")}'
     nxt, _nmore = one_per_artist([s for s in t["shows"] if s["date"] > wk_iso[-1]], 10)
     if ws:
         _per = ", ".join(f'{sum(1 for s in ws if s["date"] == dd.isoformat())} on {dd.strftime("%A")}' for dd in wk_days)
@@ -2021,7 +2103,7 @@ for tn, t in towns.items():
     else:
         lead_ = (f'<p class="lead answer">Nothing is listed in {e(tn)} this weekend ({e(wk_label)}) yet.'
                  + (f' The next gig is {e(nxt[0]["artist"])} at {e(nxt[0]["venue"])} on {fmt(nxt[0]["date"], True, False)}.' if nxt else "") + "</p>")
-    after_ = f'<h2 style="margin-top:34px">Coming up after this weekend</h2>{gig_list(nxt, more=_nmore, show_city=False)}' if nxt else ""
+    after_ = f'<h2 style="margin-top:34px">Coming up after this weekend</h2>{gig_list(nxt, more=_nmore, show_city="suburb")}' if nxt else ""
     body = (f'<section class="page-title"><div class="wrap"><h1>This weekend in {e(tn)}</h1><p>{len(ws)} {"gig" if len(ws) == 1 else "gigs"} on {e(wk_label)}.</p></div></section>'
             f'<section class="band"><div class="wrap">{lead_}{city_signup(nearest_city(t.get("centre")), tn)}{days_html}{after_}'
             f'<p class="note" style="margin-top:28px"><a href="/gigs/{t["slug"]}.html">All upcoming gigs in {e(tn)} →</a> · <a href="/gigs/regional.html">Regional gigs</a></p></div></section>')

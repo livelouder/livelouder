@@ -135,7 +135,8 @@ window.LL = (function () {
     'Australia/Lindeman': 'Brisbane', 'Australia/Hobart': 'Hobart', 'Australia/Melbourne': 'Melbourne', 'Australia/Sydney': 'Sydney',
     'Australia/Canberra': 'Canberra', 'Australia/ACT': 'Canberra', 'Pacific/Auckland': 'Auckland'};
   const get = () => { try { return localStorage.getItem('llCity') || ''; } catch (e) { return ''; } };
-  const guess = () => { try { return zones[Intl.DateTimeFormat().resolvedOptions().timeZone] || ''; } catch (e) { return ''; } };
+  // Best guess without asking: the rough location the homepage got from /.netlify/functions/geo this visit, else the time zone.
+  const guess = () => { try { return sessionStorage.getItem('llGeoCity') || zones[Intl.DateTimeFormat().resolvedOptions().timeZone] || ''; } catch (e) { return ''; } };
   return {city: get, guess: guess, setCity: c => { try { localStorage.setItem('llCity', c); } catch (e) {} }};
 })();
 // The menu (Dec 2026): one header menu. Desktop: each item opens a full-width panel (click, or hover with a short grace
@@ -328,7 +329,7 @@ window.LL = (function () {
         const th = u ? `<a class="gth" href="${gp}" tabindex="-1" aria-hidden="true"><img src="${esc(u)}" alt="" loading="lazy" width="58" height="58"></a>`
           : LLPOSTER.small(s[2], s[12], gp);
         html += `<li class="gig th"><div class="gd"><b>${dd}</b><small>${months[m - 1]}</small></div>${th}<div class="gi"><a class="gname" href="${esc(s[14] || (root + 'artists/' + s[3]))}">${esc(s[2])}</a>` +
-          (s[8] ? `<span class="gsup">with ${esc(s[8])}</span>` : '') + `<span class="gw"><a class="vlink" href="${root}venues/${esc(s[11])}.html">${esc(s[4])}</a>, ${esc(s[6])} · ${day}${s[1] ? ' ' + esc(niceTime(s[1])) : ''}</span>` +
+          (s[8] ? `<span class="gsup">with ${esc(s[8])}</span>` : '') + `<span class="gw"><a class="vlink" href="${root}venues/${esc(s[11])}.html">${esc(s[4])}</a>, ${esc(c ? (s[5] || s[6]) : s[6])} · ${day}${s[1] ? ' ' + esc(niceTime(s[1])) : ''}</span>` +
           (tixTags(t) + (s[21] && (ageOn || s[21] !== 'u') ? `<span class="tag age age-${esc(s[21])}" title="${s[21] === 'u' || s[21] === 'g' ? 'From the venue, not the listing. Check the ticket page.' : 'From the listing'}">${AGE[s[21]]}</span>` : '')) + `</div>` +
           `<div class="ga">${buy(s, gp, t)}<span class="ga2"><a class="cal" href="${esc(calUrl(s))}" target="_blank" rel="noopener" title="Add to calendar" aria-label="Add to calendar"><i class=ic-cal aria-hidden=true></i></a>` +
           `<button class="save" type="button" data-gig="${esc(JSON.stringify({id: s[13], d: s[0], tm: s[1], a: s[2], s: s[3], v: s[4], c: s[6], u: s[7], vs: s[11], p: s[14]}))}" aria-pressed="false" title="Save to My gigs" aria-label="Save to My gigs"><i class=ic-heart aria-hidden=true></i></button></span></div></li>`;
@@ -669,9 +670,47 @@ window.MY = (function () {
 })();
 
 
+// Homepage first slide: the biggest gig near you this week. Uses the city you picked in the gig guide (llCity), else a
+// rough guess from /.netlify/functions/geo (no location popup; asked once per visit). "Not in Sydney? Change" lets you fix it.
+{
+  const tpl = document.getElementById('hxlocal');
+  if (tpl && document.querySelector('.hxlocal')) {
+    const cities = window.LLCITIES || {}, btn = document.querySelector('.hxcity');
+    const show = c => {
+      const src = tpl.content.querySelector(`.hxlocal[data-city="${CSS.escape(c)}"]`); if (!src) return false;
+      document.querySelectorAll('.hx .hxlocal').forEach(el => {
+        el.innerHTML = src.innerHTML; el.href = src.getAttribute('href'); el.dataset.city = c;
+        el.querySelectorAll('img.hmbg[data-src]').forEach(im => { if (im.dataset.srcset) im.srcset = im.dataset.srcset; im.src = im.dataset.src; im.removeAttribute('data-src'); });
+      });
+      if (btn) { btn.querySelector('b').textContent = c; btn.hidden = false; }
+      return true;
+    };
+    const near = (lat, lon) => { let best = '', bd = 250; const r = x => x * Math.PI / 180;
+      for (const [c, [la, lo]] of Object.entries(cities)) { const d = 6371 * Math.acos(Math.min(1, Math.sin(r(lat)) * Math.sin(r(la)) + Math.cos(r(lat)) * Math.cos(r(la)) * Math.cos(r(lo - lon)))); if (d < bd) { bd = d; best = c; } }
+      return best; };
+    const saved = LL.city();
+    if (!(saved && show(saved))) {
+      show(LL.guess());   // straight away: this visit's location guess, or the time zone (same city as "Gigs near you")
+      let asked = null; try { asked = sessionStorage.getItem('llGeoCity'); } catch (e) {}
+      if (asked === null) fetch('/.netlify/functions/geo').then(r => r.ok ? r.json() : null).then(g => {
+        const c = g && g.lat != null ? near(+g.lat, +g.lon) : '';
+        try { sessionStorage.setItem('llGeoCity', c); } catch (e) {}
+        if (c && !LL.city()) show(c);
+      }).catch(() => {});
+    }
+    if (btn) btn.addEventListener('click', () => {
+      const sel = document.createElement('select'); sel.className = 'hxcitysel'; sel.setAttribute('aria-label', 'Your city');
+      sel.innerHTML = '<option value="">Pick your city</option>' + Object.keys(cities).map(c => `<option>${c}</option>`).join('');
+      btn.replaceWith(sel); sel.focus();
+      sel.addEventListener('change', () => { if (!sel.value) return; LL.setCity(sel.value); sel.replaceWith(btn); show(sel.value); });
+    });
+  }
+}
+
 // Homepage banner carousel: the slide nearest the middle is "on" (bright) and the next ones peek in either side.
 // It loops: copies of the last two slides sit before the first and copies of the first two after the last, and
-// when you land on a copy it quietly jumps to the real one. Swipe, arrows, dots, and it moves on every 7 seconds.
+// when you land on a copy it quietly jumps to the real one. Swipe, arrows and dots. It doesn't move by itself
+// (Dec 2026: people kept losing the slide they were reading), so the first slide, the gig near you, stays put.
 {
   const track = document.querySelector('.hxtrack');
   if (track) {
@@ -707,7 +746,7 @@ window.MY = (function () {
     // Tapping a dimmed side slide brings it to the middle instead of opening it.
     all.forEach((s, j) => s.addEventListener('click', ev => { if (j !== cur) { ev.preventDefault(); go(j); restart(); } }));
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const restart = () => { clearInterval(timer); if (!still && n > 1) timer = setInterval(() => { if (!paused && !document.hidden) go(cur + 1); }, 7000); };
+    const restart = () => { clearInterval(timer); };   // no auto-advance
     const box = document.querySelector('.hx');
     ['mouseenter', 'focusin', 'touchstart'].forEach(e => box.addEventListener(e, () => { paused = true; }, {passive: true}));
     ['mouseleave', 'focusout'].forEach(e => box.addEventListener(e, () => { paused = false; }));
