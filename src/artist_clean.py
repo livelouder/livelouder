@@ -58,7 +58,7 @@ NOT_GIG_RX = re.compile(
     r"\bhappy hours?\b|\bkid'?s'? disco\b|\bkids? (?:party|club|craft)\b|\bexpo\b|\bconference\b|\bseminar\b|\bnetworking\b|"
     r"\b(?:leadership|business|networking|networking) breakfast\b|\bpro[- ]?wrestling\b|\bwrestling (?:league|live|show)\b|"
     r"\b(?:beginners?'?|ukulele|guitar|piano|dance|line danc\w*|singing|drum(?:ming)?|salsa|swing dance) (?:course|class|classes|lessons?|workshop)s?\b|"
-    r"^[a-z0-9]+(?:_[a-z0-9]+)+$|\bheader_no_text\b|\.(?:jpe?g|png|webp)$|\bsuper bowl\b|^start your own business$|^(?:to be announced|tba|tbc|tbd)$|\bcocktail (?:trail|masterclass|class)\b|\bplate race\b|\brace (?:day|weekend|meeting)\b|\btrivia\b|\bkaraoke\b|\bbingo\b|\bquiz night\b|"
+    r"^[a-z0-9]+(?:_[a-z0-9]+)+$|\bheader_no_text\b|\.(?:jpe?g|png|webp)$|\bsuper bowl\b|^start your own business$|\bhyrox\b|^the big meet$|^national media$|\bcareers? expo\b|\bjobs? fair\b|^(?:to be announced|tba|tbc|tbd)$|\bcocktail (?:trail|masterclass|class)\b|\bplate race\b|\brace (?:day|weekend|meeting)\b|\btrivia\b|\bkaraoke\b|\bbingo\b|\bquiz night\b|"
     r"\bmeat tray\b|\bmembers'? (?:draw|raffle)\b|\braffle\b|\bsound bath\b|\byoga\b|\bmeditation\b|\bbook club\b|\bopen day\b|\bAGM\b|"
     r"\bfranchis(?:e|ing)\b|\bspeed dating\b|\b(?:paint|sip) (?:and|&|n'?) (?:sip|paint)\b|\bcomedy (?:night|show|gala|debate)\b|"
     r"\bstand-?up comedy\b|\bmagic show\b|\bstory ?time\b|^gallery bar$|^front bar$|^beer garden$|\bpokies\b|\bkeno\b|"

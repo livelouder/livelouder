@@ -1306,15 +1306,40 @@ def onsale_when(o):
     x_ = d(o[:10])
     return f'{x_.strftime("%a")} {x_.day} {x_.strftime("%b")}' + (f', {nice_time(o[11:16])}' if len(o) >= 16 and o[11:16] != "00:00" else "")
 
+# Promoters' general tour pages aren't somewhere to buy (Dec 2026 audit): their event-specific ticket links are fine
+# (Frontier's frntr.co, Live Nation /event/ pages, Metropolis and Leap ticket outlets), a tour overview page isn't.
+PROMOTER_HOSTS = ("untitledgroup.com.au", "sbmpresents.com", "lovepolice.com.au", "tegdainty.com", "noisygroup.com.au", "thephoenix.au",
+                  "frontiertouring.com", "totaltouring.com.au", "livenation.com.au", "teglive.com.au", "metropolistouring.com",
+                  "handsometours.com", "chuggentertainment.com", "secretsounds.com", "destroyalllines.com", "mjrpresents.com.au",
+                  "aagpresents.com", "soundsaround.com.au")
+_SELLER_OR_EVENT = re.compile(r"/(event|events)/[^/?]+|/outlet/|edp\d+|/buy|/book|/tickets?/[^/?]+", re.I)
+GENERIC_PATH = re.compile(r"^/?(whats-?on|events?|gigs?|live-?music|entertainment|shows?|music|calendar|tickets?|bookings?|book|home|"
+                          r"index\.html?|live|whats-?on/[a-z-]*music|upcoming(-events)?|venue)?/?$", re.I)
+SELLER_HOSTS = ("oztix.com.au", "moshtix.com.au", "humanitix.com", "ticketmaster.com.au", "ticketek.com.au", "pxf.io", "axs.com", "eventbrite.com",
+                "eventbrite.com.au", "trybooking.com", "stickytickets.com.au", "megatix.com.au", "ticketsearch.com", "eventfinda.com.au", "dice.fm",
+                "ticketebo.com.au", "qtix.com.au", "gotix.com.au", "iwannaticket.com.au", "feverup.com", "ticketfairy.com", "showclix.com")
+def _is_seller(h):
+    return any(h == x or h.endswith("." + x) for x in SELLER_HOSTS) or h.startswith(("tickets.", "tix.", "ticketing.", "boxoffice."))
+def promoter_page(u):
+    h = link_host(u)
+    return any(h == x or h.endswith("." + x) for x in PROMOTER_HOSTS) and not h.startswith("tickets.") and not _SELLER_OR_EVENT.search(_urlparse(u).path)
+def venue_homepage(u):
+    """A pub or venue's home or what's-on page: no tickets for this gig there, so no "Get tickets" promise."""
+    h = link_host(u)
+    return bool(h) and not _is_seller(h) and not promoter_page(u) and bool(GENERIC_PATH.match(_urlparse(u).path or "/"))
 def tix(s, campaign="gig"):
     """What to say about tickets for a gig: {"tags": [(class, text)], "label", "url", "ext", "kind"}."""
     kind = link_kind(s["url"])
-    if venue_link(s):
+    if venue_link(s) or (kind == "tickets" and venue_homepage(s["url"])):
         kind = "venue"   # the venue's own site: no online tickets found (free, or pay at the door)
+    elif kind == "tickets" and promoter_page(s["url"]):
+        kind = "info"    # a promoter's tour overview: our venue page rather than another site with no tickets on it
     tu = add_utm(s["url"], campaign)
     tags = [("free", "Free")] if gigfacts.is_free(s) else []
     if s.get("status") == "sold out":
         rs = gigfacts.resale_for(s["url"])
+        if not rs and kind in ("info", "venue"):   # nowhere to buy or resell: our venue page, not a promoter's or band's homepage
+            return {"tags": [("soldout", "Sold out")], "kind": "info", "ext": False, "url": f"/venues/{venue_slug(s)}.html", "label": "Venue info"}
         return {"tags": [("soldout", "Sold out")], "kind": "resale" if rs or kind == "resale" else kind, "ext": True,
                 "url": rs["url"] if rs else tu,
                 "label": f'Resale: {rs["name"]}' if rs else ("Resale tickets" if kind == "resale" else "Check for resale")}
@@ -2323,10 +2348,22 @@ page("this-weekend.html", f"Gigs this weekend in Australia ({wk_label}) | Live L
      extra_head='<script src="/gigsui.js" defer></script>')
 
 # ---------------------------------------------------------------- venues
+# A festival's button goes to a ticket seller or the festival's own site, never to where we read about it (Dec 2026:
+# Castaway's went to a Noise11 article). The research "source" only counts when it's the festival's own site.
+FEST_NOT_TICKETS = re.compile(r"(^|\.)(noise11\.com|themusic\.com\.au|ra\.co|indaily(sa|qld)?\.com\.au|russh\.com|rollingstone\.com|thenote\.com\.au|"
+                              r"timeout\.com|glamadelaide\.com\.au|beat\.com\.au|scenestr\.com\.au|tonedeaf\.thebrag\.com|musicfeeds\.com\.au|"
+                              r"happymag\.tv|broadsheet\.com\.au|concreteplayground\.com|theurbanlist\.com|weekendnotes\.com|theaureview\.com|"
+                              r"[a-z.]*gov\.au|visit[a-z.]*|[a-z]*tourism[a-z.]*|outbackqueensland\.com\.au|discovertasmania\.com\.au|"
+                              r"facebook\.com|instagram\.com|tixel\.com|viagogo\.com(\.au)?|stubhub\.com(\.au)?|songkick\.com|jambase\.com)$")
+def fest_ticket_url(f):
+    for u in (f.get("tickets"), f.get("source")):
+        if u and link_kind(u) == "tickets" and not FEST_NOT_TICKETS.search(link_host(u)):
+            return u
+    return ""
 def fest_btn(f):
-    """'Get tickets' button to the festival's own site or ticket page (tracked as festival_tickets)."""
-    u = f.get("tickets") or f.get("source", "")
-    if link_kind(u) == "info":
+    """'Get tickets' button to the festival's ticket page or own site (tracked as festival_tickets); none if we have neither."""
+    u = fest_ticket_url(f)
+    if not u:
         return ""
     return (f'<p><a class="btn big" href="{e(add_utm(u, "festival"))}" rel="noopener" data-tk="festival_tickets" '
             f'data-seller="{e(link_host(u))}" data-artist="{e(f["name"])}">Get tickets ↗</a></p>')
@@ -2780,8 +2817,8 @@ for f in fests:
             "location": _places[0] if len(_places) == 1 else _places,
             "performer": [{"@type": "MusicGroup", "name": n_} for n_ in (f["headliners"] + f["lineup"])[:40]],
             "image": [_fpic or SITE + "/og-default.png"], "url": f"{SITE}/festivals/{f['slug']}.html"}
-    if f.get("tickets") or f.get("source"):
-        _fld["offers"] = {"@type": "Offer", "url": f.get("tickets") or f.get("source"), "availability": "https://schema.org/InStock", "priceCurrency": "AUD"}
+    if fest_ticket_url(f):
+        _fld["offers"] = {"@type": "Offer", "url": fest_ticket_url(f), "availability": "https://schema.org/InStock", "priceCurrency": "AUD"}
     _fh = '<script type="application/ld+json">' + json.dumps(_fld, ensure_ascii=False).replace("</", "<\\/") + "</script>"
     _fcities = ", ".join(dict.fromkeys(x[1] for x in f["dates"]))
     _fwhen = (fmt(f["dates"][0][0], False) + ("" if len(f["dates"]) == 1 else " – " + fmt(f["dates"][-1][0], False))) if f["dates"] else f["when"]
@@ -2930,7 +2967,7 @@ for a in artists.values():
         # Only ticket links leave the site (the info lives here). When every date has its own seller link, those buttons do the job.
         all_direct_ = bool(t.get("dates")) and all(len(r) > 3 and r[3] for r in t["dates"])
         src = (f'<p><a class="btn" href="{e(add_utm(tk_, "tour"))}" rel="noopener" data-tk="{link_kind(tk_)}" data-seller="{e(link_host(tk_))}" '
-               f'data-artist="{e(a["name"])}">Get tickets ↗</a></p>') if tk_ and link_kind(tk_) != "info" and not all_direct_ else ""
+               f'data-artist="{e(a["name"])}">Get tickets ↗</a></p>') if tk_ and link_kind(tk_) == "tickets" and not promoter_page(tk_) and not venue_homepage(tk_) and not all_direct_ else ""
     q = quote_plus(a["name"])
     player = ""
     if a.get("deezer"):
