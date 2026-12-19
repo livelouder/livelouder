@@ -472,7 +472,9 @@ CARD_NOT_GIG = re.compile(r"\b(raffles?|members'? draws?|lucky draws?|meat tray|
 # theatre), so their pages are left to Claude's reading rather than read from the layout
 BROAD_VENUE = re.compile(r"performing arts|arts centre|arts center|entertainment centre|entertainment center|convention|"
                          r"civic|town hall|stadium|arena|cultural centre|community (arts|centre)|showground|racecourse|"
-                         r"leagues|panthers|entertainment ?quarter|library", re.I)
+                         r"leagues|panthers|entertainment ?quarter|library|"
+                         # cinemas: their session pages list films ("Avengers", "Jumanji") that read like act names
+                         r"cinemas?|picture ?(?:house|theatre|palace)|drive-?in", re.I)
 SPORT = re.compile(r"\b(v|vs\.?)\s+[A-Z]|\b(36ers|basketball|netball|football|soccer|cricket|rugby|afl|nrl|a-league|nbl|wwe|ufc)\b", re.I)
 
 
@@ -496,7 +498,7 @@ def gigs_from_cards(html, venue, base):
     Stricter than structured data: also drops anything that sounds like a non-music event, and needs
     at least 2 good gigs on the page."""
     import cards
-    if BROAD_VENUE.search(venue.get("venue", "")) or BROAD_VENUE.search(host(base).replace(".", " ")):
+    if BROAD_VENUE.search(" ".join([venue.get("venue", "")] + list(venue.get("aliases") or []))) or BROAD_VENUE.search(host(base).replace(".", " ")):
         return []
     page = (venue.get("url") or base).split("?")[0].rstrip("/")
     if page in SHARED_URLS or REGION_LISTING.search(host(base)):
