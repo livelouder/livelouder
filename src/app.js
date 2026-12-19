@@ -395,12 +395,22 @@ window.LL = (function () {
       const h1 = document.querySelector('.page-title h1');
       if (h1 && !guide.dataset.city) h1.textContent = place === NEAR ? `Gigs near ${spotName()}` : place ? `${place} gig guide` : 'Gig guide';
     }
+    // Where you are is one setting for the whole site (this device): the homepage, this page, the banner and the
+    // artist pages all read the same llLoc (your spot) and llCity. Same rules as the homepage: picking a city
+    // replaces your spot; setting a spot also sets your nearest city. "All of Australia" is just a view, saved nowhere.
+    const nearestCity = l => { let best = '', bd = 1e9; [...$('gCity').options].forEach(x => { if (!x.dataset.lat) return;
+      const a = +x.dataset.lat, b = +x.dataset.lon, h = Math.sin(rad(a - l.lat) / 2) ** 2 + Math.cos(rad(l.lat)) * Math.cos(rad(a)) * Math.sin(rad(b - l.lon) / 2) ** 2, d = 12742 * Math.asin(Math.sqrt(h));
+      if (d < bd) { bd = d; best = x.value; } }); return best; };
     function setPlace(p) {
       place = p; city.value = p; shown = 80; openBox(false);
-      if (p && p !== NEAR && window.LL) LL.setCity(p);
+      if (p && p !== NEAR) { loc = null; dist = {}; try { localStorage.removeItem('llLoc'); } catch (e) {} if (window.LL) LL.setCity(p); }
       render();
     }
-    function setLoc(l) { loc = l; dist = {}; try { localStorage.setItem('llLoc', JSON.stringify(l)); } catch (e) {} msg.textContent = MSG; setPlace(NEAR); }
+    function setLoc(l) {
+      loc = l; dist = {}; try { localStorage.setItem('llLoc', JSON.stringify(l)); } catch (e) {} msg.textContent = MSG;
+      const c = nearestCity(l); if (c && window.LL) LL.setCity(c);
+      setPlace(NEAR);
+    }
     function gps(quiet) {
       if (!navigator.geolocation) { if (!quiet) msg.textContent = "Your browser can't share your location. Type a suburb instead."; return; }
       if (!quiet) msg.textContent = 'Finding you…';

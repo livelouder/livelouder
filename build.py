@@ -1998,7 +1998,7 @@ def guide_html(c=None, first="", intro="", below=""):
     # One page for every way in (Dec 2026): the Gigs tab, /tonight, the homepage's Gigs near you. Where (your spot, a city
     # or all of Australia), how far, List or Map on top, the same controls as the homepage; then search and Filters;
     # then the date strip (Tonight first). app.js draws it all.
-    gcity = '<option value="-" disabled selected>Pick a city…</option><option value="">All of Australia</option>' + "".join(f'<option>{e(x)}</option>' for x in MAIN_CITIES)
+    gcity = '<option value="-" disabled selected>Pick a city…</option><option value="">All of Australia</option>' + city_opts_near
     gkm = "".join(f'<option value="{k}" data-t="{t}">{t}</option>' for k, t in (("2", "Walking distance"), ("5", "Within 5 km"), ("10", "Within 10 km"), ("25", "Within 25 km"), ("50", "Within 50 km"), ("100", "Within 100 km")))
     return f"""<section class="page-title"><div class="wrap">{title}</div></section>
 <div class="bbar" id="gbar"><div class="wrap">
