@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capital-city coverage scorecard for Live Louder (Dec 2026), for the Tonight near me view.
+"""Coverage scorecard for Live Louder (Dec 2026), for the Tonight near me view: each capital, then each state's regional areas.
 
 Prints, per capital: venues on file, upcoming gigs, gigs in the next 7 days, and the share with a start time,
 plus the same for the inner-city nightlife suburbs where "walking distance" matters most.
@@ -46,12 +46,20 @@ def main():
         rows.append({"city": c, "venues": sum(1 for v in live if v.get("city") == c), "target": TARGETS[c],
                      "upcoming": len(cg), "next7": len(wk), "next7_inner": len(inner),
                      "time_pct": pct(cg), "time_pct_next7": pct(wk)})
+    # Regional and rural: everything in the state outside the capitals (and Fremantle, which counts toward Perth).
+    caps = set(CAPITALS) | {"Fremantle"}
+    for st in ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "NT"]:
+        cg = [g for g in up if g.get("state") == st and g.get("city") not in caps]
+        wk = [g for g in cg if g["date"] < t7]
+        pct = lambda xs: round(100 * sum(1 for g in xs if g.get("time")) / len(xs)) if xs else 0
+        rows.append({"city": "Regional " + st, "venues": sum(1 for v in live if v.get("state") == st and v.get("city") not in caps),
+                     "target": 0, "upcoming": len(cg), "next7": len(wk), "next7_inner": 0, "time_pct": pct(cg), "time_pct_next7": pct(wk)})
     if "--json" in sys.argv:
         print(json.dumps({"date": t0, "cities": rows}, indent=1))
         return
     print(f"Coverage {t0}  (venues / target, gigs upcoming, next 7 days (inner city), % with start time (next 7 days))")
     for r in rows:
-        print(f"{r['city']:10} {r['venues']:4}/{r['target']:<4} {r['upcoming']:5} {r['next7']:5} ({r['next7_inner']:3})  "
+        print(f"{r['city']:12} {r['venues']:4}/{r['target'] or '-':<4} {r['upcoming']:5} {r['next7']:5} ({r['next7_inner']:3})  "
               f"{r['time_pct']:3}% ({r['time_pct_next7']}%)")
 
 
