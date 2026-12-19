@@ -771,7 +771,7 @@ NAV = [("Gigs", "gigs/index.html"), ("Tours", "tours.html"), ("Festivals", "fest
 # page title says where you are. The footer lists the same things as the site map. (name, link, optional one-line note)
 MEGA = {
     "gigs/index.html": [("Find a gig", [("Gig guide", "gigs/index.html", "Every gig in Australia"), ("This weekend", "this-weekend.html", ""),
-                                        ("Near me", "index.html#near", ""), ("On sale soon", "on-sale.html", "Presales and on-sale times")]),
+                                        ("Tonight near me", "gigs/index.html?tonight=1", "Gigs around you tonight"), ("On sale soon", "on-sale.html", "Presales and on-sale times")]),
                         ("By city", [("Sydney", "gigs/sydney.html", ""), ("Melbourne", "gigs/melbourne.html", ""), ("Brisbane", "gigs/brisbane.html", ""),
                                      ("Adelaide", "gigs/adelaide.html", ""), ("Perth", "gigs/perth.html", ""), ("Regional towns", "gigs/regional.html", "")]),
                         ("Browse", [("Venues", "venues/index.html", ""), ("Genres", "genres/index.html", ""), ("Submit a gig", "submit-a-gig.html", "")])],
@@ -789,14 +789,14 @@ NAV_GROUP = {"this-weekend.html": "gigs/index.html", "on-sale.html": "gigs/index
              "artists/index.html": "tours.html", "scene/tours.html": "tours.html", "most-wanted.html": "out-soon.html", "picks.html": "out-soon.html",
              "stories/index.html": "news/index.html", "scene/ones-to-watch.html": "scene/index.html", "scene/labels/index.html": "scene/index.html",
              "your-band.html": "tours.html"}
-SUBNAV = {"gigs/index.html": [("Gig guide", "gigs/index.html"), ("Near me", "index.html#near"), ("This weekend", "this-weekend.html"), ("Regional", "gigs/regional.html"),
+SUBNAV = {"gigs/index.html": [("Gig guide", "gigs/index.html"), ("Tonight near me", "gigs/index.html?tonight=1"), ("This weekend", "this-weekend.html"), ("Regional", "gigs/regional.html"),
                               ("Venues", "venues/index.html"), ("On sale soon", "on-sale.html"), ("Genres", "genres/index.html"), ("Submit a gig", "submit-a-gig.html")],
           "tours.html": [("All tours", "tours.html"), ("Small-room tours", "scene/tours.html"), ("Artists A–Z", "artists/index.html")],
           "festivals/index.html": [("Festival map and guides", "festivals/index.html"), ("Regional gigs", "gigs/regional.html")],
           "out-soon.html": [("Out soon on vinyl", "out-soon.html"), ("Most wanted", "most-wanted.html"), ("Mick's picks", "picks.html")],
           "news/index.html": [("News", "news/index.html"), ("Stories", "stories/index.html"), ("Scene", "scene/index.html"), ("Ones to Watch", "scene/ones-to-watch.html"), ("Labels", "scene/labels/index.html")]}
 # The drop-down under each header item: the ways people actually look for things.
-NAV_DROP = {"gigs/index.html": [("Gig guide", "gigs/index.html"), ("Near me", "index.html#near"), ("This weekend", "this-weekend.html"), ("Sydney", "gigs/sydney.html"),
+NAV_DROP = {"gigs/index.html": [("Gig guide", "gigs/index.html"), ("Tonight near me", "gigs/index.html?tonight=1"), ("This weekend", "this-weekend.html"), ("Sydney", "gigs/sydney.html"),
                                 ("Melbourne", "gigs/melbourne.html"), ("Brisbane", "gigs/brisbane.html"), ("Regional towns", "gigs/regional.html"),
                                 ("Venues", "venues/index.html"), ("Genres", "genres/index.html"), ("On sale soon", "on-sale.html")],
             "tours.html": [("All tours", "tours.html"), ("Small-room tours", "scene/tours.html"), ("Artists A–Z", "artists/index.html")],
@@ -1191,8 +1191,9 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
     credit = "Event data from Ticketmaster. Music previews from Deezer." if have_feed else "Music previews from Deezer."
     cities = " · ".join(f'<a href="{r}gigs/{slug(c)}.html">{e(c)}</a>' for c in MAIN_CITIES[:8]) + f' · <a href="{r}gigs/regional.html">Regional</a>'
     # Phone bar along the bottom of the screen: the things people use most, always in thumb reach
-    _tb = [("Gigs", "gigs/index.html", "ticket"), ("Near me", "index.html#near", "pin"), ("Search", "search.html", "search"), ("My gigs", "my-gigs.html", "heart")]
-    tabbar = "".join(f'<a href="{r}{h}"{" aria-current=page" if (h == path or (h == "gigs/index.html" and group == h)) else ""}><i class=ic-{ic} aria-hidden=true></i>{n}</a>' for n, h, ic in _tb)
+    # Home, Gigs, Tonight (near me, in the middle and highlighted), My gigs, Menu (search is at the top of the menu).
+    _tb = [("Home", "index.html", "home"), ("Gigs", "gigs/index.html", "ticket"), ("Tonight", "gigs/index.html?tonight=1", "pin"), ("My gigs", "my-gigs.html", "heart")]
+    tabbar = "".join(f'<a href="{r}{h}"{" class=tbtn" if n == "Tonight" else ""}{" aria-current=page" if (h == path or (h == "gigs/index.html" and group == h)) else ""}>{"<span class=tbpill>" if n == "Tonight" else ""}<i class=ic-{ic} aria-hidden=true></i>{"</span>" if n == "Tonight" else ""}{n}</a>' for n, h, ic in _tb)
     tabbar += '<button type="button" class="tbmenu" aria-controls="mainnav" aria-expanded="false"><i class=ic-menu aria-hidden=true></i>Menu</button>'
     # Footer site map: every page once, in the same groups as the header menu
     fmap = "".join(f'<div><p class="fh"><a href="{r}{h}">{e(n)}</a></p>' + "".join(f'<a href="{r}{h2}">{e(n2)}</a>' for _, l_ in MEGA.get(h, []) for n2, h2, _ in l_ if h2 != h and "#" not in h2 and not h2.startswith("gigs/") or h2 == "gigs/regional.html") + '</div>' for n, h in NAV)
@@ -1688,7 +1689,7 @@ near_html = (f'<section class="band nearband" id="near"><div class="wrap"><div c
              f'<p class="note" id="locMsg">Your location stays on this device. We only use it to sort gigs by distance.</p></div>'
              f'<p class="note nearsum" id="nearSum"></p>'
              f'<div class="nearlist" id="nearList">{near_fallback}</div><div class="nearsuggest" id="nearSuggest" hidden>{venue_form()}</div>'
-             f'<p class="nearlinks"><a class="btn" id="nearWk" href="/gigs/{slug(near_c)}-this-weekend.html">This weekend in&nbsp;<span class="nc">{e(near_c)}</span></a> '
+             f'<p class="nearlinks"><a class="btn" href="/gigs/index.html?tonight=1"><i class=ic-pin aria-hidden=true></i> Tonight near me</a> <a class="btn ghost" id="nearWk" href="/gigs/{slug(near_c)}-this-weekend.html">This weekend in&nbsp;<span class="nc">{e(near_c)}</span></a> '
              f'<a class="btn ghost" id="nearAll" href="/gigs/{slug(near_c)}.html">All&nbsp;<span class="nc">{e(near_c)}</span>&nbsp;gigs</a></p></div></section>')
 genre_count = {g: sum(1 for a in artists.values() if a["gb"] == g and a["shows"]) for g in GENRE_LIST}
 genre_html = ""
@@ -2006,10 +2007,10 @@ def guide_html(c=None, first="", intro="", below=""):
 <a class="bchip" href="/{f"gigs/{slug(c)}-this-weekend.html" if c else "this-weekend.html"}">This weekend →</a>
 <button type="button" class="btn bfdone" id="gfDone">Show gigs</button></div></div></div>
 <div class="wrap brow"><div class="filters dstrip" role="group" aria-label="When"><button data-when="all" aria-pressed="true"><small>Any</small><b>All</b><small>time</small></button></div></div></div>
-<section class="band tband"><div class="wrap" id="guide"{f' data-city="{e(c)}"' if c else ""}>{intro}<div id="tonight"></div>
+<section class="band tband"><div class="wrap" id="guide"{f' data-city="{e(c)}"' if c else ""}><div id="tn" hidden></div>{intro}<div id="tonight"></div>
 <div class="ghead"><h2>Coming up</h2><p class="count" id="count" aria-live="polite"></p></div><div id="results">{first or SKELETON_ROWS}</div><button id="moreBtn" class="morebtn" hidden>Show more</button>
 <p class="note addgig">Know a gig we're missing? <a href="/submit-a-gig.html">Add it to the guide →</a></p>
-{below}</div></section>"""
+{below}</div></section><script src="/tonight.js" defer></script>"""
 gg = guide_html(below=f"<noscript>{gig_list(shows[:300])}</noscript>")
 page("gigs/index.html", "Gig guide: concerts and gigs in Australia | Live Louder",
      "Search every big gig in Australia by artist, venue, city and date. Concerts in Sydney, Melbourne, Brisbane, Perth, Adelaide and more.", gg, "gigs/index.html")
@@ -3914,6 +3915,7 @@ shutil.copy(ROOT / "src/app.js", OUT / "app.js")
 shutil.copy(ROOT / "src/festmap.js", OUT / "festmap.js")
 shutil.copy(ROOT / "src/browse.js", OUT / "browse.js")
 shutil.copy(ROOT / "src/gigsui.js", OUT / "gigsui.js")
+shutil.copy(ROOT / "src/tonight.js", OUT / "tonight.js")
 shutil.copy(ROOT / "src/scene.js", OUT / "scene.js")
 shutil.copytree(ROOT / "src/vendor", OUT / "vendor", dirs_exist_ok=True)
 shutil.copytree(ROOT / "src/img", OUT / "img", dirs_exist_ok=True)  # photos hosted on the site (e.g. CC-licensed story photos)
@@ -3934,7 +3936,7 @@ for icon in (ROOT / "src/icons").iterdir():
     shutil.copy(icon, OUT / icon.name)
 (OUT / "site.webmanifest").write_text(json.dumps({"id": "/", "name": "Live Louder", "short_name": "Live Louder", "start_url": "/?app=1", "scope": "/", "display": "standalone",
     "description": "Australian gigs, your friends, and your records in one place.", "background_color": "#141414", "theme_color": "#141414",
-    "shortcuts": [{"name": "My gigs", "url": "/my-gigs.html"}, {"name": "Messages", "url": "/messages.html"}, {"name": "Gig guide", "url": "/gigs/index.html"}, {"name": "This weekend", "url": "/this-weekend.html"}],
+    "shortcuts": [{"name": "Tonight near me", "url": "/gigs/index.html?tonight=1"}, {"name": "My gigs", "url": "/my-gigs.html"}, {"name": "Messages", "url": "/messages.html"}, {"name": "Gig guide", "url": "/gigs/index.html"}, {"name": "This weekend", "url": "/this-weekend.html"}],
     "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
 urls = ["", "news/", "gigs/", "on-sale.html", "presales.html", "safe-tickets.html", "this-weekend.html", "tours.html", "festivals/", "genres/", "out-soon.html", "most-wanted.html", "stories/", "submit-a-gig.html", "about.html", "privacy.html", "terms.html", "contact.html", "how-we-work.html", "weekly.html"] \
     + [f"genres/{slug(g)}.html" for g in GENRE_LIST] \

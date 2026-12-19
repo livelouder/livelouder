@@ -285,6 +285,7 @@ window.LL = (function () {
       return `<a${t.kind === 'resale' ? ' class="resale"' : ''} href="${esc(t.url)}" target="_blank" rel="noopener" ${tk}>${esc(t.label)} ↗</a>` +
         (s[18] === 'sold out' ? `<a class="safe" href="${root}safe-tickets.html">Buying safely →</a>` : '');
     };
+    window.LLGUIDE = {tix, tixTags, buy};   // the Tonight view (tonight.js) draws its rows with the same ticket rules
     const strip = document.querySelector('#gbar .filters') || guide.querySelector('.filters');
     const tonightEl = document.getElementById('tonight');
     // Date tiles: Any time, then the next 10 days with how many gigs each, then This weekend and Next 30 days.
@@ -292,7 +293,9 @@ window.LL = (function () {
       if (!strip || !strip.classList.contains('dstrip')) return;
       const c = city.value, n = {};
       all.forEach(s => { if (inPlace(s, c)) n[s[0]] = (n[s[0]] || 0) + 1; });
-      let h = `<button data-when="all" aria-pressed="${when === 'all'}"><small>Any</small><b>All</b><small>time</small></button>`;
+      // First tile: Tonight near me (tonight.js), the one-tap "what's on around me right now".
+      let h = `<button data-when="tn" class="tntile"><small>Tonight</small><b><i class=ic-pin aria-hidden=true></i></b><small>near me</small></button>` +
+        `<button data-when="all" aria-pressed="${when === 'all'}"><small>Any</small><b>All</b><small>time</small></button>`;
       for (let i = 0; i < 10; i++) {
         const dIso = addDays(i), [y, m, dd] = dIso.split('-').map(Number);
         const lab = i === 0 ? 'Tonight' : i === 1 ? 'Tomorrow' : new Date(y, m - 1, dd).toLocaleDateString('en-AU', {weekday: 'short'});
@@ -352,6 +355,7 @@ window.LL = (function () {
     }
     strip.addEventListener('click', ev => {
       const b = ev.target.closest('button'); if (!b) return;
+      if (b.dataset.when === 'tn') { location.href = root + 'gigs/index.html?tonight=1'; return; }
       strip.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
       when = b.dataset.when; shown = 80; render();
     });
