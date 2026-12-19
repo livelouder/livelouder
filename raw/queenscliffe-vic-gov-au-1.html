@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7" lang="en"> <![endif]-->
+<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8" lang="en"> <![endif]-->
+<!--[if IE 8]>         <html class="no-js lt-ie9" lang="en"> <![endif]-->
+<!--[if gt IE 8]><!-->
+<html class="no-js" lang="en-AU">
+<!--<![endif]-->
+<head>
+	<!-- Published by OpenCities, 1.38.1.0 -->
+
+    
+        
+    
+    
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>Events calendar | Borough of Queenscliffe</title>
+	<meta name="generator" content="OpenCities - https://granicus.com/product/opencities" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Using mobile-web-app-capable for now to enable full-screen experience on supported platforms -->
+    <!-- Note: This tag works mainly on Android Chrome. It does NOT enable full-screen mode on iOS Safari. -->
+    <!-- For iOS, the correct tag is: <meta name="apple-mobile-web-app-capable" content="yes"> -->
+    <!-- TODO: Monitor for updated meta tag standards from Apple or other browser vendors -->
+    <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="description" content="Check out all the upcoming events and activities in the Borough and sort by date, town and category." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://www.queenscliffe.vic.gov.au/Things-to-do/Events/Events-calendar" />
+    <meta property="og:title" content="Events calendar" />
+    <meta property="og:description" content="Check out all the upcoming events and activities in the Borough and sort by date, town and category." />
+    <meta property="og:image" content="https://www.queenscliffe.vic.gov.au/files/assets/public/v/1/images/things-to-do/thumbnails/events-calendar-market.jpg?w=1200" />
+    <meta property="twitter:card" content="summary" />
+    <meta property="twitter:title" content="Events calendar" />
+    <meta property="twitter:description" content="Check out all the upcoming events and activities in the Borough and sort by date, town and category." />
+    <meta property="twitter:image" content="https://www.queenscliffe.vic.gov.au/files/assets/public/v/1/images/things-to-do/thumbnails/events-calendar-market.jpg?w=1080" />
+    <link rel="canonical" href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events/Events-calendar" />
+
+    
+    <link rel="apple-touch-icon" sizes="180x180" href="/files/ocfavicon/Public/apple-touch-icon.png?V=637557177122728217">
+<link rel="icon" type="image/png" sizes="32x32" href="/files/ocfavicon/Public/favicon-32x32.png?V=637557177122728217">
+<link rel="icon" type="image/png" sizes="16x16" href="/files/ocfavicon/Public/favicon-16x16.png?V=637557177122728217">
+<link rel="manifest" href="/files/ocfavicon/Public/site.webmanifest?V=637557177122728217">
+<link rel="shortcut icon" href="/files/ocfavicon/Public/favicon.ico?V=637557177122728217">
+<meta name="msapplication-TileColor" content="#000000">
+<meta name="msapplication-config" content="/files/ocfavicon/Public/browserconfig.xml?V=637557177122728217">
+    <script>
+        (function () {
+            if (window.__UNLOAD_LAZY_PATCH__) return;
+            window.__UNLOAD_LAZY_PATCH__ = true;
+
+            var supportsPageHide = ("onpagehide" in window);
+            var mappedType = supportsPageHide ? "pagehide" : "beforeunload";
+            var nativeAdd = window.addEventListener;
+            var nativeRemove = window.removeEventListener;
+            var unloadMap = null;
+            var patched = false;
+
+            function ensurePatched() {
+                if (patched) return;
+                unloadMap = new WeakMap();
+
+                window.addEventListener = function (type, listener, options) {
+                    if (type === "unload") {
+                        var wrapped = function (evt) {
+                            if (supportsPageHide && evt.persisted) return;
+                            listener.call(this, evt);
+                        };
+                        unloadMap.set(listener, wrapped);
+                        return nativeAdd.call(this, mappedType, wrapped, options);
+                    }
+                    return nativeAdd.call(this, type, listener, options);
+                };
+
+                window.removeEventListener = function (type, listener, options) {
+                    if (type === "unload") {
+                        var wrapped = unloadMap.get(listener);
+                        if (wrapped) {
+                            nativeRemove.call(this, mappedType, wrapped, options);
+                            unloadMap.delete(listener);
+                        }
+                        return;
+                    }
+                    return nativeRemove.call(this, type, listener, options);
+                };
+
+                var orig = null;
+                Object.defineProperty(window, "onunload", {
+                    configurable: true, enumerable: true,
+                    get: function () { return orig; },
+                    set: function (h) {
+                        orig = h;
+                        if (typeof h === "function") window.addEventListener("unload", h);
+                    }
+                });
+                patched = true;
+            }
+
+            window.addEventListener = function (type, listener, options) {
+                if (type === "unload") {
+                    ensurePatched();
+                    return window.addEventListener(type, listener, options);
+                }
+                return nativeAdd.call(this, type, listener, options);
+            };
+
+            window.removeEventListener = function (type, listener, options) {
+                if (type === "unload" && !patched) {
+                    return;
+                }
+                return nativeRemove.call(this, type, listener, options);
+            };
+
+            function patchTelerik() {
+                ensurePatched();
+                var ns = window.RadAjaxNamespace;
+                if (!ns || !ns.EventManager || !ns.EventManager.Add || ns.EventManager.__UnloadPatched) return;
+                var origAdd = ns.EventManager.Add;
+                ns.EventManager.Add = function (el, evtName, handler, clientId) {
+                    if (el === window && evtName === "unload") {
+                        return window.addEventListener("unload", handler);
+                    }
+                    return origAdd.call(this, el, evtName, handler, clientId);
+                };
+                ns.EventManager.__UnloadPatched = true;
+            }
+
+            if (window.RadAjaxNamespace)
+                patchTelerik();
+            else (window.requestIdleCallback || function (cb)
+            {
+                setTimeout(cb, 120);
+            })(patchTelerik);
+        })();
+    </script>
+    <!-- Preconnecting to Google Fonts servers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Defer Roboto font loading to avoid render-blocking -->
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const robotoLink = document.createElement('link');
+            robotoLink.rel = 'stylesheet';
+            robotoLink.href = 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap';
+            document.head.appendChild(robotoLink);
+        });
+    </script>
+
+    <style>
+        .gm-style, .gm-style * {
+            font-family: 'Roboto', system-ui, -apple-system, "Segoe UI", Arial, sans-serif !important;
+        }
+    </style>
+
+    <script>
+        document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, "js");
+    </script>
+    
+    
+        
+            <script type="text/javascript">
+                window.__oc_flags_ImprovedBreakpointEventHandling = true;
+            </script>
+            
+        
+    
+    
+    
+        <script type="text/javascript">
+            var __metaQueryBreakpoints = {
+                'sc-size-4': '(max-width: 480px)',
+                'sc-size-3': '(min-width: 480px) and (max-width: 768px)',
+                'sc-size-2': '(min-width: 768px) and (max-width: 992px)',
+                'sc-size-1': '(min-width: 992px)'
+            }
+
+            var __ocSizePoints = [
+                { min: 0, name: 'sc-size-4' },
+                { min: 480, name: 'sc-size-3' },
+                { min: 768, name: 'sc-size-2' },
+                { min: 992, name: 'sc-size-1' }
+            ];
+
+        </script>
+    
+
+    <!-- Framework Section -->
+    
+    <script src="//ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+    <script>window.jQuery || document.write('<script src="/files/templates/00000000-0000-0000-0000-000000000000/04971d4c-394b-4690-a081-1d0e186e6d6c/v/338/jquery-1.12.4.min.js?seamlessts=639305579893084472" ><\/script>')</script>
+
+    <!--Google Maps API Loader – Improved Version to avoid Warning
+    This script loads the Google Maps JavaScript API using a dynamic and async method.
+    It replaces the old static <script> tag to avoid performance warnings from Google.
+
+    Dynamically creates the <script> tag with loading = async for better performance
+    Builds the API URL with required libraries(places, geometry, marker, geocoding)
+    Uses a Promise and callback(google.maps.__ib__) to confirm when the script is ready
+
+    It Avoids Google’s warning about direct script loading
+    Improves page load speed by loading the API asynchronously-->
+
+    
+        <script>
+            (function (root) {
+                root.OpenCities = root.OpenCities || {};
+                if (!root.OpenCities.GoogleMapsLoader) {
+                    root.OpenCities.GoogleMapsLoader = {
+                        _cbs: [],
+                        _ready: false,
+                        onReady: function (cb) {
+                            if (this._ready) { try { cb(); } catch (e) { console.error(e); } }
+                            else if (typeof cb === 'function') this._cbs.push(cb);
+                        },
+                        _fire: function () {
+                            if (this._ready) return;
+                            this._ready = true;
+                            var q = this._cbs.splice(0);
+                            for (var i = 0; i < q.length; i++) {
+                                try { q[i](); } catch (e) { console.error(e); }
+                            }
+                        }
+                    };
+                }
+            })(window);
+
+            (g => {
+                var h, a, k, p = "The Google Maps JavaScript API", c = "google", l = "importLibrary", q = "__ib__",
+                    m = document, b = window;
+                b = b[c] || (b[c] = {});
+                var d = b.maps || (b.maps = {}), r = new Set, e = new URLSearchParams,
+                    u = () => h || (h = new Promise(async (resolve, reject) => {
+                        a = m.createElement("script");
+                        e.set("libraries", [...r] + "");
+                        for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]);
+                        e.set("callback", c + ".maps." + q);
+                        a.src = "https://maps." + c + "apis.com/maps/api/js?" + e.toString();
+                        a.loading = "async";
+                        a.async = true;
+                        a.defer = true;
+                        d[q] = resolve;
+                        a.onerror = () => reject(Error(p + " could not load."));
+                        a.nonce = m.querySelector("script[nonce]")?.nonce || "";
+                        m.head.append(a);
+                    }));
+                if (d[l]) {
+                    console.warn(p + " only loads once. Ignoring duplicate load.");
+                } else {
+                    d[l] = (f, ...n) => (r.add(f), u().then(() => d[l](f, ...n)));
+                }
+            })({
+                key: "AIzaSyDRH_szv_LklEb7N_b4I3YCbJ-gy_iNNYg",
+                v: "3.65"
+            });
+
+            (async () => {
+                try {
+                    if (!google?.maps?.importLibrary) return;
+
+                    if (!window.OpenCities.__mapsLibsPromise) {
+                        window.OpenCities.__mapsLibsPromise = Promise.all([
+                            google.maps.importLibrary('maps'),
+                            google.maps.importLibrary('places'),
+                            google.maps.importLibrary('geocoding'),
+                            google.maps.importLibrary('marker'),
+                            google.maps.importLibrary('geometry')
+                        ]);
+                    }
+                    await window.OpenCities.__mapsLibsPromise;
+
+                    if (window.OpenCities?.GoogleMapsLoader) {
+                        window.OpenCities.GoogleMapsLoader._fire();
+                    }
+                } catch (err) {
+                    console.error('Google Maps failed to initialise', err);
+                }
+            })();
+        </script>
+    
+    <script src="/files/templates/00000000-0000-0000-0000-000000000000/04971d4c-394b-4690-a081-1d0e186e6d6c/v/338/modernizr.custom.710f3bf.js?seamlessts=639305579893084472" defer></script>
+    
+    <!--// End Framework Section -->
+    <!-- OpenCities Section -->
+    <script>
+        var OpenCities = OpenCities || {};
+        OpenCities.Paths = {
+            SiteTemplate: '/files/templates/00000000-0000-0000-0000-000000000000/04971d4c-394b-4690-a081-1d0e186e6d6c/v/338/',
+            ThemePath: '/files/templates/00000000-0000-0000-0000-000000000000/04971d4c-394b-4690-a081-1d0e186e6d6c/v/338/'
+        };
+    </script>
+    <script src='/ocapi/7fc5ed59-23ca-4070-a188-7630c09db41a/en-AU/websitesettings.js'></script>
+    <script src="/files/templates/00000000-0000-0000-0000-000000000000/04971d4c-394b-4690-a081-1d0e186e6d6c/v/338/oc_head.js?applied=20260210065840"></script>
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/04971d4c-394b-4690-a081-1d0e186e6d6c/v/338/oc_grid.css~oc_style.css~oc_wizard_style.css~oc_main.css~oc_forms.css~oc_wizard.css~oc_wizard_menu.css~oc_main_s1.css~oc_wizard_s1.css~oc_wizard_menu_s1.css~oc_grid_s1.css~OcScriptCombine_Minify0?uniqueid=20260210065840" rel="stylesheet" type="text/css">
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/04971d4c-394b-4690-a081-1d0e186e6d6c/v/338/client_style.css~client.css~client_menu.css~client_s1.css~client_menu_s1.css~client_forms.css~OcScriptCombine_Minify0?uniqueid=20260210065840" rel="stylesheet" type="text/css">
+    <style type="text/css">.background-container
+{
+    background-image:url('/files/assets/public/v/1/templateimages/beach-cricket-background-fade.jpg?w=480');
+    background-color:#0F2242;
+}
+
+@media (min-width: 480px)
+{
+    .background-container
+    {
+      background-image:url('/files/assets/public/v/1/templateimages/beach-cricket-background-fade.jpg?w=768');
+    }
+}
+@media (min-width: 768px)
+{
+    .background-container
+    {
+      background-image:url('/files/assets/public/v/1/templateimages/beach-cricket-background-fade.jpg?w=992');
+    }
+}
+@media (min-width: 992px)
+{
+    .background-container
+    {
+      background-image:url('/files/assets/public/v/1/templateimages/beach-cricket-background-fade.jpg');
+    }
+}
+@media (min-width: 1280px)
+{
+    .background-container
+    {
+      background-image:url('/files/assets/public/v/1/templateimages/beach-cricket-background-fade.jpg');
+    }
+}
+@media (min-width: 1920px)
+{
+    .background-container
+    {
+      background-image:url('/files/assets/public/v/1/templateimages/beach-cricket-background-fade.jpg');
+    }
+}
+        </style><script>
+(function (BackgroundSettings, $, undefined) {
+    BackgroundSettings.initialise = function () {
+        this.Application = {"CSSSelector":".background-container","EnableFade":false,"MediaType":"image"};
+    };
+} (OpenCities.BackgroundSettings = OpenCities.BackgroundSettings || {}, jQuery));
+OpenCities.BackgroundSettings.initialise();
+</script>
+    
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/04971d4c-394b-4690-a081-1d0e186e6d6c/v/338/oc_print.css~client_print.css~OcScriptCombine_Minify0?uniqueid=20260210065840" rel="stylesheet" type="text/css" media="print">
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<script src="/files/oc-templates/00000000-0000-0000-0000-000000000000/04971d4c-394b-4690-a081-1d0e186e6d6c/v/338/external_plugins.js~oc_form_helper.js~oc_main.js~plugins.js~oc_main_init.js~OcScriptCombine_Minify0?uniqueid=20260210065840" defer="true"></script>
+    <!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '2097439480553408');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=2097439480553408&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+<meta name="facebook-domain-verification" content="fl20xqlo3oinnh3ih8kfl55faqs9s8" />
+    
+
+                                <script>!function(e){var n="https://s.go-mpulse.net/boomerang/";if("False"=="True")e.BOOMR_config=e.BOOMR_config||{},e.BOOMR_config.PageParams=e.BOOMR_config.PageParams||{},e.BOOMR_config.PageParams.pci=!0,n="https://s2.go-mpulse.net/boomerang/";if(window.BOOMR_API_key="UYNRY-2YMH8-7PYXA-RUTF9-QCXU8",function(){function e(){if(!r){var e=document.createElement("script");e.id="boomr-scr-as",e.src=window.BOOMR.url,e.async=!0,o.appendChild(e),r=!0}}function t(e){r=!0;var n,t,a,i,d=document,O=window;if(window.BOOMR.snippetMethod=e?"if":"i",t=function(e,n){var t=d.createElement("script");t.id=n||"boomr-if-as",t.src=window.BOOMR.url,BOOMR_lstart=(new Date).getTime(),e=e||d.body,e.appendChild(t)},!window.addEventListener&&window.attachEvent&&navigator.userAgent.match(/MSIE [67]\./))return window.BOOMR.snippetMethod="s",void t(o,"boomr-async");a=document.createElement("IFRAME"),a.src="about:blank",a.title="",a.role="presentation",a.loading="eager",i=(a.frameElement||a).style,i.width=0,i.height=0,i.border=0,i.display="none",o.appendChild(a);try{O=a.contentWindow,d=O.document.open()}catch(_){n=document.domain,a.src="javascript:var d=document.open();d.domain='"+n+"';void 0;",O=a.contentWindow,d=O.document.open()}if(n)d._boomrl=function(){this.domain=n,t()},d.write("<bo"+"dy onload='document._boomrl();'>");else if(O._boomrl=function(){t()},O.addEventListener)O.addEventListener("load",O._boomrl,!1);else if(O.attachEvent)O.attachEvent("onload",O._boomrl);d.close()}function a(e){window.BOOMR_onload=e&&e.timeStamp||(new Date).getTime()}if(!window.BOOMR||!window.BOOMR.version&&!window.BOOMR.snippetExecuted){window.BOOMR=window.BOOMR||{},window.BOOMR.snippetStart=(new Date).getTime(),window.BOOMR.snippetExecuted=!0,window.BOOMR.snippetVersion=14,window.BOOMR.url=n+"UYNRY-2YMH8-7PYXA-RUTF9-QCXU8";var i=document.currentScript||document.getElementsByTagName("script")[0],o=i.parentNode,r=!1,d=document.createElement("link");if(d.relList&&"function"==typeof d.relList.supports&&d.relList.supports("preload")&&"as"in d)window.BOOMR.snippetMethod="p",d.href=window.BOOMR.url,d.rel="preload",d.as="script",d.addEventListener("load",e),d.addEventListener("error",function(){t(!0)}),setTimeout(function(){if(!r)t(!0)},3e3),BOOMR_lstart=(new Date).getTime(),o.appendChild(d);else t(!1);if(window.addEventListener)window.addEventListener("load",a,!1);else if(window.attachEvent)window.attachEvent("onload",a)}}(),"".length>0)if(e&&"performance"in e&&e.performance&&"function"==typeof e.performance.setResourceTimingBufferSize)e.performance.setResourceTimingBufferSize();!function(){if(BOOMR=e.BOOMR||{},BOOMR.plugins=BOOMR.plugins||{},!BOOMR.plugins.AK){var n=""=="true"?1:0,t="",a="amvj2nixhnmmk2zghyrq-f-df7e818ef-clientnsv4-s.akamaihd.net",i="false"=="true"?2:1,o={"ak.v":"41","ak.cp":"1822874","ak.ai":parseInt("1075936",10),"ak.ol":"0","ak.cr":5,"ak.ipv":4,"ak.proto":"http/1.1","ak.rid":"945f370f","ak.r":50913,"ak.a2":n,"ak.m":"","ak.n":"essl","ak.cport":16091,"ak.gh":"23.56.108.101","ak.quicv":"","ak.tlsv":"tls1.3","ak.0rtt":"","ak.0rtt.ed":"","ak.csrc":"-","ak.acc":"bbr","ak.t":"1797668387","ak.ak":"hOBiQwZUYzCg5VSAfCLimQ==e7QsitN3SIIkz6LOudmXSg70XA0/cCHFebCNlw278+fsNQkccYdr+rV2G7GZCOpjz8mZEsSaDE8AttFbSpZtMiRQ/3ogpIXlr1lhWUDspFcKlkBkoaPck4rON58Frq6gtCIDPYJnobXtkgwVITNH9JU58Hk8iURA0pCuBpnocWv7EOprLmjpKzyAB70Fps3W8GSmenS5EXwtvGMBFnFMNfk9tm83fGXRs4cq63OgCflkAfXJoyfeN86JqlQXSWq34DYCdj2X4aTbC1XmrmnOqT95rdjj9+sQLdiIZ7sE3yxDIQEnd3AmBiDHpMppLq+L3tFWqsfHtBNWJ4L6wjsj4RN2sCRU042qjpqINRlLDVh7vzyvJTTU7vL0bqSnG/mZFPrvcw4SWWyxno8d0NU+OOj+owK9p+cwoRM9c95TTCI=","ak.pv":"160","ak.dpoabenc":"","ak.tf":i};if(""!==t)o["ak.ruds"]=t;var r={i:!1,av:function(n){var t="http.initiator";if(n&&(!n[t]||"spa_hard"===n[t]))o["ak.feo"]=void 0!==e.aFeoApplied?1:0,BOOMR.addVar(o)},rv:function(){var e=["ak.cport","ak.cr","ak.csrc","ak.gh","ak.ipv","ak.m","ak.n","ak.ol","ak.proto","ak.quicv","ak.tlsv","ak.0rtt","ak.0rtt.ed","ak.r","ak.acc","ak.t","ak.tf"];BOOMR.removeVar(e)}};BOOMR.plugins.AK={akVars:o,akDNSPreFetchDomain:a,init:function(){if(!r.i){var e=BOOMR.subscribe;e("before_beacon",r.av,null,null),e("onbeacon",r.rv,null,null),r.i=!0}return this},is_complete:function(){return!0}}}}()}(window);</script></head>
+<body class="body layout-modern  site-search-always-visble header-full-width content-type-oc-module-interface content-template-oc-events-listing group-template-oc-full-width-with-default-header page-name-events-calendar page-sequence-1 page-depth-3 page-section-5 website-type-primary device-desktop " id="body-top">
+    <div id="skip-to-content-container">
+        <a href="#main-content" class="visuallyhidden focusable" id="skip-to-content-link">Skip to main content</a>
+    </div>
+    <script>
+        // OCNOW-11988 (Cursor): Proactively focus skip link when returning from browser chrome.
+        // Must run inline (not deferred oc_main.js) so focus is intercepted before NVDA speaks footer.
+        (function () {
+            var awaitingReentry = false;
+            var inertSupported = 'inert' in HTMLElement.prototype;
+
+            function isExplicitlyOutsideDocument(node) {
+                return node != null && !document.documentElement.contains(node);
+            }
+
+            function getSkipContainer() {
+                return document.getElementById('skip-to-content-container');
+            }
+
+            function getSkipLink() {
+                return document.getElementById('skip-to-content-link');
+            }
+
+            function applyGuard() {
+                awaitingReentry = true;
+                if (!inertSupported) {
+                    return;
+                }
+                var skipContainer = getSkipContainer();
+                var children = document.body.children;
+                for (var i = 0; i < children.length; i++) {
+                    if (children[i] !== skipContainer) {
+                        children[i].setAttribute('inert', '');
+                    }
+                }
+            }
+
+            function clearGuard() {
+                awaitingReentry = false;
+                if (!inertSupported) {
+                    return;
+                }
+                var children = document.body.children;
+                for (var i = 0; i < children.length; i++) {
+                    children[i].removeAttribute('inert');
+                }
+            }
+
+            function isSkipLinkElement(target) {
+                if (!target) {
+                    return false;
+                }
+                var skipContainer = getSkipContainer();
+                return target.id === 'skip-to-content-link' ||
+                    (skipContainer && skipContainer.contains(target));
+            }
+
+            function focusSkipLink() {
+                var skipLink = getSkipLink();
+                if (!skipLink) {
+                    return;
+                }
+                if (window.scrollY > 0) {
+                    window.scrollTo(0, 0);
+                }
+                skipLink.focus({ preventScroll: true });
+            }
+
+            function scheduleGuardIfDocumentLostFocus() {
+                window.setTimeout(function () {
+                    if (!document.hasFocus()) {
+                        applyGuard();
+                    }
+                }, 0);
+            }
+
+            document.addEventListener('focusout', function (e) {
+                if (isExplicitlyOutsideDocument(e.relatedTarget)) {
+                    applyGuard();
+                }
+            }, true);
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Tab') {
+                    scheduleGuardIfDocumentLostFocus();
+                } else if (e.key === 'F6' || (e.key === 'l' && e.ctrlKey)) {
+                    scheduleGuardIfDocumentLostFocus();
+                }
+            }, true);
+
+            window.addEventListener('focus', function () {
+                if (!awaitingReentry) {
+                    return;
+                }
+                applyGuard();
+                focusSkipLink();
+            }, true);
+
+            document.addEventListener('focusin', function (e) {
+                var reentryFromChrome = awaitingReentry || isExplicitlyOutsideDocument(e.relatedTarget);
+                if (!reentryFromChrome) {
+                    return;
+                }
+                if (isSkipLinkElement(e.target)) {
+                    clearGuard();
+                    return;
+                }
+                applyGuard();
+                focusSkipLink();
+                clearGuard();
+            }, true);
+        })();
+    </script>
+    <form name="mainForm" method="post" action="/Things-to-do/Events/Events-calendar" id="mainForm">
+<div>
+<input type="hidden" name="ctl04_seamless_script_manager_TSM" id="ctl04_seamless_script_manager_TSM" value="" />
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__SEAMLESSVIEWSTATE" id="__SEAMLESSVIEWSTATE" value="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" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="" />
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['mainForm'];
+if (!theForm) {
+    theForm = document.mainForm;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/WebResource.axd?d=pynGkmcFUV13He1Qd6_TZEwxevNHYVPiVa1Imd_CfwV7Ab8FE1aS0qMo2VVt5LKJo2QwSrlAqlF7-BPzzVxibA2&amp;t=639320477835622407" type="text/javascript"></script>
+
+<link class='Telerik_stylesheet' type='text/css' rel='stylesheet' href='/WebResource.axd?d=bZQu9IErOfGRZdP9C3BB5WEYs1kXhya_p9tAmbn7VJ7_7hNsNFtX7P3CeFaRqBAvu8nfSHOFrwYVcSOuYt9JctQczmnCSlqFwQ6AY89n-o3MDUX0IIYSHU8sE4u_74ks0&amp;t=639293489820000000' /><link class='Telerik_stylesheet' type='text/css' rel='stylesheet' href='/WebResource.axd?d=EkHr37SACCjvnXcRDMYA5QDHffoPB5zqqkTl3zO5GFecPyxIlVRTpdPdwWihPg07U43zWUamz0KFoC6JMJ0xsre5rLX9FEj7SSiPFzjo-li9yJH9qauR1AtwadanXj--2tqfRBZMRb0YR02QtHivDA2&amp;t=639293489820000000' /><link class='Telerik_stylesheet' type='text/css' rel='stylesheet' href='/WebResource.axd?d=AvBWCtbpLXYjyyNienFv2CMw156KfXHTYNClOKzLazQZPw-ImEsGVroTkgjM1mqynbNiPJBaXdPE1tUQ9lE248S76drBgzTdxypswG_gbOIFh-HHu5Hpa4YXbDKkZbnOWQWmNy_e1-k5AqZxSggxOA2&amp;t=639293489820000000' /><link class='Telerik_stylesheet' type='text/css' rel='stylesheet' href='/WebResource.axd?d=QioIuMiTvakjAw8Q44fnHqwFzWqLw469V7gTNrk2cvLvjuhyUg0JfUserrKyYAbRGpgN_lEgN4GXYxarh15lie502tG3A0ekaugu4sNjl91_XQ_rw6tEtWBWr6X7dbobxtfjGrOSAEzehpBTcOsZ015hS6-okwSmha5nVkqbEyM1&amp;t=639293489820000000' />
+<script src="/Telerik.Web.UI.WebResource.axd?_TSM_HiddenField_=ctl04_seamless_script_manager_TSM&amp;compress=1&amp;_TSM_CombinedScripts_=%3b%3bSystem.Web.Extensions%2c+Version%3d4.0.0.0%2c+Culture%3dneutral%2c+PublicKeyToken%3d31bf3856ad364e35%3aen-US%3a5be0f87d-5de1-47e7-ad47-5024518166a0%3aea597d4b%3ab25378d2" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=aR3HkSWfqBgdpbeizQT4l4zutKfjED9cdqBEksXAehj3o76rqWXXNZphyjto5Rx2m2hX_UOTFYRgss0y-V7fuF57ZgJJBncBEshCXqtjRvNnF6reG8G_q8HZIN9-S076CxQnqMbvFmOUB6O7Obb0ZPIWjNpx05v7tNux1-MZ7RlvA69aLIOKjogsa_56JojupztYV09J7eHMTA0olF1-naytudS2JT5up33oyfHh3m7ftt7yA0FuJp1OIhy6V6g7CD2MYVSI1VXUHhYmv3G9vMZBeUXwPDAd3jYOSuD_XmgKc09AkTnoQKch1Jts21XRpKh1_wW3y2BNa7oCxp_8wf-TgKAy0LE_Bm4uPaarNrKQveSD-1nauAADpZsqvujwgk0AGvuoy1_BQo0kZeLjw-GUQ_U8IHnjD2t1P9HRCsK9Wo6AjzA11fZuV0_xs6qV0" type="text/javascript"></script>
+<script src="/Telerik.Web.UI.WebResource.axd?_TSM_HiddenField_=ctl04_seamless_script_manager_TSM&amp;compress=1&amp;_TSM_CombinedScripts_=%3b%3bTelerik.Web.UI%2c+Version%3d2020.1.114.45%2c+Culture%3dneutral%2c+PublicKeyToken%3d121fae78165ba3d4%3aen-US%3a40a36146-6362-49db-b4b5-57ab81f34dac%3a16e4e7cd%3a365331c3%3a33715776%3a88144a7a%3a7c926187%3a8674cba1%3ab7778d6c%3ac08e9f8a%3aa51ee93e%3a59462f1" type="text/javascript"></script>
+    <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ctl04$seamless_script_manager', 'mainForm', [], [], [], 90, '');
+//]]>
+</script>
+
+<script type="text/javascript">
+    try{
+        function SeamlessEndRequestHandler(sender, args) {
+            try {
+                var dataItems = args.get_dataItems();
+                if(dataItems.ctl04_seamless_script_manager)
+                    document.getElementById('__SEAMLESSVIEWSTATE').value = dataItems.ctl04_seamless_script_manager;
+            }
+            catch (e) { }
+        }
+
+        Sys.WebForms.PageRequestManager.getInstance().add_endRequest(SeamlessEndRequestHandler);
+    }
+    catch (e) { }
+</script>
+
+    <div class="unsupported-browser-warning js-element"></div>
+    
+    <div hidden>
+        <span id="new-window-0">opens in new tab or window </span>
+    </div>
+    <div class="overlay-container"></div>
+    
+    <div class="background-container">
+        <div class="page-container">
+            <!-- OC Layout Element GROUP TEMPLATE -->
+            <!--groupTemplateStart--><header>
+            
+            <div class="header-outer-container">
+    <div class="header-container header-layout-4  clearfix">
+			<div class="header-site-logo">
+				<a href="https://www.queenscliffe.vic.gov.au/Home" lang="en-AU" aria-label="Borough of Queenscliffe - Home - Logo">
+				</a>
+			</div>
+      
+		    <div class="mobile-search-btn js-element">
+		        <button><i aria-hidden="true"></i><span class="mobile-search-btn-text"><span class="visuallyhidden">Open </span>Search</span></button>
+		    </div>
+		    <div class="header-website-settings">
+                <button id="btn-mob-nav" type="button" aria-expanded="false" aria-controls="nav">
+                    <i aria-hidden="true"></i><span class="side-menu-btn-text">Menu</span>
+                </button>
+        	</div>
+          <div class="navigation-outer-container">
+	<div id="nav" role="navigation" class="navigation-container  navigation-container-option-8" data-menu-type="horizontal" aria-label="primary">
+        <div class="grid">
+            <div class="col-xs-12">              
+                <ul class="sf-menu" id="sc-main-menu"><li class="nav-section-quarters-1   first-item nav-item-seq-1">
+<a href="https://www.queenscliffe.vic.gov.au/Residents" class="nav-level-1 nav-has-children"  target="">
+	<i class="item-icon" aria-hidden="true"></i><span class="item-text">Residents</span>
+</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-1">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-1">
+
+          
+            <li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Residents/Rates-and-property" class="nav-has-children"  target="">Rates and property</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-1-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-1-nav-item-seq-1">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Rates-and-property/Pay-your-rates"  target="">Pay your rates</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Rates-and-property/Update-your-details"  target="">Update your details</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Rates-and-property/Rates-assistance"  target="">Rates assistance</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Rates-and-property/Rates-explained"  target="">Rates explained</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Rates-and-property/Property-valuations"  target="">Property valuations</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Residents/Sustainability" class="nav-has-children"  target="">Sustainability</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-1-nav-item-seq-2"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-1-nav-item-seq-2">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Sustainability/Climate-Emergency-Response-Plan"  target="">Climate Emergency Response Plan</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Sustainability/Go-All-Electric"  target="">Go All Electric</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Sustainability/Saving-Water"  target="">Saving Water</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Sustainability/Take-Action"  target="">Take Action</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Residents/Waste-and-environment" class="nav-has-children"  target="">Waste and environment</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-1-nav-item-seq-3"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-1-nav-item-seq-3">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Waste-and-environment/Waste-and-recycling"  target="">Waste and recycling</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Waste-and-environment/Plants-trees-and-vegetation"  target="">Plants, trees and vegetation</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Waste-and-environment/Coastal-land-management"  target="">Coastal land management</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Waste-and-environment/Water-and-drainage"  target="">Water and drainage</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Residents/Roads-and-transport" class="nav-has-children"  target="">Roads and transport</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-1-nav-item-seq-4"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-1-nav-item-seq-4">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Roads-and-transport/Roads-and-footpaths"  target="">Roads and footpaths</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Roads-and-transport/Parking-and-transport"  target="">Parking and transport</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Residents/Environmental-Health" class="nav-has-children"  target="">Environmental Health</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-1-nav-item-seq-5"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-1-nav-item-seq-5">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Environmental-Health/Emergency-management"  target="">Emergency management</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Environmental-Health/Public-health-forms-and-guidelines"  target="">Public health forms and guidelines</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Environmental-Health/Mosquitoes"  target="">Mosquitoes</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Environmental-Health/Noise-Issues"  target="">Noise Issues</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Residents/People-services" class="nav-has-children"  target="">People services</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-1-nav-item-seq-6"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-1-nav-item-seq-6">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/People-services/Aged-care"  target="">Aged care</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/People-services/Citizenship-Ceremonies"  target="">Citizenship Ceremonies</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/People-services/Children-youth-and-family-services"  target="">Children, youth and family services</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Residents/Community-facilities" class="nav-has-children"  target="">Community facilities</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-1-nav-item-seq-7"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-1-nav-item-seq-7">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Community-facilities/Neighbourhood-House"  target="">Neighbourhood House</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Community-facilities/Library"  target="">Library</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Community-facilities/Wirrng-Wirrng-Queenscliffe-Hub"  target="">Wirrng Wirrng (Queenscliffe Hub)</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Community-facilities/Venues-for-hire"  target="">Venues for hire</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Residents/Pets-and-animals" class="nav-has-children"  target="">Pets and animals</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-1-nav-item-seq-8"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-1-nav-item-seq-8">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Pets-and-animals/Register-your-pet"  target="">Register your pet</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Pets-and-animals/Domestic-animals"  target="">Domestic animals</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Pets-and-animals/Dog-friendly-areas"  target="">Dog friendly areas</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Residents/Local-laws-and-permits" class="nav-has-children"  target="">Local laws and permits</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-1-nav-item-seq-9"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-1-nav-item-seq-9">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Local-laws-and-permits/General-local-law"  target="">General local law</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Local-laws-and-permits/Local-law-permits-and-applications"  target="">Local law permits and applications</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Residents/Local-laws-and-permits/Fines-and-infringements"  target="">Fines and infringements</a></li></ul></li></ul></li>
+          
+            <li class="nav-section-quarters-1   nav-item-seq-2">
+<a href="https://www.queenscliffe.vic.gov.au/Businesses" class="nav-level-1 nav-has-children"  target="">Businesses</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-2">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-2">
+
+          
+            <li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Businesses/Starting-and-managing-a-business" class="nav-has-children"  target="">Starting and managing a business</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-1">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Businesses/Starting-and-managing-a-business/Starting-expanding-or-buying-a-business"  target="">Starting, expanding or buying a business</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Businesses/Starting-and-managing-a-business/Operating-a-food-business"  target="">Operating a food business</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Businesses/Starting-and-managing-a-business/Operating-an-accommodation-business"  target="">Operating an accommodation business</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Businesses/Starting-and-managing-a-business/Operating-a-beauty-or-health-business"  target="">Operating a beauty or health business</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Businesses/Starting-and-managing-a-business/Selling-food-out-of-a-temporary-or-mobile-food-premises"  target="">Selling food out of a temporary or mobile food premises</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Businesses/Starting-and-managing-a-business/Tenders-and-contracts"  target="">Tenders and contracts</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Businesses/Starting-and-managing-a-business/Economic-development"  target="">Economic development</a></li></ul></li></ul></li>
+          
+            <li class="nav-section-quarters-2   nav-item-seq-3">
+<a href="https://www.queenscliffe.vic.gov.au/Building-and-planning" class="nav-level-1 nav-has-children"  target="">Building and planning</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-3">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-3">
+
+          
+            <li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Building-and-planning/Planning-Permits" class="nav-has-children"  target="">Planning Permits</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-1">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Building-and-planning/Planning-Permits/Planning-permit-process"  target="">Planning permit process</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Building-and-planning/Planning-Permits/Advertised-planning-applications"  target="">Advertised planning permit applications</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Building-and-planning/Planning-Permits/Planning-Register"  target="">Planning Register</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Building-and-planning/Heritage" class="nav-has-children"  target="">Heritage</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-2"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-2">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Building-and-planning/Heritage/Heritage-controls"  target="">Heritage controls</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Building-and-planning/Strategic-planning" class=""  target="">Strategic planning</a></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Building-and-planning/Building-permits-and-certificates" class=""  target="">Building permits and certificates</a></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Building-and-planning/Advice-and-support" class=""  target="">Advice and support</a></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Building-and-planning/Building-and-planning-forms-and-guidelines" class=""  target="">Building and planning forms and guidelines</a></li></ul></li>
+          
+            <li class="nav-section-quarters-2 nav-active-path  nav-item-seq-4">
+<a href="https://www.queenscliffe.vic.gov.au/Things-to-do" class="nav-level-1 nav-has-children"  target="">Things to do</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-4">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-4">
+
+          
+            <li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Things-to-do/Tourist-parks" class=""  target="">Tourist parks</a></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Things-to-do/Visitor-information-centre" class="nav-has-children"  target="">Visitor Information Centre</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-2"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-2">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Visitor-information-centre/Accommodation"  target="">Accommodation</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Visitor-information-centre/Shopping-and-dining"  target="">Shopping and dining</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Visitor-information-centre/Arts-and-culture"  target="">Arts and culture</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Visitor-information-centre/Weddings"  target="">Weddings</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Visitor-information-centre/Sport-and-fitness"  target="">Sport and fitness</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Visitor-information-centre/Boating-and-fishing"  target="">Boating and fishing</a></li></ul></li><li class="nav-active-path "><a  href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events" class="nav-has-children"  target="">Events</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-3"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-3">
+          
+            <li  class="nav-active-path nav-active-page"><a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events/Events-calendar"  target="">Events calendar</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events/Submit-an-event-listing"  target="">Submit an event listing</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events/Planning-an-event"  target="">Planning an event</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events/Copy-of-Rumpelstiltskin-1"  target="">Rumpelstiltskin</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Things-to-do/Parks-and-public-spaces" class="nav-has-children"  target="">Parks and public spaces</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-4"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-4">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Parks-and-public-spaces/Parks-ovals-and-playgrounds"  target="">Parks, ovals and playgrounds</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Parks-and-public-spaces/Walks-and-lookouts"  target="">Walks and lookouts</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Parks-and-public-spaces/Beaches"  target="">Beaches</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Things-to-do/Volunteering" class=""  target="">Volunteering</a></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Things-to-do/Community-directory" class=""  target="">Community directory</a></li></ul></li>
+          
+            <li class="nav-section-quarters-3   nav-item-seq-5">
+<a href="https://www.queenscliffe.vic.gov.au/Your-Council" class="nav-level-1 nav-has-children"  target="">Your Council</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-5">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-5">
+
+          
+            <li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Your-Council/News-and-projects" class="nav-has-children"  target="">News and projects</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-1">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/News-and-projects/Latest-news"  target="">Latest news</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/News-and-projects/Current-Projects"  target="_self">Current Projects</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/News-and-projects/Completed-projects"  target="">Completed projects</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/News-and-projects/Current-public-notices"  target="">Current public notices</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Your-Council/Elected-members" class="nav-has-children"  target="">Elected members</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-2"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-2">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Elected-members/Mayor-and-Councillors"  target="">Mayor and Councillors</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Elected-members/Committees-and-reference-groups"  target="">Committees and reference groups</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Your-Council/Council-meetings" class="nav-has-children"  target="">Council meetings</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-3"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-3">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Council-meetings/Minutes-and-agendas"  target="">Minutes and agendas</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Council-meetings/Meeting-schedule"  target="">Meeting schedule</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Council-meetings/Public-question-time"  target="">Public question time</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Council-meetings/Listening-post-Budget"  target="">Listening Post - Budget</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Your-Council/Organisation-and-governance" class="nav-has-children"  target="">Organisation and governance</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-4"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-4">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Organisation-and-governance/Organisation-structure"  target="">Organisation structure</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Organisation-and-governance/Our-performance"  target="">Our performance</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Organisation-and-governance/Policies-and-procedures"  target="">Policies and procedures</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Organisation-and-governance/Documents-for-inspection"  target="">Documents for inspection</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Organisation-and-governance/Freedom-of-information"  target="">Freedom of information</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Organisation-and-governance/Public-interest-disclosures"  target="">Public interest disclosures</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Your-Council/Grants-and-sponsorships" class="nav-has-children"  target="">Grants and sponsorships</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-5"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-5">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Grants-and-sponsorships/Community-Service-Awards"  target="">Community Service Awards</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Grants-and-sponsorships/Community-Grants-and-Event-Sponsorship"  target="">Community Grants and Event Sponsorship</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Your-Council/Publications" class="nav-has-children"  target="">Publications</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-6"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-6">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Publications/Budget"  target="">Budget</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Publications/Borough-Newsletter"  target="">Borough Newsletter</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Publications/Council-Plan-and-Vision"  target="">Council Plan and Vision</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Publications/Annual-Reports"  target="">Annual Report</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Publications/Asset-Plan"  target="">Asset Plan</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/Publications/Reflect-Reconciliation-Action-Plan"  target="">Reflect Reconciliation Action Plan</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Your-Council/Career-opportunities" class=""  target="">Career opportunities</a></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Your-Council/About-your-Council" class="nav-has-children"  target="">About Your Council</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-8"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-8">
+          
+            <li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/About-your-Council/Our-Guiding-Principles"  target="">Our Guiding Principles</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/About-your-Council/Gender-Equality"  target="">Gender Equality</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/About-your-Council/Reconciliation"  target="">Reconciliation</a></li><li  class=" "><a href="https://www.queenscliffe.vic.gov.au/Your-Council/About-your-Council/Access-and-Inclusion"  target="">Access and Inclusion</a></li></ul></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Your-Council/About-the-Borough" class=""  target="">About the Borough</a></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Your-Council/Contact-us" class=""  target="">Contact us</a></li><li class=" "><a  href="https://www.queenscliffe.vic.gov.au/Your-Council/Council-Elections" class=""  target="">Council Elections</a></li></ul></li>
+          
+            </ul>
+            </div>
+        </div>
+    </div>
+</div>
+			
+			<div class="header-search-control-container" id="header-search">
+				<div class="search-inner-container">
+					<div class="sc-search-panel" onkeypress="javascript:return WebForm_FireDefaultButton(event, &#39;ctl07_btnSearch&#39;)">
+	<label for="ctl07_txtSearch" id="ctl07_lblSearch" class="sc-search-label">Search</label><input name="ctl07$txtSearch" type="text" id="ctl07_txtSearch" class="sc-search-text" placeholder="Search our website" /><input type="submit" name="ctl07$btnSearch" value="Search" id="ctl07_btnSearch" class="sc-search-button" />
+</div>
+					<div role="status" id="predictiveResults"></div>
+				</div>
+			</div>
+    </div>
+</div>
+
+            
+            </header>
+            <div class="content-outer-container">
+                <div id="main" role="main" class="main-outer-container clearfix">
+                        
+                        <div class="content-main-container">
+                            <div class="grid">
+					            <div class="col-xs-12">
+						            <nav id="breadcrumbs-container" aria-label="You are here:">
+							            <span role="list">
+<span role="listitem">
+	<a href="https://www.queenscliffe.vic.gov.au/Home"  lang="en-AU">Home</a>
+	<span class="nav-separator" aria-hidden="true" role="presentation">/</span>
+</span>
+          <span role="listitem"><a href="https://www.queenscliffe.vic.gov.au/Things-to-do" >Things to do</a><span class='nav-separator' aria-hidden="true" role="presentation">/</span></span><span role="listitem">
+	<a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events" >
+		Events
+	</a>
+	<span class='nav-separator' aria-hidden="true" role="presentation">/</span>
+</span>
+<span class="current-page" role="listitem" aria-current="page" >Events calendar</span>
+          </span>
+						            </nav>
+					            </div>
+                      
+					            <div class="col-xs-12">
+						            <div class="main-inner-container">
+							            <div id="main-content" class="main-container clearfix">
+							              
+                            <!-- OC Layout Element Conent Template -->
+							              <!--normalTemplateStart--><h1 class='oc-page-title '>Events calendar</h1>
+
+
+
+<div class="grid">
+
+<div class="col-xs-12 col-lg-8">
+<div class="listing-results">
+19 Result(s) found
+</div>
+<script>OpenCities.Settings.ContentListFilters['oc-f78789d0-da71-46ae-80c3-b41791093f04'] = {"GroupIds":["b9015858-988c-48a4-9473-7c193df083e4"],"ContentParentId":"00000000-0000-0000-0000-000000000000","FileParentId":"00000000-0000-0000-0000-000000000000","DefaultFields":[{"FieldId":"180ec881-978d-4a86-82e0-e66f216dbdc2","CleanedString":"19 December 2026","Filter":"{\"FromDateTime\":\"\\/Date(1797668388826)\\/\",\"ToDateTime\":\"\\/Date(253402261199999)\\/\"}"}],"UserFields":[],"ContentTypes":["9f4bb0c6-3529-4423-8f2f-eefa49e60d2c"],"Keyword":null}</script><div class='search-subscription' data-filter-id='oc-f78789d0-da71-46ae-80c3-b41791093f04'></div>
+<div class="list-container events-list-container left">
+<div class="list-item-container homepage-show ">	
+	<article>
+		<a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events/Events-calendar/Summer-Salon-House-Gallery-2026" >
+			<h2 class="list-item-title">Summer Salon Exhibition 2026</h2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/summer-salon-poster-422026.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/summer-salon-poster-422026.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/summer-salon-poster-422026.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/summer-salon-poster-422026.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">19</span>
+<span class="part-month">Dec</span>
+<span class="part-year">2026</span></span>
+				<span class="list-item-block-desc">
+				Celebrate the spirit of summer at our annual Summer Salon featuring fifteen talented Bellarine artists.
+				</span>
+			</p>
+			<p class="list-item-address">Queenscliffe Neighbourhood House,&nbsp;3 Tobin Drive,&nbsp;Queenscliff&nbsp;3225</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Exhibitions & Festivals</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show ">	
+	<article>
+		<a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events/Events-calendar/Play-Pickleball-Summer-QBTC" >
+			<h2 class="list-item-title">Pickleball Summer Series</h2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/pickleball-summer-26-27.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/pickleball-summer-26-27.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/pickleball-summer-26-27.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/pickleball-summer-26-27.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">20</span>
+<span class="part-month">Dec</span>
+<span class="part-year">2026</span></span>
+				<span class="list-item-block-desc">
+				QBTC and its Pickleball team is hosting Pickleball Summer Series where families can get together and come down to QBTC and have a hit and try the fastest growing sport in the world, pickleball.
+				</span>
+			</p>
+			<p class="list-item-address">Queenscliff Bowling Tennis and Croquet Club,&nbsp;118 Hesse St,&nbsp;Queenscliff&nbsp;3225</p>
+			<p class="published-on small-text">9 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Kids & Families<span class="separator">,&nbsp;</span>Seniors Activities<span class="separator">,&nbsp;</span>Sports</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show ">	
+	<article>
+		<a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events/Events-calendar/THE-POLAR-EXPRESS™-Train-Ride" >
+			<h2 class="list-item-title">THE POLAR EXPRESS™ Train Ride</h2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/pex-steam-train-2.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/pex-steam-train-2.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/pex-steam-train-2.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/images/things-to-do/events/events-calendar/pex-steam-train-2.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">20</span>
+<span class="part-month">Dec</span>
+<span class="part-year">2026</span></span>
+				<span class="list-item-block-desc">
+				All aboard for THE POLAR EXPRESS™ Train Ride this December!
+				</span>
+			</p>
+			<p class="list-item-address">The Bellarine Railway - Queenscliff Station,&nbsp;20 Symonds Street,&nbsp;Queenscliff&nbsp;3225</p>
+			<p class="published-on small-text">1 more date</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Community Events & Fundraisers<span class="separator">,&nbsp;</span>Exhibitions & Festivals<span class="separator">,&nbsp;</span>Kids & Families<span class="separator">,&nbsp;</span>Music & Arts</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show ">	
+	<article>
+		<a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events/Events-calendar/Sunday-Session-QBTC-20-December-2026" >
+			<h2 class="list-item-title">Sunday Session</h2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/qbtc-steve-kucina-socials-20-dec.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/qbtc-steve-kucina-socials-20-dec.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/qbtc-steve-kucina-socials-20-dec.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/qbtc-steve-kucina-socials-20-dec.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">20</span>
+<span class="part-month">Dec</span>
+<span class="part-year">2026</span></span>
+				<span class="list-item-block-desc">
+				Steve Kucina Returns to QBTC.
+				</span>
+			</p>
+			<p class="list-item-address">Queenscliff Bowling Tennis and Croquet Club,&nbsp;118 Hesse St,&nbsp;Queenscliff&nbsp;3225</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Music & Arts</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show ">	
+	<article>
+		<a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events/Events-calendar/Carols-on-the-Harbour-at-360Q-2026" >
+			<h2 class="list-item-title">Carols on the Harbour at 360Q</h2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder/carols-webnews-360q-2026.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder/carols-webnews-360q-2026.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder/carols-webnews-360q-2026.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder/carols-webnews-360q-2026.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">20</span>
+<span class="part-month">Dec</span>
+<span class="part-year">2026</span></span>
+				<span class="list-item-block-desc">
+				Get into the holiday spirit at 360Q on Sunday 20 December with Carols on the Harbour – our annual dinner and music extravaganza! Join us for a night overflowing with festive cheer, fabulous food and live entertainment from the incredible Escarpments band.
+				</span>
+			</p>
+			<p class="list-item-address">360Q,&nbsp;2 Wharf Street East,&nbsp;Queenscliff&nbsp;3225</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Community Events & Fundraisers<span class="separator">,&nbsp;</span>Music & Arts</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show ">	
+	<article>
+		<a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events/Events-calendar/Christmas-Day-Santa-Run" >
+			<h2 class="list-item-title">Christmas Day Santa Run</h2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/things-to-do/christmas-day.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/things-to-do/christmas-day.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/images/things-to-do/christmas-day.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/images/things-to-do/christmas-day.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">25</span>
+<span class="part-month">Dec</span>
+<span class="part-year">2026</span></span>
+				<span class="list-item-block-desc">
+				Queenscliff Fire Brigade Christmas Day Santa Run Santa's coming, and he's riding in a fire truck. This is a community event not a fundraiser. Our community has stood by us all year, so this one's on us. Bring the kids, bring the neighbours, bring a wave. Santa and the crew will do the rest.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Kids & Families</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show ">	
+	<article>
+		<a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events/Events-calendar/QAL-arts-December-2026" >
+			<h2 class="list-item-title">QAL Arts Pop Up Gallery</h2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/qal-arts-dec-2026.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/qal-arts-dec-2026.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/qal-arts-dec-2026.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/qal-arts-dec-2026.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">27</span>
+<span class="part-month">Dec</span>
+<span class="part-year">2026</span></span>
+				<span class="list-item-block-desc">
+				Artists from Queenscliff, Point Lonsdale and the Bellarine showcase a diverse range of art and craft in this regular pop-up gallery.
+				</span>
+			</p>
+			<p class="list-item-address">Queenscliff Uniting Church Hall,&nbsp;83 - 89 Hesse St,&nbsp;Queenscliff&nbsp;3225</p>
+			<p class="published-on small-text">2 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Markets & Pop-Up Shops<span class="separator">,&nbsp;</span>Music & Arts</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show ">	
+	<article>
+		<a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events/Events-calendar/Junk-Journal-with-Ziggy-Kit" >
+			<h2 class="list-item-title">Junk Journal with Ziggy + Kit!</h2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/things-to-do/junk-journal.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/things-to-do/junk-journal.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/images/things-to-do/junk-journal.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/images/things-to-do/junk-journal.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">27</span>
+<span class="part-month">Dec</span>
+<span class="part-year">2026</span></span>
+				<span class="list-item-block-desc">
+				Junk journal group held the last Sunday of every month.<br/>Join us for a carefree scrapbooking afternoon. Limited supplies available so BYO what you need. Mocktail on arrival and nibbles provided.
+				</span>
+			</p>
+			<p class="list-item-address">Ziggy + Kit,&nbsp;77A Hesse Street,,&nbsp;Queenscliff&nbsp;3225</p>
+			<p class="published-on small-text">2 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Talks & Workshops</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show ">	
+	<article>
+		<a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events/Events-calendar/SUFM-Childrens-program" >
+			<h2 class="list-item-title">SUFM Children's Program</h2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/sufm-poster-2026-png.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/sufm-poster-2026-png.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/sufm-poster-2026-png.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/sufm-poster-2026-png.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">27</span>
+<span class="part-month">Dec</span>
+<span class="part-year">2026</span></span>
+				<span class="list-item-block-desc">
+				A free Christian-run program for children between the ages 3-12. There will fun activities, songs and dramas and crafts. Parents can sign kids in at the start and then out at the end. There will be free coffees for parents in the morning program, 10am. Running at the caravan park oval.
+				</span>
+			</p>
+			<p class="list-item-address">Caravan Park oval,&nbsp;Queenscliff Recreation Reserve, 134 Hesse St,&nbsp;Queenscliff&nbsp;3225</p>
+			<p class="published-on small-text">11 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Kids & Families</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show ">	
+	<article>
+		<a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Events/Events-calendar/Theos-Summer-drop-in-centre" >
+			<h2 class="list-item-title">Theos</h2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/theos-poster-borough-2026.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/theos-poster-borough-2026.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/theos-poster-borough-2026.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/images/things-to-do/events/events-calendar/new-folder-1/theos-poster-borough-2026.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">29</span>
+<span class="part-month">Dec</span>
+<span class="part-year">2026</span></span>
+				<span class="list-item-block-desc">
+				A free 'drop in/ hangout space for highschoolers. Run down at the caravan park oval 7pm - late.<br/>Crafts, games, music, free snacks and soft drinks etc. Anyone in grades 7-12 welcome!!<br/>Dates:<br/>Dec 28<br/>Dec 29<br/>Dec 30<br/>Dec 31<br/>Jan 2<br/>Jan 3<br/>Run by a group of young Christians.
+				</span>
+			</p>
+			<p class="list-item-address">Caravan Park oval,&nbsp;Queenscliff Recreation Reserve, 134 Hesse St,&nbsp;Queenscliff&nbsp;3225</p>
+			<p class="published-on small-text">4 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Community Events & Fundraisers<span class="separator">,&nbsp;</span>Kids & Families</span></p>
+		</a>
+	</article>
+</div>
+</div>
+<div class="seamless-pagination left seamless-pagination-count-2">
+	<div class="seamless-pagination-controls">
+		<span class="button-previous"><input type="submit" name="ctl09$ctl00$ctl05" value="Previous" disabled="disabled" title="Previous page" class="btn_scPagingNonJS_disabled" /></span>
+	    <div class="seamless-pagination-data" aria-label='Pagination' role='navigation'>
+        Page <select name="ctl09$ctl00$ctl07" title="Please select the page here." class="scSearchInputBox">
+	<option selected="selected" value="1">1</option>
+	<option value="2">2</option>
+
+</select><input type="submit" name="ctl09$ctl00$ctl08" value="Go" title="Change page" class="btn_scPagingNonJS_enabled" />
+	    </div>
+	    <span class="button-next"><input type="submit" name="ctl09$ctl00$ctl09" value="Next" title="Next page" class="btn_scPagingNonJS_enabled" /></span>
+    </div>
+    <div class="seamless-pagination-pages" aria-label="Pagination" role="navigation">
+    </div>
+</div>
+<div class="seamless-pagination-info right" role="status">
+  Page 1 of 2
+</div>
+
+</div>
+<div class="col-xs-12 col-lg-4">
+	<div class="search-filter">
+		<div class="search-filter-header">
+			<h2 class="filter-title">Search events</h2>
+				<span class="accordion-trigger search-filter-trigger" data-accordion-body="#eventsListBody" data-open="false" data-accordion-all-device="false">
+					<i aria-hidden="true"></i>
+				</span>
+		</div>
+		<div class="search-filter-body accordion-panel clearfix" id="eventsListBody">
+			<label for="ctl09_ctl00_ctl13">
+				By phrase or keyword
+			</label>
+			<span class='sc-search-box'><input name="ctl09$ctl00$ctl13" type="text" id="ctl09_ctl00_ctl13" class="inputBox" /></span>		
+			<label for="ctl09_ctl00_ctl16_ctl00_eventDateFrom_NoJsDatePicker" data-swap-label-id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_dateInput">
+				By date
+				<span class="visuallyhidden">
+					DD/MM/YYYY
+				</span>
+			</label>
+			<div id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_wrapper" class="RadPicker RadPicker_Default sys-gen-raddatepicker" style="display:inline-block;width:130px;">
+	<!-- 2020.1.114.45 --><input style="visibility:hidden;display:block;float:right;margin:0 0 -1px -1px;width:1px;height:1px;overflow:hidden;border:0;padding:0;" id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker" name="ctl09$ctl00$ctl16$ctl00$eventDateFrom$JsDatePicker" type="text" class="rdfd_ radPreventDecorate" value="2026-12-19" title="Visually hidden input created for functionality purposes." /><table cellspacing="0" class="rcTable rcSingle" style="width:100%;">
+		<caption style="display:none;">
+			RadDatePicker
+		</caption><thead style="display:none;">
+			<tr>
+				<th scope="col">RadDatePicker</th>
+			</tr>
+		</thead><tbody>
+			<tr>
+				<td class="rcInputCell" style="width:100%;"><span id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_dateInput_wrapper" class="riSingle RadInput RadInput_Default" style="display:block;width:100%;"><input id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_dateInput" name="ctl09$ctl00$ctl16$ctl00$eventDateFrom$JsDatePicker$dateInput" class="riTextBox riEnabled" placeholder="DD/MM/YYYY" value="19/12/2026" type="text" /><input id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_dateInput_ClientState" name="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_dateInput_ClientState" type="hidden" /></span></td><td><a title="Open the calendar popup." href="#" id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_popupButton" class="rcCalPopup">Open the calendar popup.</a><div id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_wrapper" style="display:none;">
+					<table id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar" cellspacing="0" class="RadCalendar RadCalendar_Default" border="0" role="dialog" aria-modal="true" aria-label="Choose Date">
+						<caption>
+							<span style='display:none;'>Calendar</span>
+						</caption><thead>
+							<tr>
+								<td class="rcTitlebar" aria-live="polite"><table cellspacing="0" border="0">
+									<caption>
+										<span style='display:none;'>Title and navigation</span>
+									</caption><thead>
+										<tr style="display:none;">
+											<th scope="col">Title and navigation</th>
+										</tr>
+									</thead><tbody>
+	<tr>
+		<td><a id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_FNP" class="t-button rcFastPrev" title="&lt;&lt;" href="#">&lt;&lt;</a></td><td><a id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_NP" class="t-button rcPrev" title="&lt;" href="#">&lt;</a></td><td id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Title" class="rcTitle" aria-live="polite">December 2026</td><td><a id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_NN" class="t-button rcNext" title=">" href="#">&gt;</a></td><td><a id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_FNN" class="t-button rcFastNext" title=">>" href="#">&lt;&lt;</a></td>
+	</tr>
+</tbody>
+								</table></td>
+							</tr>
+						</thead><tbody>
+	<tr>
+		<td class="rcMain"><table id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top" class="rcMainTable" cellspacing="0" border="0" role="grid">
+	<caption>
+		<span style='display:none;'>December 2026</span>
+	</caption><thead>
+		<tr class="rcWeek">
+			<th class="rcViewSel" scope="col">&nbsp;</th><th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_1" title="Monday" scope="col">M</th><th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_2" title="Tuesday" scope="col">T</th><th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_3" title="Wednesday" scope="col">W</th><th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_4" title="Thursday" scope="col">T</th><th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_5" title="Friday" scope="col">F</th><th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_6" title="Saturday" scope="col">S</th><th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_7" title="Sunday" scope="col">S</th>
+		</tr>
+	</thead><tbody>
+		<tr class="rcRow">
+			<th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_rs_1" scope="row">49</th><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_1" title="Monday, November 30, 2026"><a href="#">30</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_2" title="Tuesday, December 01, 2026"><a href="#">1</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_3" title="Wednesday, December 02, 2026"><a href="#">2</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_4" title="Thursday, December 03, 2026"><a href="#">3</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_5" title="Friday, December 04, 2026"><a href="#">4</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_6" title="Saturday, December 05, 2026"><a href="#">5</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_7" title="Sunday, December 06, 2026"><a href="#">6</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_rs_2" scope="row">50</th><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_1" title="Monday, December 07, 2026"><a href="#">7</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_2" title="Tuesday, December 08, 2026"><a href="#">8</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_3" title="Wednesday, December 09, 2026"><a href="#">9</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_4" title="Thursday, December 10, 2026"><a href="#">10</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_5" title="Friday, December 11, 2026"><a href="#">11</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_6" title="Saturday, December 12, 2026"><a href="#">12</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_7" title="Sunday, December 13, 2026"><a href="#">13</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_rs_3" scope="row">51</th><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_1" title="Monday, December 14, 2026"><a href="#">14</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_2" title="Tuesday, December 15, 2026"><a href="#">15</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_3" title="Wednesday, December 16, 2026"><a href="#">16</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_4" title="Thursday, December 17, 2026"><a href="#">17</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_5" title="Friday, December 18, 2026"><a href="#">18</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_6" title="Saturday, December 19, 2026"><a href="#">19</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_7" title="Sunday, December 20, 2026"><a href="#">20</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_rs_4" scope="row">52</th><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_1" title="Monday, December 21, 2026"><a href="#">21</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_2" title="Tuesday, December 22, 2026"><a href="#">22</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_3" title="Wednesday, December 23, 2026"><a href="#">23</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_4" title="Thursday, December 24, 2026"><a href="#">24</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_5" title="Friday, December 25, 2026"><a href="#">25</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_6" title="Saturday, December 26, 2026"><a href="#">26</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_7" title="Sunday, December 27, 2026"><a href="#">27</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_rs_5" scope="row">53</th><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_1" title="Monday, December 28, 2026"><a href="#">28</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_2" title="Tuesday, December 29, 2026"><a href="#">29</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_3" title="Wednesday, December 30, 2026"><a href="#">30</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_4" title="Thursday, December 31, 2026"><a href="#">31</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_5" title="Friday, January 01, 2027"><a href="#">1</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_6" title="Saturday, January 02, 2027"><a href="#">2</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_7" title="Sunday, January 03, 2027"><a href="#">3</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_rs_6" scope="row">2</th><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_1" title="Monday, January 04, 2027"><a href="#">4</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_2" title="Tuesday, January 05, 2027"><a href="#">5</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_3" title="Wednesday, January 06, 2027"><a href="#">6</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_4" title="Thursday, January 07, 2027"><a href="#">7</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_5" title="Friday, January 08, 2027"><a href="#">8</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_6" title="Saturday, January 09, 2027"><a href="#">9</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_7" title="Sunday, January 10, 2027"><a href="#">10</a></td>
+		</tr>
+	</tbody>
+</table></td>
+	</tr>
+</tbody>
+					</table><input type="hidden" name="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_SD" id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_SD" value="[]" /><input type="hidden" name="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_AD" id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_AD" value="[[1,1,1],[9999,12,31],[2026,12,19]]" />
+				</div></td>
+			</tr>
+		</tbody>
+	</table><input id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_ClientState" name="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_ClientState" type="hidden" />
+</div>
+
+<input name="ctl09$ctl00$ctl16$ctl00$eventDateFrom$NoJsDatePicker" type="text" value="19/12/2026" id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_NoJsDatePicker" class="sys-gen-date-input " />
+<input type="hidden" name="ctl09$ctl00$ctl16$ctl00$eventDateFrom$JavascriptEnabled" id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JavascriptEnabled" value="False" />
+
+<script type="text/javascript">
+  if (window.addEventListener) // W3C standard
+  {
+    window.addEventListener('load', SetJSStatus, false); // NB **not** 'onload'
+  }
+  else if (document.attachEvent) // Microsoft
+  {
+    window.attachEvent('onload', SetJSStatus);
+  }
+
+  function SetJSStatus() {
+    document.getElementById("ctl09_ctl00_ctl16_ctl00_eventDateFrom_JavascriptEnabled").value = "True";
+  }
+</script>
+<style type='text/css'> 
+  .sys-gen-date-input { display:none !important; }
+</style>
+<noscript>
+  <style type='text/css'> 
+    .sys-gen-date-input { display:block !important; }
+    .sys-gen-raddatepicker { display:none !important; }
+  </style>
+</noscript>
+			<label class="short-label" for="ctl09_ctl00_ctl19_ctl00_eventDateTo_NoJsDatePicker" data-swap-label-id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_dateInput">
+				To
+				<span class="visuallyhidden">
+					DD/MM/YYYY
+				</span>        
+			</label><div class="clearfix"></div>
+			<div id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_wrapper" class="RadPicker RadPicker_Default sys-gen-raddatepicker" style="display:inline-block;width:130px;">
+	<input style="visibility:hidden;display:block;float:right;margin:0 0 -1px -1px;width:1px;height:1px;overflow:hidden;border:0;padding:0;" id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker" name="ctl09$ctl00$ctl19$ctl00$eventDateTo$JsDatePicker" type="text" class="rdfd_ radPreventDecorate" value="" title="Visually hidden input created for functionality purposes." /><table cellspacing="0" class="rcTable rcSingle" style="width:100%;">
+		<caption style="display:none;">
+			RadDatePicker
+		</caption><thead style="display:none;">
+			<tr>
+				<th scope="col">RadDatePicker</th>
+			</tr>
+		</thead><tbody>
+			<tr>
+				<td class="rcInputCell" style="width:100%;"><span id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_dateInput_wrapper" class="riSingle RadInput RadInput_Default" style="display:block;width:100%;"><input id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_dateInput" name="ctl09$ctl00$ctl19$ctl00$eventDateTo$JsDatePicker$dateInput" class="riTextBox riEnabled" placeholder="DD/MM/YYYY" type="text" /><input id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_dateInput_ClientState" name="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_dateInput_ClientState" type="hidden" /></span></td><td><a title="Open the calendar popup." href="#" id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_popupButton" class="rcCalPopup">Open the calendar popup.</a><div id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_wrapper" style="display:none;">
+					<table id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar" cellspacing="0" class="RadCalendar RadCalendar_Default" border="0" role="dialog" aria-modal="true" aria-label="Choose Date">
+						<caption>
+							<span style='display:none;'>Calendar</span>
+						</caption><thead>
+							<tr>
+								<td class="rcTitlebar" aria-live="polite"><table cellspacing="0" border="0">
+									<caption>
+										<span style='display:none;'>Title and navigation</span>
+									</caption><thead>
+										<tr style="display:none;">
+											<th scope="col">Title and navigation</th>
+										</tr>
+									</thead><tbody>
+	<tr>
+		<td><a id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_FNP" class="t-button rcFastPrev" title="&lt;&lt;" href="#">&lt;&lt;</a></td><td><a id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_NP" class="t-button rcPrev" title="&lt;" href="#">&lt;</a></td><td id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Title" class="rcTitle" aria-live="polite">December 2026</td><td><a id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_NN" class="t-button rcNext" title=">" href="#">&gt;</a></td><td><a id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_FNN" class="t-button rcFastNext" title=">>" href="#">&lt;&lt;</a></td>
+	</tr>
+</tbody>
+								</table></td>
+							</tr>
+						</thead><tbody>
+	<tr>
+		<td class="rcMain"><table id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top" class="rcMainTable" cellspacing="0" border="0" role="grid">
+	<caption>
+		<span style='display:none;'>December 2026</span>
+	</caption><thead>
+		<tr class="rcWeek">
+			<th class="rcViewSel" scope="col">&nbsp;</th><th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_1" title="Monday" scope="col">M</th><th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_2" title="Tuesday" scope="col">T</th><th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_3" title="Wednesday" scope="col">W</th><th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_4" title="Thursday" scope="col">T</th><th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_5" title="Friday" scope="col">F</th><th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_6" title="Saturday" scope="col">S</th><th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_7" title="Sunday" scope="col">S</th>
+		</tr>
+	</thead><tbody>
+		<tr class="rcRow">
+			<th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_rs_1" scope="row">49</th><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_1" title="Monday, November 30, 2026"><a href="#">30</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_2" title="Tuesday, December 01, 2026"><a href="#">1</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_3" title="Wednesday, December 02, 2026"><a href="#">2</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_4" title="Thursday, December 03, 2026"><a href="#">3</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_5" title="Friday, December 04, 2026"><a href="#">4</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_6" title="Saturday, December 05, 2026"><a href="#">5</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_7" title="Sunday, December 06, 2026"><a href="#">6</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_rs_2" scope="row">50</th><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_1" title="Monday, December 07, 2026"><a href="#">7</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_2" title="Tuesday, December 08, 2026"><a href="#">8</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_3" title="Wednesday, December 09, 2026"><a href="#">9</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_4" title="Thursday, December 10, 2026"><a href="#">10</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_5" title="Friday, December 11, 2026"><a href="#">11</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_6" title="Saturday, December 12, 2026"><a href="#">12</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_7" title="Sunday, December 13, 2026"><a href="#">13</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_rs_3" scope="row">51</th><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_1" title="Monday, December 14, 2026"><a href="#">14</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_2" title="Tuesday, December 15, 2026"><a href="#">15</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_3" title="Wednesday, December 16, 2026"><a href="#">16</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_4" title="Thursday, December 17, 2026"><a href="#">17</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_5" title="Friday, December 18, 2026"><a href="#">18</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_6" title="Saturday, December 19, 2026"><a href="#">19</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_7" title="Sunday, December 20, 2026"><a href="#">20</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_rs_4" scope="row">52</th><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_1" title="Monday, December 21, 2026"><a href="#">21</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_2" title="Tuesday, December 22, 2026"><a href="#">22</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_3" title="Wednesday, December 23, 2026"><a href="#">23</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_4" title="Thursday, December 24, 2026"><a href="#">24</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_5" title="Friday, December 25, 2026"><a href="#">25</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_6" title="Saturday, December 26, 2026"><a href="#">26</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_7" title="Sunday, December 27, 2026"><a href="#">27</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_rs_5" scope="row">53</th><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_1" title="Monday, December 28, 2026"><a href="#">28</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_2" title="Tuesday, December 29, 2026"><a href="#">29</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_3" title="Wednesday, December 30, 2026"><a href="#">30</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_4" title="Thursday, December 31, 2026"><a href="#">31</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_5" title="Friday, January 01, 2027"><a href="#">1</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_6" title="Saturday, January 02, 2027"><a href="#">2</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_7" title="Sunday, January 03, 2027"><a href="#">3</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_rs_6" scope="row">2</th><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_1" title="Monday, January 04, 2027"><a href="#">4</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_2" title="Tuesday, January 05, 2027"><a href="#">5</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_3" title="Wednesday, January 06, 2027"><a href="#">6</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_4" title="Thursday, January 07, 2027"><a href="#">7</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_5" title="Friday, January 08, 2027"><a href="#">8</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_6" title="Saturday, January 09, 2027"><a href="#">9</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_7" title="Sunday, January 10, 2027"><a href="#">10</a></td>
+		</tr>
+	</tbody>
+</table></td>
+	</tr>
+</tbody>
+					</table><input type="hidden" name="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_SD" id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_SD" value="[]" /><input type="hidden" name="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_AD" id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_AD" value="[[1,1,1],[9999,12,31],[2026,12,19]]" />
+				</div></td>
+			</tr>
+		</tbody>
+	</table><input id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_ClientState" name="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_ClientState" type="hidden" />
+</div>
+
+<input name="ctl09$ctl00$ctl19$ctl00$eventDateTo$NoJsDatePicker" type="text" id="ctl09_ctl00_ctl19_ctl00_eventDateTo_NoJsDatePicker" class="sys-gen-date-input " />
+<input type="hidden" name="ctl09$ctl00$ctl19$ctl00$eventDateTo$JavascriptEnabled" id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JavascriptEnabled" value="False" />
+
+<script type="text/javascript">
+  if (window.addEventListener) // W3C standard
+  {
+    window.addEventListener('load', SetJSStatus, false); // NB **not** 'onload'
+  }
+  else if (document.attachEvent) // Microsoft
+  {
+    window.attachEvent('onload', SetJSStatus);
+  }
+
+  function SetJSStatus() {
+    document.getElementById("ctl09_ctl00_ctl19_ctl00_eventDateTo_JavascriptEnabled").value = "True";
+  }
+</script>
+<style type='text/css'> 
+  .sys-gen-date-input { display:none !important; }
+</style>
+<noscript>
+  <style type='text/css'> 
+    .sys-gen-date-input { display:block !important; }
+    .sys-gen-raddatepicker { display:none !important; }
+  </style>
+</noscript>
+			<label for="ctl09_ctl00_ctl21_ctl00_ctl00">
+				By suburb
+			</label>	
+			<select size="4" name="ctl09$ctl00$ctl21$ctl00$ctl00" multiple="multiple" id="ctl09_ctl00_ctl21_ctl00_ctl00" class="scSearchInputBox">
+	<option value="Queenscliff">Queenscliff</option>
+	<option value="Point Lonsdale">Point Lonsdale</option>
+	<option value="Swan Island">Swan Island</option>
+
+</select>
+			<label for="ctl09_ctl00_ctl23_ctl00_ctl00">
+				By category
+			</label>			
+			<select size="4" name="ctl09$ctl00$ctl23$ctl00$ctl00" multiple="multiple" id="ctl09_ctl00_ctl23_ctl00_ctl00" class="scSearchInputBox">
+	<option value="Community Events &amp; Fundraisers">Community Events &amp; Fundraisers</option>
+	<option value="Exhibitions &amp; Festivals">Exhibitions &amp; Festivals</option>
+	<option value="Kids &amp; Families">Kids &amp; Families</option>
+	<option value="Major Events">Major Events</option>
+	<option value="Markets &amp; Pop-Up Shops">Markets &amp; Pop-Up Shops</option>
+	<option value="Music &amp; Arts">Music &amp; Arts</option>
+	<option value="Seniors Activities">Seniors Activities</option>
+	<option value="Sports">Sports</option>
+	<option value="Talks &amp; Workshops">Talks &amp; Workshops</option>
+
+</select>
+			<table id="ctl09_ctl00_ctl24_ctl00_ctl00" class="scSearchInputOption" border="0">
+	<tr>
+		<td><input id="ctl09_ctl00_ctl24_ctl00_ctl00_0" type="checkbox" name="ctl09$ctl00$ctl24$ctl00$ctl00$0" /><label for="ctl09_ctl00_ctl24_ctl00_ctl00_0">Free</label></td>
+	</tr>
+</table>
+			<input type="submit" name="ctl09$ctl00$ctl25" value="Search" />
+		</div>
+	</div>
+</div>
+</div>
+
+
+
+
+
+
+<!--normalTemplateEnd-->
+                            
+                            
+                            
+							            </div>
+						            </div>
+					            </div>
+                        <div class="col-xs-12">
+					            	<div class="share-page-container share-page-link-right share-page-link-small share-page-link-rounded share-page-link-no-labels" data-item-id="7fc5ed59-23ca-4070-a188-7630c09db41a" id="share-page-container clearfix">
+                                        <section aria-labelledby="share-page-info-label">
+                                            <span id="share-page-info-label" class="share-page-info">Share</span><ul class="share-page-links no-translate"><li><a href="#" target="_self" class="share-page-link share-page-link-print" data-channel="print" data-channel-id="5"><i aria-hidden="true"></i><span class="share-page-link-name share-page-link-name-print">Print</span></a></li><li><a href="mailto:?Body=https%3a%2f%2fwww.queenscliffe.vic.gov.au%2fThings-to-do%2fEvents%2fEvents-calendar" target="_self" class="share-page-link share-page-link-email" data-channel="email" data-channel-id="3"><i aria-hidden="true"></i><span class="share-page-link-name share-page-link-name-email">Email</span></a></li><li><a href="https://www.facebook.com/sharer/sharer.php?u=https%3a%2f%2fwww.queenscliffe.vic.gov.au%2fThings-to-do%2fEvents%2fEvents-calendar" target="{ShareTarget}" class="share-page-link share-page-link-facebook" data-channel="facebook" data-channel-id="1"><i aria-hidden="true"></i><span class="share-page-link-name share-page-link-name-facebook">Facebook</span></a></li></ul>
+                                        </section>
+                                    </div></div>
+                            </div>
+                        </div>
+                        <div class="back-to-top-container text-center">
+                            <a href="#body-top" id="back-to-top"><i aria-hidden="true"></i><span class="js-visuallyhidden">Back to top</span></a>
+                        </div>
+                </div>
+            </div><!--groupTemplateEnd-->
+            <footer>
+                
+                    <div class="footer-outer-container footer-first-row">
+                        <div class="footer-container clearfix">
+                            <div class="grid grid-pad">
+                                <div class="col-xs-12 col-s-6 col-m-4 " >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Visit Council</h3>
+			
+	<p>Borough of Queenscliffe<br />
+50 Learmonth Street (PO Box 93)<br />
+Queenscliff, VIC 3225<br />
+<a href="https://g.page/queenscliffe?share" target="_blank" re_target="_blank" re_onclick="">View on Map</a></p>
+<p>Open 9:00am to 4:30pm;<br />
+Monday to Friday, excluding public holidays</p>
+
+
+	
+	
+</div><div class="col-xs-12 col-s-6 col-m-4 " >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Connect with Council</h3>
+			
+	
+	<ul class="footer-links with-icons social-media-links">  <li class="footer-link-telephone">
+	<a href="tel:+61352581377" target="_self"  >
+<i aria-hidden="true"></i>Call us on (03) 5258 1377
+</a>
+</li>
+          <li class="footer-link-newsletter">
+	<a href="mailto:info@queenscliffe.vic.gov.au?subject=General%20Enquiry" target="_self"  >
+<i aria-hidden="true"></i>Email us
+</a>
+</li>
+          <li class="footer-link-facebook">
+	<a href="https://www.facebook.com/queenscliffe" target="_blank"  >
+<i aria-hidden="true"></i>Follow us on Facebook
+</a>
+</li>
+          <li class="footer-link-youtube">
+	<a href="https://www.youtube.com/@queenscliffe" target="_blank"  >
+<i aria-hidden="true"></i>Subscribe to us on YouTube
+</a>
+</li>
+           </ul>
+	
+</div><div class="col-xs-12 col-s-6 col-m-4 " >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Connect with Queenscliffe Tourist Parks</h3>
+			
+	
+	<ul class="footer-links with-icons social-media-links">  <li class="footer-link-telephone">
+	<a href="tel:+61352581765" target="_self"  >
+<i aria-hidden="true"></i>Call us on (03) 5258 1765
+</a>
+</li>
+          <li class="footer-link-newsletter">
+	<a href="mailto:tourist.parks@queenscliffe.vic.gov.au?subject=General%20Enquiry" target="_self"  >
+<i aria-hidden="true"></i>Email us
+</a>
+</li>
+          <li class="footer-link-youtube">
+	<a href="https://www.queenscliffe.vic.gov.au/Things-to-do/Tourist-parks" target="_blank"  >
+<i aria-hidden="true"></i>Book now
+</a>
+</li>
+           </ul>
+	
+</div><div class="col-xs-12 col-s-12 col-m-12 col-lg-12 footer-widget-aoc" >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Acknowledgement of Country</h3>
+			
+	<div class="aoc-content">
+<p>The Borough of Queenscliffe is located on the traditional lands of&nbsp;<a href="https://www.wadawurrung.org.au/" target="_self">the Wadawurrung</a>, we wish to acknowledge them as the traditional custodians and pay our respects to their elders past and present.&nbsp;We extend this respect to all members of our community.</p>
+<p>&nbsp;</p>
+<p><img alt="Australian, Aboriginal and Torres Strait Islander flags." src="/files/content/public/v/17/site-footer/footer-widgets/acknowledgement-of-country/3-flags.png" /></p>
+</div>
+
+
+	
+	<p>&nbsp;</p>
+
+
+</div>
+                            </div>
+                        </div>
+                    </div>
+                
+                <div class="footer-outer-container footer-second-row">
+                    <div class="footer-container clearfix">
+                        <div class="grid grid-pad footer-secondary-links">
+                            <div class="col-xs-12 col-m-7">
+                                
+                                    <div><a href="https://www.queenscliffe.vic.gov.au/Extras/Privacy-policy" target="_self"  >Privacy policy</a>&nbsp;| <a href="https://www.queenscliffe.vic.gov.au/Extras/Refunds-policy" target="_self"  >Refunds policy</a>&nbsp;| <a href="https://www.queenscliffe.vic.gov.au/Extras/Disclaimer" target="_self"  >Disclaimer</a>&nbsp;| <a href="https://www.queenscliffe.vic.gov.au/Extras/Manage-subscriptions" target="_self"  >Manage subscriptions</a></div>
+                                
+                            </div>
+                            <div class="col-xs-12 col-m-5 powered-by">
+                                <div class="right">
+                                    &copy; 2026 Borough of Queenscliffe&nbsp;|&nbsp;<span class="powered-by">Powered by <a href="https://granicus.com/solution/govaccess/opencities/" target="_blank">Granicus</a></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="/files/oc-resources/b9015858-988c-48a4-9473-7c193df083e4/JsTextSnippets.js?ocsvclang=en-AU" type="text/javascript"></script><script>OpenCitiesResourceStrings["Sys Js Get Updates For Search"] = "Subscribe to new event alerts";OpenCitiesResourceStrings["Sys Js Search View More results"] = "View more results";</script>
+    
+    
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-GEHZ9T7C62"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+
+gtag('config', 'G-GEHZ9T7C62');
+</script>
+    
+    
+
+<script type="text/javascript">
+//<![CDATA[
+window.__TsmHiddenField = $get('ctl04_seamless_script_manager_TSM');Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadDateInput, {"_displayText":"19/12/2026","_focused":false,"_initialValueAsText":"2026-12-19-00-00-00","_postBackEventReferenceScript":"__doPostBack(\u0027ctl09$ctl00$ctl16$ctl00$eventDateFrom$JsDatePicker\u0027,\u0027\u0027)","_skin":"Default","_validationText":"2026-12-19-00-00-00","clientStateFieldID":"ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_dateInput_ClientState","dateFormat":"dd/MM/yyyy","dateFormatInfo":{"DayNames":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"MonthNames":["January","February","March","April","May","June","July","August","September","October","November","December",""],"AbbreviatedDayNames":["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],"AbbreviatedMonthNames":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec",""],"AMDesignator":"AM","PMDesignator":"PM","DateSeparator":"/","TimeSeparator":":","FirstDayOfWeek":1,"DateSlots":{"Month":1,"Year":2,"Day":0},"ShortYearCenturyEnd":2029,"TimeInputOnly":false,"MonthYearOnly":false},"displayDateFormat":"dd/MM/yyyy","enabled":true,"incrementSettings":{InterceptArrowKeys:true,InterceptMouseWheel:true,Step:1},"maxDate":"9999-12-31-00-00-00","minDate":"0001-01-01-00-00-00","styles":{HoveredStyle: ["width:100%;", "riTextBox riHover"],InvalidStyle: ["width:100%;", "riTextBox riError"],DisabledStyle: ["width:100%;", "riTextBox riDisabled"],FocusedStyle: ["width:100%;", "riTextBox riFocused"],EmptyMessageStyle: ["width:100%;", "riTextBox riEmpty"],ReadOnlyStyle: ["width:100%;", "riTextBox riRead"],EnabledStyle: ["width:100%;", "riTextBox riEnabled"]}}, null, null, $get("ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_dateInput"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadCalendar, {"_DayRenderChangedDays":{},"_FormatInfoArray":[["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],["January","February","March","April","May","June","July","August","September","October","November","December",""],["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec",""],"dddd, d MMMM yyyy h:mm:ss tt","dddd, d MMMM yyyy","h:mm:ss tt","d MMMM","ddd, dd MMM yyyy HH\u0027:\u0027mm\u0027:\u0027ss \u0027GMT\u0027","d/MM/yyyy","h:mm tt","yyyy\u0027-\u0027MM\u0027-\u0027dd\u0027T\u0027HH\u0027:\u0027mm\u0027:\u0027ss","yyyy\u0027-\u0027MM\u0027-\u0027dd HH\u0027:\u0027mm\u0027:\u0027ss\u0027Z\u0027","MMMM yyyy","AM","PM","/",":",1],"_ViewRepeatableDays":{},"_ViewsHash":{"ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top" : [[2026,12,1], 1]},"_calendarWeekRule":0,"_culture":"en-AU","_enableKeyboardNavigation":true,"_enableViewSelector":false,"_firstDayOfWeek":7,"_postBackCall":"__doPostBack(\u0027ctl09$ctl00$ctl16$ctl00$eventDateFrom$JsDatePicker$calendar\u0027,\u0027@@\u0027)","_rangeSelectionMode":0,"_showRowHeaders":true,"clientStateFieldID":"ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_ClientState","enableMultiSelect":false,"enabled":true,"fastNavigationStep":12,"monthYearNavigationSettings":["Today","OK","Cancel","Date is out of range.","False","True","300","1","300","1","False"],"skin":"Default","specialDaysArray":[],"stylesHash":{"DayStyle": ["", ""],"CalendarTableStyle": ["", "rcMainTable"],"OtherMonthDayStyle": ["", "rcOtherMonth"],"TitleStyle": ["", ""],"SelectedDayStyle": ["", "rcSelected"],"SelectorStyle": ["", ""],"DisabledDayStyle": ["", "rcDisabled"],"OutOfRangeDayStyle": ["", "rcOutOfRange"],"WeekendDayStyle": ["", "rcWeekend"],"DayOverStyle": ["", "rcHover"],"FastNavigationStyle": ["", "RadCalendarMonthView RadCalendarMonthView_Default"],"ViewSelectorStyle": ["", "rcViewSel"]},"useColumnHeadersAsSelectors":false,"useRowHeadersAsSelectors":false}, null, null, $get("ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadDatePicker, {"_PopupButtonSettings":{ ResolvedImageUrl : "", ResolvedHoverImageUrl : ""},"_animationSettings":{ShowAnimationDuration:300,ShowAnimationType:1,HideAnimationDuration:300,HideAnimationType:1},"_enableKeyboardNavigation":false,"_popupControlID":"ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_popupButton","clientStateFieldID":"ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_ClientState","focusedDate":"2026-12-19-00-00-00","maxDate":"9999-12-31-00-00-00","minDate":"0001-01-01-00-00-00"}, null, {"calendar":"ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar","dateInput":"ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_dateInput"}, $get("ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadDateInput, {"_displayText":"","_focused":false,"_initialValueAsText":"","_postBackEventReferenceScript":"__doPostBack(\u0027ctl09$ctl00$ctl19$ctl00$eventDateTo$JsDatePicker\u0027,\u0027\u0027)","_skin":"Default","_validationText":"","clientStateFieldID":"ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_dateInput_ClientState","dateFormat":"dd/MM/yyyy","dateFormatInfo":{"DayNames":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"MonthNames":["January","February","March","April","May","June","July","August","September","October","November","December",""],"AbbreviatedDayNames":["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],"AbbreviatedMonthNames":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec",""],"AMDesignator":"AM","PMDesignator":"PM","DateSeparator":"/","TimeSeparator":":","FirstDayOfWeek":1,"DateSlots":{"Month":1,"Year":2,"Day":0},"ShortYearCenturyEnd":2029,"TimeInputOnly":false,"MonthYearOnly":false},"displayDateFormat":"dd/MM/yyyy","enabled":true,"incrementSettings":{InterceptArrowKeys:true,InterceptMouseWheel:true,Step:1},"maxDate":"9999-12-31-00-00-00","minDate":"0001-01-01-00-00-00","styles":{HoveredStyle: ["width:100%;", "riTextBox riHover"],InvalidStyle: ["width:100%;", "riTextBox riError"],DisabledStyle: ["width:100%;", "riTextBox riDisabled"],FocusedStyle: ["width:100%;", "riTextBox riFocused"],EmptyMessageStyle: ["width:100%;", "riTextBox riEmpty"],ReadOnlyStyle: ["width:100%;", "riTextBox riRead"],EnabledStyle: ["width:100%;", "riTextBox riEnabled"]}}, null, null, $get("ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_dateInput"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadCalendar, {"_DayRenderChangedDays":{},"_FormatInfoArray":[["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],["January","February","March","April","May","June","July","August","September","October","November","December",""],["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec",""],"dddd, d MMMM yyyy h:mm:ss tt","dddd, d MMMM yyyy","h:mm:ss tt","d MMMM","ddd, dd MMM yyyy HH\u0027:\u0027mm\u0027:\u0027ss \u0027GMT\u0027","d/MM/yyyy","h:mm tt","yyyy\u0027-\u0027MM\u0027-\u0027dd\u0027T\u0027HH\u0027:\u0027mm\u0027:\u0027ss","yyyy\u0027-\u0027MM\u0027-\u0027dd HH\u0027:\u0027mm\u0027:\u0027ss\u0027Z\u0027","MMMM yyyy","AM","PM","/",":",1],"_ViewRepeatableDays":{},"_ViewsHash":{"ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top" : [[2026,12,1], 1]},"_calendarWeekRule":0,"_culture":"en-AU","_enableKeyboardNavigation":true,"_enableViewSelector":false,"_firstDayOfWeek":7,"_postBackCall":"__doPostBack(\u0027ctl09$ctl00$ctl19$ctl00$eventDateTo$JsDatePicker$calendar\u0027,\u0027@@\u0027)","_rangeSelectionMode":0,"_showRowHeaders":true,"clientStateFieldID":"ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_ClientState","enableMultiSelect":false,"enabled":true,"fastNavigationStep":12,"monthYearNavigationSettings":["Today","OK","Cancel","Date is out of range.","False","True","300","1","300","1","False"],"skin":"Default","specialDaysArray":[],"stylesHash":{"DayStyle": ["", ""],"CalendarTableStyle": ["", "rcMainTable"],"OtherMonthDayStyle": ["", "rcOtherMonth"],"TitleStyle": ["", ""],"SelectedDayStyle": ["", "rcSelected"],"SelectorStyle": ["", ""],"DisabledDayStyle": ["", "rcDisabled"],"OutOfRangeDayStyle": ["", "rcOutOfRange"],"WeekendDayStyle": ["", "rcWeekend"],"DayOverStyle": ["", "rcHover"],"FastNavigationStyle": ["", "RadCalendarMonthView RadCalendarMonthView_Default"],"ViewSelectorStyle": ["", "rcViewSel"]},"useColumnHeadersAsSelectors":false,"useRowHeadersAsSelectors":false}, null, null, $get("ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadDatePicker, {"_PopupButtonSettings":{ ResolvedImageUrl : "", ResolvedHoverImageUrl : ""},"_animationSettings":{ShowAnimationDuration:300,ShowAnimationType:1,HideAnimationDuration:300,HideAnimationType:1},"_enableKeyboardNavigation":false,"_popupControlID":"ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_popupButton","clientStateFieldID":"ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_ClientState","focusedDate":"2026-12-19-00-00-00","maxDate":"9999-12-31-00-00-00","minDate":"0001-01-01-00-00-00"}, null, {"calendar":"ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar","dateInput":"ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_dateInput"}, $get("ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker"));
+});
+//]]>
+</script>
+</form>
+</body>
+</html>
