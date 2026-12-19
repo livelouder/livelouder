@@ -1192,8 +1192,8 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
     cities = " · ".join(f'<a href="{r}gigs/{slug(c)}.html">{e(c)}</a>' for c in MAIN_CITIES[:8]) + f' · <a href="{r}gigs/regional.html">Regional</a>'
     # Phone bar along the bottom of the screen: the things people use most, always in thumb reach
     # Home, Gigs, Tonight (near me, in the middle and highlighted), My gigs, Menu (search is at the top of the menu).
-    _tb = [("Home", "index.html", "home"), ("Gigs", "gigs/index.html", "ticket"), ("Tonight", "gigs/index.html?tonight=1", "pin"), ("My gigs", "my-gigs.html", "heart")]
-    tabbar = "".join(f'<a href="{r}{h}"{" class=tbtn" if n == "Tonight" else ""}{" aria-current=page" if (h == path or (h == "gigs/index.html" and group == h)) else ""}>{"<span class=tbpill>" if n == "Tonight" else ""}<i class=ic-{ic} aria-hidden=true></i>{"</span>" if n == "Tonight" else ""}{n}</a>' for n, h, ic in _tb)
+    _tb = [("Home", "index.html", "home"), ("Gigs", "gigs/index.html", "ticket"), ("My gigs", "my-gigs.html", "heart"), ("Search", "search.html", "search")]
+    tabbar = "".join(f'<a href="{r}{h}"{" aria-current=page" if (h == path or (h == "gigs/index.html" and group == h)) else ""}><i class=ic-{ic} aria-hidden=true></i>{n}</a>' for n, h, ic in _tb)
     tabbar += '<button type="button" class="tbmenu" aria-controls="mainnav" aria-expanded="false"><i class=ic-menu aria-hidden=true></i>Menu</button>'
     # Footer site map: every page once, in the same groups as the header menu
     fmap = "".join(f'<div><p class="fh"><a href="{r}{h}">{e(n)}</a></p>' + "".join(f'<a href="{r}{h2}">{e(n2)}</a>' for _, l_ in MEGA.get(h, []) for n2, h2, _ in l_ if h2 != h and "#" not in h2 and not h2.startswith("gigs/") or h2 == "gigs/regional.html") + '</div>' for n, h in NAV)
@@ -1995,22 +1995,35 @@ def guide_html(c=None, first="", intro="", below=""):
     opts = "".join(f"<option{' selected' if x == c else ''}>{e(x)}</option>" for x in MAIN_CITIES)
     title = (f'<h1>{e(c)} gig guide</h1><p>Every gig we know about in and around {e(c)}, from arenas to the local pub.</p>' if c
              else '<h1>Gig guide</h1><p>Every gig we know about across Australia, from arenas to the local pub.</p>')
+    # One page for every way in (Dec 2026): the Gigs tab, /tonight, the homepage's Gigs near you. Where (your spot, a city
+    # or all of Australia), how far, List or Map on top, the same controls as the homepage; then search and Filters;
+    # then the date strip (Tonight first). app.js draws it all.
+    gcity = '<option value="-" disabled selected>Pick a city…</option><option value="">All of Australia</option>' + "".join(f'<option>{e(x)}</option>' for x in MAIN_CITIES)
+    gkm = "".join(f'<option value="{k}" data-t="{t}">{t}</option>' for k, t in (("2", "Walking distance"), ("5", "Within 5 km"), ("10", "Within 10 km"), ("25", "Within 25 km"), ("50", "Within 50 km"), ("100", "Within 100 km")))
     return f"""<section class="page-title"><div class="wrap">{title}</div></section>
-<div class="bbar" id="gbar"><div class="wrap brow">
+<div class="bbar" id="gbar"><div class="wrap">
+<div class="gplace"><button class="locbtn" id="gLoc" type="button" aria-expanded="false" aria-controls="gBox"><i class=ic-pin aria-hidden=true></i> <span id="gWhere">{e(c) if c else "All of Australia"}</span> <small>Change</small></button>
+<select id="gKm" aria-label="How far you'll go" hidden>{gkm}</select>
+<div class="tnview" role="group" aria-label="Show as"><button type="button" data-v="list" aria-pressed="true" aria-label="List"><i class=ic-list aria-hidden=true></i><span> List</span></button><button type="button" data-v="map" aria-pressed="false" aria-label="Map"><i class=ic-map aria-hidden=true></i><span> Map</span></button></div></div>
+<div class="locbox" id="gBox" hidden><button class="btn" id="gGps" type="button"><i class=ic-pin aria-hidden=true></i> Use my location</button>
+<form id="gForm" class="locform"><input name="q" placeholder="Or type a suburb or postcode, e.g. Newtown" aria-label="Suburb or postcode" autocomplete="address-level2"><button class="btn ghost">Set</button></form>
+<label class="citypick"><span>or a city</span><select id="gCity" aria-label="City">{gcity}</select></label>
+<p class="note" id="gMsg">Your location stays on this device. We only use it to find gigs near you.</p></div>
+<div class="brow bsrow">
+<select id="city" aria-label="City" hidden><option value="">All cities</option>{opts}</select>
 <input id="q" class="bsearch" type="search" placeholder="Search artists, venues or suburbs" aria-label="Search">
 <button type="button" class="bfbtn" id="gfOpen" aria-expanded="false" aria-controls="gfx"><i class=ic-filter aria-hidden=true></i> Filters <span class="bfn" id="gfN" hidden></span></button>
 <div class="bfx" id="gfx"><div class="bfp" role="group" aria-label="Filters"><div class="bfh"><b>Filters</b><button type="button" class="bfclose" id="gfClose" aria-label="Close filters"><i class=ic-x aria-hidden=true></i></button></div>
-<label class="bcity"><i class=ic-pin aria-hidden=true></i><select id="city" aria-label="City"><option value="">All cities</option>{opts}</select></label>
 <select id="genre" class="bsel" aria-label="Genre"><option value="">All genres</option>{"".join(f'<option value="{slug(g)}">{e(g)}</option>' for g in GENRE_LIST)}</select>
 <button type="button" class="bchip tog" id="fAge" aria-pressed="false" title="All-ages shows, and venues where under-18s can come with a parent">Under-18s welcome</button>
 <button type="button" class="bchip tog" id="fFree" aria-pressed="false">Free</button>
-<a class="bchip" href="/{f"gigs/{slug(c)}-this-weekend.html" if c else "this-weekend.html"}">This weekend →</a>
 <button type="button" class="btn bfdone" id="gfDone">Show gigs</button></div></div></div>
-<div class="wrap brow"><div class="filters dstrip" role="group" aria-label="When"><button data-when="all" aria-pressed="true"><small>Any</small><b>All</b><small>time</small></button></div></div></div>
-<section class="band tband"><div class="wrap" id="guide"{f' data-city="{e(c)}"' if c else ""}><div id="tn" hidden></div>{intro}<div id="tonight"></div>
-<div class="ghead"><h2>Coming up</h2><p class="count" id="count" aria-live="polite"></p></div><div id="results">{first or SKELETON_ROWS}</div><button id="moreBtn" class="morebtn" hidden>Show more</button>
+<div class="brow"><div class="filters dstrip" role="group" aria-label="When"><button data-when="all" aria-pressed="true"><small>Any</small><b>All</b><small>time</small></button></div></div></div></div>
+<section class="band tband"><div class="wrap" id="guide"{f' data-city="{e(c)}"' if c else ""}>{intro}<div id="tonight"></div>
+<div class="ghead"><h2 id="gHead">Coming up</h2><p class="count" id="count" aria-live="polite"></p></div><div id="results">{first or SKELETON_ROWS}</div><button id="moreBtn" class="morebtn" hidden>Show more</button>
+<div class="tnmap" id="gMap" hidden role="region" aria-label="Map of these gigs"></div><div class="tnnext" id="gNext" hidden></div>
 <p class="note addgig">Know a gig we're missing? <a href="/submit-a-gig.html">Add it to the guide →</a></p>
-{below}</div></section><script src="/tonight.js" defer></script>"""
+{below}</div></section>"""
 gg = guide_html(below=f"<noscript>{gig_list(shows[:300])}</noscript>")
 page("gigs/index.html", "Gig guide: concerts and gigs in Australia | Live Louder",
      "Search every big gig in Australia by artist, venue, city and date. Concerts in Sydney, Melbourne, Brisbane, Perth, Adelaide and more.", gg, "gigs/index.html")
@@ -3915,7 +3928,6 @@ shutil.copy(ROOT / "src/app.js", OUT / "app.js")
 shutil.copy(ROOT / "src/festmap.js", OUT / "festmap.js")
 shutil.copy(ROOT / "src/browse.js", OUT / "browse.js")
 shutil.copy(ROOT / "src/gigsui.js", OUT / "gigsui.js")
-shutil.copy(ROOT / "src/tonight.js", OUT / "tonight.js")
 shutil.copy(ROOT / "src/scene.js", OUT / "scene.js")
 shutil.copytree(ROOT / "src/vendor", OUT / "vendor", dirs_exist_ok=True)
 shutil.copytree(ROOT / "src/img", OUT / "img", dirs_exist_ok=True)  # photos hosted on the site (e.g. CC-licensed story photos)

@@ -97,8 +97,9 @@ Every push to `main` publishes automatically.
 - build.py enforces this for stories (`safe_story_images`): anything else is dropped and logged as "image rule: …".
 - News briefs carry no pictures. Social Reels use Pixabay footage, AI-made images/music, and the site's own covers and credited photos.
 
-## Tonight near me (19 Dec 2026)
-- One tap to tonight's gigs around you: the gig guide's Tonight view, `gigs/?tonight=1` (short link `/tonight`, a redirect in netlify.toml). `src/tonight.js`, styles at the end of `src/style.css`. Not a separate page: the guide page hides its search bar and list and shows the view instead, so everything stays one site.
-- Uses your spot (`llLoc`, same as the homepage's Gigs near you); refreshes it quietly when the browser already allows location. Distance: walking distance (2 km) first, stepping out to 5/10/25/50 km if fewer than 3 gigs. Rows: "On now" / start time / "Starts in 40 min", "8 min walk", Free tag, Get tickets, Directions (Apple Maps on iPhone, Google Maps otherwise; walking when under 3 km; `data-tk="directions"` → `directions_click`), save. Gigs drop off 3 hours after they start; last night's late gigs show until 4am. List/Map switch (Leaflet, loaded only when Map is tapped; on-now pins red). After a search it offers "Add to home screen" once.
-- Ways in: the phone bar (Home · Gigs · **Tonight** · My gigs · Menu; search is at the top of the Menu), the "Tonight near me" tile first in the guide's date strip, "Tonight near me" in the Gigs menu, the homepage's Gigs near you button, and the app shortcut in `site.webmanifest`.
-- Coverage scorecard for the capitals (venues vs target, gigs in the next 7 days, inner-city share, % with start times): `python3 scripts/coverage.py`.
+## Gig guide: one page (20 Dec 2026)
+- Gigs, Tonight and near me are one page: `gigs/index.html` (and the city pages). Top: your spot (llLoc, shared with the homepage), how far (llKm), List/Map; then search and Filters; then the date strip (Any, Tonight, next days). Code: the gig guide block in `src/app.js`; styles at the end of `src/style.css`.
+- `?tonight=1` (short link `/tonight`) opens it on Tonight; `?near=1` near your spot. The Gigs tab opens near you when the visitor's spot is known.
+- Tonight: gigs drop off 3 hours after they start; before 5am it's still last night; "Coming up near you" when tonight near you is quiet.
+- Rows start with the start time (the day is the heading); near you they show distance and a directions button.
+- Bottom bar: Home, Gigs, My gigs, Search, Menu (the separate Tonight tab and src/tonight.js were removed).
