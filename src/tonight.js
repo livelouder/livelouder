@@ -34,12 +34,13 @@ document.addEventListener('DOMContentLoaded', () => {
 <p class="note" id="tnMsg">Your location stays on this device. We only use it to find gigs near you.</p></div>
 <p class="note tnsum" id="tnSum" aria-live="polite"></p>
 <ul class="gigs tnlist sklist" id="tnList" aria-busy="true">${'<li><span class="sk"></span><span class="sk"></span><div><span class="sk" style="height:14px;width:55%"></span><span class="sk" style="height:12px;width:35%"></span></div><span class="sk" style="height:36px"></span></li>'.repeat(4)}</ul>
+<div class="tnnext" id="tnNext" hidden></div>
 <div class="tnmap" id="tnMap" hidden role="region" aria-label="Map of tonight's gigs near you"></div>
 <div class="tnapp" id="tnApp" hidden></div>
 <p class="note addgig">Know a gig on tonight that we're missing? <a href="${root}submit-a-gig.html">Add it to the guide →</a></p>`;
   box.hidden = false;
   const $ = id => document.getElementById(id);
-  const where = $('tnWhere'), km = $('tnKm'), sum = $('tnSum'), list = $('tnList'), mapEl = $('tnMap'), msg = $('tnMsg'), lbox = $('tnBox'), lbtn = $('tnLoc');
+  const nextEl = $('tnNext'), where = $('tnWhere'), km = $('tnKm'), sum = $('tnSum'), list = $('tnList'), mapEl = $('tnMap'), msg = $('tnMsg'), lbox = $('tnBox'), lbtn = $('tnLoc');
 
   let loc = null, all = null, pics = {a: {}, v: {}}, view = 'list', kmMine = false, map = null, layer = null;
   try { loc = JSON.parse(localStorage.getItem('llLoc') || 'null'); } catch (e) {}
@@ -85,11 +86,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Tonight's gigs: today's, plus last night's late ones until 4am. Gone once they've been going three hours.
   function tonight() {
-    const now = new Date(), dates = [iso(now)];
-    if (now.getHours() < 4) dates.push(iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)));
+    // After midnight (before 5am) "tonight" is the night you're still out in: last night's late gigs, not today's
+    // (a Sunday-afternoon show at 1am is tomorrow's, and goes under "Coming up").
+    const now = new Date(), late = now.getHours() < 5;
+    const dates = late ? [iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)), iso(now)] : [iso(now)];
     const out = [];
     for (const s of all) {
       if (!dates.includes(s[0]) || s[15] == null) continue;
+      if (late && s[0] === iso(now) && !(s[1] && s[1] < '05:00')) continue;
       let start = null, state = 'tbc';
       if (s[1]) {
         const [y, m, d] = s[0].split('-').map(Number), [h, mi] = s[1].split(':').map(Number);
@@ -97,8 +101,18 @@ document.addEventListener('DOMContentLoaded', () => {
         const mins = (now - start) / 6e4;
         if (mins > 180) continue;                       // finished (or as good as)
         state = mins >= 0 ? 'now' : 'later';
-      } else if (s[0] !== dates[0]) continue;           // last night's, time unknown: leave it out
+      } else if (late) continue;                        // after midnight with no start time: can't tell if it's still on
       out.push({s, start, state, d: kmBetween(loc.lat, loc.lon, s[15], s[16]), approx: s[17]});
+    }
+    return out;
+  }
+  // The next 14 days after tonight, for "Coming up near you" when tonight is quiet (or late at night, once most gigs are over).
+  function upcoming() {
+    const now = new Date(), late = now.getHours() < 5, from = iso(now), to = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 14)), out = [];
+    for (const s of all) {
+      if (s[0] < from || (s[0] === from && !late) || s[0] > to || s[15] == null) continue;
+      if (late && s[0] === from && s[1] && s[1] < '05:00') continue;   // already under tonight
+      out.push({s, start: null, state: 'day', d: kmBetween(loc.lat, loc.lon, s[15], s[16]), approx: s[17]});
     }
     return out;
   }
@@ -117,6 +131,10 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   const when = x => {
     if (x.state === 'now') return '<div class="gd tnt now"><b>On</b><small>now</small></div>';
+    if (x.state === 'day') {
+      const [y, m, d] = x.s[0].split('-').map(Number), dt = new Date(y, m - 1, d);
+      return `<div class="gd tnt"><b>${d}</b><small>${dt.toLocaleDateString('en-AU', {weekday: 'short'})}</small></div>`;
+    }
     if (x.state === 'tbc') return '<div class="gd tnt"><b>TBC</b><small>time</small></div>';
     const t = nice(x.s[1]), m = /^(\d+(?::\d+)?)(am|pm)$/.exec(t) || [t, t, ''];
     return `<div class="gd tnt"><b>${esc(m[1])}</b><small>${esc(m[2])}</small></div>`;
@@ -131,7 +149,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const t = G ? G.tix(s) : null;
     return `<li class="gig th tng">${when(x)}${th}<div class="gi"><a class="gname" href="${gp}">${esc(s[2])}</a>` +
       (s[8] ? `<span class="gsup">with ${esc(s[8])}</span>` : '') +
-      `<span class="gw"><a class="vlink" href="${root}venues/${esc(s[11])}.html">${esc(s[4])}</a>, ${esc(s[5] || s[6])} · <b class="kmtag">${walk(x)}</b></span>` +
+      `<span class="gw">${x.state === 'day' ? `${new Date(x.s[0] + 'T00:00').toLocaleDateString('en-AU', {month: 'short'})}${x.s[1] ? ' ' + esc(nice(x.s[1])) : ''} · ` : ''}<a class="vlink" href="${root}venues/${esc(s[11])}.html">${esc(s[4])}</a>, ${esc(s[5] || s[6])} · <b class="kmtag">${walk(x)}</b></span>` +
       (t ? G.tixTags(t) : '') + soon(x) + `</div>` +
       `<div class="ga">${t ? G.buy(s, gp, t) : ''}<span class="ga2"><a class="dir" href="${esc(dirUrl(x))}" target="_blank" rel="noopener" data-tk="directions" data-artist="${esc(s[2])}" data-venue="${esc(s[4])}"><i class=ic-nav aria-hidden=true></i> Directions</a>` +
       `<button class="save" type="button" data-gig="${esc(JSON.stringify({id: s[13], d: s[0], tm: s[1], a: s[2], s: s[3], v: s[4], c: s[6], u: s[7], vs: s[11], p: s[14]}))}" aria-pressed="false" title="Save to My gigs" aria-label="Save to My gigs"><i class=ic-heart aria-hidden=true></i></button></span></div></li>`;
@@ -157,8 +175,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const span = R === 2 ? `within walking distance of ${esc(label)}` : `within ${R} km of ${esc(label)}`;
     const stepped = !kmMine && R > 2 ? `Not much on within walking distance, so here's ${R} km. ` : '';
     if (!rows.length) {
-      sum.innerHTML = `Nothing we know of tonight ${span}. Try a bigger distance, or see <a href="${root}gigs/">every gig</a>.`;
-      list.innerHTML = ''; mapEl.hidden = true; return;
+      const late = new Date().getHours() >= 22 || new Date().getHours() < 4;
+      sum.innerHTML = late ? `Tonight's gigs ${span} have finished, as far as we know.` : `Nothing we know of tonight ${span}.`;
+      list.innerHTML = ''; mapEl.hidden = true; drawNext(0, R); return;
     }
     const n = rows.filter(x => x.state === 'now').length;
     sum.innerHTML = stepped + `<b>${rows.length} ${rows.length === 1 ? 'gig' : 'gigs'}</b> tonight ${span}` + (n ? `, ${n} on now.` : '.') +
@@ -167,7 +186,22 @@ document.addEventListener('DOMContentLoaded', () => {
     list.hidden = view !== 'list'; mapEl.hidden = view !== 'map';
     if (view === 'list') { list.innerHTML = rows.map(row).join(''); if (window.MY) MY.paint(); }
     else drawMap(rows);
+    drawNext(rows.length, R);
     appCard();
+  }
+
+  // Coming up near you: shown when tonight has fewer than 5 gigs nearby, so the page is never a dead end.
+  function drawNext(nTonight, R) {
+    if (nTonight >= 5 || view !== 'list') { nextEl.hidden = true; nextEl.innerHTML = ''; return; }
+    const pool = upcoming();
+    const r = [R, 5, 10, 25, 50].find(v => v >= R && pool.filter(x => inKm(x, v)).length >= 4) || 50;
+    const rows = pool.filter(x => inKm(x, r)).sort((a, b) => a.s[0].localeCompare(b.s[0]) || (a.s[1] || '99').localeCompare(b.s[1] || '99') || a.d - b.d).slice(0, 8);
+    if (!rows.length) { nextEl.hidden = true; nextEl.innerHTML = ''; return; }
+    const span = r === 2 ? 'within walking distance' : `within ${r} km`;
+    nextEl.innerHTML = `<h2 class="tnh">Coming up near you</h2><p class="note">The next gigs ${span} of ${esc(loc.label === 'you' ? 'you' : loc.label)}.</p><ul class="gigs tnlist">${rows.map(row).join('')}</ul>` +
+      `<p class="note"><a href="${root}gigs/">See every gig →</a></p>`;
+    nextEl.hidden = false;
+    if (window.MY) MY.paint();
   }
 
   // Map: loads only when someone taps Map (Leaflet is the same map the festivals page uses).
