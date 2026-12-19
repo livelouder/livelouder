@@ -105,6 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const inKm = (x, v) => x.d <= v && !(v <= 10 && x.approx === 2);   // a town-centre guess is too rough for a short walk
   const walk = x => {
     if (x.approx === 2) return `about ${Math.max(1, Math.round(x.d))} km`;
+    if (x.approx && x.d < 1.5) return `in ${esc(x.s[5] || x.s[6])}`;   // only the suburb is known: don't pretend it's a 1-minute walk
     const mins = Math.max(1, Math.round(x.d * 16));      // on foot, allowing for streets that don't go in straight lines
     return x.d <= 3 ? `${x.approx ? 'about ' : ''}${mins} min walk` : `${x.d < 10 ? x.d.toFixed(1) : Math.round(x.d)} km away`;
   };
