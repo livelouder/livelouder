@@ -3966,6 +3966,8 @@ for a_ in artists.values():
 for k_, (s_, n_, d_, c_) in _touring.items():
     (OUT / "data" / "touring" / f"{k_}.json").write_text(json.dumps({"s": s_, "n": n_, "d": d_, "c": c_}, separators=(",", ":"), ensure_ascii=False))
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n")
+# Build stamp: the deploy-check function reads this each morning to see whether today's build went live.
+(OUT / "build.json").write_text(json.dumps({"built": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")}))
 # IndexNow (Bing, Yandex, Seznam...): tell them about new pages the day they appear, instead of waiting for a sitemap crawl.
 # build.py lists today's new addresses (plus the pages that change daily) in site/indexnow.json; the keep-cache plugin
 # sends them after a successful deploy. data/indexnow_seen.json (kept between builds) remembers what was already sent.
