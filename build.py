@@ -51,7 +51,11 @@ CITY_CENTRE = {"Sydney": (-33.8688, 151.2093), "Melbourne": (-37.8136, 144.9631)
                "Springwood": (-33.6996, 150.5636), "Lithgow": (-33.4823, 150.1566), "Penrith": (-33.7507, 150.6877), "Parramatta": (-33.815, 151.0011)}
 NOW_UTC = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
 if os.environ.get("LL_NOW"): NOW_UTC = dt.datetime.fromisoformat(os.environ["LL_NOW"])   # testing: build as if it were another day
-TODAY = NOW_UTC + dt.timedelta(hours=10)  # Australian east-coast date at build
+try:
+    from zoneinfo import ZoneInfo as _ZI
+    TODAY = NOW_UTC.replace(tzinfo=dt.timezone.utc).astimezone(_ZI("Australia/Sydney")).replace(tzinfo=None)  # Sydney date/time at build, daylight saving included
+except Exception:
+    TODAY = NOW_UTC + dt.timedelta(hours=10)  # fallback: AEST
 TODAY_S = TODAY.date().isoformat()
 UPDATED = TODAY.strftime("%-d %B %Y")
 TZ = {"NSW": "Australia/Sydney", "ACT": "Australia/Sydney", "VIC": "Australia/Melbourne", "QLD": "Australia/Brisbane",
