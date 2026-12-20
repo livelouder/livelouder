@@ -472,8 +472,13 @@ def _queue_slides(post, photo):
 
 def _reel(kicker, big, sub, photos, scenes, cta_main, cta_sub=SITE_SUB, need=3):
     """Storyboard for a 9:16 Reel (made into a video by scripts/social/reel.py when the post goes out).
-    scenes: [(photo_url, label, title, line)]. Only scenes with a picture are kept."""
-    sc = [{"photo": u, "label": lab, "title": t, "line": ln} for u, lab, t, ln in scenes if u]
+    scenes: [(photo_url, label, title, line)] or (photo_url, label, title, line, (artist, title)). A scene without a
+    picture is kept if it says what to look for: the posting job finds the cover or artist photo then
+    (scripts/social/reel.py resolve_pictures), and posts the carousel if too few turn up."""
+    sc = []
+    for u, lab, t, ln, *f in scenes:
+        if u or (f and f[0] and f[0][0]):
+            sc.append(dict({"photo": u or "", "label": lab, "title": t, "line": ln}, **({} if u else {"find": list(f[0])})))
     if len(sc) < need:
         return None  # not enough pictures for a good Reel: post the carousel instead
     return {"hook": {"kicker": kicker, "big": big, "sub": sub, "photos": [u for u in photos if u][:4]},
@@ -492,6 +497,23 @@ def _queue_reel(post, photo):
         elif t == "vs":
             for i, side in enumerate((sl.get("left") or {}, sl.get("right") or {}), 1):
                 scenes.append((side.get("image", "") or photo(side.get("artist", "")), f"Comment {i}", side.get("title", ""), side.get("sub", "")))
+    # List rows (hot takes, rank these, if you love X try Y...): one scene per row, picture looked up when posting
+    hook_artists = ([hook["artist"]] if hook.get("artist") else []) + list(hook.get("artists", []))
+    for sl in post.get("slides", []):
+        if sl.get("type") != "list":
+            continue
+        for r in sl.get("rows", [])[:6]:
+            a, b = (list(r) + ["", ""])[:2]
+            if "→" in a:  # "Nirvana → L7": the act being recommended
+                act = a.split("→")[-1].strip()
+                scenes.append((photo(act), a.split("→")[0].strip() and f"Love {a.split('→')[0].strip()}?", act, b, (act, "")))
+            elif photo(a) or (" · " in b and len(hook_artists) != 1):  # "Custard", "Brisbane · Wahooti Fandango (1994)"
+                album = b.split(" · ")[-1].split(" (")[0].strip() if b else ""
+                scenes.append((photo(a), b.split(" · ")[0] if " · " in b else "", a, b.split(" · ")[-1] if b else "", (a, album)))
+            elif len(hook_artists) == 1:  # "Rollover DJ", "2003" in a post about one act
+                scenes.append(("", b, a, hook_artists[0], (hook_artists[0], a)))
+            else:  # "Is This It", "The Strokes"
+                scenes.append(("", "", a, b, (b, a) if b else (a, "")))
     pics = [u for u, *_ in scenes if u]
     cta = next((x.get("text", "") for x in post.get("slides", []) if x.get("type") == "cta"), "") or "What do you reckon?"
     return _reel(post.get("kicker", "Live Louder"), hook.get("text", post.get("kicker", "Live Louder")), hook.get("sub", ""),
@@ -547,7 +569,7 @@ def build(out, site, today, ctx):
             slides.append(slide_cta("Send this to the mate you're going with"))
             reel = _reel("Just announced", f"{len(fresh)} tours just dropped", "Which one are you buying tickets for?",
                          [photo(t["artist"]) for t in fresh],
-                         [(photo(t["artist"]), f"From {_fmt(t['dates'][0][0])}", t["artist"], ", ".join(sorted({x[1] for x in t["dates"]}))) for t in fresh],
+                         [(photo(t["artist"]), f"From {_fmt(t['dates'][0][0])}", t["artist"], ", ".join(sorted({x[1] for x in t["dates"]})), (t["artist"], "")) for t in fresh],
                          "Which one are you buying?")
             names = ", ".join(t["artist"] for t in fresh[:-1]) + (" and " + fresh[-1]["artist"] if len(fresh) > 1 else fresh[0]["artist"])
             caption = (f"{len(fresh)} tours just dropped 🎟️ Which one are you buying tickets for? Tell us below 👇\n\n{names}.\n\n"
@@ -656,7 +678,7 @@ def build(out, site, today, ctx):
                 slides.append(slide_photo(f"Turning {r['age']}", str(r["year"]), r["title"], [r["artist"]], r.get("thumb", ""), r["artist"], f"{i}/{n}"))
             slides.append(slide_cta("Which one still lives on your turntable?"))
             reel = _reel(f"Turning {age}", f"These albums turn {age} in {yr}", "Feel old yet?", [r.get("thumb", "") for r in sel],
-                         [(r.get("thumb", ""), str(r["year"]), r["title"], r["artist"]) for r in sel], "Which one still lives on your turntable?")
+                         [(r.get("thumb", ""), str(r["year"]), r["title"], r["artist"], (r["artist"], r["title"])) for r in sel], "Which one still lives on your turntable?")
             caption = (f"These albums turn {age} in {yr}. Feel old yet? 😅\n\n" + "\n".join(f"• {r['artist']} – {r['title']} ({r['year']})" for r in sel)
                        + f"\n\nWhich one still gets a spin at your place? 👇 Send this to someone who had it on repeat.\n\n{TAGS['nostalgia']}")
             kind = "nostalgia"
@@ -673,7 +695,7 @@ def build(out, site, today, ctx):
                 slides.append(slide_cta("Which one's going on your shelf?"))
                 covers = [((ctx["rel_dg"].get(f"{a}|{t}") or {}).get("hit") or {}).get("cover", "") for _, a, t, _ in items]
                 reel = _reel("Out on vinyl", "New on vinyl this week", "Which one's going on your shelf?", covers,
-                             [(c, _fmt(dd) if len(dd) > 4 else "Coming soon", t, a) for c, (dd, a, t, fm) in zip(covers, items)],
+                             [(c, _fmt(dd) if len(dd) > 4 else "Coming soon", t, a, (a, t)) for c, (dd, a, t, fm) in zip(covers, items)],
                              "Which one's going on your shelf?")
                 caption = ("New on vinyl 💿 Which one's going on your shelf? 👇\n\n" + "\n".join(f"• {a} – {t} ({fm})" for _, a, t, fm in items)
                            + f"\n\nFull list with pressing details at livelouder.com.au/out-soon (link in bio).\n\n{TAGS['vinyl']}")
@@ -689,7 +711,7 @@ def build(out, site, today, ctx):
                                           r.get("thumb", ""), r["artist"], f"{i}/{n}"))
             slides.append(slide_cta("How many do you own? Be honest."))
             reel = _reel("Most wanted", "The records everyone's hunting for", "How many do you own?", [r.get("thumb", "") for r in w],
-                         [(r.get("thumb", ""), f"#{i}", r["title"], f"{r['artist']} · {r['year']}") for i, r in enumerate(w, 1)],
+                         [(r.get("thumb", ""), f"#{i}", r["title"], f"{r['artist']} · {r['year']}", (r["artist"], r["title"])) for i, r in enumerate(w, 1)],
                          "How many do you own? Be honest.")
             caption = ("The records collectors are hunting for, from artists touring Australia soon 🔍\n\nHow many are in your collection? 👇\n\n"
                        + "\n".join(f"{i}. {r['artist']} – {r['title']}" for i, r in enumerate(w, 1))

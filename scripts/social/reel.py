@@ -617,6 +617,51 @@ def deezer_cover(artist, title):
     return ""
 
 
+def _deezer(kind, q):
+    try:
+        with urllib.request.urlopen(f"https://api.deezer.com/search/{kind}?q={urllib.parse.quote(q)}&limit=25", timeout=20) as r:
+            return json.load(r).get("data") or []
+    except Exception:
+        return []
+
+
+def deezer_track_cover(artist, title):
+    """The cover of the album a song is on ("" if not found): for "rank these songs" posts."""
+    norm = lambda x: "".join(c for c in x.lower() if c.isalnum())
+    for h in _deezer("track", f"{artist} {title}"):
+        if norm(h["artist"]["name"]) == norm(artist) and norm(h["title"]).startswith(norm(title)[:6]):
+            return (h.get("album") or {}).get("cover_xl", "")
+    return ""
+
+
+def deezer_artist_picture(artist):
+    """The artist's photo on Deezer ("" if not found, or if it's Deezer's blank placeholder)."""
+    norm = lambda x: "".join(c for c in x.lower() if c.isalnum())
+    for h in _deezer("artist", artist):
+        if norm(h.get("name", "")) == norm(artist):
+            u = h.get("picture_xl", "")
+            return "" if not u or "/artist//" in u else u
+    return ""
+
+
+def resolve_pictures(reel):
+    """Fill in scenes that came without a picture (they carry "find": [artist, title]): the album cover,
+    else the album the song is on, else the artist's photo. Scenes still without a picture are dropped.
+    Returns how many scenes have a picture. Lets list posts (hot takes, rank these, if you love X) go out
+    as Reels instead of carousels (Mick, 20 Dec 2026: Reels do far better)."""
+    for sc in reel.get("scenes", []):
+        f = sc.pop("find", None) or sc.pop("deezer", None)
+        if sc.get("photo") or not f:
+            continue
+        artist, title = (list(f) + [""])[:2]
+        sc["photo"] = ((deezer_cover(artist, title) or deezer_track_cover(artist, title)) if title else "") \
+            or deezer_artist_picture(artist)
+    reel["scenes"] = [sc for sc in reel.get("scenes", []) if sc.get("photo")]
+    hook = reel.setdefault("hook", {})
+    hook["photos"] = [u for u in hook.get("photos", []) if u] or [sc["photo"] for sc in reel["scenes"]][:4]
+    return len(reel["scenes"])
+
+
 def sample_storyboard():
     """Albums turning 30 in 2026, with covers from Deezer's public search (for a preview only)."""
     albums = [("Weezer", "Pinkerton"), ("Beck", "Odelay"), ("Powderfinger", "Double Allergic"),

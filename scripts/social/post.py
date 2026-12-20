@@ -119,6 +119,30 @@ def posted_this_evening(items, key):
     return [m for m in items if _posted_since(m.get(key), story_cutoff())]
 
 
+def ig_landed(ig, wait=20):
+    """Anything on the Instagram account since 5pm today (after a short wait, as Instagram can be slow to list it)."""
+    time.sleep(wait)
+    try:
+        recent = graph(f"{ig}/media", {"fields": "id,timestamp", "limit": "5"}, "GET").get("data", [])
+    except GraphError:
+        return None
+    return next(iter(posted_this_evening(recent, "timestamp")), None)
+
+
+def ig_publish(ig, creation):
+    """Publish, but check first whether it went up anyway when Instagram says no. On 19 and 20 Dec 2026 Instagram
+    answered the publish with its "we restrict certain activity" error (2207051) yet the carousel appeared.
+    Treating that as a failure risks posting the same thing twice, so an error with the post up counts as posted."""
+    try:
+        return graph(f"{ig}/media_publish", {"creation_id": creation})["id"], ""
+    except GraphError as e:
+        hit = ig_landed(ig)
+        if hit:
+            print(f"Instagram said '{e}', but the post is up ({hit.get('id')}), so it counts as posted")
+            return hit.get("id"), " - Instagram reported an error but the post went up"
+        raise
+
+
 def post_instagram(ig, post, check, reel_path=None):
     recent = graph(f"{ig}/media", {"fields": "id,caption,timestamp,media_type", "limit": "5"}, "GET").get("data", [])
     hits = [m for m in recent if same_post(m.get("caption"), post["caption"], m.get("timestamp"))] or posted_this_evening(recent, "timestamp")
@@ -134,6 +158,9 @@ def post_instagram(ig, post, check, reel_path=None):
         try:
             return post_instagram_reel(ig, post, reel_path)
         except Exception as e:
+            hit = ig_landed(ig)
+            if hit:  # the Reel went up even though something errored: never add a carousel on top
+                return f"Instagram: Reel is up ({hit.get('id')}) despite an error: {e}"
             print(f"Instagram: Reel didn't go through ({e}); posting the carousel instead")
     if len(images) == 1:
         creation = graph(f"{ig}/media", {"image_url": images[0], "caption": post["caption"]})["id"]
@@ -146,8 +173,8 @@ def post_instagram(ig, post, check, reel_path=None):
         creation = graph(f"{ig}/media", {"media_type": "CAROUSEL", "children": ",".join(kids),
                                          "caption": post["caption"]})["id"]
     wait_ready(creation, "the post")
-    pub = graph(f"{ig}/media_publish", {"creation_id": creation})
-    return f"Instagram: posted ({pub['id']})"
+    pid, note = ig_publish(ig, creation)
+    return f"Instagram: posted ({pid}){note}"
 
 
 # Instagram's own music for the Reel (Instagram Audio API, June 2026): real tracks from Instagram's library
@@ -214,9 +241,9 @@ def post_instagram_reel(ig, post, reel_path):
             c = graph(f"{ig}/media", params)
             upload_video(c["uri"], reel_path)
             wait_ready(c["id"], "the Reel", limit=600)
-            pub = graph(f"{ig}/media_publish", {"creation_id": c["id"]})
+            pid, note = ig_publish(ig, c["id"])
             music = f", music: {audio_note}" if "audio_configuration" in params else ", with its own backing track"
-            return f"Instagram: posted Reel ({pub['id']}{music})"
+            return f"Instagram: posted Reel ({pid}{music}){note}"
         except Exception as e:
             if i == len(attempts) - 1:
                 raise
@@ -391,7 +418,11 @@ def main():
     if post.get("format") == "reel" and post.get("reel"):
         try:
             sys.path.insert(0, str(Path(__file__).parent))
-            from reel import make_reel
+            from reel import make_reel, resolve_pictures
+            n = resolve_pictures(post["reel"])
+            print(f"Reel pictures: {n} found")
+            if n < post["reel"].get("min", 3):
+                raise RuntimeError(f"only {n} pictures found")
             reel_path = "/tmp/livelouder-reel.mp4"
             secs = make_reel(post["reel"], reel_path, date.fromisoformat(today))
             print(f"Made the Reel ({secs:.0f}s)")
