@@ -5,6 +5,6 @@ prompt only says which file here to follow, so the rules live in one place: chan
 
 Main job since 20 Dec 2026 (searches focused on the next 7 days; later gigs found along the way are still added): find real gigs listed elsewhere (Moshtix above all, which the fetcher can't read, and
 local gig guides) but missing from Live Louder, and add them with proper ticket links; then start times; then
-venues with no readable listing. New venues come from those real gigs rather than from guessing names.
+venues with no readable listing. Search budget per run: about 60 for the big capitals (Sydney, Melbourne, Brisbane, Perth, Adelaide) and regional NSW, VIC and QLD; about 40 for the rest. Since 20 Dec 2026 tasks also note ticket prices they see on pages they already have open, as "price_seen" (not shown on the site yet). New venues come from those real gigs rather than from guessing names.
 
 Scorecard: `python3 scripts/coverage.py` (a line per capital and per state's regional areas).
