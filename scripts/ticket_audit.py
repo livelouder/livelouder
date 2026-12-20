@@ -6,6 +6,9 @@ Prints a short report and exits 1 if anything needs fixing:
   - festivals (upcoming) whose button isn't a ticket seller, or that have no button
   - buttons going to news, tourism, council, social, resale or listing sites
   - buttons going to promoters' general tour pages, or to a website's home page
+  - gig buttons going to a website that's neither a ticket seller nor approved in data/ticket_hosts_checked.json
+Also lists "Websites to check": sites gigs link to that aren't approved, or whose check is over 90 days old
+(from ticket_hosts_pending.json, written by build.py). Approve or reject them in data/ticket_hosts_checked.json.
 Fix festivals by adding a "tickets" link in data/festivals.json (the seller's event page).
 """
 import collections, datetime as dt, html, json, os, re, sys
@@ -16,7 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 SELLER = re.compile(r"oztix|moshtix|humanitix|ticketmaster|ticketek|pxf\.io|axs\.com|eventbrite|trybooking|stickytickets|megatix|"
                     r"ticketsearch|eventfinda|dice\.fm|ticketebo|qtix|gotix|iwannaticket|flicket|eventflo|123tix|triniq|showticks|"
-                    r"feverup|ticketfairy|tickettailor|ticketbooth|ticketlink|seeitlive|leapevents|frntr\.co|untld\.group|"
+                    r"feverup|ticketfairy|tickettailor|ticketbooth|ticketlink|seeitlive|leapevents|frntr\.co|untld\.group|simpletix|red61|"
                     r"^tickets\.|^tix\.|^boxoffice\.|^splash\.|livenation\.com\.au$")
 BAD = re.compile(r"noise11|themusic\.com|^ra\.co$|indaily|russh|rollingstone|thenote|timeout\.com|glamadelaide|scenestr|beat\.com\.au|"
                  r"tonedeaf|musicfeeds|happymag|broadsheet|concreteplayground|theurbanlist|theaureview|^visit|tourism|"
@@ -29,6 +32,17 @@ OK_PROMOTER_FESTIVALS = {"foreverafter-2027"}  # Frontier's own festival page li
 # Festivals checked by hand that rightly stay on their own site (ballot, free, sold out, many shows, not on sale yet):
 # {slug: {"checked": "YYYY-MM-DD", "why": "..."}}. Re-checked once the check is over 30 days old.
 CHECKED = os.path.join(ROOT, "data/fest_tickets_checked.json")
+HOSTS_CHECKED = os.path.join(ROOT, "data/ticket_hosts_checked.json")
+HOSTS_PENDING = os.path.join(ROOT, "ticket_hosts_pending.json")
+
+
+def approved(h, hosts):
+    parts = h.split(".")
+    for i in range(len(parts) - 1):
+        r = hosts.get(".".join(parts[i:]))
+        if r is not None:
+            return bool(r.get("ok")), r
+    return False, None
 
 
 def host(u):
@@ -59,8 +73,11 @@ def main():
                 if tk.group(1) == "festival_tickets" and page.startswith("festivals/") and page != "festivals/index.html":
                     fest_btn[page[10:-5]] = u
 
+    hosts = json.load(open(HOSTS_CHECKED)) if os.path.exists(HOSTS_CHECKED) else {}
+    stale = (dt.date.today() - dt.timedelta(days=90)).isoformat()
     counts = collections.Counter()
     problems = []
+    seen_hosts = collections.Counter()
     for u, (tk, page) in links.items():
         h, p = host(u), urlparse(u).path
         if BAD.search(h):
@@ -69,6 +86,10 @@ def main():
             problems.append(f"promoter tour page: {u[:110]}  (on {page})")
         elif p in ("", "/") and not SELLER.search(h) and tk == "tickets":
             problems.append(f"home page, not a ticket page: {u[:110]}  (on {page})")
+        elif tk == "tickets" and not SELLER.search(h) and not approved(h, hosts)[0]:
+            problems.append(f"website not approved: {u[:110]}  (on {page})")
+        if tk == "tickets" and not SELLER.search(h):
+            seen_hosts[h] += 1
         counts[("festival " if tk == "festival_tickets" else "gig ") + ("ticket seller" if SELLER.search(h) else "own/venue ticket page")] += 1
 
     checked = json.load(open(CHECKED)) if os.path.exists(CHECKED) else {}
@@ -89,6 +110,21 @@ def main():
         print(f"  {v:6d}  {k}")
     print(f"\nBroken rules ({len(problems)}):")
     print("\n".join("  - " + x for x in problems[:60]) or "  none")
+    # websites to check: unapproved sites gigs link to (now showing "Details"), then approved sites with no check or an old one
+    pending = json.load(open(HOSTS_PENDING)) if os.path.exists(HOSTS_PENDING) else {}
+    todo = []
+    for h, v in pending.items():
+        ok, r = approved(h, hosts)
+        if r is None or (r.get("checked") or "") < stale:
+            todo.append((v["gigs"], h, v["example"], "not checked yet" if r is None else f"recheck ({r.get('kind')}, {r.get('checked') or 'never opened'})"))
+    for h, n in seen_hosts.items():
+        ok, r = approved(h, hosts)
+        if r is not None and (r.get("checked") or "") < stale:
+            ex = next(u for u in links if host(u) == h)
+            todo.append((n, h, ex, f"approved, confirm ({r.get('checked') or 'never opened'})"))
+    todo.sort(key=lambda x: -x[0])
+    print(f"\nWebsites to check ({len(todo)}), most gigs first:")
+    print("\n".join(f"  - {h} ({n} gigs/links, {why}): {ex[:120]}" for n, h, ex, why in todo) or "  none")
     print(f"\nUpcoming festivals to check ({len(fest_todo)}):")
     print("\n".join("  - " + x for x in fest_todo) or "  none")
     sys.exit(1 if problems else 0)

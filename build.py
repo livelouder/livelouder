@@ -1323,8 +1323,48 @@ GENERIC_PATH = re.compile(r"^/?(whats-?on|events?|gigs?|live-?music|entertainmen
 SELLER_HOSTS = ("oztix.com.au", "moshtix.com.au", "humanitix.com", "ticketmaster.com.au", "ticketek.com.au", "pxf.io", "axs.com", "eventbrite.com",
                 "eventbrite.com.au", "trybooking.com", "stickytickets.com.au", "megatix.com.au", "ticketsearch.com", "eventfinda.com.au", "dice.fm",
                 "ticketebo.com.au", "qtix.com.au", "gotix.com.au", "iwannaticket.com.au", "feverup.com", "ticketfairy.com", "showclix.com")
+# Same seller patterns as scripts/ticket_audit.py SELLER, so the build and the audit agree on what a ticket seller is.
+_SELLER_RX = re.compile(r"oztix|moshtix|humanitix|ticketmaster|ticketek|pxf\.io|axs\.com|eventbrite|trybooking|stickytickets|megatix|"
+                        r"ticketsearch|eventfinda|dice\.fm|ticketebo|qtix|gotix|iwannaticket|flicket|eventflo|123tix|triniq|showticks|"
+                        r"feverup|ticketfairy|tickettailor|ticketbooth|ticketlink|seeitlive|leapevents|frntr\.co|untld\.group|simpletix|red61|"
+                        r"^tickets\.|^tix\.|^boxoffice\.|^splash\.|livenation\.com\.au$")
 def _is_seller(h):
-    return any(h == x or h.endswith("." + x) for x in SELLER_HOSTS) or h.startswith(("tickets.", "tix.", "ticketing.", "boxoffice."))
+    return (any(h == x or h.endswith("." + x) for x in SELLER_HOSTS) or h.startswith(("tickets.", "tix.", "ticketing.", "boxoffice."))
+            or bool(_SELLER_RX.search(h)))
+
+# Allow-only ticket buttons (Dec 2026): a gig gets "Get tickets" only when its link goes to a ticket seller, or to a website
+# that's been checked and approved in data/ticket_hosts_checked.json ({host: {"ok": true/false, "kind", "checked", "why"}}).
+# Any other website (new, unchecked, or checked and not somewhere to buy) shows "Details" to our own gig page instead.
+# The every-second-day ticket link check task opens new websites and records them there.
+try:
+    TICKET_HOSTS = json.load(open(ROOT / "data" / "ticket_hosts_checked.json", encoding="utf-8"))
+except (OSError, ValueError):
+    TICKET_HOSTS = {}
+def ticket_site_ok(u):
+    """True if a gig's ticket link may show "Get tickets": a ticket seller, or a website checked as somewhere to buy."""
+    h = link_host(u)
+    if not h: return False
+    if _is_seller(h): return True
+    parts = h.split(".")
+    for i in range(len(parts) - 1):
+        r_ = TICKET_HOSTS.get(".".join(parts[i:]))
+        if r_ is not None:
+            return bool(r_.get("ok"))
+    return False
+# Websites gigs link to that aren't approved yet, for the ticket link check: written next to the build as
+# ticket_hosts_pending.json ({host: {"gigs": n, "example": url}}), not published and not committed.
+TICKET_PENDING = {}
+_PENDING_PATH = str(ROOT / "ticket_hosts_pending.json")
+def _save_ticket_pending():
+    try:
+        out_ = dict(sorted(TICKET_PENDING.items(), key=lambda kv: -len(kv[1]["gigs"])))
+        out_ = {h: {"gigs": len(v["gigs"]), "example": v["example"], "known": h in TICKET_HOSTS} for h, v in out_.items()}
+        open(_PENDING_PATH, "w", encoding="utf-8").write(
+            json.dumps(out_, ensure_ascii=False, indent=1) + "\n")
+    except OSError:
+        pass
+import atexit as _atexit
+_atexit.register(_save_ticket_pending)
 def promoter_page(u):
     h = link_host(u)
     return any(h == x or h.endswith("." + x) for x in PROMOTER_HOSTS) and not h.startswith("tickets.") and not _SELLER_OR_EVENT.search(_urlparse(u).path)
@@ -1339,12 +1379,20 @@ def tix(s, campaign="gig"):
         kind = "venue"   # the venue's own site: no online tickets found (free, or pay at the door)
     elif kind == "tickets" and promoter_page(s["url"]):
         kind = "info"    # a promoter's tour overview: our venue page rather than another site with no tickets on it
+    pending = kind == "tickets" and not ticket_site_ok(s["url"])
+    if pending:
+        _p = TICKET_PENDING.setdefault(link_host(s["url"]), {"gigs": set(), "example": s["url"]})
+        _p["gigs"].add(s.get("id"))
+        kind = "info"    # not a ticket seller or an approved website (yet): no "Get tickets" promise
+    # nowhere to buy: lists send people to our own gig page ("Details"); the gig page itself offers the venue page
+    here_ = ({"url": f"/venues/{venue_slug(s)}.html", "label": "Venue info"} if campaign == "gig-page"
+             else {"url": gig_path(s), "label": "Details"})
     tu = add_utm(s["url"], campaign)
     tags = [("free", "Free")] if gigfacts.is_free(s) else []
     if s.get("status") == "sold out":
         rs = gigfacts.resale_for(s["url"])
         if not rs and kind in ("info", "venue"):   # nowhere to buy or resell: our venue page, not a promoter's or band's homepage
-            return {"tags": [("soldout", "Sold out")], "kind": "info", "ext": False, "url": f"/venues/{venue_slug(s)}.html", "label": "Venue info"}
+            return {"tags": [("soldout", "Sold out")], "kind": "info", "ext": False, "pending": pending, **here_}
         return {"tags": [("soldout", "Sold out")], "kind": "resale" if rs or kind == "resale" else kind, "ext": True,
                 "url": rs["url"] if rs else tu,
                 "label": f'Resale: {rs["name"]}' if rs else ("Resale tickets" if kind == "resale" else "Check for resale")}
@@ -1355,8 +1403,8 @@ def tix(s, campaign="gig"):
         return {"tags": tags, "kind": "tickets", "ext": True, "url": tu, "label": f'On sale {onsale_when(s["onsale"])}' if soon else "Get tickets"}
     if kind == "resale":
         return {"tags": tags, "kind": "resale", "ext": True, "url": tu, "label": "Resale tickets"}
-    # only on a listing site (Songkick and the like): nowhere to buy, so point to the venue's page here
-    return {"tags": tags, "kind": "info", "ext": False, "url": f"/venues/{venue_slug(s)}.html", "label": "Venue info"}
+    # only on a listing site (Songkick and the like) or a website not checked yet: nowhere to buy, so stay on Live Louder
+    return {"tags": tags, "kind": "info", "ext": False, "pending": pending, **here_}
 
 def tix_tags(t_):
     return "".join(f'<span class="tag {c_}">{e(x_)}</span>' for c_, x_ in t_["tags"])
@@ -2626,6 +2674,8 @@ for s in shows:
                     + f'. Always buy from the official seller.{more_}')
     elif kind_ == "resale":
         src_note = f'{e(seller_)} is a fan-to-fan resale site. Check the venue for official tickets first.{more_}'
+    elif t_.get("pending"):
+        src_note = "We haven't confirmed where to buy tickets for this one yet. Check with the venue before you go."
     else:
         src_note = 'No online tickets found: it may be free entry or pay at the door. Check with the venue before you go.'
 
@@ -2985,7 +3035,7 @@ for a in artists.values():
         # Only ticket links leave the site (the info lives here). When every date has its own seller link, those buttons do the job.
         all_direct_ = bool(t.get("dates")) and all(len(r) > 3 and r[3] for r in t["dates"])
         src = (f'<p><a class="btn" href="{e(add_utm(tk_, "tour"))}" rel="noopener" data-tk="{link_kind(tk_)}" data-seller="{e(link_host(tk_))}" '
-               f'data-artist="{e(a["name"])}">Get tickets ↗</a></p>') if tk_ and link_kind(tk_) == "tickets" and not promoter_page(tk_) and not venue_homepage(tk_) and not all_direct_ else ""
+               f'data-artist="{e(a["name"])}">Get tickets ↗</a></p>') if tk_ and link_kind(tk_) == "tickets" and ticket_site_ok(tk_) and not promoter_page(tk_) and not venue_homepage(tk_) and not all_direct_ else ""
     q = quote_plus(a["name"])
     player = ""
     if a.get("deezer"):
