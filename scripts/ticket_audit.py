@@ -6,6 +6,7 @@ Prints a short report and exits 1 if anything needs fixing:
   - festivals (upcoming) whose button isn't a ticket seller, or that have no button
   - buttons going to news, tourism, council, social, resale or listing sites
   - buttons going to promoters' general tour pages, or to a website's home page
+  - Ticketek links that skip the Impact affiliate link (ticketekau.pxf.io), which earns commission
   - gig buttons going to a website that's neither a ticket seller nor approved in data/ticket_hosts_checked.json
 Also lists "Websites to check": sites gigs link to that aren't approved, or whose check is over 90 days old
 (from ticket_hosts_pending.json, written by build.py). Approve or reject them in data/ticket_hosts_checked.json.
@@ -90,6 +91,8 @@ def main():
             problems.append(f"website not approved: {u[:110]}  (on {page})")
         if tk == "tickets" and not SELLER.search(h):
             seen_hosts[h] += 1
+        if re.search(r"(^|\.)ticketek\.com\.au$", h) and not h.startswith("marketplace."):
+            problems.append(f"Ticketek link without the Impact affiliate link (lost commission): {u[:110]}  (on {page})")
         counts[("festival " if tk == "festival_tickets" else "gig ") + ("ticket seller" if SELLER.search(h) else "own/venue ticket page")] += 1
 
     checked = json.load(open(CHECKED)) if os.path.exists(CHECKED) else {}
