@@ -1930,7 +1930,7 @@ if _os_pick:
     else:   # open now. The artist page, not the sale link: tours often only have the promoter's page, and the artist page has the ticket buttons
         slides.append(hslide("On sale now", a_["name"], tour_line(a_), f'/artists/{a_["slug"]}.html', "Dates & tickets", photo_of(a_["name"])))
 elif rp and rp_cover:
-    slides.append(hslide("Mick's record pick", rp["title"], f'{rp["artist"]} · {rp["text"][:110]}', HEATHEN + quote_plus(rp["artist"] + " " + rp["title"]), "Find it on vinyl ↗", cover=rp_cover))
+    slides.append(hslide("Mick's record pick", rp["title"], f'{rp["artist"]} · ' + (rp["text"] if len(rp["text"]) <= 110 else rp["text"][:110].rsplit(" ", 1)[0].rstrip(" ,;:") + "…"), HEATHEN + quote_plus(rp["artist"] + " " + rp["title"]), "Find it on vinyl ↗", cover=rp_cover))
 elif rel_cov:
     (rd, ra, rt, rf), rc = rot(rel_cov[:10], 1)
     out = "Out now" if rd != "2027" and rd <= TODAY_S else ("Coming 2027" if rd == "2027" else f'Out {d(rd).strftime("%-d %b")}')
