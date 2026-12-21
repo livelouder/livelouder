@@ -45,7 +45,7 @@ def on(h, hosts):
 
 # What a seller's page for one show looks like (anything else, e.g. help pages, images, sign-up pages, is ignored).
 # Kept in step with EVENT_PAGE in build.py.
-EVENT_PAGE = re.compile(r"(ticketek\.com\.au|ticketek\.co\.nz)/shows/show\.aspx\?sh=|ticketmaster\.com(\.au)?/(event|venueartist)/"
+EVENT_PAGE = re.compile(r"(ticketek\.com\.au|ticketek\.co\.nz)/shows/show\.aspx\?sh=|ticketmaster\.com(\.au)?/([a-z0-9-]+/)?(event|venueartist)/"
     r"|axs\.com/(au/)?events/\d+|//(www\.)?moshtix\.com\.au/v2/event/|oztix\.com\.au/(outlet/event/|default\.aspx\?event=)"
     r"|\.sales\.ticketsearch\.com/sales/salesevent/\d+|events\.humanitix\.com/[^/?#]+|trybooking\.com/(au/events?/\d+|book/|[a-z0-9]{4,6}($|\?))"
     r"|megatix\.com\.au/events/|eventbrite\.com(\.au)?/e/|dice\.fm/event/|eventfinda\.com\.au/20\d\d/"
