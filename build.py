@@ -1866,22 +1866,56 @@ for s_ in shows:
 def _touring(s_):
     k_ = slug(s_["artist"]); r_ = _reach.get(k_, set())
     return k_ in _tour_slugs or (len(r_) >= 3 and len({c__ for _d, c__ in r_}) >= 2)
+def _is_tek(u):
+    h_ = link_host(u or "")
+    return (h_ == "ticketek.com.au" or h_.endswith(".ticketek.com.au")) and not h_.startswith("marketplace.")
+def _banner_ok(s_):
+    # The banner says "Get tickets": only gigs with a real ticket seller link (no "Venue info", promoter or homepage links).
+    return tix(s_)["kind"] == "tickets" and not s_.get("soldout")
+def banner_photo(name):
+    """A photo good enough for the big banner: the site's own artist photo, or a Deezer photo that has been checked and
+    isn't Deezer's grey silhouette (Dec 2026: an unchecked Deezer id put a blank banner on the Sydney homepage)."""
+    a_ = artists.get(slug(name))
+    if a_ and (a_.get("image") or big_img(a_)):
+        return big_img(a_) or a_["image"]
+    p_ = photo_of(name)
+    i_ = _dz_id((dz.get(name) or {}).get("picture", ""))
+    if not p_ or not i_:
+        return p_ if p_ and not i_ else ""
+    v_ = _dzc.get(i_)
+    if i_ in _dzbig or (isinstance(v_, list) and not v_[0]):
+        return p_
+    return ""
+# Banner candidates' Deezer photos are checked first (the general check only gets through 300 a build).
+_bn_end = (TODAY.date() + dt.timedelta(days=31)).isoformat()
+_dz_check([_dz_id((dz.get(s_["artist"]) or {}).get("picture", "")) for s_ in shows
+           if TODAY_S <= s_["date"] <= _bn_end and s_["city"] in MAIN_CITIES and dz.get(s_["artist"])
+           and not (artists.get(slug(s_["artist"])) or {}).get("image")], limit=400)
+_dzb |= {i for i, b in _dzc.items() if b == 1}
+_dzb -= _dzbig
 def _local_pick(c_=None):
-    # A big banner needs a photo: only acts with one. Touring acts first; if a city has none with a photo this week,
-    # look two weeks, then a month ahead. No photo act at all: no city slide (that city keeps the national one).
+    # A big banner needs a real photo and a real ticket link. Ticketek first (our affiliate seller): its biggest gig in
+    # the next 4 weeks. Otherwise touring acts first on any seller; if a city has none this week, look two weeks, then
+    # a month ahead. Nothing qualifies: no city slide (that city keeps the national one).
+    base_ = [s_ for s_ in shows if TODAY_S <= s_["date"] <= _bn_end and (c_ is None or s_["city"] == c_)
+             and ART_KIND.get(slug(s_["artist"])) != "e" and _banner_ok(s_) and banner_photo(s_["artist"])]
+    key_ = lambda s_: (_touring(s_), (dz.get(s_["artist"]) or {}).get("fans", 0) or 0, -int(s_["date"].replace("-", "")))
+    tek_end_ = (TODAY.date() + dt.timedelta(days=28)).isoformat()
+    tek_ = [s_ for s_ in base_ if s_["date"] <= tek_end_ and _is_tek(s_["url"])]
+    if tek_:
+        return max(tek_, key=key_)
     for days_ in (7, 14, 31):
         end_ = (TODAY.date() + dt.timedelta(days=days_)).isoformat()
-        xs_ = [s_ for s_ in shows if TODAY_S <= s_["date"] <= end_ and (c_ is None or s_["city"] == c_)
-               and ART_KIND.get(slug(s_["artist"])) != "e" and photo_of(s_["artist"])]
+        xs_ = [s_ for s_ in base_ if s_["date"] <= end_]
         if any(_touring(s_) for s_ in xs_) or days_ == 31:
             break
     if not xs_: return None
-    return max(xs_, key=lambda s_: (_touring(s_), (dz.get(s_["artist"]) or {}).get("fans", 0) or 0, -int(s_["date"].replace("-", ""))))
+    return max(xs_, key=key_)
 def _local_slide(s_, c_):
     when_ = ("Tonight" if s_["date"] == TODAY_S else d(s_["date"]).strftime("%a %-d %b")) + (f' {nice_time(s_["time"])}' if s_.get("time") else "")
     place_ = s_.get("suburb") or s_["city"]
     soon_ = s_["date"] <= _wk_end
-    h_ = hslide((f"Big this week · {c_}" if soon_ else f"Coming up · {c_}") if c_ else "Big gig this week", s_["artist"], f'{s_["venue"]}, {place_} · {when_}', gig_path(s_), "Get tickets", photo_of(s_["artist"]))
+    h_ = hslide((f"Big this week · {c_}" if soon_ else f"Coming up · {c_}") if c_ else ("Big gig this week" if soon_ else "Coming up"), s_["artist"], f'{s_["venue"]}, {place_} · {when_}', gig_path(s_), "Get tickets", banner_photo(s_["artist"]))
     return h_.replace('<a class="hxs"', f'<a class="hxs hxlocal" data-city="{e(c_ or "")}"', 1)
 _nat = _local_pick()
 LOCAL_TPL = ""
