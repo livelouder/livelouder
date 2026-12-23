@@ -8,3 +8,5 @@ local gig guides) but missing from Live Louder, and add them with proper ticket 
 venues with no readable listing. Search budget per run: about 60 for the big capitals (Sydney, Melbourne, Brisbane, Perth, Adelaide) and regional NSW, VIC and QLD; about 40 for the rest. Since 20 Dec 2026 tasks also note ticket prices they see on pages they already have open, as "price_seen" (not shown on the site yet). New venues come from those real gigs rather than from guessing names.
 
 Scorecard: `python3 scripts/coverage.py` (a line per capital and per state's regional areas).
+
+Reading list (24 Dec 2026): the aim is for the free GitHub fetcher to read as many venues as possible, so these tasks search less over time. Step 1 records a venue's own listing page when one is already open for a gig, and step 3 now starts with venues whose only upcoming gigs were found by hand (source "... coverage") and that have no page the fetcher can read. Known gap: Humanitix host pages (events.humanitix.com/host/...) load their events with scripts, so the fetcher reads no gigs from them yet.
