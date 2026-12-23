@@ -103,3 +103,4 @@ Every push to `main` publishes automatically.
 - Tonight: gigs drop off 3 hours after they start; before 5am it's still last night; "Coming up near you" when tonight near you is quiet.
 - Rows start with the start time (the day is the heading); near you they show distance and a directions button.
 - Bottom bar: Home, Gigs, My gigs, Search, Menu (the separate Tonight tab and src/tonight.js were removed).
+<!-- Deploy 24 Dec 10:07am: ticket link check, Ticketek affiliate links in browser-built lists, 22 venue gigs straight to Ticketek -->
