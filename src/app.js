@@ -24,8 +24,13 @@ window.LLLINK = (() => {
   const is = (h, list) => list.some(x => h === x || h.endsWith('.' + x));
   const kind = u => { const h = host(u); return !h ? 'info' : is(h, RESALE) ? 'resale' : is(h, INFO) ? 'info' : 'tickets'; };
   // Tag ticket links so sellers' and venues' own dashboards show the sale came from Live Louder (same as add_utm in build.py).
-  const utm = (u, c = 'gig') => { if (!u || /utm_source=/.test(u) || kind(u) === 'info') return u;
-    const [b, f] = u.split('#'); return `${b}${b.includes('?') ? '&' : '?'}utm_source=livelouder&utm_medium=referral&utm_campaign=${c}` + (f ? '#' + f : ''); };
+  // Ticketek links go through Live Louder's Impact tracking link so sales earn commission (same as impact_link in build.py).
+  const impact = (u, c = 'gig') => { const h = host(u);
+    return (h === 'ticketek.com.au' || h.endsWith('.ticketek.com.au')) && !h.startsWith('marketplace.')
+      ? `https://ticketekau.pxf.io/c/8359723/1070554/13713?u=${encodeURIComponent(u)}&partnerpropertyid=9249738&subId1=${encodeURIComponent(c)}` : u; };
+  const utm = (u, c = 'gig') => { if (!u || kind(u) === 'info' || host(u).endsWith('pxf.io')) return u;
+    if (/utm_source=/.test(u)) return impact(u, c);
+    const [b, f] = u.split('#'); return impact(`${b}${b.includes('?') ? '&' : '?'}utm_source=livelouder&utm_medium=referral&utm_campaign=${c}` + (f ? '#' + f : ''), c); };
   return {host, kind, utm};
 })();
 

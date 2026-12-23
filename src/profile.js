@@ -316,7 +316,7 @@ document.addEventListener('DOMContentLoaded', function () {
       <div class="gbody"><a class="gname" href="${esc(gp(x))}">${esc(x.a)}</a>
       <span class="gwhen">${past ? p.dt.toLocaleDateString('en-AU', {day: 'numeric', month: 'short', year: 'numeric'}) : esc(when(x.d))}${x.tm && !past ? ' · ' + esc(window.LLTIME ? LLTIME(x.tm) : x.tm) : ''}</span>
       <span class="gwhere">${esc(x.v)}, ${esc(x.c)}</span>
-      <div class="gact">${past ? '' : `<a class="tix" href="${esc(x.u)}" target="_blank" rel="noopener">Get tickets ↗</a>`}${going}${save}</div></div></article>`;
+      <div class="gact">${past ? '' : `<a class="tix" href="${esc(window.LLLINK ? LLLINK.utm(x.u, 'profile') : x.u)}" target="_blank" rel="noopener">Get tickets ↗</a>`}${going}${save}</div></div></article>`;
   }
   function artistTile(slug, name, extra) {
     const a = arts[slug], following = !!MY.get().artists[slug];
@@ -500,7 +500,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (next) {
       h += `<div class="pnext"><a href="${esc(gp(next))}">${art(next.s, next.a, 'pnimg')}</a><div class="pnt"><span class="ntag">${next.going ? 'Your next gig' : 'Coming up'}</span>
         <strong><a href="${esc(gp(next))}">${esc(next.a)}</a> · ${esc(when(next.d))}${next.tm ? ', ' + esc(window.LLTIME ? LLTIME(next.tm) : next.tm) : ''}</strong><small>${esc(next.v)}, ${esc(next.c)}</small></div>
-        <div class="pnb">${next.going ? '' : `<button class="going" type="button" data-id="${esc(next.id)}" aria-pressed="false">I'm going</button>`}<a class="btn sm" href="${esc(next.u)}" target="_blank" rel="noopener">Tickets</a></div></div>`;
+        <div class="pnb">${next.going ? '' : `<button class="going" type="button" data-id="${esc(next.id)}" aria-pressed="false">I'm going</button>`}<a class="btn sm" href="${esc(window.LLLINK ? LLLINK.utm(next.u, 'profile') : next.u)}" target="_blank" rel="noopener">Tickets</a></div></div>`;
     }
     // main column: write a post, then the feed
     let main = '';
