@@ -238,8 +238,17 @@ def post_instagram_reel(ig, post, reel_path):
     attempts.append(base)  # fallback: the Reel with its own backing track
     for i, params in enumerate(attempts):
         try:
-            c = graph(f"{ig}/media", params)
-            upload_video(c["uri"], reel_path)
+            c = None
+            for go in range(3):  # Instagram's upload server sometimes refuses a good video once ("ProcessingFailedError",
+                try:             # 24 Dec 2026: Facebook took the same file): try a fresh upload twice more first
+                    c = graph(f"{ig}/media", params)
+                    upload_video(c["uri"], reel_path)
+                    break
+                except RuntimeError as e:
+                    if go == 2:
+                        raise
+                    print(f"Instagram: Reel upload refused ({e}); trying a fresh upload in {30 * (go + 1)}s")
+                    time.sleep(30 * (go + 1))
             wait_ready(c["id"], "the Reel", limit=600)
             pid, note = ig_publish(ig, c["id"])
             music = f", music: {audio_note}" if "audio_configuration" in params else ", with its own backing track"
