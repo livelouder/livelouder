@@ -1303,6 +1303,9 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
                        ("https://livelouder.com.au/nz/", "https://livelouder.co.nz/")):
             doc = doc.replace(a_, b_)
         doc = doc.replace(f'data-root="{r}"', f'data-root="{r}../" data-cc="nz/"')
+    elif NZ_LIVE and path.startswith(("gig/", "artists/", "venues/")) and not path.endswith("/index.html"):
+        # The "New Zealand" menu link is on the main pages only: adding it to all ~16,000 gig, artist and venue pages in one go is more than Netlify can process in 18 minutes.
+        doc = re.sub(r'(?:<li>)?<a [^>]*href="https://livelouder\.co\.nz/"[^>]*>(?:(?!</a>).)*</a>(?:</li>)?', "", doc, flags=re.S)
     p = OUT / path
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(doc)
