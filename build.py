@@ -628,7 +628,7 @@ WIKI = {}
 try:
     WIKI = wikiphotos.fetch([(a["slug"], a["name"], a.get("deezer")) for a in sorted(artists.values(), key=lambda a: _rank.get(a["name"], 9e9))
                              if a["shows"] and not a["photo"] and a["kind"] != "event"],
-                            ROOT / "data" / "wiki_photos.json", TODAY_S, limit=120, offline=bool(os.environ.get("NO_GEOCODE")))
+                            ROOT / "data" / "wiki_photos.json", TODAY_S, limit=30 if NZ else 120, offline=bool(os.environ.get("NO_GEOCODE")))
 except Exception as ex_:
     print("wiki photos skipped:", ex_)
 for a in artists.values():
@@ -713,7 +713,7 @@ _need = [a for a in artists.values() if not a["gb"] and a["shows"] and a["kind"]
 # are still used (data/lastfm_tags.json, read only, no lookups); MusicBrainz tags win where both exist.
 _lf_old = followable.lastfm_tags([], ROOT, budget=0)
 _mb = followable.mb_tags([a["name"] for a in sorted(_need, key=lambda a: -len(a["shows"]))], ROOT,
-                         budget=0 if os.environ.get("NO_GEOCODE") else 120)
+                         budget=0 if os.environ.get("NO_GEOCODE") else 25 if NZ else 120)
 _lf = {**_lf_old, **{k: v for k, v in _mb.items() if v.get("t")}}
 _NAME_RX = re.compile(r"\b(jazz|blues|country|folk|bluegrass|metal|punk|hip ?hop|techno|reggae|soul|funk|swing|big band|rockabilly|grunge)\b", re.I)
 _NAME_MAP = {"reggae": "Soul, blues & jazz", "swing": "Soul, blues & jazz", "big band": "Soul, blues & jazz", "rockabilly": "Rock"}
@@ -776,7 +776,7 @@ for s in shows:
         except (TypeError, ValueError): pass
 # Map positions for venues Ticketmaster didn't give us (OpenStreetMap lookup, cached).
 _geo = extras.geocode({k: (v["name"], v["suburb"], v["city"], v["state"]) for k, v in venues.items() if not v.get("geo")}, ROOT,
-                      limit=0 if os.environ.get("NO_GEOCODE") else 120)
+                      limit=0 if os.environ.get("NO_GEOCODE") else 25 if NZ else 120)
 for k, v in venues.items():
     if not v.get("geo") and _geo.get(k):
         v["geo"] = _geo[k]
@@ -3035,7 +3035,7 @@ for s_ in shows:
 # Similar artists (Deezer), so a visitor who likes one act sees gigs by acts like them: {slug: [similar slugs with dates]}.
 _with_dates = {k_ for k_, a_ in artists.items() if a_["shows"] and a_["kind"] != "event"}
 _rel_ids = {k_: (dz.get(artists[k_]["name"]) or {}).get("id") for k_ in sorted(_with_dates, key=lambda k_: -len(artists[k_]["shows"]))}
-_drel = followable.deezer_related(list(_rel_ids.values()), ROOT, budget=(0 if os.environ.get("LL_QUICK") else 150) if os.environ.get("LL_CAPPED") else 0 if os.environ.get("NO_GEOCODE") else 600)
+_drel = followable.deezer_related(list(_rel_ids.values()), ROOT, budget=(0 if os.environ.get("LL_QUICK") else 150) if os.environ.get("LL_CAPPED") else 0 if os.environ.get("NO_GEOCODE") else 100 if NZ else 600)
 RELATED = {}
 for k_, i_ in _rel_ids.items():
     rs_ = [slug(n_) for n_ in ((_drel.get(str(i_)) or {}).get("r") or [])] if i_ else []

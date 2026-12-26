@@ -20,6 +20,7 @@ from pathlib import Path
 
 DATA = ("gigs_found.json", "venue_sources.json")                          # written by the New Zealand gig finder task
 KEEP = ("ticketmaster.json", "geo.json", "gig_archive.json")              # New Zealand's own lookups, kept between builds (keep-cache)
+SHARED_LOOKUPS = ("deezer_related.json", "mb_tags.json", "wiki_photos.json")   # looked up by both countries
 EMPTY = {"tours.json": [], "festivals.json": [], "picks.json": [], "seller_events.json": {},
          "ticket_links.json": {}, "venue_guides.json": {}, "venue_websites.json": {}, "gig_archive_seed.json": {}, "geo.json": {},
          "gig_archive.json": {}}
@@ -132,9 +133,18 @@ def _add(root, out, site, nz, elapsed, shared):
             env["NO_GEOCODE"] = "1"          # offline build, or already late: use saved lookups only
         else:
             env["LL_LOOKUP_SECS"] = "60"     # Netlify stops a build at 18 minutes
-        r = subprocess.run([sys.executable, "-W", "ignore", str(t / "build.py")], env=env, cwd=t, capture_output=True, text=True, timeout=240)
-        if r.returncode or "built nz:" not in r.stdout:
-            raise RuntimeError((r.stderr or r.stdout)[-280:])
+        def run(env, secs):
+            r = subprocess.run([sys.executable, "-W", "ignore", str(t / "build.py")], env=env, cwd=t, capture_output=True, text=True, timeout=secs)
+            if r.returncode or "built nz:" not in r.stdout:
+                raise RuntimeError((r.stderr or r.stdout)[-280:])
+            return r
+        try:
+            r = run(env, 150)
+        except Exception as ex:      # lookups took too long or failed: make the pages from what's saved, so the site never goes out without them
+            if env.get("NO_GEOCODE"): raise
+            print("new zealand: lookups cut short, using saved ones:", repr(ex)[:160])
+            env.pop("LL_LOOKUP_SECS", None)
+            r = run(dict(env, NO_GEOCODE="1"), 120)
         shutil.rmtree(out / "nz", ignore_errors=True)
         shutil.copytree(t / "site", out / "nz", ignore=shutil.ignore_patterns("news", "venue-suggestions.json"))
         for f in KEEP:
@@ -142,6 +152,13 @@ def _add(root, out, site, nz, elapsed, shared):
                 shutil.copy(t / "data" / f, nz / f)
         if (t / "data" / "deezer.json").exists():
             shutil.copy(t / "data" / "deezer.json", root / "data" / "deezer.json")   # Australia's lookups plus any new ones
+        for f in SHARED_LOOKUPS:     # add what New Zealand's pass looked up to the saved copies, or every build starts again
+            try:
+                new = json.loads((t / "data" / f).read_text())
+                old = json.loads((root / "data" / f).read_text()) if (root / "data" / f).exists() else {}
+                (root / "data" / f).write_text(json.dumps({**new, **old}, ensure_ascii=False, separators=(",", ":")))
+            except (OSError, ValueError, TypeError):
+                pass
         print(re.search(r"built nz:.*", r.stdout).group(0) + (", live" if live else ", not launched yet"))
     nz_out = out / "nz"
     # New Zealand's own pages only: the shared ones are in livelouder.com.au's sitemap.
