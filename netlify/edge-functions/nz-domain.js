@@ -27,6 +27,7 @@ function route(href, live) {
 }
 
 export default async (request) => {
+  if (request.method !== "GET" && request.method !== "HEAD") return;      // forms go through untouched
   const r = route(request.url, cfg.live === true);
   if (!r) return;
   return r.show ? new URL(r.show, request.url) : new Response(null, { status: r.status, headers: { location: r.to } });
@@ -36,6 +37,5 @@ export const config = {
   path: "/*",
   excludedPath: ["/.netlify/*", "/data/*", "/nz/data/*", "/img/*", "/social/*", "/vendor/*", "/*.js", "/*.css", "/*.json", "/*.png", "/*.jpg",
     "/*.jpeg", "/*.webp", "/*.svg", "/*.ico", "/*.webmanifest"],
-  method: ["GET", "HEAD"],
   onError: "bypass",
 };
