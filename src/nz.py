@@ -5,8 +5,8 @@ build.py calls add() as its last step. It copies the build into a scratch folder
 to build.py, style.css or app.js reaches both countries at once, and nothing here can change the Australian pages:
 if the New Zealand run fails or takes too long, the site publishes without it and the build log says why.
 
-THE DOMAIN: livelouder.co.nz is a second address (domain alias) for this same Netlify site. The rules this file writes to
-site/_redirects show the files in site/nz/ at livelouder.co.nz/..., so visitors stay on the .co.nz address. News, vinyl, My gigs
+THE DOMAIN: livelouder.co.nz is a second address (domain alias) for this same Netlify site. netlify/edge-functions/nz-domain.js
+shows the files in site/nz/ at livelouder.co.nz/..., so visitors stay on the .co.nz address. News, vinyl, My gigs
 and the other shared pages get a copy with New Zealand's menu and footer, and tell Google the livelouder.com.au one is the
 original. Tours, festivals, the scene and genres are Australian: on livelouder.co.nz those addresses open livelouder.com.au.
 
@@ -85,20 +85,14 @@ def _shared_pages(out, nz_out, shared, cities, live):
     return len(files)
 
 
-def _rules(nz_out, live):
-    """Netlify rules (first match wins) that show site/nz/ at livelouder.co.nz. Anything not listed is a file both share."""
-    L = [f"https://www.livelouder.co.nz/*  {NZ}/:splat  301!", f"{NZ}/  /nz/index.html  200!"]
-    for p in sorted(nz_out.iterdir()):
-        if p.is_dir() and p.name != "data":
-            L += [f"{NZ}/{p.name}  /nz/{p.name}/index.html  200!"] + ([f"{NZ}/{p.name}/*  /nz/{p.name}/:splat  200!"])
-        elif p.suffix == ".html" and p.name != "index.html":
-            L += [f"{NZ}/{p.stem}  /nz/{p.name}  200!", f"{NZ}/{p.name}  /nz/{p.name}  200!"]
-    L += [f"{NZ}/{f}  /nz/{f}  200!" for f in ("robots.txt", "sitemap.xml")]
-    for s in ("tours", "festivals", "scene", "genres", "on-sale", "presales", "weekly", "your-band", "safe-tickets"):
-        L += [f"{NZ}/{s}  {AU}/{s}  302!", f"{NZ}/{s}.html  {AU}/{s}  302!"] + ([f"{NZ}/{s}/*  {AU}/{s}/:splat  302!"] if s in ("festivals", "scene", "genres") else [])
-    if live:
-        L += [f"{AU}/nz  {NZ}/  301!", f"{AU}/nz/*  {NZ}/:splat  301!"]
-    return "\n".join(L) + "\n"
+def _check_domain(root, nz_out):
+    """netlify/edge-functions/nz-domain.js lists the pages it shows at livelouder.co.nz: say so if one was added and not listed there."""
+    js = (root / "netlify" / "edge-functions" / "nz-domain.js").read_text()
+    named = lambda k: set(re.findall(r'"([^"]+)"', re.search(k + r" = \[(.*?)\]", js, re.S).group(1)))
+    missing = ({p.name for p in nz_out.iterdir() if p.is_dir() and p.name != "data"} - named("DIRS")) \
+        | ({p.stem for p in nz_out.glob("*.html") if p.name != "index.html"} - named("PAGES"))
+    if missing:
+        print("new zealand: add to nz-domain.js, or livelouder.co.nz shows the Australian page:", ", ".join(sorted(missing)))
 
 
 def add(root, out, site, elapsed=0, shared=()):
@@ -153,6 +147,5 @@ def _add(root, out, site, nz, elapsed, shared):
         + "".join(f"<url><loc>{NZ}/{re.sub(r'(^|/)index[.]html$|[.]html$', lambda m: m.group(1) or '', u)}</loc></url>" for u in urls) + "</urlset>")
     (nz_out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {NZ}/sitemap.xml\n")
     n = _shared_pages(out, nz_out, shared, [c["name"] for c in cfg["cities"]], live)
-    f = out / "_redirects"
-    f.write_text(_rules(nz_out, live) + (f.read_text() if f.exists() else ""))
+    _check_domain(root, nz_out)
     print(f"new zealand: {n} shared pages copied")
