@@ -11,6 +11,7 @@ Content:
 
 Run: python3 build.py   (Netlify runs this on every deploy)
 """
+import time as _time; _T0 = _time.time()
 import os, json, html, re, shutil, sys, hashlib, unicodedata, datetime as dt
 from pathlib import Path
 import threading as _threading
@@ -49,21 +50,35 @@ CITY_CENTRE = {"Sydney": (-33.8688, 151.2093), "Melbourne": (-37.8136, 144.9631)
                "Sunshine Coast": (-26.65, 153.0667), "Cairns": (-16.9186, 145.7781), "Townsville": (-19.259, 146.8169), "Launceston": (-41.4332, 147.1441),
                "Byron Bay": (-28.6474, 153.602), "Ballarat": (-37.5622, 143.8503), "Bendigo": (-36.757, 144.2794), "Katoomba": (-33.7148, 150.3118),
                "Springwood": (-33.6996, 150.5636), "Lithgow": (-33.4823, 150.1566), "Penrith": (-33.7507, 150.6877), "Parramatta": (-33.815, 151.0011)}
+# ---------------------------------------------------------------- New Zealand section (Dec 2026)
+# The same build makes the New Zealand pages (livelouder.com.au/nz/), so both countries always look and work the same.
+# src/nz.py runs this file a second time with LL_COUNTRY=NZ, using the gigs and venues in data/nz/, keeps the gig guide,
+# city, town, weekend, venue, gig and artist pages, and puts them in site/nz/. data/nz/config.json has the cities and "live".
+NZ = os.environ.get("LL_COUNTRY") == "NZ"
+CN, CADJ, CTY = ("New Zealand", "New Zealand", "NZ") if NZ else ("Australia", "Australian", "AU")
+NZ_CFG = json.loads((ROOT / "data/nz/config.json").read_text()) if (ROOT / "data/nz/config.json").exists() else {"live": False, "cities": []}
+NZ_LIVE = bool(NZ_CFG.get("live"))
+if NZ:
+    SITE += "/nz"
+    feed.COUNTRY = "NZ"
+    feed.METROS = [(c_["name"], "NZ", c_["lat"], c_["lon"], 40) for c_ in NZ_CFG["cities"]]
+    CITY_CENTRE = {c_["name"]: (c_["lat"], c_["lon"]) for c_ in NZ_CFG["cities"]}
+NZ_PAGES = ("gigs/", "gig/", "venues/", "artists/", "this-weekend.html")   # the pages the NZ section has; everything else is shared
 NOW_UTC = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
 if os.environ.get("LL_NOW"): NOW_UTC = dt.datetime.fromisoformat(os.environ["LL_NOW"])   # testing: build as if it were another day
 try:
     from zoneinfo import ZoneInfo as _ZI
-    TODAY = NOW_UTC.replace(tzinfo=dt.timezone.utc).astimezone(_ZI("Australia/Sydney")).replace(tzinfo=None)  # Sydney date/time at build, daylight saving included
+    TODAY = NOW_UTC.replace(tzinfo=dt.timezone.utc).astimezone(_ZI("Pacific/Auckland" if NZ else "Australia/Sydney")).replace(tzinfo=None)  # Sydney date/time at build, daylight saving included
 except Exception:
     TODAY = NOW_UTC + dt.timedelta(hours=10)  # fallback: AEST
 TODAY_S = TODAY.date().isoformat()
 UPDATED = TODAY.strftime("%-d %B %Y")
 TZ = {"NSW": "Australia/Sydney", "ACT": "Australia/Sydney", "VIC": "Australia/Melbourne", "QLD": "Australia/Brisbane",
-      "SA": "Australia/Adelaide", "WA": "Australia/Perth", "TAS": "Australia/Hobart", "NT": "Australia/Darwin"}
+      "SA": "Australia/Adelaide", "WA": "Australia/Perth", "TAS": "Australia/Hobart", "NT": "Australia/Darwin", "NZ": "Pacific/Auckland"}
 CITY_GEO = {m[0]: (m[2], m[3]) for m in feed.METROS}
-CITY_GEO.update({"Fremantle": (-32.0569, 115.7439), "Meredith": (-37.84, 144.08), "Thirroul": (-34.32, 150.92), "Auckland": None})
+if not NZ: CITY_GEO.update({"Fremantle": (-32.0569, 115.7439), "Meredith": (-37.84, 144.08), "Thirroul": (-34.32, 150.92), "Auckland": None})
 CITY_STATE = {m[0]: m[1] for m in feed.METROS}
-CITY_STATE.update({"Fremantle": "WA", "Meredith": "VIC", "Thirroul": "NSW"})
+if not NZ: CITY_STATE.update({"Fremantle": "WA", "Meredith": "VIC", "Thirroul": "NSW"})
 
 e = lambda s: html.escape(str(s), quote=True)
 def glow(g): return g.lower().replace("r&b", "R&B")   # genre name mid-sentence: "hip hop & R&B"
@@ -245,6 +260,7 @@ def link_kind(u):
     if not h: return "info"
     if any(h == x or h.endswith("." + x) for x in RESALE_HOSTS): return "resale"
     if any(h == x or h.endswith("." + x) for x in INFO_HOSTS): return "info"
+    if h == "undertheradar.co.nz" and "/ticket/" not in u: return "info"   # its gig listings; only its /ticket/ pages sell
     return "tickets"
 def add_utm(u, campaign="gig"):
     """Tag outbound ticket links so sellers' and venues' own dashboards show the sale came from Live Louder."""
@@ -274,7 +290,7 @@ VENUE_SITES = {(re.sub(r"[^a-z0-9]", "", x.get("venue", "").lower()), x.get("cit
 # Gigs sent in through the "Submit a gig" form (pulled from Netlify Blobs by the keep-cache plugin).
 # They go live automatically when the ticket link is on a real ticketing site and the details check out;
 # anything else is held back.
-TRUSTED_TICKETS = ("oztix.com.au", "moshtix.com.au", "ticketmaster.com.au", "ticketek.com.au", "humanitix.com", "eventbrite.com",
+TRUSTED_TICKETS = ("ticketek.co.nz", "ticketmaster.co.nz", "moshtix.co.nz", "eventfinda.co.nz", "undertheradar.co.nz", "iticket.co.nz", "oztix.com.au", "moshtix.com.au", "ticketmaster.com.au", "ticketek.com.au", "humanitix.com", "eventbrite.com",
                    "eventbrite.com.au", "trybooking.com", "megatix.com.au", "dice.fm", "ticketebo.com.au", "stickytickets.com.au",
                    "eventfinda.com.au", "ticketfairy.com", "showclix.com", "tix.com.au", "livenation.com.au", "frontiertouring.com",
                    "teglive.com.au", "chuggentertainment.com", "secretsounds.com", "destroyalllines.com", "handsometours.com",
@@ -288,6 +304,7 @@ def venue_link(s):
     return not any(h == t or h.endswith("." + t) for t in TRUSTED_TICKETS + ("oztix.com.au", "moshtix.com.au", "humanitix.com", "ticketek.com.au", "ticketmaster.com.au", "axs.com", "dice.fm"))
 subs = json.loads((ROOT / "data/gig_submissions.json").read_text()) if (ROOT / "data/gig_submissions.json").exists() else []
 sub_ok, sub_held, per_sender = [], [], {}
+subs = [x for x in subs if (x.get("state") == "NZ") == NZ]
 limit_day = (TODAY.date() + dt.timedelta(days=550)).isoformat()
 for x in sorted(subs, key=lambda x: x.get("received", "")):
     url = x.get("ticket_url", "")
@@ -337,6 +354,11 @@ for x in found:
         n_found += 1
     except Exception as ex:
         print("gigs_found: skipped a row", ex)
+if NZ:
+    _nzgeo = {(slug(x.get("venue", "")), x.get("city", "")): x for x in _vs if x.get("lat")}
+    for s_ in shows:
+        x = _nzgeo.get((slug(s_["venue"]), s_["city"]))
+        if x: s_["lat"], s_["lon"] = x["lat"], x["lon"]
 # Show names that aren't artists ("A Christmas Concert", "NYE 2026") are sorted out here; see src/artist_clean.py.
 SORTER = artist_clean.Sorter(ROOT)
 ART_KIND = SORTER.apply(shows, slug)
@@ -616,7 +638,7 @@ BANDS = {}
 if not os.environ.get("NO_GEOCODE"):
     try:
         import urllib.request as _ur
-        _bj = json.loads(_ur.urlopen(_ur.Request(f"{SITE}/.netlify/functions/band-approved", headers={"User-Agent": "LiveLouder build"}), timeout=20).read())
+        _bj = json.loads(_ur.urlopen(_ur.Request("https://livelouder.com.au/.netlify/functions/band-approved", headers={"User-Agent": "LiveLouder build"}), timeout=20).read())
         if isinstance(_bj.get("artists"), dict):
             _bands_p.write_text(json.dumps(_bj["artists"], separators=(",", ":"), ensure_ascii=False))
     except Exception as ex_:
@@ -740,7 +762,7 @@ GENRE_HUE = {g: (i * 41 + 8) % 360 for i, (g, _) in enumerate(GENRES)}
 GENRE_LIST = [g for g, _ in GENRES if any(a["gb"] == g and a["shows"] for a in artists.values())]
 
 def venue_slug(s): return slug(s["venue"] + "-" + s["city"])
-def gig_path(s): return f"/gig/{slug(s['id'])}.html"
+def gig_path(s): return f"{'/nz' if NZ else ''}/gig/{slug(s['id'])}.html"
 venues = {}
 for s in shows:
     v = venues.setdefault(venue_slug(s), {"name": s["venue"], "city": s["city"], "suburb": s["suburb"], "state": s.get("state", ""), "shows": []})
@@ -759,7 +781,9 @@ city_count = {}
 for s in shows:
     city_count[s["city"]] = city_count.get(s["city"], 0) + 1
 MAIN_CITIES = [m[0] for m in feed.METROS if city_count.get(m[0])]
-if len(MAIN_CITIES) < 5:
+if NZ:
+    MAIN_CITIES = [m[0] for i_, m in enumerate(feed.METROS) if i_ < 3 or city_count.get(m[0])]   # Auckland, Wellington and Christchurch always have a page
+elif len(MAIN_CITIES) < 5:
     MAIN_CITIES = ["Sydney", "Melbourne", "Brisbane", "Adelaide", "Perth"]
 SC = scene.Scene(globals())  # Scene section: small-room tours, on the rise, labels (src/scene.py)
 have_feed = bool(tm)
@@ -782,6 +806,13 @@ MEGA = {
                                     ("Labels", "scene/labels/index.html", "Australian independent labels")])],
     "news/index.html": [("Read", [("Latest news", "news/index.html", ""), ("Stories", "stories/index.html", "Guides, interviews and longer reads")])],
     "out-soon.html": [("Vinyl", [("Out soon on vinyl", "out-soon.html", ""), ("Most wanted", "most-wanted.html", ""), ("Mick's picks", "picks.html", "")])]}
+if NZ:   # same menu, with New Zealand's places under Gigs
+    MEGA["gigs/index.html"] = [("Find a gig", [("Gig guide", "gigs/index.html", "Every gig in New Zealand"), ("This weekend", "this-weekend.html", ""),
+                                               ("Tonight near me", "gigs/index.html?tonight=1", "Gigs around you tonight")]),
+                               ("By city", [(c_, f"gigs/{slug(c_)}.html", "") for c_ in MAIN_CITIES[:5]] + [("Other towns", "gigs/regional.html", "")]),
+                               ("Browse", [("Venues", "venues/index.html", ""), ("Submit a gig", "submit-a-gig.html", ""), ("Australian gigs", "@au/gigs/index.html", "")])]
+elif NZ_LIVE:
+    MEGA["gigs/index.html"][1][1].append(("New Zealand", "nz/gigs/index.html", "Auckland, Wellington, Christchurch and more"))
 MEGA_PAGE = {h: (sec, n) for sec, cols in MEGA.items() for _, links in cols for n, h, _ in links}
 # Pages that live under each menu item (for highlighting the menu, and the small sub-menu under the header).
 NAV_GROUP = {"this-weekend.html": "gigs/index.html", "on-sale.html": "gigs/index.html", "genres/index.html": "gigs/index.html",
@@ -796,6 +827,9 @@ SUBNAV = {"gigs/index.html": [("Gig guide", "gigs/index.html"), ("Tonight near m
           "out-soon.html": [("Out soon on vinyl", "out-soon.html"), ("Most wanted", "most-wanted.html"), ("Mick's picks", "picks.html")],
           "news/index.html": [("News", "news/index.html"), ("Stories", "stories/index.html"), ("Scene", "scene/index.html"), ("Ones to Watch", "scene/ones-to-watch.html"), ("Labels", "scene/labels/index.html")]}
 # The drop-down under each header item: the ways people actually look for things.
+if NZ:
+    SUBNAV["gigs/index.html"] = [("Gig guide", "gigs/index.html"), ("Tonight near me", "gigs/index.html?tonight=1"), ("This weekend", "this-weekend.html"),
+                                 ("Other towns", "gigs/regional.html"), ("Venues", "venues/index.html"), ("Submit a gig", "submit-a-gig.html")]
 NAV_DROP = {"gigs/index.html": [("Gig guide", "gigs/index.html"), ("Tonight near me", "gigs/index.html?tonight=1"), ("This weekend", "this-weekend.html"), ("Sydney", "gigs/sydney.html"),
                                 ("Melbourne", "gigs/melbourne.html"), ("Brisbane", "gigs/brisbane.html"), ("Regional towns", "gigs/regional.html"),
                                 ("Venues", "venues/index.html"), ("Genres", "genres/index.html"), ("On sale soon", "on-sale.html")],
@@ -831,6 +865,7 @@ def ics(a):
 
 def city_signup(city, place=""):
     """A compact 'get this every Thursday' box for city, town and weekend pages."""
+    if NZ: return ""   # the Weekly only covers Australian gigs so far: don't promise NZ ones
     where = place or city
     return (f'<form name="newsletter" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field" class="csign">'
             f'<input type="hidden" name="form-name" value="newsletter"><input type="hidden" name="interest"><p hidden><label>Leave this empty <input name="bot-field"></label></p>'
@@ -845,6 +880,7 @@ def nearest_city(centre):
     return best[0]
 
 def signup_band(r):
+    if NZ: return ""
     opts = "".join(f"<option>{e(c)}</option>" for c in MAIN_CITIES)
     return (f'<section class="band signup"><div class="wrap signwrap"><div><h2>Live Louder Weekly</h2><p>Every Thursday: what\'s on in your city this week, the tours just announced, '
             f'what goes on sale, and what\'s out on vinyl. Free, and easy to unsubscribe.</p></div>'
@@ -922,6 +958,7 @@ REGION_PICS = {"sydney": "1506973035872-a4ec16b8e8d9", "melbourne": "15954349717
     "launceston": "1675665121651-55b2cec1bcd5", "NSW": "1560160266-62102d011867", "QLD": "1775990694711-5b59dcdd9d88",
     "VIC": "1592660716806-9d25f5a0e124", "WA": "1776679768423-114637549209", "SA": "1472352327492-9765783b74e1",
     "TAS": "1701389357376-5b72922c5c8a", "NT": "1557214997-7eae7e0e7aaa", "ACT": "1773821023994-bffda5c96617"}
+if NZ: REGION_PICS.update({"auckland": "1595125990323-885cec5217ff", "wellington": "1589871973318-9ca1258faa5d", "christchurch": "1634348407697-393e5b24a52d", "NZ": "1704669324636-4b50020d0ce8"})
 REGION_LABEL = {"sydney": "Sydney, NSW", "melbourne": "Melbourne, VIC", "brisbane": "Brisbane, QLD", "perth": "Perth, WA", "adelaide": "Adelaide, SA",
     "hobart": "Hobart, TAS", "canberra": "Canberra, ACT", "nt": "Northern Territory", "newcastle": "Newcastle & Hunter, NSW",
     "wollongong": "Illawarra, NSW", "centralcoast": "Central Coast, NSW", "byron": "Northern Rivers, NSW", "goldcoast": "Gold Coast, QLD",
@@ -936,6 +973,10 @@ REGIONS = [("bluemts", -33.71, 150.31, 35), ("sydney", -33.87, 151.21, 60), ("me
     ("northqld", -19.26, 146.82, 250), ("cairns", -16.92, 145.78, 200), ("launceston", -41.43, 147.14, 90)]
 FIXED_PICS = {"venues/index.html": "1499364615650-ec38552f4f34", "festivals/index.html": "1533174072545-7a4b6ad7a6c3",
     "gigs/regional.html": "1665395492464-fa1da74d2e5c", "stories/index.html": "1603048588665-791ca8aea617"}
+if NZ:
+    REGION_LABEL.update({"auckland": "Auckland", "wellington": "Wellington", "christchurch": "Christchurch", "NZ": "New Zealand"})
+    REGIONS = [("auckland", -36.85, 174.76, 60), ("wellington", -41.29, 174.78, 60), ("christchurch", -43.53, 172.64, 60)]
+    FIXED_PICS["gigs/regional.html"] = REGION_PICS["NZ"]
 CROWDS = ["1470229722913-7c0e2dbbafd3", "1540039155733-5bb30b53aa14", "1499364615650-ec38552f4f34"]
 PLACE = None  # set just before page() for city, town and venue pages: ((lat, lon), state)
 
@@ -947,7 +988,7 @@ def region_for(place):
             dd = _km(c, (la, lo))
             if dd <= r and (best is None or dd < best[1]):
                 best = (k, dd)
-    k = best[0] if best else (st or "NSW")
+    k = best[0] if best else ("NZ" if NZ else st or "NSW")
     return k if k in REGION_PICS else "NSW"
 
 _ROW_DEFAULT = None
@@ -967,12 +1008,12 @@ def row_default():
 def event_ld(s, name=None, image=""):
     from zoneinfo import ZoneInfo
     tz = {"WA": "Australia/Perth", "SA": "Australia/Adelaide", "NT": "Australia/Darwin", "QLD": "Australia/Brisbane", "VIC": "Australia/Melbourne",
-          "TAS": "Australia/Hobart", "ACT": "Australia/Sydney"}.get(s.get("state", ""), "Australia/Sydney")
+          "TAS": "Australia/Hobart", "ACT": "Australia/Sydney", "NZ": "Pacific/Auckland"}.get(s.get("state", ""), "Australia/Sydney")
     start = s["date"]
     if s["time"]:
         start = dt.datetime.fromisoformat(f'{s["date"]}T{s["time"]}').replace(tzinfo=ZoneInfo(tz)).isoformat()
     town = s["suburb"] or s["city"]
-    offer = {"@type": "Offer", "url": s["url"] or ("https://livelouder.com.au" + gig_path(s)), "availability": "https://schema.org/InStock", "priceCurrency": "AUD"}
+    offer = {"@type": "Offer", "url": s["url"] or ("https://livelouder.com.au" + gig_path(s)), "availability": "https://schema.org/InStock", "priceCurrency": "NZD" if NZ else "AUD"}
     if s.get("onsale"): offer["validFrom"] = s["onsale"][:10]   # only a real on-sale date: today's date here made every page change daily
     m = re.search(r"\d+(?:\.\d+)?", str(s.get("price") or ""))
     if m:
@@ -981,7 +1022,7 @@ def event_ld(s, name=None, image=""):
           "description": f'{s["artist"]} live at {s["venue"]}, {town}' + (f' with {", ".join(s["support"][:3])}' if s.get("support") else "") + f' on {d(s["date"]).strftime("%-d %B %Y")}. Tickets and details on Live Louder.',
           "startDate": start, "endDate": s["date"], "eventStatus": "https://schema.org/EventScheduled",
           "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
-          "location": {"@type": "Place", "name": s["venue"], "address": {"@type": "PostalAddress", "addressLocality": town, "addressRegion": s.get("state", ""), "addressCountry": "AU"}},
+          "location": {"@type": "Place", "name": s["venue"], "address": {"@type": "PostalAddress", "addressLocality": town, "addressRegion": "" if NZ else s.get("state", ""), "addressCountry": CTY}},
           "performer": [{"@type": "MusicGroup", "name": s["artist"]}] + [{"@type": "MusicGroup", "name": x} for x in (s.get("support") or [])],
           "organizer": {"@type": "Organization", "name": s["venue"]},
           "image": [image or "https://livelouder.com.au/og-default.png"], "offers": offer, "url": "https://livelouder.com.au" + gig_path(s)}
@@ -1102,11 +1143,19 @@ def share_image(u):
     if "images.unsplash.com" in u:
         return re.sub(r"\?.*$", "", u) + "?w=1200&h=630&fit=crop&q=70"
     if re.match(r"https://(cdn-images\.dzcdn\.net|upload\.wikimedia\.org|thumb\.wikimedia\.org)/", u):
-        return SITE + "/.netlify/images?url=" + quote(u, safe="") + "&w=1200&h=630&fit=cover&position=top&fm=jpg&q=80"
+        return "https://livelouder.com.au/.netlify/images?url=" + quote(u, safe="") + "&w=1200&h=630&fit=cover&position=top&fm=jpg&q=80"
     return u
 
 def page(path, title, desc, body, active=None, extra_head="", image="", share=None):
     global PLACE
+    if NZ:
+        path = path.removeprefix("nz/")
+        if not path.startswith(NZ_PAGES): PLACE = None; return   # shared with the Australian site
+        if not NZ_LIVE and "noindex" not in extra_head: extra_head += '<meta name="robots" content="noindex,follow">'   # not launched yet: keep it out of Google
+        body = body.replace('href="/nz/', 'href="/')
+        body = re.sub(r'<button class="saveartist".*?</button>|<button type="button" class="savevenue[^"]*".*?</button>', "", body, flags=re.S)
+        body = re.sub(r'<p class="vfol">.*?</p>', "", body, flags=re.S)   # venue and artist emails only cover Australia so far
+        body = body.replace("<p></p>", "")
     late_ = _late(path)
     if late_:
         body = _as_before(body)
@@ -1176,7 +1225,7 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
     body = body.replace('href="/', 'href="' + r).replace('src="/', 'src="' + r).replace('action="/', 'action="' + r)
     if not image.startswith("http"):
         m_ = OG_PIC.search(body)
-        image = (m_.group(0).replace("&amp;", "&") if m_ else SITE + "/og-default.png")
+        image = (m_.group(0).replace("&amp;", "&") if m_ else "https://livelouder.com.au/og-default.png")
     if late_:
         if "images.unsplash.com" in image and "?" not in image: image += "?w=1200&q=70"
     else:
@@ -1200,13 +1249,13 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
     fmap += (f'<div><p class="fh">Live Louder</p><a href="{r}my-gigs.html">My gigs</a><a href="{r}weekly.html">Weekly email</a><a href="{r}about.html">About</a><a href="{r}how-we-work.html">How we work</a>'
              f'<a href="{r}contact.html">Contact</a><a href="{r}search.html">Search</a><a href="{r}privacy.html">Privacy</a><a href="{r}terms.html">Terms</a><a href="{r}photo-credits.html">Photo credits</a></div>')
     doc = f"""<!DOCTYPE html>
-<html lang="en-AU"><head>{GA_HEAD}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="{"en-NZ" if NZ else "en-AU"}"><head>{GA_HEAD}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name='impact-site-verification' value='753f3bb9-d2b4-4447-9ab0-315ba500c16b'>
 <title>{e(title)}</title><meta name="description" content="{e(desc)}"><link rel="canonical" href="{canon}">
 <meta property="og:title" content="{e(sh_title)}"><meta property="og:description" content="{e(sh_desc)}"><meta property="og:site_name" content="Live Louder"><meta property="og:url" content="{canon}">{og_img}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="alternate" type="application/rss+xml" title="Live Louder news" href="{SITE}/news/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="Live Louder news" href="https://livelouder.com.au/news/feed.xml">
 <link rel="icon" href="{r}favicon.ico" sizes="48x48"><link rel="icon" href="{r}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{r}apple-touch-icon.png"><link rel="manifest" href="{r}site.webmanifest"><meta name="theme-color" content="#141414">
 <link rel="stylesheet" href="{r}style.css">{extra_head}</head><body data-root="{r}">
@@ -1234,6 +1283,15 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
     doc = EXT_LINK.sub(_new_tab, doc)
     if late_:
         doc = _as_before(doc)
+    if NZ:   # links to the pages this section has stay in it; everything else (news, vinyl, My gigs, the design files) is the main site's
+        def _nzl(m_):
+            u_ = m_.group(2)
+            if u_.startswith("@au/"): return m_.group(1) + r + "../" + u_[4:]
+            return m_.group(0) if u_.startswith(("gigs/", "gig/", "venues/", "artists/", "this-weekend")) else m_.group(1) + r + "../" + u_
+        doc = re.sub(r'((?:href|src|action)=")' + re.escape(r) + r'(?!\.\./|https?:|//|#|\?|data:|mailto:|/)([^"]*)', _nzl, doc)
+        for a_, b_ in ((">Regional<", ">Other towns<"), ("More regional gigs", "More gigs in other towns"), ("to regional pubs", "to small-town pubs")):
+            doc = doc.replace(a_, b_)
+        doc = doc.replace(f'data-root="{r}"', f'data-root="{r}../" data-cc="nz/"')
     p = OUT / path
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(doc)
@@ -1320,14 +1378,14 @@ PROMOTER_HOSTS = ("untitledgroup.com.au", "sbmpresents.com", "lovepolice.com.au"
 _SELLER_OR_EVENT = re.compile(r"/(event|events)/[^/?]+|/outlet/|edp\d+|/buy|/book|/tickets?/[^/?]+", re.I)
 GENERIC_PATH = re.compile(r"^/?(whats-?on|events?|gigs?|live-?music|entertainment|shows?|music|calendar|tickets?|bookings?|book|home|"
                           r"index\.html?|live|whats-?on/[a-z-]*music|upcoming(-events)?|venue)?/?$", re.I)
-SELLER_HOSTS = ("oztix.com.au", "moshtix.com.au", "humanitix.com", "ticketmaster.com.au", "ticketek.com.au", "pxf.io", "axs.com", "eventbrite.com",
+SELLER_HOSTS = ("undertheradar.co.nz", "iticket.co.nz", "oztix.com.au", "moshtix.com.au", "humanitix.com", "ticketmaster.com.au", "ticketek.com.au", "pxf.io", "axs.com", "eventbrite.com",
                 "eventbrite.com.au", "trybooking.com", "stickytickets.com.au", "megatix.com.au", "ticketsearch.com", "eventfinda.com.au", "dice.fm",
                 "ticketebo.com.au", "qtix.com.au", "gotix.com.au", "iwannaticket.com.au", "feverup.com", "ticketfairy.com", "showclix.com")
 # Same seller patterns as scripts/ticket_audit.py SELLER, so the build and the audit agree on what a ticket seller is.
 _SELLER_RX = re.compile(r"oztix|moshtix|humanitix|ticketmaster|ticketek|pxf\.io|axs\.com|eventbrite|trybooking|stickytickets|megatix|"
                         r"ticketsearch|eventfinda|dice\.fm|ticketebo|qtix|gotix|iwannaticket|flicket|eventflo|123tix|triniq|showticks|"
                         r"feverup|ticketfairy|tickettailor|ticketbooth|ticketlink|seeitlive|leapevents|frntr\.co|untld\.group|simpletix|red61|"
-                        r"^tickets\.|^tix\.|^boxoffice\.|^splash\.|livenation\.com\.au$")
+                        r"^tickets\.|^tix\.|^boxoffice\.|^splash\.|livenation\.com\.au$|livenation\.co\.nz$")
 def _is_seller(h):
     return (any(h == x or h.endswith("." + x) for x in SELLER_HOSTS) or h.startswith(("tickets.", "tix.", "ticketing.", "boxoffice."))
             or bool(_SELLER_RX.search(h)))
@@ -1493,6 +1551,7 @@ def proj(lon, lat):
     return (lon - 112.5) * 9.0, (-lat - 9.5) * 10.0
 
 def tour_map(cities):
+    if NZ: return ""   # the outline map is Australia
     pts = [(c, CITY_GEO[c]) for c in cities if CITY_GEO.get(c)]
     if not pts:
         return ""
@@ -1705,15 +1764,15 @@ if wk_sales or upcoming_sales:
     sales_html = (f'<section class="band salesband"><div class="wrap"><div class="shead"><h2>{sales_title}</h2><a href="/on-sale.html">Every presale &amp; on-sale →</a></div>'
                   f'<p class="note" style="margin-top:0">Presales first. Tap ⏰ Remind me and it goes straight in your calendar.</p>'
                   f'<ul class="sales">{"".join(sale_row(x) for x in (wk_sales or upcoming_sales)[:6])}</ul></div></section>')
-STATES = ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"]
+STATES = ["NZ"] if NZ else ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"]
 def venue_form(town="", state="", title="Know a local venue we're missing?", intro="Tell us where the bands play near you. We'll add the venue and its gigs, usually within a day or two."):
     """"Tell us your local venues" (Netlify form "venue"): goes to the venue gig finder's list."""
     st = "".join(f'<option{" selected" if x == state else ""}>{x}</option>' for x in STATES)
     return (f'<form class="card venueform" name="venue" method="POST" action="/venue-thanks.html" data-netlify="true" netlify-honeypot="bot-field">'
             f'<h3>{e(title)}</h3><p>{e(intro)}</p><input type="hidden" name="form-name" value="venue"><p hidden><label>Leave this empty <input name="bot-field"></label></p>'
-            f'<div class="vfrow"><label>Venue name<input name="venue" required maxlength="120" placeholder="e.g. The Hotel Blackheath"></label>'
-            f'<label>Town or suburb<input name="town" required maxlength="80" value="{e(town)}" placeholder="e.g. Blackheath"></label>'
-            f'<label>State<select name="state">{st}</select></label></div>'
+            f'<div class="vfrow"><label>Venue name<input name="venue" required maxlength="120" placeholder="e.g. {"Wunderbar" if NZ else "The Hotel Blackheath"}"></label>'
+            f'<label>Town or suburb<input name="town" required maxlength="80" value="{e(town)}" placeholder="e.g. {"Lyttelton" if NZ else "Blackheath"}"></label>'
+            + ('<input type="hidden" name="state" value="NZ"></div>' if NZ else f'<label>State<select name="state">{st}</select></label></div>') +
             f'<label>Where they list their gigs <small>(optional: website, Oztix, Humanitix, Moshtix or Facebook page)</small><input name="url" type="url" maxlength="200" placeholder="https://"></label>'
             f'<fieldset class="vrole"><legend>You are…</legend><label><input type="radio" name="role" value="local" checked> A local who goes there</label>'
             f'<label><input type="radio" name="role" value="band"> In a band that plays there</label><label><input type="radio" name="role" value="venue"> From the venue</label></fieldset>'
@@ -2066,6 +2125,7 @@ for n in news[:30]:
     pub = d(n["date"]).strftime("%a, %d %b %Y") + " 06:00:00 +1000"
     items += (f"<item><title>{e(n['title'])}</title><link>{SITE}/news/{n['slug']}.html</link><guid>{SITE}/news/{n['slug']}.html</guid>"
               f"<pubDate>{pub}</pubDate><description>{e(plain(n['body']))}</description></item>")
+(OUT / "news").mkdir(exist_ok=True)
 (OUT / "news" / "feed.xml").write_text(clean_urls(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Live Louder news</title><link>{SITE}/news/</link><description>Australian music news</description>{items}</channel></rss>'))
 
 # ---------------------------------------------------------------- gig guide
@@ -2076,19 +2136,19 @@ SKELETON_ROWS = '<ul class="sklist" aria-hidden="true">' + '<li><span class="sk"
 def guide_html(c=None, first="", intro="", below=""):
     opts = "".join(f"<option{' selected' if x == c else ''}>{e(x)}</option>" for x in MAIN_CITIES)
     title = (f'<h1>{e(c)} gig guide</h1><p>Every gig we know about in and around {e(c)}, from arenas to the local pub.</p>' if c
-             else '<h1>Gig guide</h1><p>Every gig we know about across Australia, from arenas to the local pub.</p>')
+             else f'<h1>Gig guide</h1><p>Every gig we know about across {CN}, from arenas to the local pub.</p>')
     # One page for every way in (Dec 2026): the Gigs tab, /tonight, the homepage's Gigs near you. Where (your spot, a city
     # or all of Australia), how far, List or Map on top, the same controls as the homepage; then search and Filters;
     # then the date strip (Tonight first). app.js draws it all.
-    gcity = '<option value="-" disabled selected>Pick a city…</option><option value="">All of Australia</option>' + city_opts_near
+    gcity = '<option value="-" disabled selected>Pick a city…</option><option value="">All of ' + CN + '</option>' + city_opts_near
     gkm = "".join(f'<option value="{k}" data-t="{t}">{t}</option>' for k, t in (("2", "Walking distance"), ("5", "Within 5 km"), ("10", "Within 10 km"), ("25", "Within 25 km"), ("50", "Within 50 km"), ("100", "Within 100 km")))
     return f"""<section class="page-title"><div class="wrap">{title}</div></section>
 <div class="bbar" id="gbar"><div class="wrap">
-<div class="gplace"><button class="locbtn" id="gLoc" type="button" aria-expanded="false" aria-controls="gBox"><i class=ic-pin aria-hidden=true></i> <span id="gWhere">{e(c) if c else "All of Australia"}</span> <small>Change</small></button>
+<div class="gplace"><button class="locbtn" id="gLoc" type="button" aria-expanded="false" aria-controls="gBox"><i class=ic-pin aria-hidden=true></i> <span id="gWhere">{e(c) if c else "All of " + CN}</span> <small>Change</small></button>
 <select id="gKm" aria-label="How far you'll go" hidden>{gkm}</select>
 <div class="tnview" role="group" aria-label="Show as"><button type="button" data-v="list" aria-pressed="true" aria-label="List"><i class=ic-list aria-hidden=true></i><span> List</span></button><button type="button" data-v="map" aria-pressed="false" aria-label="Map"><i class=ic-map aria-hidden=true></i><span> Map</span></button></div></div>
 <div class="locbox" id="gBox" hidden><button class="btn" id="gGps" type="button"><i class=ic-pin aria-hidden=true></i> Use my location</button>
-<form id="gForm" class="locform"><input name="q" placeholder="Or type a suburb or postcode, e.g. Newtown" aria-label="Suburb or postcode" autocomplete="address-level2"><button class="btn ghost">Set</button></form>
+<form id="gForm" class="locform"><input name="q" placeholder="Or type a suburb or postcode, e.g. {"Ponsonby" if NZ else "Newtown"}" aria-label="Suburb or postcode" autocomplete="address-level2"><button class="btn ghost">Set</button></form>
 <label class="citypick"><span>or a city</span><select id="gCity" aria-label="City">{gcity}</select></label>
 <p class="note" id="gMsg">Your location stays on this device. We only use it to find gigs near you.</p></div>
 <div class="brow bsrow">
@@ -2107,8 +2167,8 @@ def guide_html(c=None, first="", intro="", below=""):
 <p class="note addgig">Know a gig we're missing? <a href="/submit-a-gig.html">Add it to the guide →</a></p>
 {below}</div></section>"""
 gg = guide_html(below=f"<noscript>{gig_list(shows[:300])}</noscript>")
-page("gigs/index.html", "Gig guide: concerts and gigs in Australia | Live Louder",
-     "Search every big gig in Australia by artist, venue, city and date. Concerts in Sydney, Melbourne, Brisbane, Perth, Adelaide and more.", gg, "gigs/index.html")
+page("gigs/index.html", f"Gig guide: concerts and gigs in {CN} | Live Louder",
+     f"Search every big gig in {CN} by artist, venue, city and date. Concerts in {', '.join(MAIN_CITIES[:3]) if NZ else 'Sydney, Melbourne, Brisbane, Perth, Adelaide'} and more.", gg, "gigs/index.html")
 # What a gig page is about, for the visitor's taste profile (app.js LLRANK): artist, venue and genre.
 def _taste_meta(s):
     a_ = artists.get(slug(s["artist"])) or {}
@@ -2354,18 +2414,18 @@ def town_card(t, i):
     return (f'<a class="pc" href="/gigs/{t["slug"]}.html" data-st="{e(t["state"] or "Other")}" data-n="{e(t["name"].lower())}"{" hidden" if i >= 24 else ""}>{face}'
             f'<span class="pcb"><strong>{e(t["name"])}</strong><span>{e(t["state"])}{" · " if t["state"] else ""}<b>{len(t["shows"])} {"gig" if len(t["shows"]) == 1 else "gigs"}</b> coming up</span>{nxt}</span></a>')
 _tjs = json.dumps([[t["name"], t["slug"], t["state"], round(t["centre"][0], 4), round(t["centre"][1], 4), len(t["shows"])] for t in _tlist if t.get("centre")], ensure_ascii=False).replace("</", "<\\/")
-_stc = {st: sum(1 for t in _tlist if t["state"] == st) for st in STATES}
-reg_body = f"""<section class="page-title"><div class="wrap"><h1>Regional gigs</h1><p>{sum(len(t["shows"]) for t in _tlist):,} gigs · {len(_tlist)} towns</p></div></section>
+_stc = {st: sum(1 for t in _tlist if t["state"] == st) for st in STATES if not NZ}
+reg_body = f"""<section class="page-title"><div class="wrap"><h1>{"Other towns" if NZ else "Regional gigs"}</h1><p>{sum(len(t["shows"]) for t in _tlist):,} gigs · {len(_tlist)} towns</p></div></section>
 <div class="bbar" id="regbar"><div class="wrap brow"><input id="regq" class="bsearch" type="search" placeholder="Search a town" aria-label="Search towns">
-<div class="bchips" id="regst" role="group" aria-label="State"><button type="button" class="on" data-st="">All states</button>{"".join(f'<button type="button" data-st="{st}">{st} <span class="bn">{_stc[st]}</span></button>' for st in STATES if _stc.get(st))}</div></div></div>
+<div class="bchips" id="regst" role="group" aria-label="State"><button type="button" class="on" data-st="">All {"towns" if NZ else "states"}</button>{"".join(f'<button type="button" data-st="{st}">{st} <span class="bn">{_stc[st]}</span></button>' for st in STATES if _stc.get(st))}</div></div></div>
 <section class="band tband"><div class="wrap"><div class="regw"><div class="regmap"><div id="regmap" role="region" aria-label="Map of regional towns with gigs"></div></div>
 <div><div class="ghead"><h2>Busiest towns</h2><p class="bcount" id="regcount">{len(_tlist)} towns</p></div><div class="pcg pcg2" id="regcards">{"".join(town_card(t, i) for i, t in enumerate(_tlist))}</div>
 <button type="button" class="morebtn" id="regmore"{" hidden" if len(_tlist) <= 24 else ""}>Show all {len(_tlist)} towns</button></div></div>
-<p class="note" style="margin-top:28px">Looking for a capital city? {" · ".join(f'<a href="/gigs/{slug(c)}.html">{e(c)}</a>' for c in MAIN_CITIES)}</p>
+<p class="note" style="margin-top:28px">Looking for a {"bigger" if NZ else "capital"} city? {" · ".join(f'<a href="/gigs/{slug(c)}.html">{e(c)}</a>' for c in MAIN_CITIES)}</p>
 <div style="max-width:720px;margin-top:24px">{venue_form(title="Is your town missing?", intro="Tell us the venues that put on bands near you, and we'll add your town to the guide.")}</div></div></section>
 <script id="regdata" type="application/json">{_tjs}</script>"""
-page("gigs/regional.html", "Regional gigs: live music across regional Australia | Live Louder",
-     "Gigs and live music in regional towns across Australia, town by town, updated daily.", reg_body, "gigs/index.html",
+page("gigs/regional.html", ("Live music in towns across New Zealand | Live Louder" if NZ else "Regional gigs: live music across regional Australia | Live Louder"),
+     f"Gigs and live music in {'' if NZ else 'regional '}towns across {CN}, town by town, updated daily.", reg_body, "gigs/index.html",
      extra_head='<link rel="stylesheet" href="/vendor/leaflet/leaflet.css"><script src="/vendor/leaflet/leaflet.js" defer></script><script src="/gigsui.js" defer></script>')
 page("venue-thanks.html", "Thanks for the venue | Live Louder", "Thanks for telling us about a venue.",
      '<section class="page-title"><div class="wrap"><h1>Thanks, legend</h1><p>We\'ll check out the venue and add its gigs, usually within a day or two. <a style="color:#fff" href="/gigs/regional.html">See regional gigs</a> or <a style="color:#fff" href="/">head home</a>.</p></div></section>')
@@ -2374,7 +2434,7 @@ _vs = json.loads((ROOT / "data/venue_suggestions.json").read_text()) if (ROOT / 
 _known = {re.sub(r"[^a-z0-9]", "", x.get("venue", "").lower()) for x in json.loads((ROOT / "data/venue_sources.json").read_text())}
 (OUT / "data").mkdir(exist_ok=True)
 (OUT / "data/venue-suggestions.json").write_text(json.dumps([{k: x.get(k, "") for k in ("venue", "town", "state", "url", "role", "notes", "received")}
-    for x in _vs if re.sub(r"[^a-z0-9]", "", x.get("venue", "").lower()) not in _known], ensure_ascii=False))
+    for x in _vs if (x.get("state") == "NZ") == NZ and re.sub(r"[^a-z0-9]", "", x.get("venue", "").lower()) not in _known], ensure_ascii=False))
 
 # ---------------------------------------------------------------- this weekend, per city
 _wd = TODAY.date().weekday()  # Mon=0
@@ -2443,8 +2503,8 @@ twp = (f'<section class="page-title"><div class="wrap"><h1>This weekend</h1><p>{
        f'<section class="band tband"><div class="wrap" id="wk" data-days="{",".join(wk_iso)}" data-label="{e(wk_label)}"><p class="bcount" id="wkcount" aria-live="polite">Loading…</p>'
        f'<div id="wkpicks"></div><div id="wkcols" class="wkcols"></div>'
        f'<h2 style="margin-top:40px;font-size:30px">Every city this weekend</h2><div class="grid">{wk_cards}</div></div></section>')
-page("this-weekend.html", f"Gigs this weekend in Australia ({wk_label}) | Live Louder",
-     f"Every gig on this weekend ({wk_label}) in Sydney, Melbourne, Brisbane, Perth, Adelaide and more.", twp, "this-weekend.html",
+page("this-weekend.html", f"Gigs this weekend in {CN} ({wk_label}) | Live Louder",
+     f"Every gig on this weekend ({wk_label}) in {', '.join(MAIN_CITIES[:3]) if NZ else 'Sydney, Melbourne, Brisbane, Perth, Adelaide'} and more.", twp, "this-weekend.html",
      extra_head='<script src="/gigsui.js" defer></script>')
 
 # ---------------------------------------------------------------- venues
@@ -2470,7 +2530,7 @@ def fest_btn(f):
 
 def venue_map(v, small=False):
     """Map, directions and a "how far is it?" button for a venue."""
-    q = quote_plus(f"{v['name']}, {v['suburb']}, {v['city']}, Australia")
+    q = quote_plus(f"{v['name']}, {v['suburb']}, {v['city']}, {CN}")
     geo = v.get("geo") or []
     dest = f"{geo[0]},{geo[1]}" if geo else q
     embed = f"https://maps.google.com/maps?q={dest if geo else q}&amp;z=15&amp;output=embed"
@@ -2505,7 +2565,7 @@ def venue_lead(v, loc):
 for k, v in venues.items():
     loc = e(v["city"]) if v["suburb"] == v["city"] else e(v["suburb"]) if v["city"] in v["suburb"] else f'{e(v["suburb"])}, {e(v["city"])}'
     n = len(v["shows"])
-    maps = "https://www.google.com/maps/search/?api=1&amp;query=" + quote_plus(f"{v['name']}, {v['suburb']} Australia")
+    maps = "https://www.google.com/maps/search/?api=1&amp;query=" + quote_plus(f"{v['name']}, {v['suburb']} {CN}")
     g = vguides.get(k) or {}
     guide = ""
     if g:
@@ -2533,7 +2593,7 @@ for k, v in venues.items():
 </div></section>"""
     _g = next((gig_geo(x) for x in v["shows"] if gig_geo(x)[0] is not None), [])
     PLACE = ((_g[0], _g[1]) if _g else CITY_CENTRE.get(v["suburb"]) or CITY_CENTRE.get(v["city"]), v.get("state") or CITY_STATE.get(v["city"], ""))
-    _addr = {"@type": "PostalAddress", "addressLocality": v["suburb"], "addressRegion": v.get("state") or CITY_STATE.get(v["city"], ""), "addressCountry": "AU"}
+    _addr = {"@type": "PostalAddress", "addressLocality": v["suburb"], "addressRegion": v.get("state") or CITY_STATE.get(v["city"], ""), "addressCountry": CTY}
     if g.get("address"): _addr["streetAddress"] = g["address"]
     _vld = {"@context": "https://schema.org", "@type": "MusicVenue", "name": v["name"], "url": f"{SITE}/venues/{k}.html", "address": _addr}
     if _g: _vld["geo"] = {"@type": "GeoCoordinates", "latitude": _g[0], "longitude": _g[1]}
@@ -2552,7 +2612,7 @@ for k, v in venues.items():
 # Venues directory: every venue, grouped by state then city/town, so every venue page is one click from a list.
 STATE_ORDER = ["NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"]
 STATE_NAME = {"NSW": "New South Wales", "VIC": "Victoria", "QLD": "Queensland", "WA": "Western Australia", "SA": "South Australia",
-              "TAS": "Tasmania", "ACT": "Australian Capital Territory", "NT": "Northern Territory"}
+              "TAS": "Tasmania", "ACT": "Australian Capital Territory", "NT": "Northern Territory", "NZ": "New Zealand"}
 _byst = {}
 for k, v in venues.items():
     _byst.setdefault(v.get("state") or "Other", {}).setdefault(v["city"], []).append((k, v))
@@ -2582,8 +2642,8 @@ def venue_card(k, v, i):
             f'<b>{n_} {"gig" if n_ == 1 else "gigs"}</b> coming up</span>{nxt}</span></a>')
 _vsorted = sorted(venues.items(), key=lambda kv: -len(kv[1]["shows"]))
 _vgroups = [c for c in MAIN_CITIES if any(v["city"] == c for v in venues.values())] + ["Regional"]
-page("venues/index.html", "Live music venues in Australia: every venue's gig guide | Live Louder",
-     f"Gig guides for {len(venues):,} live music venues across Australia, from capital city band rooms to regional pubs, clubs and theatres.",
+page("venues/index.html", f"Live music venues in {CN}: every venue's gig guide | Live Louder",
+     f"Gig guides for {len(venues):,} live music venues across {CN}, from {'big' if NZ else 'capital'} city band rooms to regional pubs, clubs and theatres.",
      f"""<section class="page-title"><div class="wrap"><h1>Venues</h1><p>{len(venues):,} venues</p></div></section>
 <div class="bbar" id="vbar"><div class="wrap brow"><input id="vq" class="bsearch" type="search" placeholder="Search {len(venues):,} venues by name or suburb" aria-label="Search venues">
 <div class="bchips" id="vcity" role="group" aria-label="City"><button type="button" class="on" data-c="">All</button>{"".join(f'<button type="button" data-c="{e(c)}">{e(c)}</button>' for c in _vgroups)}</div>
@@ -2628,7 +2688,7 @@ def gig_resale(s):
     first = (f'<p><b>Safest:</b> {e(r_["name"])}. {e(r_["how"])}</p><p><a class="btn" href="{e(r_["url"])}" rel="noopener">Resale: {e(r_["name"])} ↗</a></p>' if r_
              else '<p><b>Safest:</b> the official ticket seller\'s own resale or waitlist, linked from the ticket page.</p>')
     return (f'<div class="card resale"><h2 style="margin-top:0">Sold out: getting a ticket safely</h2>{first}'
-            '<p>Avoid tickets offered in social media posts or comments: it\'s the most common ticket scam in Australia. In some states it\'s also illegal to resell above the original price plus 10%.</p>'
+            '<p>Avoid tickets offered in social media posts or comments' + ('.' if NZ else ': ') + ('' if NZ else 'it\'s the most common ticket scam in Australia. In some states it\'s also illegal to resell above the original price plus 10%.') + '</p>'
             '<p><a href="/safe-tickets.html">How to buy resale tickets safely →</a></p></div>')
 
 def gig_also_venue(s, v):
@@ -2920,7 +2980,7 @@ for f in fests:
             "performer": [{"@type": "MusicGroup", "name": n_} for n_ in (f["headliners"] + f["lineup"])[:40]],
             "image": [_fpic or SITE + "/og-default.png"], "url": f"{SITE}/festivals/{f['slug']}.html"}
     if fest_ticket_url(f):
-        _fld["offers"] = {"@type": "Offer", "url": fest_ticket_url(f), "availability": "https://schema.org/InStock", "priceCurrency": "AUD"}
+        _fld["offers"] = {"@type": "Offer", "url": fest_ticket_url(f), "availability": "https://schema.org/InStock", "priceCurrency": "NZD" if NZ else "AUD"}
     _fh = '<script type="application/ld+json">' + json.dumps(_fld, ensure_ascii=False).replace("</", "<\\/") + "</script>"
     _fcities = ", ".join(dict.fromkeys(x[1] for x in f["dates"]))
     _fwhen = (fmt(f["dates"][0][0], False) + ("" if len(f["dates"]) == 1 else " – " + fmt(f["dates"][-1][0], False))) if f["dates"] else f["when"]
@@ -3056,7 +3116,7 @@ def otr_card(a):
 for a in artists.values():
     t = a["tour"]
     sh = a["shows"]
-    title_tour = (t["tour"] if t and t["tour"] not in ("Australian tour",) else "Australian tour")
+    title_tour = (t["tour"] if t and t["tour"] not in ("Australian tour",) else f"{CADJ} tour" if not NZ or len(a["cities"]) > 1 else "Live in New Zealand")
     if sh and not re.search(r"\b20\d\d\b|'\d\d\b", title_tour): title_tour += f" {d(sh[0]['date']).year}"   # no "Tour 2027 2026"
     is_ev = a["kind"] == "event"   # a show name, not an artist: no follow, hidden from search engines
     if is_ev:
@@ -3077,7 +3137,7 @@ for a in artists.values():
                   f'width="100%" height="300" frameborder="0" allow="encrypted-media; clipboard-write" loading="lazy"></iframe>')
     listen = (f'<div class="card listen"><h3>Hear them before you go</h3>{player}'
               f'<div class="lrow"><a href="https://open.spotify.com/search/{quote(a["name"])}" rel="noopener">Spotify ↗</a>'
-              f'<a href="https://music.apple.com/au/search?term={q}" rel="noopener">Apple Music ↗</a>'
+              f'<a href="https://music.apple.com/{CTY.lower()}/search?term={q}" rel="noopener">Apple Music ↗</a>'
               f'<a href="https://www.youtube.com/results?search_query={q}+live" rel="noopener">YouTube ↗</a></div>'
               + ("" if a.get("setlist") else f'<p class="setl"><a href="https://www.setlist.fm/search?query={q}" rel="noopener">What they\'ve been playing: recent setlists on setlist.fm ↗</a></p>') + '</div>')
     if is_ev:
@@ -3106,7 +3166,7 @@ for a in artists.values():
                       f'<a href="{hq}" rel="noopener">Find on vinyl ↗</a>{addb}</div>')
         records_html = (f'<h2>Essential records</h2><div class="recs">{cards}</div>'
                         f'<p class="note">Record data from <a href="{e(dg.get("url") or "https://www.discogs.com")}" rel="noopener">Discogs ↗</a></p>')
-    follow = "" if is_ev else (f'<form class="card follow" name="follow" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field">'
+    follow = "" if is_ev or NZ else (f'<form class="card follow" name="follow" method="POST" action="/thanks.html" data-netlify="true" netlify-honeypot="bot-field">'
               f'<h3>Never miss {e(a["name"])} tickets</h3><p>Follow {e(a["name"])} and we\'ll email you when new Australian dates are announced, and when presales and tickets go on sale.</p>'
               f'<input type="hidden" name="form-name" value="follow"><input type="hidden" name="artist" value="{e(a["name"])}">'
               f'<p hidden><label>Leave this empty <input name="bot-field"></label></p>'
@@ -3117,19 +3177,19 @@ for a in artists.values():
     genre = (f' · <a class="glink" href="/genres/{slug(a["gb"])}.html">{e(a["gb"])}</a>' if a["gb"] and a.get("gb_src") in ("data", "lastfm", "name")
              else (" · " + e(a["genre"]) if a["genre"] else ""))
     dates_html = gig_list(sh, show_artist=False) if sh else '<p class="note">Dates to be announced. Check the tour announcement.</p>'
-    cal = f'<a class="btn ghost" href="/cal/{a["slug"]}.ics" rel="nofollow">Add all dates to calendar</a>' if len(sh) > 1 else ""
+    cal = f'<a class="btn ghost" href="/cal/{a["slug"]}.ics" rel="nofollow">Add all dates to calendar</a>' if len(sh) > 1 and not NZ else ""
     vinyl = HEATHEN + quote_plus(a["name"].split(" & ")[0])
     _ph = re.sub(r"/1000x1000-", "/500x500-", a.get("photo", ""))
     _hs = (f' hasph" style="--u:url(&quot;{e(_ph)}&quot;)"><span class="abg" aria-hidden="true"></span>' if _ph else f'" style="--h:{hue(a["name"])}">')
     body = f"""<section class="page-title artist{_hs}<div class="wrap ahead"><div><h1>{e(a['name'])}</h1><p>{e(title_tour)}{" · Tribute act" if a["kind"] == "tribute" else ""}{genre}</p>{"" if is_ev else f'<button class="saveartist" id="follow" type="button" data-artist="{e(a["slug"])}" data-name="{e(a["name"])}" aria-pressed="false"><span aria-hidden="true"><i class=ic-heart aria-hidden=true></i></span> Follow</button><button class="llshare" type="button" data-share aria-label="Share"><i class=ic-share aria-hidden=true></i></button>'}{SC.badge(a)}{cd}{credit_html(a.get("photo"))}</div>{art(a, 'art hart')}</div></section>
 <section class="band"><div class="wrap split"><div>{head}{note}{own_about(a)}
-<h2 id="dates">{len(sh)} {'show' if len(sh) == 1 else 'shows'} in Australia</h2><div class="ycity" hidden></div><div class="ydates">{dates_html}</div>{tour_map(a['cities'])}{setlist_html}{records_html}{artist_related(a)}</div>
+<h2 id="dates">{len(sh)} {'show' if len(sh) == 1 else 'shows'} in {CN}</h2><div class="ycity" hidden></div><div class="ydates">{dates_html}</div>{tour_map(a['cities'])}{setlist_html}{records_html}{artist_related(a)}</div>
 <aside class="side">{listen}{follow}{otr_card(a)}{"" if is_ev and not (cal or src) else f'<div class="card"><h3>Before the show</h3>' + ("" if is_ev else f'<a class="btn" href="{vinyl}" rel="noopener">Find {e(a["name"])} on vinyl ↗</a>') + f'{cal}{src}</div>'}{extra_cards}{"" if is_ev else your_band_card(a)}</aside></div></section>"""
     # Search-result wording: what people type ("X australia tour 2027", "X tour dates") and the facts that earn the click.
     _yrs = sorted({d(x["date"]).year for x in sh})
     _yr = "–".join(str(y) for y in (_yrs[0], _yrs[-1])) if len(_yrs) > 1 else (str(_yrs[0]) if _yrs else "")
     if not sh:
-        desc, a_title = f"{a['name']} Australian tour news.", f"{a['name']}: dates & tickets | Live Louder"
+        desc, a_title = f"{a['name']} {CADJ} tour news.", f"{a['name']}: dates & tickets | Live Louder"
     elif is_ev:
         desc = snippet(f"{a['name']}: {len(sh)} {'date' if len(sh) == 1 else 'dates'} in " + city_list(a["cities"]) + f" from {fmt(sh[0]['date'])}. Times, venues and ticket links.")
         a_title = f"{a['name']}: dates & tickets | Live Louder"
@@ -3140,8 +3200,8 @@ for a in artists.values():
         a_title = f"{a['name']} {s0['city']} {_yr}: tickets & date | Live Louder"
     else:
         _span = f"{fmt(sh[0]['date'], False, False)} – {fmt(sh[-1]['date'], False)}" if _yrs[0] == _yrs[-1] else f"{fmt(sh[0]['date'], False)} – {fmt(sh[-1]['date'], False)}"
-        desc = snippet(f"{a['name']} Australian tour {_yr}: {len(sh)} shows, {_span}, in " + city_list(a["cities"], 4) + ". Dates, venues and tickets.", 165)
-        a_title = f"{a['name']} Australian tour {_yr}: dates & tickets | Live Louder"
+        desc = snippet(f"{a['name']} {CADJ} tour {_yr}: {len(sh)} shows, {_span}, in " + city_list(a["cities"], 4) + ". Dates, venues and tickets.", 165)
+        a_title = f"{a['name']} {CADJ} tour {_yr}: dates & tickets | Live Louder"
     jsonld = [event_ld(s, f"{a['name']} live at {s['venue']}", a.get("photo", "")) for s in sh[:20]]
     extra = f'<script type="application/ld+json">{json.dumps(jsonld, ensure_ascii=False).replace("</", "<\\/")}</script>' if jsonld else ""
     if is_ev:
@@ -3188,9 +3248,9 @@ _azrows = [_azrow(a) for L in _order for a in _letters[L]]
 (OUT / "data" / "az.json").write_text(json.dumps({"order": _order, "n": [len(_letters[L]) for L in _order], "rows": _azrows}, ensure_ascii=False, separators=(",", ":")))
 _lslug = lambda L: (slug(L) or "num")
 _first = "".join(aztile(a) for a in _letters[_order[0]][:24]) if _order else ""
-page("artists/index.html", "Artists A–Z: tour dates and upcoming gigs in Australia | Live Louder",
-     f"{_az_n:,} artists with Australian tour dates and gigs, from A to Z.",
-     f"""<section class="page-title"><div class="wrap"><h1>Artists A–Z</h1><p>Every artist with a gig or tour coming up in Australia. Search for anyone else to follow them before they announce dates.</p></div></section>
+page("artists/index.html", f"Artists A–Z: tour dates and upcoming gigs in {CN} | Live Louder",
+     f"{_az_n:,} artists with {CADJ} tour dates and gigs, from A to Z.",
+     f"""<section class="page-title"><div class="wrap"><h1>Artists A–Z</h1><p>Every artist with a gig or tour coming up in {CN}.{"" if NZ else " Search for anyone else to follow them before they announce dates."}</p></div></section>
 <div class="bbar" id="azbar" data-soon="{_soon}"><div class="wrap brow"><input id="azq" class="bsearch" type="search" placeholder="Search {_az_n:,} artists" aria-label="Search artists">
 <div class="bchips" id="azf" role="group" aria-label="Show"><button type="button" class="on" data-f="">Everyone</button><button type="button" data-f="soon">Playing soon</button><button type="button" data-f="tour">Touring now</button><button type="button" data-f="trib">Tribute acts</button><button type="button" data-f="near"><i class=ic-pin aria-hidden=true></i> Near me</button>{"".join(f'<button type="button" data-g="{e(g)}">{e(g)}</button>' for g in _azgen)}</div></div>
 <div class="wrap brow"><nav class="azl" aria-label="Artists by letter"><a href="/artists/" data-l="" class="on">All</a>{"".join(f'<a href="/artists/browse/{_lslug(L)}.html" data-l="{e(L)}">{e(L)}</a>' for L in _order)}</nav></div></div>
@@ -3204,11 +3264,14 @@ for L in _order:
     _lis = "".join(f'<li><a href="/artists/{a["slug"]}.html">{e(a["name"])}</a>'
                    + (f' <span class="note">{fmt(a["shows"][0]["date"], False)}, {e(a["shows"][0]["city"])}</span>' if a["shows"] else "") + "</li>" for a in _letters[L])
     _nav = " ".join(f'<a href="/artists/browse/{_lslug(x)}.html"{" aria-current=page" if x == L else ""}>{e(x)}</a>' for x in _order)
-    page(f"artists/browse/{_lslug(L)}.html", f"Artists starting with {L}: Australian tour dates and gigs | Live Louder",
-         f"{len(_letters[L])} artists starting with {L} with gigs or tours coming up in Australia.",
+    page(f"artists/browse/{_lslug(L)}.html", f"Artists starting with {L}: {CADJ} tour dates and gigs | Live Louder",
+         f"{len(_letters[L])} artists starting with {L} with gigs or tours coming up in {CN}.",
          f"""<section class="page-title"><div class="wrap"><h1>Artists: {e(L)}</h1><p>{len(_letters[L])} artists with dates</p></div></section>
 <section class="band"><div class="wrap"><p class="azlnav">{_nav}</p><ul class="azlist">{_lis}</ul></div></section>""", "artists/index.html")
 
+if NZ:   # the rest of the site is shared with Australia
+    print(f"built nz: {len(shows)} shows, {len(artists)} artists, {len(venues)} venues")
+    sys.stdout.flush(); os._exit(0)
 # ---------------------------------------------------------------- tours
 def tour_block(t):
     a = artists[slug(t["artist"])]
@@ -3626,7 +3689,7 @@ for a_ in artists.values():
 
 # ---------------------------------------------------------------- submit a gig
 metro_opts = "".join(f"<option>{e(m[0])}</option>" for m in feed.METROS)
-state_opts = "".join(f"<option>{x}</option>" for x in ("NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"))
+state_opts = "".join(f"<option>{x}</option>" for x in ("NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT") + (("NZ",) if NZ_LIVE else ()))
 genre_opts = "".join(f"<option>{e(g)}</option>" for g, _ in GENRES)
 _vlist = "".join(f'<option value="{e(v["name"])}">{e(v["suburb"] or v["city"])}</option>' for v in sorted(venues.values(), key=lambda v: -len(v["shows"])))
 sg = f"""<section class="page-title"><div class="wrap"><h1>Submit a gig</h1><p>Playing a show, running a venue or putting on a night? Add it to the Live Louder gig guide. It's free.</p></div></section>
@@ -4118,3 +4181,5 @@ social_post = social.build(OUT, SITE, TODAY.date(), {
 players = sum(1 for a in artists.values() if a.get("deezer"))
 print(f"gig submissions: {len(sub_ok)} live, {len(sub_held)} held back; venue finder gigs: {n_found}")
 print(f"built: {len(news)} news, {len(shows)} shows, {len(artists)} artists, {len(venues)} venues, {len(fests)} festivals, feed={'on' if have_feed else 'off'}, players={players}, alerts={len(alert_mail)}, social={(social_post or {}).get('kind', 'none')}")
+import nz as _nzs  # noqa: E402
+_nzs.add(ROOT, OUT, SITE, _time.time() - _T0)   # the New Zealand section, last so it can never hold up the Australian site

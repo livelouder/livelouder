@@ -2,7 +2,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const root = document.body.dataset.root || '/';
+  const root = document.body.dataset.root || '/', cc = document.body.dataset.cc || '', croot = root + cc;   // croot: this country's gig pages
   const bar = document.querySelector('.bbar');
   const hh = () => { const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); };
   hh(); addEventListener('resize', hh);
@@ -19,13 +19,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const td = new Date(), tIso = `${td.getFullYear()}-${String(td.getMonth() + 1).padStart(2, '0')}-${String(td.getDate()).padStart(2, '0')}`;
     const days = wk.dataset.days.split(',').filter(x => x >= tIso), sel = $('wkcity'), gsel = $('wkgenre');
     let day = '', all = [], pics = {a: {}, v: {}};
-    const c0 = (window.LL && (LL.city() || LL.guess())) || 'Sydney';
+    const c0 = (window.LL && (LL.city() || LL.guess())) || (cc ? 'Auckland' : 'Sydney');
     if ([...sel.options].some(o => o.value === c0)) sel.value = c0;
     const slot = t => !t ? 1 : +t.slice(0, 2) < 17 ? 0 : +t.slice(0, 2) >= 22 ? 2 : 1;
     const slotName = ['Afternoon', 'Evening', 'Late'];
     document.querySelectorAll('#wkdays button[data-d]').forEach(b => { if (b.dataset.d && !days.includes(b.dataset.d)) b.remove(); });
     const face = s => { const u = pic(pics.a[s[3]] || pics.v[s[11]]); return u ? `<span class="gcpic" style="background-image:url(&quot;${esc(u)}&quot;)"></span>` : LLPOSTER.big(s[2], s[12]); };
-    const href = s => esc(s[14] || (root + 'artists/' + s[3]));
+    const href = s => esc(s[14] || (croot + 'artists/' + s[3]));
     function render() {
       const c = sel.value, g = gsel.value;
       const mine = all.filter(s => days.includes(s[0]) && s[6] === c && (!g || s[12] === g));
@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
     sel.addEventListener('change', () => { if (window.LL) LL.setCity(sel.value); render(); });
     gsel.addEventListener('change', () => { if (window.LLRANK) LLRANK.bump('g', gsel.value); render(); });
     chipGroup($('wkdays'), 'd', d => { day = d; render(); });
-    Promise.all([fetch(root + 'gigs.json').then(r => r.json()), fetch(root + 'data/pics.json').then(r => r.json()).catch(() => null)])
+    Promise.all([fetch(croot + 'gigs.json').then(r => r.json()), fetch(croot + 'data/pics.json').then(r => r.json()).catch(() => null)])
       .then(([g, p]) => { all = g; if (p) pics = p; render(); })
       .catch(() => { $('wkcount').textContent = 'Could not load the gigs. Try the city links below.'; });
   }
@@ -74,13 +74,13 @@ document.addEventListener('DOMContentLoaded', () => {
       data.forEach(([nm, sl, s, la, lo, n]) => {
         if ((st && s !== st) || (t && !nm.toLowerCase().includes(t))) return;
         const m = L.circleMarker([la, lo], {radius: Math.min(4 + Math.sqrt(n) * 1.6, 16), color: '#fff', weight: 1.5, fillColor: '#e4002b', fillOpacity: .85});
-        m.bindTooltip(`<b>${esc(nm)}</b><br>${n} ${n === 1 ? 'gig' : 'gigs'}`); m.on('click', () => { location.href = `${root}gigs/${sl}.html`; });
+        m.bindTooltip(`<b>${esc(nm)}</b><br>${n} ${n === 1 ? 'gig' : 'gigs'}`); m.on('click', () => { location.href = `${croot}gigs/${sl}.html`; });
         layer.addLayer(m); pts.push([la, lo]);
       });
       if (pts.length) map.fitBounds(pts, {padding: [24, 24], maxZoom: 9});
     }
     if (window.L && $('regmap')) {
-      map = L.map('regmap', {scrollWheelZoom: false}).fitBounds([[-43.8, 112.9], [-10.5, 153.8]]);
+      map = L.map('regmap', {scrollWheelZoom: false}).fitBounds(cc ? [[-47.3, 166.4], [-34.4, 178.6]] : [[-43.8, 112.9], [-10.5, 153.8]]);
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom: 18, attribution: '© OpenStreetMap'}).addTo(map);
       if (matchMedia('(prefers-color-scheme: dark)').matches || document.documentElement.dataset.theme === 'dark') $('regmap').classList.add('fdark');
       layer = L.layerGroup().addTo(map); pins();
@@ -108,7 +108,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const frag = document.createDocumentFragment();
       ok.slice(0, lim).forEach(x => { x.hidden = false; frag.appendChild(x); });
       vcards.prepend(frag);
-      $('vcount').textContent = `${ok.length.toLocaleString()} ${ok.length === 1 ? 'venue' : 'venues'}${c ? ' in ' + (c === 'Regional' ? 'regional areas' : c) : ''}`;
+      $('vcount').textContent = `${ok.length.toLocaleString()} ${ok.length === 1 ? 'venue' : 'venues'}${c ? ' in ' + (c === 'Regional' ? (cc ? 'other towns' : 'regional areas') : c) : ''}`;
       more.hidden = ok.length <= lim;
     }
     let vt = 0;

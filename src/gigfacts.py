@@ -69,6 +69,8 @@ RESALE = [
 
 def resale_for(url):
     u = (url or "").lower()
+    if "ticketek.co.nz" in u:   # the Marketplace link below is Australia's
+        return None
     for rx, name, link, how in RESALE:
         if re.search(rx, u):
             return {"name": name, "url": link or url, "how": how}

@@ -22,7 +22,7 @@ window.LLLINK = (() => {
     'ma.to', 'entertainmentcairns.com', 'sydneymusic.net', 'southcoastfm.au', 'southcoastfm.com.au', 'visitbroome.com.au', 'visitmorningtonpeninsula.org', 'mackayandwhitsundaylife.com'];
   const host = u => { const m = /^https?:\/\/([^/]+)/i.exec(u || ''); return m ? m[1].toLowerCase().replace(/^www\./, '') : ''; };
   const is = (h, list) => list.some(x => h === x || h.endsWith('.' + x));
-  const kind = u => { const h = host(u); return !h ? 'info' : is(h, RESALE) ? 'resale' : is(h, INFO) ? 'info' : 'tickets'; };
+  const kind = u => { const h = host(u); return !h ? 'info' : is(h, RESALE) ? 'resale' : is(h, INFO) || (h === 'undertheradar.co.nz' && !u.includes('/ticket/')) ? 'info' : 'tickets'; };
   // Tag ticket links so sellers' and venues' own dashboards show the sale came from Live Louder (same as add_utm in build.py).
   // Ticketek links go through Live Louder's Impact tracking link so sales earn commission (same as impact_link in build.py).
   const impact = (u, c = 'gig') => { const h = host(u);
@@ -144,17 +144,19 @@ window.LLPOSTER = (() => {
 })();
 
 // Remembers the visitor's city (on this device only) so the site shows their gigs first.
+// The New Zealand section keeps its own city and spot (llCityNZ, llLocNZ), so looking at one country never changes the other.
+window.LLSPOT = document.body.dataset.cc ? {loc: 'llLocNZ', city: 'llCityNZ'} : {loc: 'llLoc', city: 'llCity'};
 window.LL = (function () {
   const zones = {'Australia/Perth': 'Perth', 'Australia/Adelaide': 'Adelaide', 'Australia/Darwin': 'Darwin', 'Australia/Brisbane': 'Brisbane',
     'Australia/Lindeman': 'Brisbane', 'Australia/Hobart': 'Hobart', 'Australia/Melbourne': 'Melbourne', 'Australia/Sydney': 'Sydney',
     'Australia/Canberra': 'Canberra', 'Australia/ACT': 'Canberra', 'Pacific/Auckland': 'Auckland'};
-  const get = () => { try { return localStorage.getItem('llCity') || ''; } catch (e) { return ''; } };
+  const get = () => { try { return localStorage.getItem(LLSPOT.city) || ''; } catch (e) { return ''; } };
   // Best guess without asking: the rough location the homepage got from /.netlify/functions/geo this visit, else the time zone.
   const guess = () => { try { return sessionStorage.getItem('llGeoCity') || zones[Intl.DateTimeFormat().resolvedOptions().timeZone] || ''; } catch (e) { return ''; } };
   // Every part of the page that shows "your city" (the banner's gig near you, Gigs near you) listens for 'llcity',
   // so changing it in one place changes it everywhere straight away.
   const tell = (c, saved) => { try { document.dispatchEvent(new CustomEvent('llcity', {detail: {city: c, saved}})); } catch (e) {} };
-  return {city: get, guess: guess, tell, setCity: c => { try { localStorage.setItem('llCity', c); } catch (e) {} tell(c, true); }};
+  return {city: get, guess: guess, tell, setCity: c => { try { localStorage.setItem(LLSPOT.city, c); } catch (e) {} tell(c, true); }};
 })();
 // The menu (Dec 2026): one header menu. Desktop: each item opens a full-width panel (click, or hover with a short grace
 // period). Phone: Menu (header or bottom bar) opens a full-screen menu with search at the top and the sections as an accordion.
@@ -195,7 +197,8 @@ window.LL = (function () {
   const iso = x => `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
   const now = new Date(), today = iso(now);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const root = document.body.dataset.root || '';
+  const root = document.body.dataset.root || '', cc = document.body.dataset.cc || '', croot = root + cc;   // croot: this country's gig pages (New Zealand's are under nz/)
+  const CN = cc ? 'New Zealand' : 'Australia', CC2 = cc ? 'nz' : 'au';
 
   // Hide shows that have already happened (the site is rebuilt daily, this covers the gap).
   document.querySelectorAll('[data-date]').forEach(el => {
@@ -245,7 +248,7 @@ window.LL = (function () {
 
     // Where: NEAR (your spot, localStorage llLoc, shared with the homepage), a city, or '' for all of Australia.
     const NEAR = '__near';
-    let loc = null; try { loc = JSON.parse(localStorage.getItem('llLoc') || 'null'); } catch (e) {}
+    let loc = null; try { loc = JSON.parse(localStorage.getItem(LLSPOT.loc) || 'null'); } catch (e) {}
     const o = document.createElement('option'); o.value = NEAR; o.textContent = 'Near me'; city.insertBefore(o, city.options[1] || null);
     let place = '';
     if (params.get('city')) place = params.get('city');
@@ -304,7 +307,7 @@ window.LL = (function () {
       if (k === 'venue') return {tags, kind: k, ext: true, url: LLLINK.utm(s[7]), label: 'Venue info'};
       if (k === 'tickets') return {tags, kind: k, ext: true, url: LLLINK.utm(s[7]), label: s[24] ? 'On sale ' + onsaleWhen(s[24]) : 'Get tickets'};
       if (k === 'resale') return {tags, kind: k, ext: true, url: LLLINK.utm(s[7]), label: 'Resale tickets'};
-      return {tags, kind: 'info', ext: false, url: root + 'venues/' + s[11] + '.html', label: 'Venue info'};
+      return {tags, kind: 'info', ext: false, url: croot + 'venues/' + s[11] + '.html', label: 'Venue info'};
     };
     const tixTags = t => t.tags.map(([c, x]) => `<span class="tag ${c}">${x}</span>`).join('');
     const buy = (s, gp, t) => {
@@ -337,12 +340,12 @@ window.LL = (function () {
     const soon = (s, st) => { if (st !== 'later') return ''; const m = Math.round((startOf(s) - Date.now()) / 6e4); return m <= 90 ? `<span class="tag soon">Starts in ${m} min</span>` : ''; };
     const near = () => place === NEAR && loc;
     function row(s, dayTag) {
-      const st = stateOf(s), u = pic(pics.a[s[3]] || pics.v[s[11]]).replace('/500x500-', '/120x120-'), gp = esc(s[14] || (root + 'artists/' + s[3])), t = tix(s);
+      const st = stateOf(s), u = pic(pics.a[s[3]] || pics.v[s[11]]).replace('/500x500-', '/120x120-'), gp = esc(s[14] || (croot + 'artists/' + s[3])), t = tix(s);
       const th = u ? `<a class="gth" href="${gp}" tabindex="-1" aria-hidden="true"><img src="${esc(u)}" alt="" loading="lazy" width="58" height="58"></a>` : LLPOSTER.small(s[2], s[12], gp);
       const far = near() ? walk(s) : '';
       return `<li class="gig th tng">${timeBlock(s, st)}${th}<div class="gi"><a class="gname" href="${gp}">${esc(s[2])}</a>` +
         (s[8] ? `<span class="gsup">with ${esc(s[8])}</span>` : '') +
-        `<span class="gw">${dayTag ? esc(dayTag) + ' · ' : ''}<a class="vlink" href="${root}venues/${esc(s[11])}.html">${esc(s[4])}</a>, ${esc(place && place !== '' ? (s[5] || s[6]) : s[6])}${far ? ` · <b class="kmtag">${far}</b>` : ''}</span>` +
+        `<span class="gw">${dayTag ? esc(dayTag) + ' · ' : ''}<a class="vlink" href="${croot}venues/${esc(s[11])}.html">${esc(s[4])}</a>, ${esc(place && place !== '' ? (s[5] || s[6]) : s[6])}${far ? ` · <b class="kmtag">${far}</b>` : ''}</span>` +
         tixTags(t) + soon(s, st) + (s[21] && (ageOn || s[21] !== 'u') ? `<span class="tag age age-${esc(s[21])}" title="${s[21] === 'u' || s[21] === 'g' ? 'From the venue, not the listing. Check the ticket page.' : 'From the listing'}">${AGE[s[21]]}</span>` : '') + `</div>` +
         `<div class="ga">${buy(s, gp, t)}<span class="ga2">` +
         (near() && s[0] <= addDays(1) ? `<a class="dir" href="${esc(dirUrl(s))}" target="_blank" rel="noopener" data-tk="directions" data-artist="${esc(s[2])}" data-venue="${esc(s[4])}" title="Directions" aria-label="Directions"><i class=ic-nav aria-hidden=true></i></a>`
@@ -379,9 +382,9 @@ window.LL = (function () {
       const top = tn.slice().sort((a, b) => ph(b) - ph(a)).slice(0, 8);
       if (!top.length) { tonightEl.innerHTML = ''; return; }
       const big = u => !u ? '' : u.startsWith('dz:') ? `https://cdn-images.dzcdn.net/images/artist/${u.slice(3)}/500x500-000000-80-0-0.jpg` : u;
-      tonightEl.innerHTML = `<div class="ghead"><h2>Tonight ${place ? 'in ' + esc(place) : 'around Australia'}</h2>${tn.length > top.length ? `<button type="button" class="linkish" data-tonight>All ${tn.length} tonight →</button>` : ''}</div><div class="gcgrid">` +
+      tonightEl.innerHTML = `<div class="ghead"><h2>Tonight ${place ? 'in ' + esc(place) : 'around ' + CN}</h2>${tn.length > top.length ? `<button type="button" class="linkish" data-tonight>All ${tn.length} tonight →</button>` : ''}</div><div class="gcgrid">` +
         top.map(s => { const u = big(pics.a[s[3]] || pics.v[s[11]]); const face = u ? `<span class="gcpic" style="background-image:url(&quot;${esc(u)}&quot;)"></span>` : LLPOSTER.big(s[2], s[12]);
-          return `<a class="gcard" href="${esc(s[14] || (root + 'artists/' + s[3]))}">${face}<span class="gcd"><b>${s[1] ? t12(s[1]) : 'Today'}</b></span>` +
+          return `<a class="gcard" href="${esc(s[14] || (croot + 'artists/' + s[3]))}">${face}<span class="gcd"><b>${s[1] ? t12(s[1]) : 'Today'}</b></span>` +
             `<span class="gcin"><strong>${esc(s[2])}</strong><span>${esc(s[4])}, ${esc(s[5] && s[5] !== s[6] ? s[5] : s[6])}</span></span></a>`; }).join('') + '</div>';
     }
     if (tonightEl) tonightEl.addEventListener('click', ev => { if (ev.target.closest('[data-tonight]')) { when = 'd:' + night; shown = 80; render(); } });
@@ -389,7 +392,7 @@ window.LL = (function () {
     // The bar: where you are, how far, List or Map.
     const openBox = on => { lbox.hidden = !on; lbtn.setAttribute('aria-expanded', String(on)); };
     function paintBar(dayPool) {
-      where.textContent = place === NEAR ? (loc.label === 'you' ? 'Near you' : 'Near ' + loc.label) : place || 'All of Australia';
+      where.textContent = place === NEAR ? (loc.label === 'you' ? 'Near you' : 'Near ' + loc.label) : place || 'All of ' + CN;
       kmSel.hidden = place !== NEAR;
       if (place === NEAR) {
         const narrow = matchMedia('(max-width:760px)').matches;
@@ -408,11 +411,11 @@ window.LL = (function () {
       if (d < bd) { bd = d; best = x.value; } }); return best; };
     function setPlace(p) {
       place = p; city.value = p; shown = 80; openBox(false);
-      if (p && p !== NEAR) { loc = null; dist = {}; try { localStorage.removeItem('llLoc'); } catch (e) {} if (window.LL) LL.setCity(p); }
+      if (p && p !== NEAR) { loc = null; dist = {}; try { localStorage.removeItem(LLSPOT.loc); } catch (e) {} if (window.LL) LL.setCity(p); }
       render();
     }
     function setLoc(l) {
-      loc = l; dist = {}; try { localStorage.setItem('llLoc', JSON.stringify(l)); } catch (e) {} msg.textContent = MSG;
+      loc = l; dist = {}; try { localStorage.setItem(LLSPOT.loc, JSON.stringify(l)); } catch (e) {} msg.textContent = MSG;
       const c = nearestCity(l); if (c && window.LL) LL.setCity(c);
       setPlace(NEAR);
     }
@@ -423,7 +426,7 @@ window.LL = (function () {
         const l = {lat: +p.coords.latitude.toFixed(4), lon: +p.coords.longitude.toFixed(4), label: 'you', gps: 1, at: Date.now()};
         try { const r = await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&zoom=14&lat=${l.lat}&lon=${l.lon}`)).json();
           const a = r.address || {}; l.label = a.suburb || a.town || a.village || a.city || a.hamlet || 'you'; } catch (e) {}
-        if (quiet && place !== NEAR) { loc = l; dist = {}; try { localStorage.setItem('llLoc', JSON.stringify(l)); } catch (e) {} return; }
+        if (quiet && place !== NEAR) { loc = l; dist = {}; try { localStorage.setItem(LLSPOT.loc, JSON.stringify(l)); } catch (e) {} return; }
         setLoc(l);
       }, () => { if (!quiet) { msg.textContent = "We couldn't get your location. Type a suburb or postcode instead."; openBox(true); } },
       {timeout: 10000, maximumAge: 120000, enableHighAccuracy: true});
@@ -435,7 +438,7 @@ window.LL = (function () {
       const v = ev.target.q.value.trim(); if (!v) { msg.textContent = 'Type a suburb or postcode.'; return; }
       msg.textContent = 'Looking that up…';
       try {
-        const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=au&addressdetails=1&q=${encodeURIComponent(v)}`)).json();
+        const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=${CC2}&addressdetails=1&q=${encodeURIComponent(v)}`)).json();
         if (!r.length) { msg.textContent = `We couldn't find "${v}". Try a suburb name or a 4-digit postcode.`; return; }
         const a = r[0].address || {};
         ev.target.q.value = '';
@@ -471,7 +474,7 @@ window.LL = (function () {
       paintBar(dayPool);
       paintStrip(base.filter(inPlace));
       paintTonight(term, list);
-      const span = place === NEAR ? `${kmWords(km)} of ${esc(spotName())}` : place ? 'in ' + esc(place) : 'around Australia';
+      const span = place === NEAR ? `${kmWords(km)} of ${esc(spotName())}` : place ? 'in ' + esc(place) : 'around ' + CN;
       const nNow = tnight ? list.filter(s => stateOf(s) === 'now').length : 0;
       head.textContent = tnight ? 'Tonight' : when === 'all' ? 'Coming up' : 'Gigs';
       count.innerHTML = list.length ? `<b>${list.length.toLocaleString()} ${list.length === 1 ? 'gig' : 'gigs'}</b> ${tnight ? 'tonight ' : ''}${span}${nNow ? `, ${nNow} on now` : ''}.`
@@ -533,8 +536,8 @@ window.LL = (function () {
           const dl = x => { const st = stateOf(x); if (st === 'now') return 'On now'; const [y, m, d] = x[0].split('-').map(Number);
             const dd = st ? '' : new Date(y, m - 1, d).toLocaleDateString('en-AU', {weekday: 'short', day: 'numeric'}) + ' '; return dd + (x[1] ? niceTime(x[1]) : st ? 'Time TBC' : ''); };
           const html = `<div class="tnpop"><b>${esc(s[4])}</b>${near() ? `<small>${walk(s)}</small>` : ''}` + xs.slice(0, 6).map(x =>
-            `<p><span class="tnptime">${esc(dl(x))}</span> <a href="${esc(x[14] || (root + 'artists/' + x[3]))}">${esc(x[2])}</a></p>`).join('') +
-            (xs.length > 6 ? `<p><a href="${root}venues/${esc(s[11])}.html">+${xs.length - 6} more →</a></p>` : '') +
+            `<p><span class="tnptime">${esc(dl(x))}</span> <a href="${esc(x[14] || (croot + 'artists/' + x[3]))}">${esc(x[2])}</a></p>`).join('') +
+            (xs.length > 6 ? `<p><a href="${croot}venues/${esc(s[11])}.html">+${xs.length - 6} more →</a></p>` : '') +
             `<p class="tnpa">${buy(s, '', tix(s))} <a href="${esc(dirUrl(s))}" target="_blank" rel="noopener" data-tk="directions" data-artist="${esc(s[2])}" data-venue="${esc(s[4])}">Directions ↗</a></p></div>`;
           L.circleMarker(ll, {radius: on ? 11 : 9, color: '#fff', weight: 2, fillColor: on ? '#d4341b' : '#141414', fillOpacity: 1}).bindPopup(html, {maxWidth: 260}).addTo(layer);
         });
@@ -553,7 +556,7 @@ window.LL = (function () {
     more.addEventListener('click', () => { shown += 120; render(); });
     city.value = place;
     if (params.get('tonight') === '1' && !loc) openBox(true);   // Tonight near me, but we don't know where you are yet
-    Promise.all([fetch(root + 'gigs.json').then(r => r.json()), fetch(root + 'data/pics.json').then(r => r.json()).catch(() => null)])
+    Promise.all([fetch(croot + 'gigs.json').then(r => r.json()), fetch(croot + 'data/pics.json').then(r => r.json()).catch(() => null)])
       .then(([d, p]) => { all = d; if (p) pics = p; render(); if (LLRANK.knows()) LLRANK.loadRel().then(render); })
       .catch(() => { count.textContent = 'Could not load the gig list. Try refreshing the page.'; });
     // Already let us use your location? Get a fresh fix, since you're probably out, not at home.
@@ -605,10 +608,10 @@ document.addEventListener("click", function (ev) {
     const rad = x => x * Math.PI / 180;
     const dist = (a, b, c, d) => { const h = Math.sin(rad(c - a) / 2) ** 2 + Math.cos(rad(a)) * Math.cos(rad(c)) * Math.sin(rad(d - b) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
     let all = null, loc = null;
-    try { loc = JSON.parse(localStorage.getItem('llLoc') || 'null'); } catch (e) {}
+    try { loc = JSON.parse(localStorage.getItem(LLSPOT.loc) || 'null'); } catch (e) {}
     let kmMine = false;   // until someone picks a distance, we pick one that suits where they are (see autoKm)
     try { const k = localStorage.getItem('llKm'); if (k && [...km.options].some(o => o.value === k)) { km.value = k; kmMine = true; } } catch (e) {}
-    const saveLoc = l => { loc = l; try { l ? localStorage.setItem('llLoc', JSON.stringify(l)) : localStorage.removeItem('llLoc'); } catch (e) {} };
+    const saveLoc = l => { loc = l; try { l ? localStorage.setItem(LLSPOT.loc, JSON.stringify(l)) : localStorage.removeItem(LLSPOT.loc); } catch (e) {} };
     // The nearest big city, for the "This weekend in…" links and for other pages.
     function nearestCity(l) {
       let best = null, bd = 1e9;
@@ -627,7 +630,7 @@ document.addEventListener("click", function (ev) {
       const u = pic(pics.a[s[3]] || pics.v[s[11]]);
       const face = u ? `<span class="gcpic" style="background-image:url(&quot;${esc(u)}&quot;)"></span>` : LLPOSTER.big(s[2], s[12]);
       // An artist with several shows gets one tile that opens their page, where all the dates and venues are.
-      const multi = n > 1, href = multi ? root + 'artists/' + s[3] : (s[14] || (root + 'artists/' + s[3]));
+      const multi = n > 1, href = multi ? croot + 'artists/' + s[3] : (s[14] || (croot + 'artists/' + s[3]));
       return `<a class="gcard" href="${esc(href)}">${face}<span class="gcd"><b>${dd}</b><small>${months[m - 1]}</small></span>` +
         `<span class="gcin"><strong>${esc(s[2])}</strong><span>${day} · ${esc(s[4])}${loc ? ', ' + esc(town) : ''}</span>` +
         `${multi ? `<em class="gmore">+${n - 1} more ${n === 2 ? 'date' : 'dates'}</em>` : ''}${far}</span></a>`;
@@ -635,8 +638,8 @@ document.addEventListener("click", function (ev) {
     function links(c) {
       const o = [...sel.options].find(x => x.value === c) || sel.options[0];
       document.querySelectorAll('#near .nc').forEach(x => x.textContent = o.value);
-      $('nearWk').href = `${root}gigs/${o.dataset.slug}-this-weekend.html`;
-      $('nearAll').href = loc ? `${root}gigs/index.html?near=1` : `${root}gigs/index.html?city=${encodeURIComponent(o.value)}`;   // the main gig guide: near your spot, or set to this city
+      $('nearWk').href = `${croot}gigs/${o.dataset.slug}-this-weekend.html`;
+      $('nearAll').href = loc ? `${croot}gigs/index.html?near=1` : `${croot}gigs/index.html?city=${encodeURIComponent(o.value)}`;   // the main gig guide: near your spot, or set to this city
     }
     function render() {
       km.hidden = !loc;
@@ -748,7 +751,7 @@ document.addEventListener("click", function (ev) {
       if (!q) { if (sel.value) sel.dispatchEvent(new Event('change')); else msg.textContent = 'Type a town or postcode, or pick a city.'; return; }
       msg.textContent = 'Looking that up…';
       try {
-        const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=au&addressdetails=1&q=${encodeURIComponent(q)}`)).json();
+        const r = await (await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=${CC2}&addressdetails=1&q=${encodeURIComponent(q)}`)).json();
         if (!r.length) { msg.textContent = `We couldn't find "${q}". Try a town name or a 4-digit postcode.`; return; }
         const a = r[0].address || {};
         const label = /^\d{4}$/.test(q) ? (a.suburb || a.town || a.village || a.city || q) : (a.suburb || a.town || a.village || a.city || q.replace(/\b\w/g, c => c.toUpperCase()));
@@ -758,7 +761,7 @@ document.addEventListener("click", function (ev) {
       } catch (err) { msg.textContent = "Couldn't look that up right now. Try again in a moment."; }
     });
     render();
-    Promise.all([fetch(root + 'gigs.json').then(r => r.json()), fetch(root + 'data/pics.json').then(r => r.json()).catch(() => null)])
+    Promise.all([fetch(croot + 'gigs.json').then(r => r.json()), fetch(croot + 'data/pics.json').then(r => r.json()).catch(() => null)])
       .then(([d, p]) => { all = d; if (p) pics = p; render(); if (LLRANK.knows()) LLRANK.loadRel().then(render); }).catch(() => {});
   }
 }
@@ -903,7 +906,7 @@ window.MY = (function () {
     const near = (lat, lon) => { let best = '', bd = 250; const r = x => x * Math.PI / 180;
       for (const [c, [la, lo]] of Object.entries(cities)) { const d = 6371 * Math.acos(Math.min(1, Math.sin(r(lat)) * Math.sin(r(la)) + Math.cos(r(lat)) * Math.cos(r(la)) * Math.cos(r(lo - lon)))); if (d < bd) { bd = d; best = c; } }
       return best; };
-    let spot = null; try { spot = JSON.parse(localStorage.getItem('llLoc') || 'null'); } catch (e) {}
+    let spot = null; try { spot = JSON.parse(localStorage.getItem(LLSPOT.loc) || 'null'); } catch (e) {}
     const saved = LL.city() || (spot && spot.city) || '';
     document.addEventListener('llcity', ev => { const c = (ev.detail || {}).city; if (c) show(c); });
     if (!(saved && show(saved))) {
@@ -1123,7 +1126,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const box = document.querySelector('.ycity');
   if (!box) return;
   let c = '';
-  try { c = new URLSearchParams(location.search).get('c') || localStorage.getItem('llCity') || ''; } catch (e) {}
+  try { c = new URLSearchParams(location.search).get('c') || localStorage.getItem(LLSPOT.city) || ''; } catch (e) {}
   if (!c) return;
   const list = box.nextElementSibling;
   if (!list) return;

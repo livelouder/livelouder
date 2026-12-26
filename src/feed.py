@@ -9,6 +9,8 @@ from pathlib import Path
 
 API = "https://app.ticketmaster.com/discovery/v2/events.json"
 
+COUNTRY = "AU"   # "NZ" for the New Zealand section (build.py sets it)
+
 # Metro areas: (name, state, lat, lng, search radius km). Shows are assigned
 # to the nearest metro by venue location.
 METROS = [
@@ -86,7 +88,7 @@ def normalise(ev):
         return None
     loc = v.get("location") or {}
     city = (v.get("city") or {}).get("name", "")
-    state = (v.get("state") or {}).get("stateCode", "")
+    state = "NZ" if COUNTRY == "NZ" else (v.get("state") or {}).get("stateCode", "")
     try:
         metro, mstate = nearest_metro(float(loc["latitude"]), float(loc["longitude"]), city, state)
     except (KeyError, ValueError, TypeError):
@@ -119,7 +121,7 @@ def fetch(root):
     try:
         for name, st, la, lo, r in METROS:
             for page in range(5):  # API allows size*page < 1000
-                data = _get({"countryCode": "AU", "segmentName": "Music", "latlong": f"{la},{lo}",
+                data = _get({"countryCode": COUNTRY, "segmentName": "Music", "latlong": f"{la},{lo}",
                              "radius": r, "unit": "km", "size": 199, "page": page, "sort": "date,asc"}, key)
                 evs = data.get("_embedded", {}).get("events", [])
                 for ev in evs:

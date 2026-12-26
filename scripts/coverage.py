@@ -54,6 +54,20 @@ def main():
         pct = lambda xs: round(100 * sum(1 for g in xs if g.get("time")) / len(xs)) if xs else 0
         rows.append({"city": "Regional " + st, "venues": sum(1 for v in live if v.get("state") == st and v.get("city") not in caps),
                      "target": 0, "upcoming": len(cg), "next7": len(wk), "next7_inner": 0, "time_pct": pct(cg), "time_pct_next7": pct(wk)})
+    # New Zealand (its own files in data/nz/, shown at /nz/): the main cities, then everywhere else.
+    try:
+        load = lambda f: json.load(open(os.path.join(ROOT, "data", "nz", f)))
+        nzv, nzg = [v for v in load("venue_sources.json") if v.get("status") != "closed"], [g for g in load("gigs_found.json") if g.get("date", "") >= t0]
+        nzc = [c["name"] for c in load("config.json")["cities"]]
+    except (OSError, ValueError):
+        nzv, nzg, nzc = [], [], []
+    for name in nzc + (["Other NZ towns"] if nzc else []):
+        mine = lambda x: x.get("city") == name if name in nzc else x.get("city") not in nzc
+        cg = [g for g in nzg if mine(g)]
+        wk = [g for g in cg if g["date"] < t7]
+        pct = lambda xs: round(100 * sum(1 for g in xs if g.get("time")) / len(xs)) if xs else 0
+        rows.append({"city": name if name not in nzc else name + " NZ", "venues": sum(1 for v in nzv if mine(v)), "target": 0, "upcoming": len(cg),
+                     "next7": len(wk), "next7_inner": 0, "time_pct": pct(cg), "time_pct_next7": pct(wk)})
     if "--json" in sys.argv:
         print(json.dumps({"date": t0, "cities": rows}, indent=1))
         return

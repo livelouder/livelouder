@@ -1,7 +1,7 @@
 /* Tours page and Artists A–Z: city picker (shared with the rest of the site via window.LL), search and filters. */
 document.addEventListener('DOMContentLoaded', function () {
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var root = document.body.dataset.root || '/';
+  var root = document.body.dataset.root || '/', cc = document.body.dataset.cc || '', croot = root + cc;   // croot: this country's gig pages
   var getCity = function () { return (window.LL && window.LL.city()) || ''; };
   var setCity = function (c) { if (window.LL) window.LL.setCity(c); };
   // Keep the filter bar just under the site header.
@@ -39,8 +39,8 @@ document.addEventListener('DOMContentLoaded', function () {
     if (c0 && [].some.call(sel.options, function (o) { return o.value === c0; })) sel.value = c0;
     var card = function (x, city) {
       var my = city ? x.d.filter(function (r) { return r[1] === city; }) : [];
-      var img = x.p ? '<a class="tc2i" href="' + root + 'artists/' + x.s + '.html" style="background-image:url(&quot;' + esc(x.p) + '&quot;)" aria-hidden="true" tabindex="-1"></a>'
-        : '<a class="tc2i tc2n" href="' + root + 'artists/' + x.s + '.html" aria-hidden="true" tabindex="-1">' + (window.LLPOSTER ? LLPOSTER.big(x.n, x.gs) : '') + '</a>';
+      var img = x.p ? '<a class="tc2i" href="' + croot + 'artists/' + x.s + '.html" style="background-image:url(&quot;' + esc(x.p) + '&quot;)" aria-hidden="true" tabindex="-1"></a>'
+        : '<a class="tc2i tc2n" href="' + croot + 'artists/' + x.s + '.html" aria-hidden="true" tabindex="-1">' + (window.LLPOSTER ? LLPOSTER.big(x.n, x.gs) : '') + '</a>';
       var cs = []; x.d.forEach(function (r) { if (cs.indexOf(r[1]) < 0) cs.push(r[1]); });
       var when, more, btn;
       if (my.length) {
@@ -48,13 +48,13 @@ document.addEventListener('DOMContentLoaded', function () {
         var others = cs.filter(function (c) { return c !== city; });
         more = others.length ? 'Also ' + others.slice(0, 3).join(', ') + (others.length > 3 ? ' +' + (others.length - 3) : '') : 'Only ' + city + ' show';
         btn = my[0][3] ? '<a class="tc2btn" href="' + esc(my[0][3]) + '" target="_blank" rel="noopener" data-tk="tickets" data-artist="' + esc(x.n) + '" data-venue="' + esc(my[0][2]) + '" data-city="' + esc(city) + '">Get tickets ↗</a>'
-          : '<a class="tc2btn" href="' + root + 'artists/' + x.s + '.html' + (city ? '?c=' + encodeURIComponent(city) : '') + '#dates">Dates &amp; tickets →</a>';
+          : '<a class="tc2btn" href="' + croot + 'artists/' + x.s + '.html' + (city ? '?c=' + encodeURIComponent(city) : '') + '#dates">Dates &amp; tickets →</a>';
       } else {
         when = x.d.length ? '<b>' + esc(dShort(x.d[0][0]) + (x.d[x.d.length - 1][0] !== x.d[0][0] ? ' – ' + dShort(x.d[x.d.length - 1][0]) : '')) + '</b>' : '<b>Dates to be announced</b>';
         more = x.d.length ? cs.length + (cs.length === 1 ? ' city: ' : ' cities: ') + cs.slice(0, 3).join(', ') + (cs.length > 3 ? ' +' + (cs.length - 3) : '') : '';
-        btn = '<a class="tc2btn" href="' + root + 'artists/' + x.s + '.html' + (city ? '?c=' + encodeURIComponent(city) : '') + '#dates">Dates &amp; tickets →</a>';
+        btn = '<a class="tc2btn" href="' + croot + 'artists/' + x.s + '.html' + (city ? '?c=' + encodeURIComponent(city) : '') + '#dates">Dates &amp; tickets →</a>';
       }
-      return '<article class="tc2">' + img + '<div class="tc2b"><h3><a href="' + root + 'artists/' + x.s + '.html">' + esc(x.n) + '</a></h3><p class="tc2t">' + esc(x.t) +
+      return '<article class="tc2">' + img + '<div class="tc2b"><h3><a href="' + croot + 'artists/' + x.s + '.html">' + esc(x.n) + '</a></h3><p class="tc2t">' + esc(x.t) +
         '</p><p class="tc2d">' + when + (x.so ? '<span class="tc2so">Sold out</span>' : '') + '</p><p class="tc2m">' + esc(more) + '</p>' + btn + '</div></article>';
     };
     var tjob = 0;
@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', function () {
         if (queue.length) requestAnimationFrame(fill);
       })();
       months.innerHTML = keys.map(function (k) { return '<button type="button" data-k="' + k + '">' + mLabel(k, true) + '</button>'; }).join('');
-      count.textContent = n + (n === 1 ? ' tour' : ' tours') + (city ? ' coming to ' + city : ' coming to Australia') + (city ? ' · we’ll remember your city' : '');
+      count.textContent = n + (n === 1 ? ' tour' : ' tours') + (city ? ' coming to ' + city : ' coming to ' + (cc ? 'New Zealand' : 'Australia')) + (city ? ' · we’ll remember your city' : '');
     };
     sel.addEventListener('change', function () { setCity(sel.value); render(); });
     var tqt = 0;
@@ -121,7 +121,7 @@ document.addEventListener('DOMContentLoaded', function () {
       var r = x.r, n = r[1].length;
       var pic = r[2] ? '<span class="azp"><img src="' + esc(r[2]) + '" alt="" loading="lazy"></span>'
         : '<span class="azp poster ps ps-' + r[3] + ' pl-' + (n <= 9 ? 's' : n <= 18 ? 'm' : n <= 30 ? 'l' : 'xl') + '" style="--h:' + r[4] + '" aria-hidden="true"><span class="pn">' + esc(r[1]) + '</span><span class="plive">Live</span></span>';
-      return '<a class="azt" href="' + root + 'artists/' + r[0] + '.html"><span class="azw">' + pic + (r[11] > 2 ? '<em>' + r[11] + ' shows</em>' : '') +
+      return '<a class="azt" href="' + croot + 'artists/' + r[0] + '.html"><span class="azw">' + pic + (r[11] > 2 ? '<em>' + r[11] + ' shows</em>' : '') +
         (r[10] === 't' ? '<i class="aztrib">Tribute</i>' : '') + '</span><b>' + esc(r[1]) + '</b><small>' + (r[6] ? 'Next: ' + dsh(r[6]) + ' · ' + esc(r[7]) : 'No dates yet') + '</small></a>';
     };
     var draw = function () {
@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded', function () {
     var folBox = document.getElementById('azfol'), fol = null, folWant = '';
     function showFol() {
       var text = fold(aq.value.trim());
-      if (text.length < 2 || mode || ag || letter || !folBox) { if (folBox) folBox.hidden = true; return; }
+      if (text.length < 2 || mode || ag || letter || !folBox || cc) { if (folBox) folBox.hidden = true; return; }
       if (!fol) {
         folWant = text;
         if (fol === null) { fol = false; fetch(root + 'data/followable.json').then(function (r) { return r.json(); }).catch(function () { return []; })

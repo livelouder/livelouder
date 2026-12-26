@@ -196,6 +196,8 @@ def geocode(venues, root, limit=40):
     venues: {key: (name, suburb, city, state)}. Returns {key: [lat, lon]}."""
     import time
     path = root / "data/geo.json"
+    nz = os.environ.get("LL_COUNTRY") == "NZ"
+    tail = "New Zealand" if nz else "Australia"
     cache = json.loads(path.read_text()) if path.exists() else {}
     looked = 0
     for k, (name, suburb, city, state) in venues.items():
@@ -206,9 +208,10 @@ def geocode(venues, root, limit=40):
         looked += 1
         hit = None
         # Last resort: the town or suburb itself (marked approximate with a third value, 1).
-        for i, q in enumerate((f"{name}, {suburb}, {state}, Australia", f"{name}, {city}, Australia", f"{suburb or city}, {state}, Australia")):
+        for i, q in enumerate(((f"{name}, {suburb}, {tail}", f"{name}, {city}, {tail}", f"{suburb or city}, {tail}") if nz else
+                               (f"{name}, {suburb}, {state}, Australia", f"{name}, {city}, Australia", f"{suburb or city}, {state}, Australia"))):
             try:
-                url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({"q": q, "format": "json", "limit": 1, "countrycodes": "au"})
+                url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode({"q": q, "format": "json", "limit": 1, "countrycodes": "nz" if nz else "au"})
                 req = urllib.request.Request(url, headers={"User-Agent": "LiveLouder/1.0 (hello@livelouder.com.au)"})
                 with urllib.request.urlopen(req, timeout=15) as r:
                     res = json.loads(r.read().decode())

@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SELLER = re.compile(r"oztix|moshtix|humanitix|ticketmaster|ticketek|pxf\.io|axs\.com|eventbrite|trybooking|stickytickets|megatix|"
                     r"ticketsearch|eventfinda|dice\.fm|ticketebo|qtix|gotix|iwannaticket|flicket|eventflo|123tix|triniq|showticks|"
                     r"feverup|ticketfairy|tickettailor|ticketbooth|ticketlink|seeitlive|leapevents|frntr\.co|untld\.group|simpletix|red61|"
-                    r"^tickets\.|^tix\.|^boxoffice\.|^splash\.|livenation\.com\.au$")
+                    r"^tickets\.|^tix\.|^boxoffice\.|^splash\.|livenation\.com\.au$|livenation\.co\.nz$|undertheradar\.co\.nz|iticket\.co\.nz")
 BAD = re.compile(r"noise11|themusic\.com|^ra\.co$|indaily|russh|rollingstone|thenote|timeout\.com|glamadelaide|scenestr|beat\.com\.au|"
                  r"tonedeaf|musicfeeds|happymag|broadsheet|concreteplayground|theurbanlist|theaureview|^visit|tourism|"
                  r"outbackqueensland|discovertasmania|queensland\.com$|sydney\.com$|atdw\.com\.au|facebook|instagram|tixel|viagogo|"
