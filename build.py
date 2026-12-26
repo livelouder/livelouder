@@ -1294,7 +1294,7 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
     if NZ:   # links to the pages this section has stay in it; everything else (news, vinyl, My gigs, the design files) is the main site's
         def _nzl(m_):
             u_ = m_.group(2); n_ = u_.split("?")[0].split("#")[0]
-            if n_ in ("", "index.html") or n_.startswith(tuple(x_.removesuffix(".html") for x_ in NZ_PAGES[1:] + NZ_SHARED)): return m_.group(0)
+            if n_ in ("", "./", "index.html") or n_.startswith(tuple(x_.removesuffix(".html") for x_ in NZ_PAGES[1:] + NZ_SHARED)): return m_.group(0)
             if u_.startswith("@au/") or ("." not in n_.rsplit("/", 1)[-1] and not n_.startswith((".netlify", "u/", "data/"))):   # an Australian page
                 return m_.group(1) + "https://livelouder.com.au/" + u_.removeprefix("@au/") + '" target="_blank" rel="noopener'
             return m_.group(1) + r + "../" + u_   # design files, pictures

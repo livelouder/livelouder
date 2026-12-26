@@ -42,7 +42,7 @@ def _shared(html, chrome, keep, data):
     html = re.sub(r'<section class="band signup">.*?</section>', "", html, flags=re.S)   # the Weekly only covers Australian gigs so far
     def link(m):
         attr, u = m.group(1), m.group(2)
-        if re.match(r"[a-z]+:|//|#|\?|/|\0", u): return m.group(0)
+        if re.match(r"[a-z]+:|//|#|\?|/|\0|'", u): return m.group(0)      # ' = a link a script fills in (search results)
         path = re.sub(r"^(\.\./)+", "", u)
         n = re.split(r"[?#]", path)[0]
         if n in ("", "./") or n.rstrip("/") in keep: return m.group(0)
@@ -91,6 +91,9 @@ def _check_domain(root, nz_out):
     named = lambda k: set(re.findall(r'"([^"]+)"', re.search(k + r" = \[(.*?)\]", js, re.S).group(1)))
     missing = ({p.name for p in nz_out.iterdir() if p.is_dir() and p.name != "data"} - named("DIRS")) \
         | ({p.stem for p in nz_out.glob("*.html") if p.name != "index.html"} - named("PAGES"))
+    astray = [p.relative_to(nz_out).as_posix() for p in nz_out.rglob("*.html") if re.search(r'href="https://livelouder[.]com[.]au/([.]/|\'[+])', p.read_text())]
+    if astray:
+        print("new zealand: home or search links that go to livelouder.com.au by mistake:", ", ".join(astray[:9]))
     if missing:
         print("new zealand: add to nz-domain.js, or livelouder.co.nz shows the Australian page:", ", ".join(sorted(missing)))
 
