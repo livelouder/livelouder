@@ -1,0 +1,3916 @@
+<!DOCTYPE html>
+
+<html lang="en-AU">
+
+
+<link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css"
+    />
+
+<head>
+
+	<script
+		src="https://browser.sentry-cdn.com/5.29.2/bundle.min.js"
+		integrity="sha384-ir4+BihBClNpjZk3UKgHTr0cwRhujAjy/M5VEGvcOzjhM1Db79GAg9xLxYn4uVK4"
+		crossorigin="anonymous">
+	</script>
+	<script>
+		Sentry.init({
+			dsn: "https://a7c1385511eb4b45995ef1380a727838@o500868.ingest.sentry.io/5588029",
+			release: "v26.12.0",
+			beforeSend: (event) => {
+				// filter out sentry events from invalid domains
+				const url = event.request?.url;
+				const isMissingSubdomain = url && 
+					(url.startsWith('https://preview.red61') || url.startsWith('https://online.red61' || url.startsWith('https://online.qa.red61')))
+    			if (isMissingSubdomain) {
+      				return null;
+    			}
+    			return event;
+			},
+		});
+		Sentry.configureScope((scope) => {
+			scope.setTag("website", document.location.origin);
+		});
+	</script>
+	<meta name="viewport" content="width=device-width, initial-scale=1"/>
+	<title>The Wedge &#8211; Wellington Shire Council</title>
+
+
+<style>
+@media (max-width: 992px){
+	.carousel-inner {
+	height: 340px !important;
+	}
+}
+
+@media (max-width: 576px){
+	.carousel-inner {
+	height: 340px !important;
+	}
+}
+</style>
+<meta name='robots' content='max-image-preview:large' />
+<link rel='dns-prefetch' href='//red61-digital-react-player.s3.eu-west-2.amazonaws.com' />
+<link rel='dns-prefetch' href='//cdnjs.cloudflare.com' />
+<link rel='dns-prefetch' href='//fonts.googleapis.com' />
+<link rel="alternate" type="application/rss+xml" title="The Wedge &raquo; Feed" href="https://tickets.thewedge.com.au/feed/" />
+<link rel="alternate" type="application/rss+xml" title="The Wedge &raquo; Comments Feed" href="https://tickets.thewedge.com.au/comments/feed/" />
+<style id="wp-img-auto-sizes-contain-inline-css">
+img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
+/*# sourceURL=wp-img-auto-sizes-contain-inline-css */
+</style>
+<style id="wp-emoji-styles-inline-css">
+
+	img.wp-smiley, img.emoji {
+		display: inline !important;
+		border: none !important;
+		box-shadow: none !important;
+		height: 1em !important;
+		width: 1em !important;
+		margin: 0 0.07em !important;
+		vertical-align: -0.1em !important;
+		background: none !important;
+		padding: 0 !important;
+	}
+/*# sourceURL=wp-emoji-styles-inline-css */
+</style>
+<style id="wp-block-library-inline-css">
+:root{--wp-block-synced-color:#7a00df;--wp-block-synced-color--rgb:122,0,223;--wp-bound-block-color:var(--wp-block-synced-color);--wp-editor-canvas-background:#ddd;--wp-admin-theme-color:#3858e9;--wp-admin-theme-color--rgb:56,88,233;--wp-admin-theme-color-darker-10:#2145e6;--wp-admin-theme-color-darker-10--rgb:33.0384615385,68.7307692308,230.4615384615;--wp-admin-theme-color-darker-20:#183ad6;--wp-admin-theme-color-darker-20--rgb:23.6923076923,58.1538461538,214.3076923077;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){:root{--wp-admin-border-width-focus:1.5px}}body.admin-color-fresh{--wp-admin-theme-color:#007cba;--wp-admin-theme-color--rgb:0,124,186;--wp-admin-theme-color-darker-10:#006ba1;--wp-admin-theme-color-darker-10--rgb:0,107,160.5;--wp-admin-theme-color-darker-20:#005a87;--wp-admin-theme-color-darker-20--rgb:0,90,135;--wp-admin-border-width-focus:2px}@media (min-resolution:192dpi){body.admin-color-fresh{--wp-admin-border-width-focus:1.5px}}.wp-element-button{cursor:pointer}:root .has-very-light-gray-background-color{background-color:#eee}:root .has-very-dark-gray-background-color{background-color:#313131}:root .has-very-light-gray-color{color:#eee}:root .has-very-dark-gray-color{color:#313131}:root .has-vivid-green-cyan-to-vivid-cyan-blue-gradient-background{background:linear-gradient(135deg,#00d084,#0693e3)}:root .has-purple-crush-gradient-background{background:linear-gradient(135deg,#34e2e4,#4721fb 50%,#ab1dfe)}:root .has-hazy-dawn-gradient-background{background:linear-gradient(135deg,#faaca8,#dad0ec)}:root .has-subdued-olive-gradient-background{background:linear-gradient(135deg,#fafae1,#67a671)}:root .has-atomic-cream-gradient-background{background:linear-gradient(135deg,#fdd79a,#004a59)}:root .has-nightshade-gradient-background{background:linear-gradient(135deg,#330968,#31cdcf)}:root .has-midnight-gradient-background{background:linear-gradient(135deg,#020381,#2874fc)}:root{--wp--preset--font-size--normal:16px;--wp--preset--font-size--huge:42px}.has-regular-font-size{font-size:1em}.has-larger-font-size{font-size:2.625em}.has-normal-font-size{font-size:var(--wp--preset--font-size--normal)}.has-huge-font-size{font-size:var(--wp--preset--font-size--huge)}:root .has-text-align-center{text-align:center}:root .has-text-align-left{text-align:left}:root .has-text-align-right{text-align:right}:root .has-inline-color,:root .has-link-color a,:root .has-text-color{-webkit-text-fill-color:currentColor}.has-fit-text{white-space:nowrap!important}#end-resizable-editor-section{display:none}.aligncenter{clear:both}.items-justified-left{justify-content:flex-start}.items-justified-center{justify-content:center}.items-justified-right{justify-content:flex-end}.items-justified-space-between{justify-content:space-between}.screen-reader-text{border:0;clip-path:inset(50%);height:1px;margin:-1px;overflow:hidden;overflow-wrap:normal!important;padding:0;position:absolute;width:1px;word-break:normal!important}.screen-reader-text:focus{background-color:#ddd;clip-path:none;color:#444;display:block;font-size:1em;height:auto;left:5px;line-height:normal;padding:15px 23px 14px;text-decoration:none;top:5px;width:auto;z-index:100000}html :where(.has-border-color){border-style:solid}html :where([style^=border-color],[style*=";border-color"],[style*="; border-color"]){border-style:solid}html :where([style^=border-top-color],[style*=";border-top-color"],[style*="; border-top-color"]){border-top-style:solid}html :where([style^=border-right-color],[style*=";border-right-color"],[style*="; border-right-color"]){border-right-style:solid}html :where([style^=border-bottom-color],[style*=";border-bottom-color"],[style*="; border-bottom-color"]){border-bottom-style:solid}html :where([style^=border-left-color],[style*=";border-left-color"],[style*="; border-left-color"]){border-left-style:solid}html :where([style^=border-width],[style*=";border-width"],[style*="; border-width"]){border-style:solid}html :where([style^=border-top-width],[style*=";border-top-width"],[style*="; border-top-width"]){border-top-style:solid}html :where([style^=border-right-width],[style*=";border-right-width"],[style*="; border-right-width"]){border-right-style:solid}html :where([style^=border-bottom-width],[style*=";border-bottom-width"],[style*="; border-bottom-width"]){border-bottom-style:solid}html :where([style^=border-left-width],[style*=";border-left-width"],[style*="; border-left-width"]){border-left-style:solid}html :where(img[class*=wp-image-]){height:auto;max-width:100%}:where(figure){margin:0 0 1em}html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:var(--wp-admin--admin-bar--height,0px)}@media screen and (max-width:600px){html :where(.is-position-sticky){--wp-admin--admin-bar--position-offset:0px}}@supports (not (-webkit-backdrop-filter:blur(1px))) and (not (-moz-appearance:none)){mtd[columnalign=right]{text-align:-webkit-right}mtd[columnalign=left]{text-align:-webkit-left}menclose[notation~=top]{border-top:.065em solid;padding-top:.1em}menclose[notation~=bottom]{border-bottom:.065em solid;padding-bottom:.1em}}
+
+/*# sourceURL=/wp-includes/css/dist/block-library/common.min.css */
+</style>
+<style id="classic-theme-styles-inline-css">
+/*! This file is auto-generated */
+.wp-block-button__link{color:#fff;background-color:#32373c;border-radius:9999px;box-shadow:none;text-decoration:none;padding:calc(.667em + 2px) calc(1.333em + 2px);font-size:1.125em}.wp-block-file__button{background:#32373c;color:#fff;text-decoration:none}
+/*# sourceURL=/wp-includes/css/classic-themes.min.css */
+</style>
+
+<style id="global-styles-inline-css">
+:root{--wp--preset--aspect-ratio--square: 1;--wp--preset--aspect-ratio--4-3: 4/3;--wp--preset--aspect-ratio--3-4: 3/4;--wp--preset--aspect-ratio--3-2: 3/2;--wp--preset--aspect-ratio--2-3: 2/3;--wp--preset--aspect-ratio--16-9: 16/9;--wp--preset--aspect-ratio--9-16: 9/16;--wp--preset--color--black: #000000;--wp--preset--color--cyan-bluish-gray: #abb8c3;--wp--preset--color--white: #ffffff;--wp--preset--color--pale-pink: #f78da7;--wp--preset--color--vivid-red: #cf2e2e;--wp--preset--color--luminous-vivid-orange: #ff6900;--wp--preset--color--luminous-vivid-amber: #fcb900;--wp--preset--color--light-green-cyan: #7bdcb5;--wp--preset--color--vivid-green-cyan: #00d084;--wp--preset--color--pale-cyan-blue: #8ed1fc;--wp--preset--color--vivid-cyan-blue: #0693e3;--wp--preset--color--vivid-purple: #9b51e0;--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple: linear-gradient(135deg,rgb(6,147,227) 0%,rgb(155,81,224) 100%);--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan: linear-gradient(135deg,rgb(122,220,180) 0%,rgb(0,208,130) 100%);--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange: linear-gradient(135deg,rgb(252,185,0) 0%,rgb(255,105,0) 100%);--wp--preset--gradient--luminous-vivid-orange-to-vivid-red: linear-gradient(135deg,rgb(255,105,0) 0%,rgb(207,46,46) 100%);--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray: linear-gradient(135deg,rgb(238,238,238) 0%,rgb(169,184,195) 100%);--wp--preset--gradient--cool-to-warm-spectrum: linear-gradient(135deg,rgb(74,234,220) 0%,rgb(151,120,209) 20%,rgb(207,42,186) 40%,rgb(238,44,130) 60%,rgb(251,105,98) 80%,rgb(254,248,76) 100%);--wp--preset--gradient--blush-light-purple: linear-gradient(135deg,rgb(255,206,236) 0%,rgb(152,150,240) 100%);--wp--preset--gradient--blush-bordeaux: linear-gradient(135deg,rgb(254,205,165) 0%,rgb(254,45,45) 50%,rgb(107,0,62) 100%);--wp--preset--gradient--luminous-dusk: linear-gradient(135deg,rgb(255,203,112) 0%,rgb(199,81,192) 50%,rgb(65,88,208) 100%);--wp--preset--gradient--pale-ocean: linear-gradient(135deg,rgb(255,245,203) 0%,rgb(182,227,212) 50%,rgb(51,167,181) 100%);--wp--preset--gradient--electric-grass: linear-gradient(135deg,rgb(202,248,128) 0%,rgb(113,206,126) 100%);--wp--preset--gradient--midnight: linear-gradient(135deg,rgb(2,3,129) 0%,rgb(40,116,252) 100%);--wp--preset--font-size--small: 13px;--wp--preset--font-size--medium: 20px;--wp--preset--font-size--large: 36px;--wp--preset--font-size--x-large: 42px;--wp--preset--text-shadow--light: 0.05em 0.05em 0.1em rgba(0, 0, 0, 0.3);--wp--preset--text-shadow--strong: 0.1em 0.1em 0.25em rgba(0, 0, 0, 0.5);--wp--preset--spacing--20: 0.44rem;--wp--preset--spacing--30: 0.67rem;--wp--preset--spacing--40: 1rem;--wp--preset--spacing--50: 1.5rem;--wp--preset--spacing--60: 2.25rem;--wp--preset--spacing--70: 3.38rem;--wp--preset--spacing--80: 5.06rem;--wp--preset--shadow--natural: 6px 6px 9px rgba(0, 0, 0, 0.2);--wp--preset--shadow--deep: 12px 12px 50px rgba(0, 0, 0, 0.4);--wp--preset--shadow--sharp: 6px 6px 0px rgba(0, 0, 0, 0.2);--wp--preset--shadow--outlined: 6px 6px 0px -3px rgb(255, 255, 255), 6px 6px rgb(0, 0, 0);--wp--preset--shadow--crisp: 6px 6px 0px rgb(0, 0, 0);}.wp-block-button{--wp--preset--dimension--25: 25%;--wp--preset--dimension--50: 50%;--wp--preset--dimension--75: 75%;--wp--preset--dimension--100: 100%;}:where(body) { margin: 0; }:where(.is-layout-flex){gap: 0.5em;}:where(.is-layout-grid){gap: 0.5em;}body .is-layout-flex{display: flex;}.is-layout-flex{flex-wrap: wrap;align-items: center;}.is-layout-flex > :is(*, div){margin: 0;}body .is-layout-grid{display: grid;}.is-layout-grid > :is(*, div){margin: 0;}body{padding-top: 0px;padding-right: 0px;padding-bottom: 0px;padding-left: 0px;}:root :where(.wp-element-button, .wp-block-button__link){background-color: #32373c;border-width: 0;color: #fff;font-family: inherit;font-size: inherit;font-style: inherit;font-weight: inherit;letter-spacing: inherit;line-height: inherit;padding-top: calc(0.667em + 2px);padding-right: calc(1.333em + 2px);padding-bottom: calc(0.667em + 2px);padding-left: calc(1.333em + 2px);text-decoration: none;text-transform: inherit;}.has-black-color{color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-color{color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-color{color: var(--wp--preset--color--white) !important;}.has-pale-pink-color{color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-color{color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-color{color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-color{color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-color{color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-color{color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-color{color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-color{color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-color{color: var(--wp--preset--color--vivid-purple) !important;}.has-black-background-color{background-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-background-color{background-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-background-color{background-color: var(--wp--preset--color--white) !important;}.has-pale-pink-background-color{background-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-background-color{background-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-background-color{background-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-background-color{background-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-background-color{background-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-background-color{background-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-background-color{background-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-background-color{background-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-background-color{background-color: var(--wp--preset--color--vivid-purple) !important;}.has-black-border-color{border-color: var(--wp--preset--color--black) !important;}.has-cyan-bluish-gray-border-color{border-color: var(--wp--preset--color--cyan-bluish-gray) !important;}.has-white-border-color{border-color: var(--wp--preset--color--white) !important;}.has-pale-pink-border-color{border-color: var(--wp--preset--color--pale-pink) !important;}.has-vivid-red-border-color{border-color: var(--wp--preset--color--vivid-red) !important;}.has-luminous-vivid-orange-border-color{border-color: var(--wp--preset--color--luminous-vivid-orange) !important;}.has-luminous-vivid-amber-border-color{border-color: var(--wp--preset--color--luminous-vivid-amber) !important;}.has-light-green-cyan-border-color{border-color: var(--wp--preset--color--light-green-cyan) !important;}.has-vivid-green-cyan-border-color{border-color: var(--wp--preset--color--vivid-green-cyan) !important;}.has-pale-cyan-blue-border-color{border-color: var(--wp--preset--color--pale-cyan-blue) !important;}.has-vivid-cyan-blue-border-color{border-color: var(--wp--preset--color--vivid-cyan-blue) !important;}.has-vivid-purple-border-color{border-color: var(--wp--preset--color--vivid-purple) !important;}.has-vivid-cyan-blue-to-vivid-purple-gradient-background{background: var(--wp--preset--gradient--vivid-cyan-blue-to-vivid-purple) !important;}.has-light-green-cyan-to-vivid-green-cyan-gradient-background{background: var(--wp--preset--gradient--light-green-cyan-to-vivid-green-cyan) !important;}.has-luminous-vivid-amber-to-luminous-vivid-orange-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-amber-to-luminous-vivid-orange) !important;}.has-luminous-vivid-orange-to-vivid-red-gradient-background{background: var(--wp--preset--gradient--luminous-vivid-orange-to-vivid-red) !important;}.has-very-light-gray-to-cyan-bluish-gray-gradient-background{background: var(--wp--preset--gradient--very-light-gray-to-cyan-bluish-gray) !important;}.has-cool-to-warm-spectrum-gradient-background{background: var(--wp--preset--gradient--cool-to-warm-spectrum) !important;}.has-blush-light-purple-gradient-background{background: var(--wp--preset--gradient--blush-light-purple) !important;}.has-blush-bordeaux-gradient-background{background: var(--wp--preset--gradient--blush-bordeaux) !important;}.has-luminous-dusk-gradient-background{background: var(--wp--preset--gradient--luminous-dusk) !important;}.has-pale-ocean-gradient-background{background: var(--wp--preset--gradient--pale-ocean) !important;}.has-electric-grass-gradient-background{background: var(--wp--preset--gradient--electric-grass) !important;}.has-midnight-gradient-background{background: var(--wp--preset--gradient--midnight) !important;}.has-small-font-size{font-size: var(--wp--preset--font-size--small) !important;}.has-medium-font-size{font-size: var(--wp--preset--font-size--medium) !important;}.has-large-font-size{font-size: var(--wp--preset--font-size--large) !important;}.has-x-large-font-size{font-size: var(--wp--preset--font-size--x-large) !important;}.has-light-text-shadow{text-shadow: var(--wp--preset--text-shadow--light) !important;}.has-strong-text-shadow{text-shadow: var(--wp--preset--text-shadow--strong) !important;}
+/*# sourceURL=global-styles-inline-css */
+</style>
+
+<link rel='stylesheet' id='contact-form-7-css' href='https://tickets.thewedge.com.au/wp-content/plugins/contact-form-7/includes/css/styles.css?ver=6.2.1' media='all' />
+<link rel='stylesheet' id='styles-css' href='https://tickets.thewedge.com.au/wp-content/themes/red61/dist/css/styles.min.css?ver=v26.12.0' media='all' />
+<style id="styles-inline-css">
+* { font-family: Lato; }
+.primary-color {
+	color: #000000 !important;
+}
+.primary-color-background {
+	background-color: #000000 !important;
+	color: white;
+}
+.donation-frequencys-ul input[type="radio"]:checked + label {
+    background: #000000 !important;
+    color: white;
+}
+a, .secondary-color {
+	color: #cc0202;
+}
+.menu-color {
+	background-color: #000000;
+}
+.footer-bg-color {
+	background-color: #ffffff;
+}
+.primary-bg-color {
+	background-color: #000000 !important;
+}
+.primary-bg-fade {
+  background-image: linear-gradient(to bottom,  #000000, #4b4b4b);
+}
+.secondary-bg-color {
+	background-color: #cc0202 !important;
+}
+.low-availability-bg-color {
+	background-color: #FFA500 !important;
+	color: white !important;
+}
+.low-availability-border-color {
+	border-color: #FFA500 !important;
+}
+.menu-bg-color {
+	background-color: #000000;
+}
+.primary-border-color {
+	border-color: #000000 !important;
+}
+.secondary-border-1px {
+	border: 1px solid #cc0202;
+}
+.secondary-border-color {
+	border-color: #cc0202 !important;
+}
+.green-selected-bg-color {
+	background-color: #45796e;
+}
+.menu-basket-bg-color {
+	background-color: #000000;
+	border: 1px solid #000000;
+}
+header .navbar .navbar-nav li .dropdown-menu {
+	background-color: #000000;
+}
+header .navbar .navbar-nav li .dropdown-menu .dropdown-item:focus, header .navbar .navbar-nav li .dropdown-menu .dropdown-item:hover {
+	background-color: #000000;
+}
+header .navbar .navbar-nav li a, footer .subscribe-row .footer-links li a {
+	color: #ffffff;
+}
+header .navbar .navbar-nav li.active > a, header .navbar .navbar-nav li:hover > a {
+	color: #c40000;
+	border-color: #c40000;
+}
+header .navbar .navbar-toggler svg,
+header .navbar #hamburger-container .hamburger-basket-class svg {
+	fill: #ffffff;
+	width: 25px;
+	height: 25px;
+}
+header .navbar #hamburger-container .hamburger-basket-class .mobile-basket-svg svg{
+	fill: white;
+}
+footer .subscribe-row .footer-links li a:hover {
+	color: #c40000;
+}
+/*  Control the time slider */
+.filter-card .range-select .irs--round .irs-from, .filter-card .range-select .irs--round .irs-min, .filter-card .range-select .irs--round .irs-to {
+	color: #000000;
+}
+.filter-card .range-select .irs--round .irs-handle {
+	border-color: #000000;
+	background-color: #000000;
+}
+.filter-card .range-select .irs--round .irs-bar {
+	background-color: #000000;
+}
+.banner-slider .main_search .custom-form .form-control:focus,
+.search-event .custom-form .form-control:focus {
+	border-color: #000000 !important;
+}
+/* checkboxes and radios */
+.filter-card .via-box .checkbox-style:checked+.checkbox-style-3-label:before,
+.accounts .check-preference .checkbox-style:checked+.checkbox-style-3-label:before,
+.membership .card-custom .radio-style:checked+.radio-style-1-label:before,
+.membership .card-custom .card_body .checkbox-style:checked+.checkbox-style-3-label:before,
+.microsites .radio-style:checked+.radio-style-1-label:before {
+    background: #000000;
+    color: #fff;
+    border-color: #000000;
+}
+
+.events-filter-digital .radio-style:checked+.radio-style-1-label:before,
+.events-filter-digital-mobile .radio-style:checked+.radio-style-1-label:before {
+    background: #cc0202;
+    color: #fff;
+    border-color: #cc0202;
+}
+
+.filter-card .calendar-wraper .table tbody tr td.active, .filter-card .calendar-wraper .table tbody tr td.today, .filter-card .calendar-wraper .table tbody tr td:focus, .filter-card .calendar-wraper .table tbody tr td:hover{
+    background-color: #000000;
+}
+.btn-success:not(:disabled):not(.disabled):active:focus{
+    box-shadow: 0 0 0 0;
+}
+/* login active pill */
+.microsites .login-regiter .nav li a.active {
+	border-color: #000000;
+}
+.microsites .custom-form .checkbox-style:checked+.checkbox-style-3-label:before {
+	border-color: #000000;
+	background-color: #000000;
+}
+.wrapper-content .contact-main .cont-w li a {
+	color: #000000;
+}
+.accounts .card-transiction li .info-box a.recycle {
+	background-color: #000000;
+    border: 1px solid #000000;
+}
+.search-event {
+	background-color: #000000;
+}
+.event-schedule .calendar-wraper .table tbody tr td.active,
+.event-schedule .calendar-wraper .table tbody tr td.today,
+.event-schedule .calendar-wraper .table tbody tr td:focus,
+.event-schedule .calendar-wraper .table tbody tr td:not(.disabled):hover {
+	background-color: #45796e;
+}
+.event-schedule-seatmaps .Seatmap-detail .seatmap-detail-left .confirm-seatmap p.selected-seat:after {
+	background-color: #000000;
+}
+.event-schedule-seatmaps .Seatmap-detail .seatmap-detail-left .confirm-seatmap p.basket-seat:after {
+	background-color: #cc0202;
+}
+.microsites .address-box {
+	border-color: #000000;
+}
+/* Basket */
+.clear-basket-btn {
+	color: #000000 !important;
+}
+
+.tooltip-container:before {
+	background-color: #000000 !important;
+}
+
+.tooltip-container:after {
+    border:10px solid #000000 !important;
+    border-color: transparent #000000 transparent transparent !important;
+}
+
+/*  Buttons */
+
+.btn-primary-bg-color {
+	background-color: #000000 !important;
+	border-color: #000000 !important;
+}
+
+.btn-primary-bg-color:hover {
+	background-color: #000000 !important;
+	border-color: #000000 !important;
+
+}
+
+
+.btn-secondary-bg-color {
+	background-color: #cc0202 !important;
+	border-color: #cc0202 !important;
+}
+
+.btn-secondary-bg-color:hover {
+	background-color: #a40000 !important;
+	border-color: #a40000 !important;
+
+}
+
+.carousel-inner,
+.carousel-inner-no-content  {
+	height: 165px;
+}
+
+.home-carousel-height {
+	height: 165px !important;
+}
+
+@media (max-width: 991px){
+	.carousel-inner-no-content {
+	height: 0px;
+	}
+}
+
+/*# sourceURL=styles-inline-css */
+</style>
+<link rel='stylesheet' id='rangeslider-css' href='https://cdnjs.cloudflare.com/ajax/libs/ion-rangeslider/2.3.0/css/ion.rangeSlider.min.css?ver=v26.12.0' media='all' />
+<link rel='stylesheet' id='linje-headings-fonts-css' href='//fonts.googleapis.com/css?family=Lato:400,700,400italic,700italic&#038;ver=7.2' media='all' />
+<script id="jquery-core-js" src="https://tickets.thewedge.com.au/wp-includes/js/jquery/jquery.min.js?ver=3.7.1"></script>
+<script id="jquery-migrate-js" src="https://tickets.thewedge.com.au/wp-includes/js/jquery/jquery-migrate.min.js?ver=3.6.0"></script>
+<script id="moment-js" src="https://tickets.thewedge.com.au/wp-includes/js/dist/vendor/moment.min.js?ver=2.31.0"></script>
+<script id="moment-js-after">
+moment.updateLocale( 'en_AU', {"months":["January","February","March","April","May","June","July","August","September","October","November","December"],"monthsShort":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"weekdays":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"weekdaysShort":["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],"week":{"dow":1},"longDateFormat":{"LT":"g:i a","LTS":null,"L":null,"LL":"j F Y","LLL":"j F Y g:i a","LLLL":null}} );
+//# sourceURL=moment-js-after
+</script>
+<script id="datepicker-js" src="https://tickets.thewedge.com.au/wp-content/themes/red61/assets/js/vendor/bootstrap-datepicker.js?ver=v26.12.0"></script>
+<script id="rangeSlider-js" src="https://tickets.thewedge.com.au/wp-content/themes/red61/assets/js/vendor/ion.rangeSlider.min.js?ver=v26.12.0"></script>
+<script id="swiper-js" src="https://tickets.thewedge.com.au/wp-content/themes/red61/assets/js/vendor/swiper.min.js?ver=v26.12.0"></script>
+<script id="clamp-js" src="https://tickets.thewedge.com.au/wp-content/themes/red61/assets/js/vendor/clamp.js?ver=v26.12.0"></script>
+<script id="sticky-js" src="https://tickets.thewedge.com.au/wp-content/themes/red61/assets/js/vendor/jquery.sticky.js?ver=v26.12.0"></script>
+<script id="frontend-js-extra">
+var red61 = {"ajax_url":"https://tickets.thewedge.com.au/wp-admin/admin-ajax.php","primary_color":"#000000","removesvg":"\u003C?xml version=\"1.0\" encoding=\"UTF-8\"?\u003E\n\u003Csvg width=\"16px\" height=\"16px\" viewBox=\"0 0 16 16\" version=\"1.1\" xmlns=\"http://www.w3.org/2000/svg\" xmlns:xlink=\"http://www.w3.org/1999/xlink\"\u003E\n    \u003C!-- Generator: Sketch 55 (78076) - https://sketchapp.com --\u003E\n    \u003Ctitle\u003Eicon_close\u003C/title\u003E\n    \u003Cdesc\u003ECreated with Sketch.\u003C/desc\u003E\n    \u003Cdefs\u003E\n        \u003Cpath d=\"M13.41425,12.00025 L19.70725,5.70725 C20.09825,5.31625 20.09825,4.68425 19.70725,4.29325 C19.31625,3.90225 18.68425,3.90225 18.29325,4.29325 L12.00025,10.58625 L5.70725,4.29325 C5.31625,3.90225 4.68425,3.90225 4.29325,4.29325 C3.90225,4.68425 3.90225,5.31625 4.29325,5.70725 L10.58625,12.00025 L4.29325,18.29325 C3.90225,18.68425 3.90225,19.31625 4.29325,19.70725 C4.48825,19.90225 4.74425,20.00025 5.00025,20.00025 C5.25625,20.00025 5.51225,19.90225 5.70725,19.70725 L12.00025,13.41425 L18.29325,19.70725 C18.48825,19.90225 18.74425,20.00025 19.00025,20.00025 C19.25625,20.00025 19.51225,19.90225 19.70725,19.70725 C20.09825,19.31625 20.09825,18.68425 19.70725,18.29325 L13.41425,12.00025 Z\" id=\"path-1\"\u003E\u003C/path\u003E\n    \u003C/defs\u003E\n    \u003Cg id=\"Page-1\" stroke=\"none\" stroke-width=\"1\" fill=\"none\" fill-rule=\"evenodd\"\u003E\n        \u003Cg id=\"A4\" transform=\"translate(-68.000000, -285.000000)\"\u003E\n            \u003Cg id=\"icon/small/close\" transform=\"translate(64.000000, 281.000000)\"\u003E\n                \u003Cmask id=\"mask-2\" fill=\"white\"\u003E\n                    \u003Cuse xlink:href=\"#path-1\"\u003E\u003C/use\u003E\n                \u003C/mask\u003E\n                \u003Cuse id=\"icon_small_close\" fill=\"#000000\" fill-rule=\"evenodd\" xlink:href=\"#path-1\"\u003E\u003C/use\u003E\n                \u003Cg id=\"colour/icon/grey\" mask=\"url(#mask-2)\" fill=\"#000000\" fill-rule=\"evenodd\"\u003E\n                \u003C/g\u003E\n            \u003C/g\u003E\n        \u003C/g\u003E\n    \u003C/g\u003E\n\u003C/svg\u003E\n","secondary_color":"#cc0202","enable_autocomplete":"","fonts":"Lato:400,700,400italic,700italic","currency_format":"$","show_availability_in_calendar":"1","display_presentation_format_for_digital":"1","display_presentation_format_for_in_person":"","seatmap_interval_refresh_timer":"6"};
+//# sourceURL=frontend-js-extra
+</script>
+<script id="frontend-js" src="https://tickets.thewedge.com.au/wp-content/themes/red61/dist/js/frontend.min.js?ver=v26.12.0"></script>
+<link rel="https://api.w.org/" href="https://tickets.thewedge.com.au/wp-json/" /><link rel="EditURI" type="application/rsd+xml" title="RSD" href="https://tickets.thewedge.com.au/xmlrpc.php?rsd" />
+<meta name="generator" content="WordPress 7.2" />
+<link rel="icon" href="https://tickets.thewedge.com.au/wp-content/uploads/sites/17/2021/07/cropped-the-wedge-logo-32x32.png" sizes="32x32" />
+<link rel="icon" href="https://tickets.thewedge.com.au/wp-content/uploads/sites/17/2021/07/cropped-the-wedge-logo-192x192.png" sizes="192x192" />
+<link rel="apple-touch-icon" href="https://tickets.thewedge.com.au/wp-content/uploads/sites/17/2021/07/cropped-the-wedge-logo-180x180.png" />
+<meta name="msapplication-TileImage" content="https://tickets.thewedge.com.au/wp-content/uploads/sites/17/2021/07/cropped-the-wedge-logo-270x270.png" />
+<style id="wp-custom-css">
+/*extra password text*/
+.for-link:before{
+content: "Already have an account?  \a As of December 2020 we've switched ticketing systems \a so you'll need to click the Forgot Password link \a below to set up a new Password. \a \a";
+white-space: pre;}
+
+/*.event-schedule-seatmaps .tickt-types:after{
+	content: "\a If you require an accessible or wheelchair seat please contact The Wedge Box Office on (03) 5143 3200";
+	white-space: pre;
+	font-weight: bold;
+}*/
+
+/*tweak back to events link - SR - 4/8/21*/
+.main-link{
+	text-align:left;
+}
+.main-link a{
+    font-size: 0px;
+}
+.main-link a:before{
+    content:"Back to Events";
+	  background-color: #cc0202!important;
+    border-color: #e16937 !important;
+    font-size: 14px;
+    line-height: 1.43;
+    text-align: center;
+    color: #000000;
+    padding: 9px 11.2px;
+    border-radius: 4px;
+	  font-weight: bold;
+}
+
+/*hide Time search on Home/Events page - SR - 4/8/21*/
+.via-title.mb-3{
+	display: none;
+}
+.range-select {
+	display: none;
+}
+
+/*black event page text*/
+.event-main .content p, .event-main .content .title small, .event-main .content .schedule li{
+color:black!important;
+}
+
+/*black text in the event card*/
+.card-body p, .card-body small{
+	color:black!important;
+}
+.venu-main h3,.venu-main .addres-pin p{
+	color:black!important;
+}
+.konvajs-content li a{
+	height: 598px;
+}
+
+/*hide calendar and time slider*/ 
+.filter-card{
+	display: none;
+}
+/*adjust tiles to fill whole width*/
+.col-lg-9{
+	flex:0 0 100%;
+	max-width: 100%;
+}
+
+/*make search bar smaller and align left*/
+.banner-slider .main_search{
+	max-width:100%;
+		position: relative;
+	margin:0 0;
+}
+
+/*4 columns on events listing for wider screens, 5 columns for related events - SR - 21/4/23*/
+@media(min-width:1200px){
+	.col-lg-4{
+    -ms-flex: 0 0 25%%;
+    -webkit-box-flex: 0;
+    flex: 0 0 25%;
+    max-width: 25%;
+		padding-left: 25px;
+	}
+	.related-event-card{
+    -ms-flex: 0 0 20%%;
+    -webkit-box-flex: 0;
+    flex: 0 0 20%;
+    max-width: 20%;
+	}
+}
+
+/*connect search bar with navigation menu - SR - 26/4/23*/
+.carousel-inner-no-content{
+	height: 24px;
+}
+@media (max-width: 991px){
+	.carousel-inner-no-content{
+		height: 7px;
+	}
+}
+.banner-slider .main_search{
+	background-color: black;
+}
+.banner-slider{
+	background-color: black;
+}
+
+.content ol[type="1"]{
+	list-style: decimal;!important
+}
+
+.microsites .login-regiter .custom-form .form-group:nth-of-type(7){
+	display:non;
+}
+
+.form-group form {
+  display: flex;
+	flex-direction: column;
+}
+
+.form-group .question-group:nth-of-type(3){
+	order: -2 !important;
+}
+
+.form-group .question-group:nth-of-type(2){
+	order: -1 !important;
+}
+
+.form-group h3{
+	margin-bottom: 15px;
+}
+
+.form-group .question-group label{
+	font-weight: bold;
+	margin-bottom: 2px;
+}
+
+.form-group .question-group .consentOptionDiv label{
+	font-weight: normal !important;
+}
+
+/*hide CMA fee info box 02-06-26 SL*/
+.info-box {
+display: none;
+}
+</style>
+		</head>
+<body class="home blog wp-custom-logo wp-theme-red61">
+<header class="menu-bg-color">
+	<div class="container">
+		<nav class="navbar navbar-expand-lg">
+			<a class="navbar-brand" href="https://thewedge.com.au/"><img src="https://tickets.thewedge.com.au/wp-content/uploads/sites/17/2023/04/cropped-The-Wedge-RED-CMYK-PAC-139x60.png" alt=""></a>
+			<div id='hamburger-container'>
+				<a class='hamburger-basket-class' href="/basket" >
+					<div class="mobile-basket-svg menu-basket-bg-color border-2 rounded py-2 pr-3 cart-btn text-white">
+						<svg data-testid="basket-in-menu-bar-mobile" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="20.003" height="18" viewBox="0 0 20.003 18">
+  <defs>
+    <clipPath id="clip-path">
+      <path id="icon_medium_sales" d="M6,18a1,1,0,0,1-.874-.515l-5-9A1,1,0,0,1,1,7H3.34L6.081.606A1,1,0,0,1,7,0h6a1,1,0,0,1,.92.606L16.66,7H19a1,1,0,0,1,.874,1.485l-5,9A1,1,0,0,1,14,18Zm5-9v7h2V9H2.7L5,13.141V9H7v7H9V9Zm4,4.141L17.3,9H15ZM14.484,7,12.341,2H7.659L5.517,7Z" transform="translate(2 3)" fill="#889399"/>
+    </clipPath>
+  </defs>
+  <g id="cart" transform="translate(-2 -3)">
+    <path id="icon_medium_sales-2" data-name="icon_medium_sales" d="M6,18a1,1,0,0,1-.874-.515l-5-9A1,1,0,0,1,1,7H3.34L6.081.606A1,1,0,0,1,7,0h6a1,1,0,0,1,.92.606L16.66,7H19a1,1,0,0,1,.874,1.485l-5,9A1,1,0,0,1,14,18Zm5-9v7h2V9H2.7L5,13.141V9H7v7H9V9Zm4,4.141L17.3,9H15ZM14.484,7,12.341,2H7.659L5.517,7Z" transform="translate(2 3)" fill="#889399"/>
+    <g clip-path="url(#clip-path)">
+      <g id="colour_icon_blue" data-name="colour/icon/blue">
+        <rect id="Rectangle_6" data-name="Rectangle 6" width="24" height="24" />
+      </g>
+    </g>
+  </g>
+</svg>
+							<span class="price ml-1 text-white">$0.00</span>
+					</div>
+				</a>
+				<button class="navbar-toggler collapsed pr-0" type="button" data-toggle="collapse" data-target="#header-menu" aria-controls="header-menu" aria-expanded="false" aria-label="Toggle navigation">
+					<?xml version="1.0"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" id="Capa_1" x="0px" y="0px" width="512px" height="512px" viewBox="0 0 124 124" style="enable-background:new 0 0 124 124;" xml:space="preserve"><g><script xmlns="" id="tinyhippos-injected" class="active-path" style="fill:#010100" data-old_color="#FFFEFE"/><g>
+	<path d="M112,6H12C5.4,6,0,11.4,0,18s5.4,12,12,12h100c6.6,0,12-5.4,12-12S118.6,6,112,6z" data-original="#000000" class="active-path" data-old_color="#FFFEFE"/>
+	<path d="M112,50H12C5.4,50,0,55.4,0,62c0,6.6,5.4,12,12,12h100c6.6,0,12-5.4,12-12C124,55.4,118.6,50,112,50z" data-original="#000000" class="active-path" data-old_color="#FFFEFE"/>
+	<path d="M112,94H12c-6.6,0-12,5.4-12,12s5.4,12,12,12h100c6.6,0,12-5.4,12-12S118.6,94,112,94z" data-original="#000000" class="active-path" data-old_color="#FFFEFE"/>
+</g></g> </svg>
+				</button>
+			</div>
+			<div id="header-menu" class="collapse navbar-collapse"><ul id="menu-navigation-menu" class="navbar-nav ml-auto"><li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-2172064" class="menu-item menu-item-type-custom menu-item-object-custom current-menu-item current_page_item menu-item-home active menu-item-2172064 nav-item active "><a title="Events" href="https://tickets.thewedge.com.au" class="nav-link" aria-current="page">Events</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-14" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-14 nav-item"><a title="Memberships" href="/memberships" class="nav-link">Memberships</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-13" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-13 nav-item"><a title="Vouchers" href="/vouchers" class="nav-link">Vouchers</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-18" class="menu-item menu-item-type-custom menu-item-object-custom menu-item-18 nav-item"><a title="Login" href="/login" class="nav-link">Login</a></li>
+<li itemscope="itemscope" itemtype="https://www.schema.org/SiteNavigationElement" id="menu-item-19" class="menu-item menu-item-type-post_type menu-item-object-page menu-item-19 nav-item"><a href="https://tickets.thewedge.com.au/basket/" class="cart-btn mob-cart menu-basket-bg-color">
+	<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/cart.svg" alt=""><span>Basket: <strong><span class="price">$0.00</span></strong></span>
+</a></li>
+</ul></div>		</nav>
+	</div>
+	<a href="/basket" data-testid="basket-in-menu-bar" class="cart-btn desktop-view menu-basket-bg-color border-2 rounded py-2 px-3 d-flex align-items-center justify-content-center">
+		<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/cart.svg" alt="" class="mr-2">
+		<span class="text-white">Basket: <strong> <span class="price">$0.00</span></strong></span>
+	</a>
+
+	<input id="currentLanguage" type="hidden" value="en" />
+	<input id="defaultLanguage" type="hidden" value="en" />
+</header>
+
+
+
+	<div class="home-main-desktop-container">
+		<!--BANNER SECTION START-->
+
+
+<section class="banner-slider">
+  <div
+      id="home-data"
+      data-start-date=""
+      data-end-date=""
+  ></div>
+  <!--Slider Main Start-->
+<div id="carouselExampleControls" class="carousel slide" data-ride="carousel">
+	<div class="carousel-inner-no-content">
+			</div>
+	</div>
+<!--Slider Main End-->
+  <!--Search-main Start -->
+  <div class="container">
+    <div class="row">
+		<div class="col-lg-12">
+		
+<div class="main_search" style="">
+	<form action="/events" class="custom-form">
+		<div class="input-group mb-3 secondary-bg-color">
+	<input
+		data-testid="event-search-box"
+		type="text"
+		name="s"
+		id="s"
+		value=""
+		class="form-control"
+		placeholder="Search for events"
+		aria-label="Search for events"
+	       aria-describedby="basic-addon2">
+	<div class="input-group-append">
+		<span class="input-group-text secondary-border-color secondary-bg-color" id="basic-addon2">
+			<a data-testid="search-events-btn" href="#"> <img class="search-trigger" src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/search.svg" alt=""></a>
+		</span>
+	</div>
+</div>		<div class="row">
+														</div>
+	</form>
+</div>
+		</div>
+	</div>
+  </div>
+  <!--Search-main End -->
+</section>
+<!--BANNER SECTION END-->
+
+<!--Main Section Start-->
+
+<!--Main Section End-->
+<section class="main-cards">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-9">
+        
+<div class="row pd-c justify-content-left">
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/Red61-730-x-525.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Jack and the Beanstalk</h4>
+
+													<p class="three-line-clamp">
+      After a sold-out season at London&#8217;s Kew Gardens, Jack and 
+      the Beanstalk returns for another round of laugh-out-loud 
+      family fun, bursting with colour, music and audience participation.
+    
+    
+      Bringing all the magic and mischief of a classic pantomime to the stage, 
+      this delightfully interactive production invites audiences of all ages 
+      to join in an unforgettable theatrical adventure.
+    
+    
+      Watch this timeless tale spring to life as audiences cheer, shout, sing 
+      along and become part of Jack&#8217;s journey like never before. Giggle at the 
+      Goose on the Loose, meet the Fairy Godmother, marvel at the Magic Harp, 
+      sing along with Daisy the Cow, and help Jack defeat the Giant once and 
+      for all &#8211; oh yes you will!
+    
+    
+      Packed with hilarious characters, catchy songs, colourful costumes and 
+      plenty of surprises, this much-loved story promises a joyful, 
+      laugh-filled theatre experience perfect for families, first-time 
+      theatre-goers and pantomime lovers alike.
+    
+    
+      Ticket Prices:
+    
+    
+      Full Price $37Member $29Senior 
+      $35Concession $31Under 30 $31Group 
+      10+ $31Child (Under 15) $29
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1286"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/RED61-IMAGE-1.png" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">All You Need is Love</h4>
+
+													<p class="three-line-clamp">
+      The Ten Sopranos &#8212; The Beatles Anthology Reimagined
+    
+    
+      Get ready to experience The Beatles like never before!
+    
+    
+      After 20 years of thrilling Australian audiences, The Ten 
+      Sopranos take on the greatest songbook in popular music with ALL 
+      YOU NEED IS LOVE &#8212; a spectacular celebration of The Beatles, 
+      completely reimagined for the concert stage.
+    
+    
+      This is not an opera show. It&#8217;s a dynamic, high-energy 
+      celebration of the music that changed the world.
+    
+    
+      The Ten Sopranos have been specially selected for their extraordinary 
+      versatility and ability to perform across the musical spectrum, from pop 
+      and rock to soul, musical theatre and contemporary music. Their 
+      powerful voices, combined with The Magical Mystery Band, 
+      create a sound that is exciting, contemporary and unlike any Beatles 
+      show you have experienced before.
+    
+    
+      Featuring new vocal and symphonic harmonies, the 
+      legendary Beatles catalogue is transformed into fresh and exhilarating 
+      musical experiences.
+    
+    
+      From Hey Jude, Let It Be, Yesterday, Something and Come 
+      Together to Blackbird, Here Comes the Sun, Eleanor Rigby 
+      and, of course, All You Need Is Love, every song is 
+      reimagined with spectacular vocals, a powerful live band and 
+      breathtaking new arrangements.
+    
+    
+      Every song is a new masterpiece.Sing along. Dance 
+      along. Relive the memories.
+    
+    
+      The Beatles have never sounded like this.
+    
+    
+      Ticket Prices:
+    
+    
+      General $69Member $64
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1291"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/08/ROA-ticketing.png" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Rock Of Ages</h4>
+
+													<p class="three-line-clamp">
+      Get ready to turn the volume up and rock all night!
+    
+    
+      Set on the iconic Sunset Strip in 1987, Rock of Ages is a 
+      hilarious, feel-good musical packed with romance, big dreams and even 
+      bigger hair. Follow aspiring rock star Drew and small-town girl Sherrie 
+      as they chase their dreams in Hollywood while fighting to save the 
+      legendary Bourbon Room from developers determined to change the Strip 
+      forever.
+    
+    
+      Featuring an electrifying soundtrack of iconic '80s rock anthems from 
+      Journey, Bon Jovi, Poison, Styx, REO Speedwagon, Pat Benatar, Twisted 
+      Sister, Foreigner and more, Rock of Ages is a high-energy 
+      celebration of the decade that brought us power ballads, leather, 
+      spandex and unforgettable rock legends.
+    
+    
+      Whether you grew up with the music or are discovering it for the first 
+      time, this smash-hit musical will have you laughing, singing along and 
+      cheering from beginning to end.
+    
+    
+    
+
+    
+      Sunset Strip Gala &#8211; Thursday 11th 
+      March 2026One 
+      Night Only
+    
+    
+      Step into the glitz, glamour and rock 'n' roll of the Sunset Strip for 
+      one unforgettable evening!
+    
+    
+      Join us for our exclusive Sunset Strip Gala, a special one-night-only 
+      event celebrating the music, fashion and energy of the '80s. Dress in 
+      your best rockstar-inspired attire &#8212; think leather, denim, sequins, band 
+      tees, big hair and bold colours &#8212; and enjoy a complimentary drink on 
+      arrival before settling in for the smash-hit musical Rock of Ages.
+    
+    
+      Capture the moment with themed photo opportunities, soak up the pre-show 
+      atmosphere and experience all the excitement of this special 
+      performance. Whether you're an '80s rock fanatic or simply looking for 
+      an unforgettable night out, the Sunset Strip Gala is your chance to 
+      party like it's 1987.
+    
+    
+      Don't miss this exclusive event... 
+      because it's One Night Only!
+    
+    
+      Ticket Prices
+    
+    
+      Full $52Senior $49Concession $46Group 10+ $46Sunset 
+      Strip Gala Night $57
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1273"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2025/09/730-x-525-x1-scaled.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">RUNNING IN THE SHADOWS</h4>
+
+													<p class="three-line-clamp">
+      RESCHEDULED - MARCH 2027Renowned as Australia&#8217;s 
+      leading premier tribute to Fleetwood Mac &#8211; RUNNING IN THE 
+      SHADOWSare Australia&#8217;s longest running tribute to this 
+      legendary band, and continue to tour this country (and others) 
+      extensively, playing in some of the best venues to capacity crowds.
+    
+    
+      UNLIKE any other Running in the Shadows deliver the energy and 
+      enthusiasm night after night as they explore the music of Fleetwood Mac 
+      to pay homage to the superstar band.You will hear all your 
+      favourites, Gypsy, Landslide, Don&#8217;t Stop, Rhiannon, Dreams, Everywhere, 
+      Go your own way, The Chain&#8230;and many , many more.
+    
+    
+      The six-piece rock band bring you the definitive sound of Fleetwood Mac, 
+      playing their extensive back catalogue, covering all the classic 
+      ballads, blues and rock songs from their five decade plus career.
+    
+    
+      With the charismatic performance of lead singer Ursula Cain Stewart and 
+      powerful (ex voice) singer Bec Caruana will have you spellbound as they 
+      deliver these iconic songs.Backed by a band of world-class 
+      musicians, this unforgettable evening promises to capture the magic and 
+      energy of Fleetwood Mac. Don&#8217;t miss out on this incredible tribute!
+    
+    
+      TICKETS:Adult: $69Senior: $62Concession: $62Member: 
+      $62Child Under 15: $45Group 8+: $60&#160;
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1204"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/12/Untitled-Design-20.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">She Bop &amp; 80&#039;s Ladies</h4>
+
+													<p class="three-line-clamp">
+      Grab your girlfriends and get ready for the ultimate &#8217;80s throwback 
+      party!
+    
+    
+      She Bop &amp; 80&#8217;s Ladies 
+      is a spectacular ladies&#8217; night celebrating the music, fashion and 
+      unforgettable female artists who defined a generation.
+    
+    
+      Fronted by a powerhouse 7-piece live band, the show kicks off with Cyndi 
+      Lauper&#8217;s iconic debut album, She&#8217;s So Unusual, 
+      performed in its entirety, alongside additional favourites from her 
+      legendary catalogue.
+    
+    
+      Then the party goes into overdrive with a high-energy celebration of the 
+      women who ruled the charts and soundtracked a generation. Featuring the 
+      unforgettable hits of Kim Wilde, ABBA, Bananarama, Kylie Minogue, Pat 
+      Benatar, Madonna, Kate Bush and many more.
+    
+    
+      Whether you danced to these songs the first time around or discovered 
+      them years later, this is your chance to relive the soundtrack of the 
+      &#8217;80s with your favourite people.
+    
+    
+      Expect big voices, bigger hits, plenty of dancing and a feel-good night 
+      of nostalgia that you'll be talking about long after the music stops.
+    
+    
+      Round up the girls, book your 
+      tickets and get ready to party like it&#8217;s 1985!
+    
+    
+      Because some girls just want to have 
+      fun!
+    
+    
+      &#160;
+    
+    
+      Ticket Prices
+    
+    
+      General $59Senior $49Concession $49Member $45Under 30 $45Child 
+      U15 $35Group 8+ $49VIP Breakfast Club $45
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1197"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/RED61-IMAGE.png" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">The Australian ACDC Experience</h4>
+
+													<p class="three-line-clamp">
+      The Australian AC/DC Experience are based in Perth, Australia, 
+      and have performed extensively over the past nine years throughout the 
+      country, as well as at a number of festivals in Singapore.
+    
+    
+      The show was formed in early 2017 with the goal of recreating the AC/DC 
+      concert experience as closely as possible. Audiences can expect replica 
+      cannons, a &#8220;Hell&#8217;s Bell&#8221;, giant stage horns, an AC/DC-style stage 
+      catwalk, along with flames, smoke machines and a range of authentic 
+      props and effects.
+    
+    
+      The band uses instrumentation and costumes that closely match those of 
+      the original AC/DC, performing two distinct sets: one celebrating the 
+      Bon Scott era and the other showcasing the Brian Johnson era.
+    
+    
+      The setlist features all the classic hits from AC/DC&#8217;s multi-decade 
+      career, including T.N.T., Highway to Hell, Dirty 
+      Deeds Done Dirt Cheap, It&#8217;s a Long Way to the Top (If You Wanna 
+      Rock &#8217;n&#8217; Roll), Back in Black, You Shook 
+      Me All Night Long and Thunderstruck.
+    
+    
+      Widely regarded as one of the world&#8217;s leading AC/DC tribute acts, The 
+      Australian AC/DC Experience delivers the energy, spectacle and 
+      excitement of a genuine AC/DC concert experience, without the 
+      multi-million-dollar price tag or stadium-sized venue.
+    
+    
+      Ticket Prices:
+    
+    
+      Full Price $47Member $43
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1287"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/10/RED61-730-X-525.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">A Night with Tina</h4>
+
+													<p class="three-line-clamp">
+      Tina Turner is rolling into Sale... drag style!
+    
+    
+      A NIGHT WITH TINA is a fun, action-packed and loving 
+      Drag tribute to R&amp;B, rock and pop icon Tina Turner.
+    
+    
+      In a tribute show like no other, Fabio Cattafi performs Tina&#8217;s greatest 
+      hits including Proud Mary, Private Dancer and Nutbush 
+      City Limits. This homage to his idol is pure energy, theatrical and 
+      filled with the power and emotion that only a Tina Turner song can 
+      deliver. This show will have audiences on their feet from start to 
+      finish.
+    
+    
+      Transformed into Tina thanks to handmade replicas of her original 
+      costumes, Fabio&#8217;s flawless look is enough to convince anyone that Tina 
+      herself is right there on stage. His 40-year dance career brings slick 
+      and technical choreography to every song, complete with a group of 
+      professional backup dancers. You&#8217;ve never seen Tina move like this!
+    
+    
+      Ticket Prices
+    
+    
+      Full Price $65Senior $55Concession 
+      $55Member $55Child U15 $45Group 
+      10+ $55
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1281"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://wedge.assets.red61.com.au/wedge/6a93076d-101c-4d72-8392-f8e3d7426541.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Mahalia Barnes + The Soul Mates</h4>
+
+													<p class="three-line-clamp">Mahalia Barnes has been in and around music her entire life. 
+    She grew up listening to everything from Ray Charles, Otis Redding and Ike 
+    &amp; Tina Turner to Aretha Franklin, Donny Hathaway and Stevie Wonder, 
+    shaping her into the powerhouse soul and blues vocalist that has jaws 
+    dropping every time she picks up a microphone.Mahalia 
+    Barnes + The Soul Mates have toured supporting artists including 
+    Bruce Springsteen, The Roots, Mavis Staples, Bryan Adams and Tom Jones, as 
+    well as playing their own headline shows nationally and internationally 
+    for over 20 years.Mahalia has a unique ability to make her 
+    audience feel every word and note she sings. An authentic and captivating 
+    storyteller, fearlessly vulnerable and deeply connected to the songs she 
+    performs.The Soul Mates is a floating lineup 
+    featuring some of Australia&#8217;s most respected musicians, including Clayton 
+    Doley, Franco Raggatt, Benjamin Rodgers 
+    and more. In any format, the audience is invited into Mahalia&#8217;s world, 
+    taken on a unique journey through soul, blues and rock n roll.All 
+    tickets $59Member $57</p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1278"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/Red61-Image-Celtic-Festival.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Melbourne Celtic Festival On Tour 2027</h4>
+
+													<p class="three-line-clamp">
+      Get ready for a lively night of Celtic music, big harmonies and plenty 
+      of craic when Melbourne Celtic Festival ON TOUR returns 
+      in 2027!
+    
+    
+      Headlining the evening is Melbourne&#8217;s acclaimed trio Apolline, 
+      bringing dazzling musicianship, gorgeous harmonies and a fresh take on 
+      Irish and Scottish traditions.
+    
+    
+      Irish favourites Ghosts of Erin deliver authentic 
+      songs, virtuosic pipes and plenty of laughs, while powerhouse vocalist 
+      and multi-instrumentalist Cora Browne and her Trio 
+      blend traditional Irish music with contemporary Celtic sounds.
+    
+    
+      Three brilliant acts. One unforgettable night. Expect foot-tapping 
+      tunes, infectious energy, Irish humour and a celebration of Celtic music 
+      that will have you smiling all the way home.
+    
+    
+      Ticket Prices:
+    
+    
+      General $47Member $37Senior 
+      $45Concession $39Under 30 $39Group 
+      10+ $39
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1292"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/Red61-Image-Bobby-Bruce.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Nearly Neil Starring Bobby Bruce</h4>
+
+													<p class="three-line-clamp">
+      Celebrate 30 years of Nearly Neil as Bobby Bruce brings his 
+      acclaimed Neil Diamond tribute show back to Australia in April 2027. 
+      Enjoy a morning filled with Neil Diamond classics including Sweet 
+      Caroline, Cracklin&#8217; Rosie and more, performed with 
+      the energy, passion and powerful vocals that have made Bobby&#8217;s show a 
+      favourite with audiences around the world.
+    
+    
+      More than a tribute concert, this is a celebration of the timeless songs 
+      and memories that have connected generations of music lovers. Whether 
+      you're a lifelong Neil Diamond fan or simply enjoy great live 
+      entertainment, this show promises plenty of singalongs, nostalgia and 
+      feel-good moments.
+    
+    
+      Tickets are on sale now, so gather your friends and secure your seats 
+      for a memorable morning of music, memories and classic hits. Don't miss 
+      this special anniversary celebration of one of the world's most loved 
+      entertainers.
+    
+    
+      Ticket Prices:
+    
+    
+      General $45Member $35Senior 
+      $43Concession $37Under 30 $37Group 
+      10+ $37
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1295"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/Red61-Image-Happiest-Man.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">The Happiest Man on Earth</h4>
+
+													<p class="three-line-clamp">
+      The Happiest Man on Earth began as the extraordinary 
+      true story of Eddie Jaku, a Holocaust survivor who endured unimaginable 
+      loss before dedicating his life to a simple but profound message of happiness, 
+      kindness and gratitude.
+    
+    
+      What started as one man's testimony became an international publishing 
+      phenomenon. Eddie's memoir, The Happiest Man on Earth, 
+      has captivated readers around the world, becoming a New York Times 
+      bestseller and selling more than 1.5 million copies. Praised for its 
+      humanity, hope and relevance, the book continues to resonate with 
+      readers across generations and cultures.
+    
+    
+      Its success is rooted in a remarkable paradox: a man who survived 
+      humanity's darkest chapter choosing to dedicate his life to optimism. In 
+      an era marked by division, conflict and rising antisemitism, Eddie's 
+      message has become more urgent and relevant than ever.
+    
+    
+      Now, that story has found a powerful new life on stage.
+    
+    
+      Adapted for the theatre, The Happiest Man on Earth transforms 
+      Eddie's remarkable memoir into an intimate and deeply moving live 
+      experience. Audiences do not simply read Eddie's words. They sit with 
+      him, laugh with him, grieve with him and ultimately share in his 
+      unwavering belief in the goodness of people.
+    
+    
+      At its heart, The Happiest Man on Earth is more than a 
+      Holocaust story. It is a story about resilience, humanity and the choice 
+      to live with compassion in the face of hatred. It speaks to audiences of 
+      every age, faith and background.
+    
+    
+      From one man's life, to a book that inspired millions, to a stage 
+      production that continues to move audiences today, The Happiest Man 
+      on Earth remains a rare cultural work that is both timeless and 
+      urgently contemporary.
+    
+    
+      Ticket Prices:
+    
+    
+      General $49Member $39Senior 
+      $47Concession $41Under 30 $41Group 
+      10+ $41
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1290"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/Red61-Image-ANZACS.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Spirit of the ANZACS &amp; Vietnam Vets</h4>
+
+													<p class="three-line-clamp">
+      This production is the only fully sanctioned production 
+      permitted to use the word ANZACS by the Federal Government&#8217;s Department 
+      of Veterans&#8217; Affairs, Canberra.
+    
+    
+      This sparkling production from Promac Australia 
+      commemorates the spirit of the ANZACs and Vietnam Veterans through a 
+      moving blend of music, stories and historical reflections.
+    
+    
+      Featuring wonderful songs, stories and letters from the 1940s, 1950s and 
+      1960s, along with beautiful images on the big screen, this acclaimed 
+      production has sold out theatres across Australia.
+    
+    
+      Audiences will enjoy classic songs made famous by artists including The 
+      Andrews Sisters, Vera Lynn, Bob Dylan, John Denver and Tom 
+      Jones.
+    
+    
+      Beloved favourites such as Blue Moon, Chattanooga Choo Choo, 
+      You&#8217;ll Never Know, Green, Green Grass of Home, Leaving 
+      on a Jet Plane, Blowin&#8217; in the Wind, You&#8217;ll 
+      Never Walk Alone and The Band Played Waltzing Matilda, 
+      together with a stirring rendition of Bring Him Home from Les 
+      Mis&#233;rables, make this a memorable and heartfelt theatrical 
+      experience.
+    
+    
+      Join the Promac Company, led by star tenor Roy Best, 
+      international soprano Alison Jones, narrator and 
+      comp&#232;re Christopher McKenna, and virtuoso pianist William 
+      Schmidt, as they honour those who gave their lives in service 
+      of our country.
+    
+    
+      Promac Productions dedicates this show to the brave men and women 
+      who gave their lives in service of our country.
+    
+    
+      Ticket Prices:
+    
+    
+      General $33Member $23Senior 
+      $29Concession $25Under 30 $25Group 
+      10+ $25
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1293"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+							<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/10/Ticketing-System-730w-x-525h_ARTWORK.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Kenny Rogers and Friends</h4>
+
+													<p class="three-line-clamp">
+      &#8220;This bloke Graham Toole should not be missed!&#8221; 
+      &#8212; RAY HADLEY
+    
+    
+      GRAHAM G. TOOLE pays tribute to the superstars of 
+      country music: Kenny Rogers, Glen Campbell and John 
+      Denver.
+    
+    
+      With more than 38 years of professional performance experience, 
+      award-winning entertainer Graham G. Toole brings the songs, stories and 
+      memories of some of music&#8217;s greatest legends to the stage in a 
+      captivating celebration of timeless country music.
+    
+    
+      Ticket Prices:
+    
+    
+      Full Price $68Member $60Senior 
+      $65Concession $65Child (Under 
+      15) $45Group 6+ $60 each
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1282"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/12/BG-The-Wedge-Ticketing-730w-x-525hpx-copy.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Best of the Bee Gees</h4>
+
+													<p class="three-line-clamp">
+      FRIDAY 14 MAY 2027 AT 7:30PM
+    
+    
+      &#8220;The World&#8217;s Number One Tribute to the Bee Gees&#8221;, the Best 
+      of the Bee Gees, celebrates the &#8220;Greatest&#8221; album, with a set 
+      list of iconic disco, signature ballads and hits composed for other 
+      legends.
+    
+    
+      Endorsed by the Gibb family and original Bee Gees musicians, the core 
+      trio of Evan Webster, Greg Wain and Russell Davey will be joined by Bee 
+      Gees&#8217; niece, vocalist Debora McLane.
+    
+    
+      You Should Be Dancing to the Greatest chart-busters &#8211;
+    
+    
+      Massachusetts, To Love Somebody, I Started a Joke, Jive Talking, 
+      Stayin&#8217; Alive, Night Fever, How Deep Is Your Love and more.
+    
+    
+      It would be a Tragedy to miss this sensational retrospective. BOOK 
+      NOW!!
+    
+    
+      &#8220;I&#8217;ve never seen a more professional 
+      tribute to the Bee Gees with those beautiful harmonies which are so 
+      difficult to achieve.
+    
+    
+      They have worked hard to reproduce the 
+      unique sound of my brothers. So tastefully done.
+    
+    
+      Absolutely brilliant and I didn&#8217;t want 
+      to leave.
+    
+    
+      If you&#8217;re a Bee Gees fan, this is the 
+      concert for you.&#8221; Lesley Evans (Gibb)
+    
+    
+      &#8220;Endorsed by the Gibb family, the world&#8217;s #1 tribute to the Bee Gees, 
+      the Best of the Bee Gees honours the Greatest album with disco, 
+      ballads and hits composed for other legends.&#8221;
+    
+    
+      &#160;
+    
+    
+      Ticket Prices
+    
+    
+      General $79Member $69
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1299"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/Mozarts-Secret-730x525-1.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Mozart&#039;s Secret</h4>
+
+													<p class="three-line-clamp">
+      Adam Masters leads an ensemble of Australian Brandenburg Orchestra 
+      musicians in the rediscovery of a lost Viennese art form.
+    
+    
+      Mozart like you've never heard him 
+      before.
+    
+    
+      In classical-era Vienna, a new sound was taking hold in the salons and 
+      drawing rooms of the city's musical elite: the oboe quartet. Pairing the 
+      warm, reedy voice of the period oboe with strings, composers and 
+      arrangers discovered an intimate new way to bring the music of the age 
+      to life. It was a genre that captivated audiences for a generation, then 
+      all but disappeared.
+    
+    
+      Brandenburg oboist Adam Masters leads a handpicked ensemble of 
+      Brandenburg musicians to bring this lost art form back to the stage. At 
+      the heart of the program is the irresistible music of Mozart, including 
+      the stormy fury of the Queen of the Night and the grandeur of the 
+      beloved Gran Partita, both reimagined for just five players in 
+      rare arrangements barely heard since the 18th century. Alongside them, a 
+      sparkling quartet by Mozart's Viennese contemporary Georg Druschetzky 
+      completes a program that is intimate, surprising and utterly alive.
+    
+    
+      Five musicians. One unforgettable evening.
+    
+    
+      All Tickets $20
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1285"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/Red61-Image-Totally-Stonez.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Totally Stonez</h4>
+
+													<p class="three-line-clamp">
+      Totally Stonez &#8211; The Rolling Stones Show is 
+      Melbourne&#8217;s premier Rolling Stones tribute band, bringing the energy, 
+      attitude and sound of the iconic rock legends to life. Catch them live 
+      for an unforgettable night of classic hits.
+    
+    
+      With a passion for authenticity, Totally Stonez delivers the raw vocals, 
+      legendary guitar riffs and electrifying stage presence that made The 
+      Rolling Stones one of the greatest bands of all time. From Jumpin&#8217; 
+      Jack Flash to Paint It Black, every performance is a 
+      high-energy celebration of rock &#8217;n&#8217; roll.
+    
+    
+      Adding even more excitement to the show is dynamic female vocalist Lizzy 
+      Mac, whose powerful backing vocals shine on Stones classics 
+      including Gimme Shelter and more.
+    
+    
+      Whether you're a lifelong fan or just discovering the magic of The 
+      Rolling Stones, this show will have you singing along and dancing all 
+      night.
+    
+    
+      Don't miss the chance to experience the next best thing to Mick, Keith 
+      and the gang &#8212; Totally Stonez!
+    
+    
+      Ticket Prices:
+    
+    
+      General $39Member $29Senior 
+      $37Concession $33Under 30 $33Group 
+      10+ $33
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1294"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/09/CB_The_Wedge_Sale_730x525.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">CHOIRBOYS PRESENTS</h4>
+
+													<p class="three-line-clamp">
+      SATURDAY JUNE 26th @ 8PMPart concert, part 
+      storytelling, pub-rock icons, Choirboys, celebrate Australian rock n 
+      roll in its 70&#8217;s &amp; 80&#8217;s heyday. Sharing classic stories, you were never 
+      meant to hear&#8212;wild nights, backstage madness, and the kind of insanity 
+      only a rock band could survive, as they recall it.
+    
+    
+      Choirboys also perform the classic Oz rock anthems that you love, 
+      including hits from AC/DC, Dragon, Divinyls, Rose Tattoo, Mental 
+      As Anything, Deep Purple, The Angels, Screaming Jets and 
+      Choirboys favourites, plus the stories and songs behind Choirboys&#8217; own 
+      journey from garage band to pub-rock icons, and being signed to iconic 
+      label Albert Productions.
+    
+    
+      It&#8217;s an ultimate celebration of Oz rock and a nostalgic trip down 
+      memory lane for any rock fan!
+    
+    WARNING: This is an 18+ event. This performance contains 
+    coarse language, drug references and adult themes.&#160;
+
+    
+      
+      
+    
+    
+      Doors &#8211; 7.30pmSet 1 &#8211; 8.00pm &#8211; 8.50pmIntermission 
+      &#8211; 8.50pm &#8211; 9.10pmSet 2 &#8211; 9.10pm &#8211; 10.00pmTICKETS:VIP 
+      + Meet &amp; Greet: $150A Reserve:&#160;$89B 
+      Reserve:&#160;$79
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1274"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+							<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://wedge.assets.red61.com.au/wedge/6163a10e-9390-4a41-a040-384d449c9755.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Slava Grigoryan - Solo</h4>
+
+													<p class="three-line-clamp">
+      Acclaimed classical guitarist Slava Grigoryan performs works for 
+      solo guitar drawn from across his celebrated career, including 
+      selections from his double ARIA Award-winning albums, Bach Cello 
+      Suites Vols I &amp; II.
+    
+    
+      It has been 20 years since Slava last embarked on a solo tour. Not from 
+      a lack of desire, but because he has been busy, very busy, 
+      writing, recording and performing throughout Australia and 
+      internationally.
+    
+    
+      Much of that time has been spent in joyous musical collaboration with 
+      his brother Leonard Grigoryan. Beyond their acclaimed duo performances, 
+      Slava has worked with a wide range of symphony orchestras and fellow 
+      musicians, exploring styles ranging from classical and world music to 
+      jazz and pop.
+    
+    
+      This special concert offers audiences a rare opportunity to experience 
+      one of Australia&#8217;s most celebrated guitarists up close and personal, in 
+      an intimate performance showcasing his extraordinary artistry and 
+      versatility.
+    
+    
+      Ticket Prices:
+    
+    
+      General $37Member $29Senior 
+      $35Concession $31Under 30 $31Group 
+      10+ $31
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1296"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+							<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/730-x-525-px.png" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Studio 64</h4>
+
+													<p class="three-line-clamp">
+      After a decade celebrating the music of the &#8217;60s and &#8217;70s, The 
+      60 Four open the doors to Studio 64, an 
+      electrifying new live show spanning seven decades of unforgettable music.
+    
+    
+      For the first time, The 60 Four break beyond the musical era that gave 
+      the group their name.
+    
+    
+      From Frankie Valli, The Bee Gees, Queen and Elton John to Michael 
+      Jackson, Robbie Williams, Backstreet Boys, Bruno Mars, John Farnham and 
+      beyond, four powerhouse voices and a sensational live band take on the 
+      songs that have defined generations.
+    
+    
+      The harmonies, choreography, humour and live musicianship remain, but 
+      the songbook is now wide open.
+    
+    
+      Formed in Adelaide in 2015 as four high school students with a shared 
+      love of vocal harmony, the group has grown into an internationally 
+      touring live act.
+    
+    
+      They&#8217;re the talk of the country. See why for yourself.
+    
+    
+    
+
+    
+      &#8220;Talk about high octane. They&#8217;re not only the hottest act in town. 
+      Perchance they are the hottest act in the land.&#8221;~ The 
+      Barefoot Review
+    
+    
+      &#8220;Timeless music presented by a group of boys who were quite 
+      literally born to entertain.&#8221;~ Lia Loves
+    
+    
+      &#8220;A world-class act; superb singers, dancers and showmen...&#8221;~ 
+      The Advertiser
+    
+    
+      &#9733;&#9733;&#9733;&#9733;&#9733; Stage Whispers&#9733;&#9733;&#9733;&#9733;&#9733; Glam Adelaide&#9733;&#9733;&#9733;&#9733;&#9733; 
+      Weekend Notes&#9733;&#9733;&#9733;&#9733;&#9733; The Barefoot Review&#9733;&#9733;&#9733;&#9733;&#9733; 
+      Arts Review&#9733;&#9733;&#9733;&#9733;&#9733; Theatre Travels&#9733;&#9733;&#9733;&#9733;&#9733; 
+      On Your Markus
+    
+    
+      Ticket Prices
+    
+    
+      Full Price $89.95Concession $84.95Member 
+      $79.95
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1283"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/12/SPOONS-x-RED61-IMAGE.png" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Spoons</h4>
+
+													<p class="three-line-clamp">
+      Recently widowed octogenarian Stan Coates is being nudged towards 
+      the senior living facility option, but he&#8217;s not having it. Sharp as a 
+      tack, but recently prone to falls, he&#8217;s taken to wearing roller derby 
+      gear to obviate the dangers at home. He eventually acquiesces to a home 
+      inspection, but when he learns that he can&#8217;t bring his wife&#8217;s souvenir 
+      teaspoon collection, all bets are off. When his grandson starts filming 
+      his hilarious and heart-wrenching riffs on the spoons and his scathing 
+      reviews of the homes that he&#8217;s toured, the clips go viral, and Stan 
+      becomes an unlikely poster-boy for elders&#8217; rights and aged care reform.
+    
+    
+      Laced with sentimentality, black humour and a championing of the 
+      underdog, you'll find yourself cheering for Stan and his mates as they 
+      fight to keep their dignity and right to walk out the door.
+    
+    
+      Mixing Damian Callinan&#8217;s precise and relatable characterisations with 
+      hilarious monologues and moments of profound pathos, Spoons 
+      is a thoughtful examination of what it is like for those who suddenly 
+      realise they are part of the fading generation.
+    
+    
+      &#8220;(D)isarmingly funny while quietly breaking your heart&#8230;. a finely 
+      crafted piece of storytelling, character, and emotional precision.&#8221; 
+      &#8211; Australian Arts Review
+    
+    
+      &#8220;Smart, witty, heartfelt and entertaining from start to finish.&#8221; 
+      &#8211; Weekend Notes
+    
+    
+      &#8220;(A) captivating performance that lingers long after you&#8217;ve 
+      departed&#8230;. a truly special show.&#8221; &#8211; On 
+      the House
+    
+    
+      Ticket Prices:
+    
+    
+      General $39Member $29Senior 
+      $37Concession $33Under 30 $33Group 
+      10+ $33
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1297"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/09/Red-61-Robertson-Brothers.png" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">The Robertson Brothers 2027</h4>
+
+													<p class="three-line-clamp">
+      FRIDAY 15th OCTOBER 2027 at 7:30pmTwo of the 
+      most influential acts of the 1950s and 60s &#8212; The Everly 
+      Brothers and Roy Orbison. The music they 
+      created went on to inspire generations and shape the soundtrack of an 
+      era.
+    
+    
+      Australia&#8217;s #1 vocal duo, the much-loved Robertson 
+      Brothers, join forces with the internationally acclaimed Dean 
+      Bourne &#8212; the world&#8217;s greatest Roy Orbison tribute artist &#8212; and 
+      the Variety Show team for an unforgettable 2-hour audio-visual 
+      spectacular.
+    
+    
+      This unique concert also showcases the hits by The Beatles, The 
+      Hollies and Simon &amp; Garfunkel that were inspired and 
+      influenced by the Everly Brothers iconic songs and harmonies.
+    
+    
+      You&#8217;ll experience the soaring harmonies of Phil and Don Everly and the 
+      haunting voice of Roy Orbison, brought to life with the powerful 
+      accompaniment of the Variety Show Digital Band and Orchestra 
+      through some of the greatest songs ever written.
+    
+    
+      &#8220;One Night, Two Icons, Endless Memories&#8221;
+    
+    
+      Warnings: Smoke and haze effectsTICKETS:&#160;Adult: 
+      $79.95Seniors: $76.95Concession: $76.95Wedge Members:&#160; $74.95
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1276"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/12/2027-RED61-IMAGE-GBSB.png" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">The Great British Songbook</h4>
+
+													<p class="three-line-clamp">
+      The Great British Songbook starring Craig Martin
+    
+    
+      The Great British Songbook is packed with classic hits 
+      from many of the biggest-selling British bands of all time, including 
+      The Beatles, Queen, The Kinks, The Animals, Herman's Hermits and Gerry 
+      and the Pacemakers.
+    
+    
+      The show also celebrates unforgettable songs from some of the greatest 
+      voices of the British music scene, including Tom Jones, Cliff Richard, 
+      Dusty Springfield, Engelbert Humperdinck, Cilla Black and Matt Monro, 
+      alongside legendary singer-songwriters such as Elton John, Cat Stevens, 
+      Van Morrison, Bryan Ferry and Leo Sayer.
+    
+    
+      Featuring more than 20 hit songs spanning the 1960s through to the 
+      1990s, audiences can enjoy favourites including I Saw Her Standing 
+      There, Crazy Little Thing Called Love, Waterloo Sunset, 
+      Your Song, Living Doll, I Only Want to Be with You, 
+      I&#8217;m Into Something Good, It&#8217;s Not Unusual 
+      and You&#8217;ll Never Walk Alone.
+    
+    
+      Join renowned UK singer Craig Martin, his talented 
+      pianist and sparkling backing vocalist for a nostalgic musical journey 
+      through some of Britain's most beloved songs and artists.
+    
+    
+      A musical Brit-pop feast not to be missed!
+    
+    
+      Ticket Prices:
+    
+    
+      General $39Member $29Senior 
+      $37Concession $33Under 30 $33Group 
+      10+ $33
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1298"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+	</div>
+
+      </div>
+
+      <!--Section Filter Search Start-->
+      <div class="col-lg-3 desktop-version">
+	  
+<div class="via-box filter-button-container">
+    <a href="javascript:window.location.href=/^[^?]+/.exec(window.location.href)[0]">
+        <button data-testid="clear-filter" class="btn secondary-color secondary-border-color clear-filter">Clear Filters</button>
+    </a>
+
+    <button data-testid="apply-filter" class="btn btn-success secondary-bg-color secondary-border-color button-bg apply-filter">Show results</button>
+</div>
+
+
+			
+
+        <div class="filter-card">
+
+          <div class="calendar-wraper via-box">
+            <h3 class="via-title">Select Dates</h3>
+            <div class="datepicker" data-testid="datepicker">
+  <div id="datetimepicker2" data-date=""></div>
+</div>
+          </div>
+          <div class="via-box ">
+            <h3 class="via-title mb-3">Select Time</h3>
+            <div class="range-select ">
+              <input class="range_37" />
+            </div>
+          </div>
+		                              </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+// Maintains scroll position after page refresh
+	document.addEventListener("DOMContentLoaded", function(event) {
+			var scrollpos = localStorage.getItem('scrollpos');
+			if (scrollpos) window.scrollTo(0, scrollpos);
+	});
+
+	window.onbeforeunload = function(e) {
+			localStorage.setItem('scrollpos', window.scrollY);
+	};
+</script>
+	</div>
+	<div class="home-main-mobile-container">
+		<!--BANNER SECTION START-->
+
+<script>
+// Maintains scroll position after page refresh
+	document.addEventListener("DOMContentLoaded", function(event) {
+			var scrollpos = localStorage.getItem('scrollpos');
+			if (scrollpos) window.scrollTo(0, scrollpos);
+	});
+
+	window.onbeforeunload = function(e) {
+			localStorage.setItem('scrollpos', window.scrollY);
+	};
+</script>
+
+<section class="banner-slider">
+  <div
+      id="home-data"
+      data-start-date=""
+      data-end-date=""
+  ></div>
+  <!--Slider Main Start-->
+<div id="carouselExampleControls" class="carousel slide" data-ride="carousel">
+	<div class="carousel-inner-no-content">
+			</div>
+	</div>
+<!--Slider Main End-->
+  <!--Search-main Start -->
+  <div class="container">
+    
+<div class="main_search" style="">
+	<form action="/events" class="custom-form">
+		<div class="input-group mb-3 secondary-bg-color">
+	<input
+		data-testid="event-search-box"
+		type="text"
+		name="s"
+		id="s"
+		value=""
+		class="form-control"
+		placeholder="Search for events"
+		aria-label="Search for events"
+	       aria-describedby="basic-addon2">
+	<div class="input-group-append">
+		<span class="input-group-text secondary-border-color secondary-bg-color" id="basic-addon2">
+			<a data-testid="search-events-btn" href="#"> <img class="search-trigger" src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/search.svg" alt=""></a>
+		</span>
+	</div>
+</div>		<div class="row">
+														</div>
+	</form>
+</div>
+  </div>
+  <!--Search-main End -->
+</section>
+<!--BANNER SECTION END-->
+
+<section id="digital-filters-mobile">
+
+		<div id="digital-filters-mobile-top-container">
+			<div id="home-page-menu-bars-filter-icon-mobile" class="container primary-color" alt="">
+					<svg width="16" height="18" viewBox="0 0 16 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+		<line x1="1" y1="1" x2="15" y2="1" stroke="#cc0202" stroke-width="2" stroke-linecap="round"/>
+		<line x1="5" y1="9" x2="15" y2="9" stroke="#cc0202" stroke-width="2" stroke-linecap="round"/>
+		<line x1="9" y1="17" x2="15" y2="17" stroke="#cc0202" stroke-width="2" stroke-linecap="round"/>
+	</svg>
+				<p class="filter-text">Filters</p>
+			</div>
+		</div>
+
+		
+	<div id="home-page-calendar-mobile-container">
+		<div class="display-none" id="home-page-calendar-mobile-wrapper-padding"></div>
+		
+	</div>
+
+	<div id="home-page-menu-bars-filter-mobile-container">
+		<div class="display-none" id="home-page-menu-bars-filter-mobile-wrapper-padding"></div>
+		<div class="filter-card display-none" id="home-page-menu-bars-filter-mobile-wrapper">
+			<div class="calendar-wraper via-box">
+				<div class="datepicker" data-testid="datepicker">
+  <div id="datetimepicker2-mobile" data-date=""></div>
+</div>
+			</div>
+			<div class="via-box ">
+				<h3 class="via-title mb-3">Select Time</h3>
+				<div class="range-select ">
+				<input class="range_37" />
+				</div>
+			</div>
+						<div class="via-box ">
+				<h3 class="via-title mb-3">I&#039;m looking for:</h3>
+							</div>
+			
+<div class="via-box filter-button-container">
+    <a href="javascript:window.location.href=/^[^?]+/.exec(window.location.href)[0]">
+        <button data-testid="clear-filter" class="btn secondary-color secondary-border-color clear-filter">Clear Filters</button>
+    </a>
+
+    <button data-testid="apply-filter" class="btn btn-success secondary-bg-color secondary-border-color button-bg apply-filter">Show results</button>
+</div>
+
+		</div>
+	</div>
+
+</section>
+
+<!--Main Section End-->
+<section class="main-cards">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-9">
+        
+<div class="row pd-c justify-content-left">
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/Red61-730-x-525.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Jack and the Beanstalk</h4>
+
+													<p class="three-line-clamp">
+      After a sold-out season at London&#8217;s Kew Gardens, Jack and 
+      the Beanstalk returns for another round of laugh-out-loud 
+      family fun, bursting with colour, music and audience participation.
+    
+    
+      Bringing all the magic and mischief of a classic pantomime to the stage, 
+      this delightfully interactive production invites audiences of all ages 
+      to join in an unforgettable theatrical adventure.
+    
+    
+      Watch this timeless tale spring to life as audiences cheer, shout, sing 
+      along and become part of Jack&#8217;s journey like never before. Giggle at the 
+      Goose on the Loose, meet the Fairy Godmother, marvel at the Magic Harp, 
+      sing along with Daisy the Cow, and help Jack defeat the Giant once and 
+      for all &#8211; oh yes you will!
+    
+    
+      Packed with hilarious characters, catchy songs, colourful costumes and 
+      plenty of surprises, this much-loved story promises a joyful, 
+      laugh-filled theatre experience perfect for families, first-time 
+      theatre-goers and pantomime lovers alike.
+    
+    
+      Ticket Prices:
+    
+    
+      Full Price $37Member $29Senior 
+      $35Concession $31Under 30 $31Group 
+      10+ $31Child (Under 15) $29
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1286"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/RED61-IMAGE-1.png" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">All You Need is Love</h4>
+
+													<p class="three-line-clamp">
+      The Ten Sopranos &#8212; The Beatles Anthology Reimagined
+    
+    
+      Get ready to experience The Beatles like never before!
+    
+    
+      After 20 years of thrilling Australian audiences, The Ten 
+      Sopranos take on the greatest songbook in popular music with ALL 
+      YOU NEED IS LOVE &#8212; a spectacular celebration of The Beatles, 
+      completely reimagined for the concert stage.
+    
+    
+      This is not an opera show. It&#8217;s a dynamic, high-energy 
+      celebration of the music that changed the world.
+    
+    
+      The Ten Sopranos have been specially selected for their extraordinary 
+      versatility and ability to perform across the musical spectrum, from pop 
+      and rock to soul, musical theatre and contemporary music. Their 
+      powerful voices, combined with The Magical Mystery Band, 
+      create a sound that is exciting, contemporary and unlike any Beatles 
+      show you have experienced before.
+    
+    
+      Featuring new vocal and symphonic harmonies, the 
+      legendary Beatles catalogue is transformed into fresh and exhilarating 
+      musical experiences.
+    
+    
+      From Hey Jude, Let It Be, Yesterday, Something and Come 
+      Together to Blackbird, Here Comes the Sun, Eleanor Rigby 
+      and, of course, All You Need Is Love, every song is 
+      reimagined with spectacular vocals, a powerful live band and 
+      breathtaking new arrangements.
+    
+    
+      Every song is a new masterpiece.Sing along. Dance 
+      along. Relive the memories.
+    
+    
+      The Beatles have never sounded like this.
+    
+    
+      Ticket Prices:
+    
+    
+      General $69Member $64
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1291"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/08/ROA-ticketing.png" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Rock Of Ages</h4>
+
+													<p class="three-line-clamp">
+      Get ready to turn the volume up and rock all night!
+    
+    
+      Set on the iconic Sunset Strip in 1987, Rock of Ages is a 
+      hilarious, feel-good musical packed with romance, big dreams and even 
+      bigger hair. Follow aspiring rock star Drew and small-town girl Sherrie 
+      as they chase their dreams in Hollywood while fighting to save the 
+      legendary Bourbon Room from developers determined to change the Strip 
+      forever.
+    
+    
+      Featuring an electrifying soundtrack of iconic '80s rock anthems from 
+      Journey, Bon Jovi, Poison, Styx, REO Speedwagon, Pat Benatar, Twisted 
+      Sister, Foreigner and more, Rock of Ages is a high-energy 
+      celebration of the decade that brought us power ballads, leather, 
+      spandex and unforgettable rock legends.
+    
+    
+      Whether you grew up with the music or are discovering it for the first 
+      time, this smash-hit musical will have you laughing, singing along and 
+      cheering from beginning to end.
+    
+    
+    
+
+    
+      Sunset Strip Gala &#8211; Thursday 11th 
+      March 2026One 
+      Night Only
+    
+    
+      Step into the glitz, glamour and rock 'n' roll of the Sunset Strip for 
+      one unforgettable evening!
+    
+    
+      Join us for our exclusive Sunset Strip Gala, a special one-night-only 
+      event celebrating the music, fashion and energy of the '80s. Dress in 
+      your best rockstar-inspired attire &#8212; think leather, denim, sequins, band 
+      tees, big hair and bold colours &#8212; and enjoy a complimentary drink on 
+      arrival before settling in for the smash-hit musical Rock of Ages.
+    
+    
+      Capture the moment with themed photo opportunities, soak up the pre-show 
+      atmosphere and experience all the excitement of this special 
+      performance. Whether you're an '80s rock fanatic or simply looking for 
+      an unforgettable night out, the Sunset Strip Gala is your chance to 
+      party like it's 1987.
+    
+    
+      Don't miss this exclusive event... 
+      because it's One Night Only!
+    
+    
+      Ticket Prices
+    
+    
+      Full $52Senior $49Concession $46Group 10+ $46Sunset 
+      Strip Gala Night $57
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1273"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2025/09/730-x-525-x1-scaled.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">RUNNING IN THE SHADOWS</h4>
+
+													<p class="three-line-clamp">
+      RESCHEDULED - MARCH 2027Renowned as Australia&#8217;s 
+      leading premier tribute to Fleetwood Mac &#8211; RUNNING IN THE 
+      SHADOWSare Australia&#8217;s longest running tribute to this 
+      legendary band, and continue to tour this country (and others) 
+      extensively, playing in some of the best venues to capacity crowds.
+    
+    
+      UNLIKE any other Running in the Shadows deliver the energy and 
+      enthusiasm night after night as they explore the music of Fleetwood Mac 
+      to pay homage to the superstar band.You will hear all your 
+      favourites, Gypsy, Landslide, Don&#8217;t Stop, Rhiannon, Dreams, Everywhere, 
+      Go your own way, The Chain&#8230;and many , many more.
+    
+    
+      The six-piece rock band bring you the definitive sound of Fleetwood Mac, 
+      playing their extensive back catalogue, covering all the classic 
+      ballads, blues and rock songs from their five decade plus career.
+    
+    
+      With the charismatic performance of lead singer Ursula Cain Stewart and 
+      powerful (ex voice) singer Bec Caruana will have you spellbound as they 
+      deliver these iconic songs.Backed by a band of world-class 
+      musicians, this unforgettable evening promises to capture the magic and 
+      energy of Fleetwood Mac. Don&#8217;t miss out on this incredible tribute!
+    
+    
+      TICKETS:Adult: $69Senior: $62Concession: $62Member: 
+      $62Child Under 15: $45Group 8+: $60&#160;
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1204"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/12/Untitled-Design-20.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">She Bop &amp; 80&#039;s Ladies</h4>
+
+													<p class="three-line-clamp">
+      Grab your girlfriends and get ready for the ultimate &#8217;80s throwback 
+      party!
+    
+    
+      She Bop &amp; 80&#8217;s Ladies 
+      is a spectacular ladies&#8217; night celebrating the music, fashion and 
+      unforgettable female artists who defined a generation.
+    
+    
+      Fronted by a powerhouse 7-piece live band, the show kicks off with Cyndi 
+      Lauper&#8217;s iconic debut album, She&#8217;s So Unusual, 
+      performed in its entirety, alongside additional favourites from her 
+      legendary catalogue.
+    
+    
+      Then the party goes into overdrive with a high-energy celebration of the 
+      women who ruled the charts and soundtracked a generation. Featuring the 
+      unforgettable hits of Kim Wilde, ABBA, Bananarama, Kylie Minogue, Pat 
+      Benatar, Madonna, Kate Bush and many more.
+    
+    
+      Whether you danced to these songs the first time around or discovered 
+      them years later, this is your chance to relive the soundtrack of the 
+      &#8217;80s with your favourite people.
+    
+    
+      Expect big voices, bigger hits, plenty of dancing and a feel-good night 
+      of nostalgia that you'll be talking about long after the music stops.
+    
+    
+      Round up the girls, book your 
+      tickets and get ready to party like it&#8217;s 1985!
+    
+    
+      Because some girls just want to have 
+      fun!
+    
+    
+      &#160;
+    
+    
+      Ticket Prices
+    
+    
+      General $59Senior $49Concession $49Member $45Under 30 $45Child 
+      U15 $35Group 8+ $49VIP Breakfast Club $45
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1197"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/RED61-IMAGE.png" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">The Australian ACDC Experience</h4>
+
+													<p class="three-line-clamp">
+      The Australian AC/DC Experience are based in Perth, Australia, 
+      and have performed extensively over the past nine years throughout the 
+      country, as well as at a number of festivals in Singapore.
+    
+    
+      The show was formed in early 2017 with the goal of recreating the AC/DC 
+      concert experience as closely as possible. Audiences can expect replica 
+      cannons, a &#8220;Hell&#8217;s Bell&#8221;, giant stage horns, an AC/DC-style stage 
+      catwalk, along with flames, smoke machines and a range of authentic 
+      props and effects.
+    
+    
+      The band uses instrumentation and costumes that closely match those of 
+      the original AC/DC, performing two distinct sets: one celebrating the 
+      Bon Scott era and the other showcasing the Brian Johnson era.
+    
+    
+      The setlist features all the classic hits from AC/DC&#8217;s multi-decade 
+      career, including T.N.T., Highway to Hell, Dirty 
+      Deeds Done Dirt Cheap, It&#8217;s a Long Way to the Top (If You Wanna 
+      Rock &#8217;n&#8217; Roll), Back in Black, You Shook 
+      Me All Night Long and Thunderstruck.
+    
+    
+      Widely regarded as one of the world&#8217;s leading AC/DC tribute acts, The 
+      Australian AC/DC Experience delivers the energy, spectacle and 
+      excitement of a genuine AC/DC concert experience, without the 
+      multi-million-dollar price tag or stadium-sized venue.
+    
+    
+      Ticket Prices:
+    
+    
+      Full Price $47Member $43
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1287"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/10/RED61-730-X-525.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">A Night with Tina</h4>
+
+													<p class="three-line-clamp">
+      Tina Turner is rolling into Sale... drag style!
+    
+    
+      A NIGHT WITH TINA is a fun, action-packed and loving 
+      Drag tribute to R&amp;B, rock and pop icon Tina Turner.
+    
+    
+      In a tribute show like no other, Fabio Cattafi performs Tina&#8217;s greatest 
+      hits including Proud Mary, Private Dancer and Nutbush 
+      City Limits. This homage to his idol is pure energy, theatrical and 
+      filled with the power and emotion that only a Tina Turner song can 
+      deliver. This show will have audiences on their feet from start to 
+      finish.
+    
+    
+      Transformed into Tina thanks to handmade replicas of her original 
+      costumes, Fabio&#8217;s flawless look is enough to convince anyone that Tina 
+      herself is right there on stage. His 40-year dance career brings slick 
+      and technical choreography to every song, complete with a group of 
+      professional backup dancers. You&#8217;ve never seen Tina move like this!
+    
+    
+      Ticket Prices
+    
+    
+      Full Price $65Senior $55Concession 
+      $55Member $55Child U15 $45Group 
+      10+ $55
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1281"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://wedge.assets.red61.com.au/wedge/6a93076d-101c-4d72-8392-f8e3d7426541.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Mahalia Barnes + The Soul Mates</h4>
+
+													<p class="three-line-clamp">Mahalia Barnes has been in and around music her entire life. 
+    She grew up listening to everything from Ray Charles, Otis Redding and Ike 
+    &amp; Tina Turner to Aretha Franklin, Donny Hathaway and Stevie Wonder, 
+    shaping her into the powerhouse soul and blues vocalist that has jaws 
+    dropping every time she picks up a microphone.Mahalia 
+    Barnes + The Soul Mates have toured supporting artists including 
+    Bruce Springsteen, The Roots, Mavis Staples, Bryan Adams and Tom Jones, as 
+    well as playing their own headline shows nationally and internationally 
+    for over 20 years.Mahalia has a unique ability to make her 
+    audience feel every word and note she sings. An authentic and captivating 
+    storyteller, fearlessly vulnerable and deeply connected to the songs she 
+    performs.The Soul Mates is a floating lineup 
+    featuring some of Australia&#8217;s most respected musicians, including Clayton 
+    Doley, Franco Raggatt, Benjamin Rodgers 
+    and more. In any format, the audience is invited into Mahalia&#8217;s world, 
+    taken on a unique journey through soul, blues and rock n roll.All 
+    tickets $59Member $57</p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1278"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/Red61-Image-Celtic-Festival.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Melbourne Celtic Festival On Tour 2027</h4>
+
+													<p class="three-line-clamp">
+      Get ready for a lively night of Celtic music, big harmonies and plenty 
+      of craic when Melbourne Celtic Festival ON TOUR returns 
+      in 2027!
+    
+    
+      Headlining the evening is Melbourne&#8217;s acclaimed trio Apolline, 
+      bringing dazzling musicianship, gorgeous harmonies and a fresh take on 
+      Irish and Scottish traditions.
+    
+    
+      Irish favourites Ghosts of Erin deliver authentic 
+      songs, virtuosic pipes and plenty of laughs, while powerhouse vocalist 
+      and multi-instrumentalist Cora Browne and her Trio 
+      blend traditional Irish music with contemporary Celtic sounds.
+    
+    
+      Three brilliant acts. One unforgettable night. Expect foot-tapping 
+      tunes, infectious energy, Irish humour and a celebration of Celtic music 
+      that will have you smiling all the way home.
+    
+    
+      Ticket Prices:
+    
+    
+      General $47Member $37Senior 
+      $45Concession $39Under 30 $39Group 
+      10+ $39
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1292"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/Red61-Image-Bobby-Bruce.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Nearly Neil Starring Bobby Bruce</h4>
+
+													<p class="three-line-clamp">
+      Celebrate 30 years of Nearly Neil as Bobby Bruce brings his 
+      acclaimed Neil Diamond tribute show back to Australia in April 2027. 
+      Enjoy a morning filled with Neil Diamond classics including Sweet 
+      Caroline, Cracklin&#8217; Rosie and more, performed with 
+      the energy, passion and powerful vocals that have made Bobby&#8217;s show a 
+      favourite with audiences around the world.
+    
+    
+      More than a tribute concert, this is a celebration of the timeless songs 
+      and memories that have connected generations of music lovers. Whether 
+      you're a lifelong Neil Diamond fan or simply enjoy great live 
+      entertainment, this show promises plenty of singalongs, nostalgia and 
+      feel-good moments.
+    
+    
+      Tickets are on sale now, so gather your friends and secure your seats 
+      for a memorable morning of music, memories and classic hits. Don't miss 
+      this special anniversary celebration of one of the world's most loved 
+      entertainers.
+    
+    
+      Ticket Prices:
+    
+    
+      General $45Member $35Senior 
+      $43Concession $37Under 30 $37Group 
+      10+ $37
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1295"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/Red61-Image-Happiest-Man.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">The Happiest Man on Earth</h4>
+
+													<p class="three-line-clamp">
+      The Happiest Man on Earth began as the extraordinary 
+      true story of Eddie Jaku, a Holocaust survivor who endured unimaginable 
+      loss before dedicating his life to a simple but profound message of happiness, 
+      kindness and gratitude.
+    
+    
+      What started as one man's testimony became an international publishing 
+      phenomenon. Eddie's memoir, The Happiest Man on Earth, 
+      has captivated readers around the world, becoming a New York Times 
+      bestseller and selling more than 1.5 million copies. Praised for its 
+      humanity, hope and relevance, the book continues to resonate with 
+      readers across generations and cultures.
+    
+    
+      Its success is rooted in a remarkable paradox: a man who survived 
+      humanity's darkest chapter choosing to dedicate his life to optimism. In 
+      an era marked by division, conflict and rising antisemitism, Eddie's 
+      message has become more urgent and relevant than ever.
+    
+    
+      Now, that story has found a powerful new life on stage.
+    
+    
+      Adapted for the theatre, The Happiest Man on Earth transforms 
+      Eddie's remarkable memoir into an intimate and deeply moving live 
+      experience. Audiences do not simply read Eddie's words. They sit with 
+      him, laugh with him, grieve with him and ultimately share in his 
+      unwavering belief in the goodness of people.
+    
+    
+      At its heart, The Happiest Man on Earth is more than a 
+      Holocaust story. It is a story about resilience, humanity and the choice 
+      to live with compassion in the face of hatred. It speaks to audiences of 
+      every age, faith and background.
+    
+    
+      From one man's life, to a book that inspired millions, to a stage 
+      production that continues to move audiences today, The Happiest Man 
+      on Earth remains a rare cultural work that is both timeless and 
+      urgently contemporary.
+    
+    
+      Ticket Prices:
+    
+    
+      General $49Member $39Senior 
+      $47Concession $41Under 30 $41Group 
+      10+ $41
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1290"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/Red61-Image-ANZACS.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Spirit of the ANZACS &amp; Vietnam Vets</h4>
+
+													<p class="three-line-clamp">
+      This production is the only fully sanctioned production 
+      permitted to use the word ANZACS by the Federal Government&#8217;s Department 
+      of Veterans&#8217; Affairs, Canberra.
+    
+    
+      This sparkling production from Promac Australia 
+      commemorates the spirit of the ANZACs and Vietnam Veterans through a 
+      moving blend of music, stories and historical reflections.
+    
+    
+      Featuring wonderful songs, stories and letters from the 1940s, 1950s and 
+      1960s, along with beautiful images on the big screen, this acclaimed 
+      production has sold out theatres across Australia.
+    
+    
+      Audiences will enjoy classic songs made famous by artists including The 
+      Andrews Sisters, Vera Lynn, Bob Dylan, John Denver and Tom 
+      Jones.
+    
+    
+      Beloved favourites such as Blue Moon, Chattanooga Choo Choo, 
+      You&#8217;ll Never Know, Green, Green Grass of Home, Leaving 
+      on a Jet Plane, Blowin&#8217; in the Wind, You&#8217;ll 
+      Never Walk Alone and The Band Played Waltzing Matilda, 
+      together with a stirring rendition of Bring Him Home from Les 
+      Mis&#233;rables, make this a memorable and heartfelt theatrical 
+      experience.
+    
+    
+      Join the Promac Company, led by star tenor Roy Best, 
+      international soprano Alison Jones, narrator and 
+      comp&#232;re Christopher McKenna, and virtuoso pianist William 
+      Schmidt, as they honour those who gave their lives in service 
+      of our country.
+    
+    
+      Promac Productions dedicates this show to the brave men and women 
+      who gave their lives in service of our country.
+    
+    
+      Ticket Prices:
+    
+    
+      General $33Member $23Senior 
+      $29Concession $25Under 30 $25Group 
+      10+ $25
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1293"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+							<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/10/Ticketing-System-730w-x-525h_ARTWORK.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Kenny Rogers and Friends</h4>
+
+													<p class="three-line-clamp">
+      &#8220;This bloke Graham Toole should not be missed!&#8221; 
+      &#8212; RAY HADLEY
+    
+    
+      GRAHAM G. TOOLE pays tribute to the superstars of 
+      country music: Kenny Rogers, Glen Campbell and John 
+      Denver.
+    
+    
+      With more than 38 years of professional performance experience, 
+      award-winning entertainer Graham G. Toole brings the songs, stories and 
+      memories of some of music&#8217;s greatest legends to the stage in a 
+      captivating celebration of timeless country music.
+    
+    
+      Ticket Prices:
+    
+    
+      Full Price $68Member $60Senior 
+      $65Concession $65Child (Under 
+      15) $45Group 6+ $60 each
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1282"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/12/BG-The-Wedge-Ticketing-730w-x-525hpx-copy.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Best of the Bee Gees</h4>
+
+													<p class="three-line-clamp">
+      FRIDAY 14 MAY 2027 AT 7:30PM
+    
+    
+      &#8220;The World&#8217;s Number One Tribute to the Bee Gees&#8221;, the Best 
+      of the Bee Gees, celebrates the &#8220;Greatest&#8221; album, with a set 
+      list of iconic disco, signature ballads and hits composed for other 
+      legends.
+    
+    
+      Endorsed by the Gibb family and original Bee Gees musicians, the core 
+      trio of Evan Webster, Greg Wain and Russell Davey will be joined by Bee 
+      Gees&#8217; niece, vocalist Debora McLane.
+    
+    
+      You Should Be Dancing to the Greatest chart-busters &#8211;
+    
+    
+      Massachusetts, To Love Somebody, I Started a Joke, Jive Talking, 
+      Stayin&#8217; Alive, Night Fever, How Deep Is Your Love and more.
+    
+    
+      It would be a Tragedy to miss this sensational retrospective. BOOK 
+      NOW!!
+    
+    
+      &#8220;I&#8217;ve never seen a more professional 
+      tribute to the Bee Gees with those beautiful harmonies which are so 
+      difficult to achieve.
+    
+    
+      They have worked hard to reproduce the 
+      unique sound of my brothers. So tastefully done.
+    
+    
+      Absolutely brilliant and I didn&#8217;t want 
+      to leave.
+    
+    
+      If you&#8217;re a Bee Gees fan, this is the 
+      concert for you.&#8221; Lesley Evans (Gibb)
+    
+    
+      &#8220;Endorsed by the Gibb family, the world&#8217;s #1 tribute to the Bee Gees, 
+      the Best of the Bee Gees honours the Greatest album with disco, 
+      ballads and hits composed for other legends.&#8221;
+    
+    
+      &#160;
+    
+    
+      Ticket Prices
+    
+    
+      General $79Member $69
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1299"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/Mozarts-Secret-730x525-1.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Mozart&#039;s Secret</h4>
+
+													<p class="three-line-clamp">
+      Adam Masters leads an ensemble of Australian Brandenburg Orchestra 
+      musicians in the rediscovery of a lost Viennese art form.
+    
+    
+      Mozart like you've never heard him 
+      before.
+    
+    
+      In classical-era Vienna, a new sound was taking hold in the salons and 
+      drawing rooms of the city's musical elite: the oboe quartet. Pairing the 
+      warm, reedy voice of the period oboe with strings, composers and 
+      arrangers discovered an intimate new way to bring the music of the age 
+      to life. It was a genre that captivated audiences for a generation, then 
+      all but disappeared.
+    
+    
+      Brandenburg oboist Adam Masters leads a handpicked ensemble of 
+      Brandenburg musicians to bring this lost art form back to the stage. At 
+      the heart of the program is the irresistible music of Mozart, including 
+      the stormy fury of the Queen of the Night and the grandeur of the 
+      beloved Gran Partita, both reimagined for just five players in 
+      rare arrangements barely heard since the 18th century. Alongside them, a 
+      sparkling quartet by Mozart's Viennese contemporary Georg Druschetzky 
+      completes a program that is intimate, surprising and utterly alive.
+    
+    
+      Five musicians. One unforgettable evening.
+    
+    
+      All Tickets $20
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1285"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/Red61-Image-Totally-Stonez.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Totally Stonez</h4>
+
+													<p class="three-line-clamp">
+      Totally Stonez &#8211; The Rolling Stones Show is 
+      Melbourne&#8217;s premier Rolling Stones tribute band, bringing the energy, 
+      attitude and sound of the iconic rock legends to life. Catch them live 
+      for an unforgettable night of classic hits.
+    
+    
+      With a passion for authenticity, Totally Stonez delivers the raw vocals, 
+      legendary guitar riffs and electrifying stage presence that made The 
+      Rolling Stones one of the greatest bands of all time. From Jumpin&#8217; 
+      Jack Flash to Paint It Black, every performance is a 
+      high-energy celebration of rock &#8217;n&#8217; roll.
+    
+    
+      Adding even more excitement to the show is dynamic female vocalist Lizzy 
+      Mac, whose powerful backing vocals shine on Stones classics 
+      including Gimme Shelter and more.
+    
+    
+      Whether you're a lifelong fan or just discovering the magic of The 
+      Rolling Stones, this show will have you singing along and dancing all 
+      night.
+    
+    
+      Don't miss the chance to experience the next best thing to Mick, Keith 
+      and the gang &#8212; Totally Stonez!
+    
+    
+      Ticket Prices:
+    
+    
+      General $39Member $29Senior 
+      $37Concession $33Under 30 $33Group 
+      10+ $33
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1294"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/09/CB_The_Wedge_Sale_730x525.jpg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">CHOIRBOYS PRESENTS</h4>
+
+													<p class="three-line-clamp">
+      SATURDAY JUNE 26th @ 8PMPart concert, part 
+      storytelling, pub-rock icons, Choirboys, celebrate Australian rock n 
+      roll in its 70&#8217;s &amp; 80&#8217;s heyday. Sharing classic stories, you were never 
+      meant to hear&#8212;wild nights, backstage madness, and the kind of insanity 
+      only a rock band could survive, as they recall it.
+    
+    
+      Choirboys also perform the classic Oz rock anthems that you love, 
+      including hits from AC/DC, Dragon, Divinyls, Rose Tattoo, Mental 
+      As Anything, Deep Purple, The Angels, Screaming Jets and 
+      Choirboys favourites, plus the stories and songs behind Choirboys&#8217; own 
+      journey from garage band to pub-rock icons, and being signed to iconic 
+      label Albert Productions.
+    
+    
+      It&#8217;s an ultimate celebration of Oz rock and a nostalgic trip down 
+      memory lane for any rock fan!
+    
+    WARNING: This is an 18+ event. This performance contains 
+    coarse language, drug references and adult themes.&#160;
+
+    
+      
+      
+    
+    
+      Doors &#8211; 7.30pmSet 1 &#8211; 8.00pm &#8211; 8.50pmIntermission 
+      &#8211; 8.50pm &#8211; 9.10pmSet 2 &#8211; 9.10pm &#8211; 10.00pmTICKETS:VIP 
+      + Meet &amp; Greet: $150A Reserve:&#160;$89B 
+      Reserve:&#160;$79
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1274"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+							<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="https://wedge.assets.red61.com.au/wedge/6163a10e-9390-4a41-a040-384d449c9755.jpeg" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Slava Grigoryan - Solo</h4>
+
+													<p class="three-line-clamp">
+      Acclaimed classical guitarist Slava Grigoryan performs works for 
+      solo guitar drawn from across his celebrated career, including 
+      selections from his double ARIA Award-winning albums, Bach Cello 
+      Suites Vols I &amp; II.
+    
+    
+      It has been 20 years since Slava last embarked on a solo tour. Not from 
+      a lack of desire, but because he has been busy, very busy, 
+      writing, recording and performing throughout Australia and 
+      internationally.
+    
+    
+      Much of that time has been spent in joyous musical collaboration with 
+      his brother Leonard Grigoryan. Beyond their acclaimed duo performances, 
+      Slava has worked with a wide range of symphony orchestras and fellow 
+      musicians, exploring styles ranging from classical and world music to 
+      jazz and pop.
+    
+    
+      This special concert offers audiences a rare opportunity to experience 
+      one of Australia&#8217;s most celebrated guitarists up close and personal, in 
+      an intimate performance showcasing his extraordinary artistry and 
+      versatility.
+    
+    
+      Ticket Prices:
+    
+    
+      General $37Member $29Senior 
+      $35Concession $31Under 30 $31Group 
+      10+ $31
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1296"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+							<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/11/730-x-525-px.png" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Studio 64</h4>
+
+													<p class="three-line-clamp">
+      After a decade celebrating the music of the &#8217;60s and &#8217;70s, The 
+      60 Four open the doors to Studio 64, an 
+      electrifying new live show spanning seven decades of unforgettable music.
+    
+    
+      For the first time, The 60 Four break beyond the musical era that gave 
+      the group their name.
+    
+    
+      From Frankie Valli, The Bee Gees, Queen and Elton John to Michael 
+      Jackson, Robbie Williams, Backstreet Boys, Bruno Mars, John Farnham and 
+      beyond, four powerhouse voices and a sensational live band take on the 
+      songs that have defined generations.
+    
+    
+      The harmonies, choreography, humour and live musicianship remain, but 
+      the songbook is now wide open.
+    
+    
+      Formed in Adelaide in 2015 as four high school students with a shared 
+      love of vocal harmony, the group has grown into an internationally 
+      touring live act.
+    
+    
+      They&#8217;re the talk of the country. See why for yourself.
+    
+    
+    
+
+    
+      &#8220;Talk about high octane. They&#8217;re not only the hottest act in town. 
+      Perchance they are the hottest act in the land.&#8221;~ The 
+      Barefoot Review
+    
+    
+      &#8220;Timeless music presented by a group of boys who were quite 
+      literally born to entertain.&#8221;~ Lia Loves
+    
+    
+      &#8220;A world-class act; superb singers, dancers and showmen...&#8221;~ 
+      The Advertiser
+    
+    
+      &#9733;&#9733;&#9733;&#9733;&#9733; Stage Whispers&#9733;&#9733;&#9733;&#9733;&#9733; Glam Adelaide&#9733;&#9733;&#9733;&#9733;&#9733; 
+      Weekend Notes&#9733;&#9733;&#9733;&#9733;&#9733; The Barefoot Review&#9733;&#9733;&#9733;&#9733;&#9733; 
+      Arts Review&#9733;&#9733;&#9733;&#9733;&#9733; Theatre Travels&#9733;&#9733;&#9733;&#9733;&#9733; 
+      On Your Markus
+    
+    
+      Ticket Prices
+    
+    
+      Full Price $89.95Concession $84.95Member 
+      $79.95
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1283"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/12/SPOONS-x-RED61-IMAGE.png" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">Spoons</h4>
+
+													<p class="three-line-clamp">
+      Recently widowed octogenarian Stan Coates is being nudged towards 
+      the senior living facility option, but he&#8217;s not having it. Sharp as a 
+      tack, but recently prone to falls, he&#8217;s taken to wearing roller derby 
+      gear to obviate the dangers at home. He eventually acquiesces to a home 
+      inspection, but when he learns that he can&#8217;t bring his wife&#8217;s souvenir 
+      teaspoon collection, all bets are off. When his grandson starts filming 
+      his hilarious and heart-wrenching riffs on the spoons and his scathing 
+      reviews of the homes that he&#8217;s toured, the clips go viral, and Stan 
+      becomes an unlikely poster-boy for elders&#8217; rights and aged care reform.
+    
+    
+      Laced with sentimentality, black humour and a championing of the 
+      underdog, you'll find yourself cheering for Stan and his mates as they 
+      fight to keep their dignity and right to walk out the door.
+    
+    
+      Mixing Damian Callinan&#8217;s precise and relatable characterisations with 
+      hilarious monologues and moments of profound pathos, Spoons 
+      is a thoughtful examination of what it is like for those who suddenly 
+      realise they are part of the fading generation.
+    
+    
+      &#8220;(D)isarmingly funny while quietly breaking your heart&#8230;. a finely 
+      crafted piece of storytelling, character, and emotional precision.&#8221; 
+      &#8211; Australian Arts Review
+    
+    
+      &#8220;Smart, witty, heartfelt and entertaining from start to finish.&#8221; 
+      &#8211; Weekend Notes
+    
+    
+      &#8220;(A) captivating performance that lingers long after you&#8217;ve 
+      departed&#8230;. a truly special show.&#8221; &#8211; On 
+      the House
+    
+    
+      Ticket Prices:
+    
+    
+      General $39Member $29Senior 
+      $37Concession $33Under 30 $33Group 
+      10+ $33
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1297"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/09/Red-61-Robertson-Brothers.png" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">The Robertson Brothers 2027</h4>
+
+													<p class="three-line-clamp">
+      FRIDAY 15th OCTOBER 2027 at 7:30pmTwo of the 
+      most influential acts of the 1950s and 60s &#8212; The Everly 
+      Brothers and Roy Orbison. The music they 
+      created went on to inspire generations and shape the soundtrack of an 
+      era.
+    
+    
+      Australia&#8217;s #1 vocal duo, the much-loved Robertson 
+      Brothers, join forces with the internationally acclaimed Dean 
+      Bourne &#8212; the world&#8217;s greatest Roy Orbison tribute artist &#8212; and 
+      the Variety Show team for an unforgettable 2-hour audio-visual 
+      spectacular.
+    
+    
+      This unique concert also showcases the hits by The Beatles, The 
+      Hollies and Simon &amp; Garfunkel that were inspired and 
+      influenced by the Everly Brothers iconic songs and harmonies.
+    
+    
+      You&#8217;ll experience the soaring harmonies of Phil and Don Everly and the 
+      haunting voice of Roy Orbison, brought to life with the powerful 
+      accompaniment of the Variety Show Digital Band and Orchestra 
+      through some of the greatest songs ever written.
+    
+    
+      &#8220;One Night, Two Icons, Endless Memories&#8221;
+    
+    
+      Warnings: Smoke and haze effectsTICKETS:&#160;Adult: 
+      $79.95Seniors: $76.95Concession: $76.95Wedge Members:&#160; $74.95
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1276"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+					<div class="col-lg-4 col-md-6 col-sm-6">
+			<div class="card text-left">
+									<img class="card-img-top" src="http://thewedge.com.au/wp-content/uploads/2026/12/2027-RED61-IMAGE-GBSB.png" alt="Event Image">
+								<div class="card-body">
+					<small>
+											</small>
+					<h4 class="primary-color two-line-clamp">The Great British Songbook</h4>
+
+													<p class="three-line-clamp">
+      The Great British Songbook starring Craig Martin
+    
+    
+      The Great British Songbook is packed with classic hits 
+      from many of the biggest-selling British bands of all time, including 
+      The Beatles, Queen, The Kinks, The Animals, Herman's Hermits and Gerry 
+      and the Pacemakers.
+    
+    
+      The show also celebrates unforgettable songs from some of the greatest 
+      voices of the British music scene, including Tom Jones, Cliff Richard, 
+      Dusty Springfield, Engelbert Humperdinck, Cilla Black and Matt Monro, 
+      alongside legendary singer-songwriters such as Elton John, Cat Stevens, 
+      Van Morrison, Bryan Ferry and Leo Sayer.
+    
+    
+      Featuring more than 20 hit songs spanning the 1960s through to the 
+      1990s, audiences can enjoy favourites including I Saw Her Standing 
+      There, Crazy Little Thing Called Love, Waterloo Sunset, 
+      Your Song, Living Doll, I Only Want to Be with You, 
+      I&#8217;m Into Something Good, It&#8217;s Not Unusual 
+      and You&#8217;ll Never Walk Alone.
+    
+    
+      Join renowned UK singer Craig Martin, his talented 
+      pianist and sparkling backing vocalist for a nostalgic musical journey 
+      through some of Britain's most beloved songs and artists.
+    
+    
+      A musical Brit-pop feast not to be missed!
+    
+    
+      Ticket Prices:
+    
+    
+      General $39Member $29Senior 
+      $37Concession $33Under 30 $33Group 
+      10+ $33
+    </p>
+						
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/location.svg" alt="Location">
+							<span class="one-line-clamp">The Wedge Performing Arts Centre</span>
+						</p>
+					
+											<p class="dt-loc event-location">
+							<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/subvenue.svg" alt="subvenue">
+							<span class="one-line-clamp">John Leslie Theatre</span>
+						</p>
+					
+				</div>
+
+				<div class="card-footer">
+																																				<a href="/event/345:1298"
+					   class="btn btn-success secondary-border-color">
+						<div class="btn btn-success secondary-bg-color secondary-border-color button-bg"
+						     style="position:absolute;top:0;left:0;right:0;bottom:0;"></div>
+						<div data-testid="book-now-event-btn" class="button-text-inner">Book Now</div>
+					</a>
+				</div>
+			</div>
+		</div>
+		<!--Card End-->
+	</div>
+
+      </div>
+    </div>
+  </div>
+</section>
+	</div>
+
+
+	<!--Footer Start-->
+	<footer class="footer-bg-color">
+		<div class="container">
+			<div class="row subscribe-row align-items-center">
+				<div class="col-lg-5">
+									</div>
+				<div class="col-lg-7">
+									</div>
+			</div>
+		</div>
+	</footer>
+			<div class="red61-copy-text text-center">
+			<p>2026 All rights reserved. Powered by <a href="https://www.red61.com">
+					<img src="https://tickets.thewedge.com.au/wp-content/themes/red61/images/red61logo.png" class="logo-footer"></a>
+			</p>
+		</div>
+		<script type="speculationrules">
+{"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/sites/17/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/red61/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
+</script>
+<script id="wp-hooks-js" src="https://tickets.thewedge.com.au/wp-includes/js/dist/hooks.min.js?ver=f0f188028580e8dc1255"></script>
+<script id="wp-i18n-js" src="https://tickets.thewedge.com.au/wp-includes/js/dist/i18n.min.js?ver=1dfe7db3940c23ea9216"></script>
+<script id="wp-i18n-js-after">
+wp.i18n.setLocaleData( { 'text direction\u0004ltr': [ 'ltr' ] } );
+//# sourceURL=wp-i18n-js-after
+</script>
+<script id="swv-js" src="https://tickets.thewedge.com.au/wp-content/plugins/contact-form-7/includes/swv/js/index.js?ver=6.2.1"></script>
+<script id="contact-form-7-js-translations">
+( function( domain, translations ) {
+	var localeData = translations.locale_data[ domain ] || translations.locale_data.messages;
+	localeData[""].domain = domain;
+	wp.i18n.setLocaleData( localeData, domain );
+} )( "contact-form-7", {"translation-revision-date":"2024-03-18 08:28:25+0000","generator":"GlotPress\/4.1.0","domain":"messages","locale_data":{"messages":{"":{"domain":"messages","plural-forms":"nplurals=2; plural=n != 1;","lang":"en_AU"},"Error:":["Error:"]}},"comment":{"reference":"includes\/js\/index.js"}} );
+//# sourceURL=contact-form-7-js-translations
+</script>
+<script id="contact-form-7-js-before">
+var wpcf7 = {
+    "api": {
+        "root": "https:\/\/tickets.thewedge.com.au\/wp-json\/",
+        "namespace": "contact-form-7\/v1"
+    }
+};
+//# sourceURL=contact-form-7-js-before
+</script>
+<script id="contact-form-7-js" src="https://tickets.thewedge.com.au/wp-content/plugins/contact-form-7/includes/js/index.js?ver=6.2.1"></script>
+<script id="underscore-js" src="https://tickets.thewedge.com.au/wp-includes/js/underscore.min.js?ver=1.13.8"></script>
+<script id="popper-js" src="https://tickets.thewedge.com.au/wp-content/themes/red61/assets/js/vendor/popper.min.js?ver=v26.12.0"></script>
+<script id="bootstrap-js" src="https://tickets.thewedge.com.au/wp-content/themes/red61/assets/js/vendor/bootstrap.min.js?ver=v26.12.0"></script>
+<script id="input-spinner-js" src="https://tickets.thewedge.com.au/wp-content/themes/red61/assets/js/vendor/bootstrap-input-spinner.js?ver=v26.12.0"></script>
+<script id="react-wordpress-connector-js" src="https://tickets.thewedge.com.au/wp-content/themes/red61/assets/js/vendor/react-wordpress-connector.js?ver=v26.12.0"></script>
+<script id="digital-react-player-js" src="https://red61-digital-react-player.s3.eu-west-2.amazonaws.com/react-player-embedded.js?ver=v26.12.0"></script>
+<script id="wp-emoji-settings" type="application/json">
+{"baseUrl":"https://s.w.org/images/core/emoji/17.0.2/72x72/","ext":".png","svgUrl":"https://s.w.org/images/core/emoji/17.0.2/svg/","svgExt":".svg","source":{"concatemoji":"https://tickets.thewedge.com.au/wp-includes/js/wp-emoji-release.min.js?ver=7.2"}}
+</script>
+<script type="module">
+/*! This file is auto-generated */
+var e="script#wp-emoji-settings",t=document.querySelector(e);if(!(t instanceof HTMLScriptElement))throw new Error("Element missing: "+e);const o=JSON.parse(t.text),s=(window._wpemojiSettings=o,"wpEmojiSettingsSupports"),i=["flag","emoji"];function c(e){try{var t={supportTests:e,timestamp:(new Date).valueOf()};sessionStorage.setItem(s,JSON.stringify(t))}catch(e){}}function p(e,t,n){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);t=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(n,0,0);const r=new Uint32Array(e.getImageData(0,0,e.canvas.width,e.canvas.height).data);return t.every((e,t)=>e===r[t])}function f(e,t){e.clearRect(0,0,e.canvas.width,e.canvas.height),e.fillText(t,0,0);var n=e.getImageData(16,16,1,1);for(let e=0;e<n.data.length;e++)if(0!==n.data[e])return!1;return!0}function u(e,t,n,r){switch(t){case"flag":return n(e,"\ud83c\udff3\ufe0f\u200d\u26a7\ufe0f","\ud83c\udff3\ufe0f\u200b\u26a7\ufe0f")?!1:!n(e,"\ud83c\udde8\ud83c\uddf6","\ud83c\udde8\u200b\ud83c\uddf6")&&!n(e,"\ud83c\udff4\udb40\udc67\udb40\udc62\udb40\udc65\udb40\udc6e\udb40\udc67\udb40\udc7f","\ud83c\udff4\u200b\udb40\udc67\u200b\udb40\udc62\u200b\udb40\udc65\u200b\udb40\udc6e\u200b\udb40\udc67\u200b\udb40\udc7f");case"emoji":return!r(e,"\ud83e\udec8")}}function l(e,t,n,r){let a;if(!(a=("undefined"!=typeof WorkerGlobalScope&&self instanceof WorkerGlobalScope?new OffscreenCanvas(300,150):document.createElement("canvas")).getContext("2d",{willReadFrequently:!0})))throw new Error("Unable to obtain a 2D context for the emoji support tests.");a.textBaseline="top",a.font="600 32px Arial";const o={};return e.forEach(e=>{o[e]=t(a,e,n,r)}),o}function g(e){var t=document.createElement("script");t.src=e,t.defer=!0,document.head.appendChild(t)}o.supports={everything:!0,everythingExceptFlag:!0},new Promise(t=>{var e=function(){try{var e=sessionStorage.getItem(s);if(null===e)return null;var t=JSON.parse(e);if("object"==typeof t&&"number"==typeof t.timestamp&&(new Date).valueOf()<t.timestamp+604800&&"object"==typeof t.supportTests)return t.supportTests}catch(e){}return null}();if(e)t(e);else{if("undefined"!=typeof Worker&&"undefined"!=typeof OffscreenCanvas&&"undefined"!=typeof URL&&"function"==typeof URL.createObjectURL&&"undefined"!=typeof Blob)try{var n="postMessage("+l.toString()+"("+[JSON.stringify(i),u.toString(),p.toString(),f.toString()].join(",")+"));",r=new Blob([n],{type:"text/javascript"});const a=new Worker(URL.createObjectURL(r),{name:"wpTestEmojiSupports"});return void(a.onmessage=e=>{c(e.data),a.terminate(),t(e.data)})}catch(e){}e=l(i,u,p,f);c(e),t(e)}}).then(e=>{for(const a in e){var t=a,n=e[t];o.supports[t]=n,o.supports.everything=o.supports.everything&&n,"flag"!==t&&(o.supports.everythingExceptFlag=o.supports.everythingExceptFlag&&n)}var r;o.supports.everythingExceptFlag=o.supports.everythingExceptFlag&&!o.supports.flag,o.supports.everything||((r=o.source||{}).concatemoji?g(r.concatemoji):r.wpemoji&&r.twemoji&&(g(r.twemoji),g(r.wpemoji)))});
+//# sourceURL=https://tickets.thewedge.com.au/wp-includes/js/wp-emoji-loader.min.js
+</script>
+			<!-- Google Tag Manager (noscript) -->
+		<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-T27VGXB"
+		                  height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+		<!-- End Google Tag Manager (noscript) -->
+		</body>
+</html>

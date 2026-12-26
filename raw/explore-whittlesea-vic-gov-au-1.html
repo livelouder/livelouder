@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7" lang="en"> <![endif]-->
+<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8" lang="en"> <![endif]-->
+<!--[if IE 8]>         <html class="no-js lt-ie9" lang="en"> <![endif]-->
+<!--[if gt IE 8]><!-->
+<html class="no-js" lang="en-AU">
+<!--<![endif]-->
+<head>
+	<!-- Published by OpenCities, 1.38.1.0 -->
+
+    
+        
+    
+    
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="theme-color" content="#FFFFFF"/>
+    <title>What's on | Explore Whittlesea</title>
+	<meta name="generator" content="OpenCities - https://granicus.com/product/opencities" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Using mobile-web-app-capable for now to enable full-screen experience on supported platforms -->
+    <!-- Note: This tag works mainly on Android Chrome. It does NOT enable full-screen mode on iOS Safari. -->
+    <!-- For iOS, the correct tag is: <meta name="apple-mobile-web-app-capable" content="yes"> -->
+    <!-- TODO: Monitor for updated meta tag standards from Apple or other browser vendors -->
+    <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="description" content="Discover the exciting events happening in the City of Whittlesea. There&#39;s truly something for everyone, from live music to cultural festivals to suit the whole family." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://www.explore.whittlesea.vic.gov.au/Whats-on" />
+    <meta property="og:title" content="What&#39;s on" />
+    <meta property="og:description" content="Discover the exciting events happening in the City of Whittlesea. There&#39;s truly something for everyone, from live music to cultural festivals to suit the whole family." />
+    <meta property="og:image" content="https://www.explore.whittlesea.vic.gov.au/files/assets/explore/v/1/images/entertainment.jpg?w=1200" />
+    <meta property="twitter:card" content="summary" />
+    <meta property="twitter:title" content="What&#39;s on" />
+    <meta property="twitter:description" content="Discover the exciting events happening in the City of Whittlesea. There&#39;s truly something for everyone, from live music to cultural festivals to suit the whole family." />
+    <meta property="twitter:image" content="https://www.explore.whittlesea.vic.gov.au/files/assets/explore/v/1/images/entertainment.jpg?w=1080" />
+    <link rel="canonical" href="https://www.explore.whittlesea.vic.gov.au/Whats-on" />
+
+    
+    <link rel="icon" type="image/png" href="/files/ocfavicon/Explore/favicon-96x96.png" sizes="96x96" />
+<link rel="icon" type="image/svg+xml" href="/files/ocfavicon/Explore/favicon.svg" />
+<link rel="shortcut icon" href="/files/ocfavicon/Explore/favicon.ico" />
+<link rel="apple-touch-icon" sizes="180x180" href="/files/ocfavicon/Explore/apple-touch-icon.png" />
+<link rel="manifest" href="/files/ocfavicon/Explore/site.webmanifest" />
+    <script>
+        (function () {
+            if (window.__UNLOAD_LAZY_PATCH__) return;
+            window.__UNLOAD_LAZY_PATCH__ = true;
+
+            var supportsPageHide = ("onpagehide" in window);
+            var mappedType = supportsPageHide ? "pagehide" : "beforeunload";
+            var nativeAdd = window.addEventListener;
+            var nativeRemove = window.removeEventListener;
+            var unloadMap = null;
+            var patched = false;
+
+            function ensurePatched() {
+                if (patched) return;
+                unloadMap = new WeakMap();
+
+                window.addEventListener = function (type, listener, options) {
+                    if (type === "unload") {
+                        var wrapped = function (evt) {
+                            if (supportsPageHide && evt.persisted) return;
+                            listener.call(this, evt);
+                        };
+                        unloadMap.set(listener, wrapped);
+                        return nativeAdd.call(this, mappedType, wrapped, options);
+                    }
+                    return nativeAdd.call(this, type, listener, options);
+                };
+
+                window.removeEventListener = function (type, listener, options) {
+                    if (type === "unload") {
+                        var wrapped = unloadMap.get(listener);
+                        if (wrapped) {
+                            nativeRemove.call(this, mappedType, wrapped, options);
+                            unloadMap.delete(listener);
+                        }
+                        return;
+                    }
+                    return nativeRemove.call(this, type, listener, options);
+                };
+
+                var orig = null;
+                Object.defineProperty(window, "onunload", {
+                    configurable: true, enumerable: true,
+                    get: function () { return orig; },
+                    set: function (h) {
+                        orig = h;
+                        if (typeof h === "function") window.addEventListener("unload", h);
+                    }
+                });
+                patched = true;
+            }
+
+            window.addEventListener = function (type, listener, options) {
+                if (type === "unload") {
+                    ensurePatched();
+                    return window.addEventListener(type, listener, options);
+                }
+                return nativeAdd.call(this, type, listener, options);
+            };
+
+            window.removeEventListener = function (type, listener, options) {
+                if (type === "unload" && !patched) {
+                    return;
+                }
+                return nativeRemove.call(this, type, listener, options);
+            };
+
+            function patchTelerik() {
+                ensurePatched();
+                var ns = window.RadAjaxNamespace;
+                if (!ns || !ns.EventManager || !ns.EventManager.Add || ns.EventManager.__UnloadPatched) return;
+                var origAdd = ns.EventManager.Add;
+                ns.EventManager.Add = function (el, evtName, handler, clientId) {
+                    if (el === window && evtName === "unload") {
+                        return window.addEventListener("unload", handler);
+                    }
+                    return origAdd.call(this, el, evtName, handler, clientId);
+                };
+                ns.EventManager.__UnloadPatched = true;
+            }
+
+            if (window.RadAjaxNamespace)
+                patchTelerik();
+            else (window.requestIdleCallback || function (cb)
+            {
+                setTimeout(cb, 120);
+            })(patchTelerik);
+        })();
+    </script>
+    <!-- Preconnecting to Google Fonts servers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Defer Roboto font loading to avoid render-blocking -->
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const robotoLink = document.createElement('link');
+            robotoLink.rel = 'stylesheet';
+            robotoLink.href = 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap';
+            document.head.appendChild(robotoLink);
+        });
+    </script>
+
+    <style>
+        .gm-style, .gm-style * {
+            font-family: 'Roboto', system-ui, -apple-system, "Segoe UI", Arial, sans-serif !important;
+        }
+    </style>
+
+    <script>
+        document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, "js");
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap" rel="stylesheet">
+    
+        
+            <script type="text/javascript">
+                window.__oc_flags_ImprovedBreakpointEventHandling = true;
+            </script>
+            
+        
+    
+    
+    
+        <script type="text/javascript">
+            var __metaQueryBreakpoints = {
+                'sc-size-4': '(max-width: 480px)',
+                'sc-size-3': '(min-width: 480px) and (max-width: 768px)',
+                'sc-size-2': '(min-width: 768px) and (max-width: 992px)',
+                'sc-size-1': '(min-width: 992px)'
+            }
+
+            var __ocSizePoints = [
+                { min: 0, name: 'sc-size-4' },
+                { min: 480, name: 'sc-size-3' },
+                { min: 768, name: 'sc-size-2' },
+                { min: 992, name: 'sc-size-1' }
+            ];
+
+        </script>
+    
+
+    <!-- Framework Section -->
+    
+    <script src="//ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>window.jQuery || document.write('<script src="/files/templates/00000000-0000-0000-0000-000000000000/e8bd55d1-a93a-480e-a22f-0cda3c3d0b55/v/164/jquery-3.7.1.min.js?seamlessts=639305581614344537" ><\/script>')</script>
+
+    <!--Google Maps API Loader – Improved Version to avoid Warning
+    This script loads the Google Maps JavaScript API using a dynamic and async method.
+    It replaces the old static <script> tag to avoid performance warnings from Google.
+
+    Dynamically creates the <script> tag with loading = async for better performance
+    Builds the API URL with required libraries(places, geometry, marker, geocoding)
+    Uses a Promise and callback(google.maps.__ib__) to confirm when the script is ready
+
+    It Avoids Google’s warning about direct script loading
+    Improves page load speed by loading the API asynchronously-->
+
+    
+        <script>
+            (function (root) {
+                root.OpenCities = root.OpenCities || {};
+                if (!root.OpenCities.GoogleMapsLoader) {
+                    root.OpenCities.GoogleMapsLoader = {
+                        _cbs: [],
+                        _ready: false,
+                        onReady: function (cb) {
+                            if (this._ready) { try { cb(); } catch (e) { console.error(e); } }
+                            else if (typeof cb === 'function') this._cbs.push(cb);
+                        },
+                        _fire: function () {
+                            if (this._ready) return;
+                            this._ready = true;
+                            var q = this._cbs.splice(0);
+                            for (var i = 0; i < q.length; i++) {
+                                try { q[i](); } catch (e) { console.error(e); }
+                            }
+                        }
+                    };
+                }
+            })(window);
+
+            (g => {
+                var h, a, k, p = "The Google Maps JavaScript API", c = "google", l = "importLibrary", q = "__ib__",
+                    m = document, b = window;
+                b = b[c] || (b[c] = {});
+                var d = b.maps || (b.maps = {}), r = new Set, e = new URLSearchParams,
+                    u = () => h || (h = new Promise(async (resolve, reject) => {
+                        a = m.createElement("script");
+                        e.set("libraries", [...r] + "");
+                        for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]);
+                        e.set("callback", c + ".maps." + q);
+                        a.src = "https://maps." + c + "apis.com/maps/api/js?" + e.toString();
+                        a.loading = "async";
+                        a.async = true;
+                        a.defer = true;
+                        d[q] = resolve;
+                        a.onerror = () => reject(Error(p + " could not load."));
+                        a.nonce = m.querySelector("script[nonce]")?.nonce || "";
+                        m.head.append(a);
+                    }));
+                if (d[l]) {
+                    console.warn(p + " only loads once. Ignoring duplicate load.");
+                } else {
+                    d[l] = (f, ...n) => (r.add(f), u().then(() => d[l](f, ...n)));
+                }
+            })({
+                key: "AIzaSyDmI6vxqSuJB6-1phU8Ia91JIr7VWVFY0g",
+                v: "3.65"
+            });
+
+            (async () => {
+                try {
+                    if (!google?.maps?.importLibrary) return;
+
+                    if (!window.OpenCities.__mapsLibsPromise) {
+                        window.OpenCities.__mapsLibsPromise = Promise.all([
+                            google.maps.importLibrary('maps'),
+                            google.maps.importLibrary('places'),
+                            google.maps.importLibrary('geocoding'),
+                            google.maps.importLibrary('marker'),
+                            google.maps.importLibrary('geometry')
+                        ]);
+                    }
+                    await window.OpenCities.__mapsLibsPromise;
+
+                    if (window.OpenCities?.GoogleMapsLoader) {
+                        window.OpenCities.GoogleMapsLoader._fire();
+                    }
+                } catch (err) {
+                    console.error('Google Maps failed to initialise', err);
+                }
+            })();
+        </script>
+    
+    <script src="/files/templates/00000000-0000-0000-0000-000000000000/e8bd55d1-a93a-480e-a22f-0cda3c3d0b55/v/164/modernizr.custom.710f3bf.js?seamlessts=639305581614344537" defer></script>
+    
+    <!--// End Framework Section -->
+    <!-- OpenCities Section -->
+    <script>
+        var OpenCities = OpenCities || {};
+        OpenCities.Paths = {
+            SiteTemplate: '/files/templates/00000000-0000-0000-0000-000000000000/e8bd55d1-a93a-480e-a22f-0cda3c3d0b55/v/164/',
+            ThemePath: '/files/templates/00000000-0000-0000-0000-000000000000/e8bd55d1-a93a-480e-a22f-0cda3c3d0b55/v/164/'
+        };
+    </script>
+    <script src='/ocapi/b6ddd678-e114-487a-8bc7-7e8efbbbb81a/en-AU/websitesettings.js'></script>
+    <script src="/files/templates/00000000-0000-0000-0000-000000000000/e8bd55d1-a93a-480e-a22f-0cda3c3d0b55/v/164/oc_head.js?applied=20250321123243"></script>
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/e8bd55d1-a93a-480e-a22f-0cda3c3d0b55/v/164/oc_grid.css~oc_style.css~oc_wizard_style.css~oc_main.css~oc_forms.css~oc_wizard.css~oc_wizard_menu.css~oc_main_s1.css~oc_wizard_s1.css~oc_wizard_menu_s1.css~oc_grid_s1.css~OcScriptCombine_Minify0?uniqueid=20250321123243" rel="stylesheet" type="text/css">
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/e8bd55d1-a93a-480e-a22f-0cda3c3d0b55/v/164/client_style.css~client.css~client_menu.css~client_s1.css~client_menu_s1.css~client_forms.css~OcScriptCombine_Minify0?uniqueid=20250321123243" rel="stylesheet" type="text/css">
+    <script>
+(function (BackgroundSettings, $, undefined) {
+    BackgroundSettings.initialise = function () {
+        this.Application = {"CSSSelector":".content-outer-container","EnableFade":true,"MediaType":"image"};
+    };
+} (OpenCities.BackgroundSettings = OpenCities.BackgroundSettings || {}, jQuery));
+OpenCities.BackgroundSettings.initialise();
+</script>
+    
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/e8bd55d1-a93a-480e-a22f-0cda3c3d0b55/v/164/oc_print.css~client_print.css~OcScriptCombine_Minify0?uniqueid=20250321123243" rel="stylesheet" type="text/css" media="print">
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<script src="/files/oc-templates/00000000-0000-0000-0000-000000000000/e8bd55d1-a93a-480e-a22f-0cda3c3d0b55/v/164/external_plugins.js~oc_form_helper.js~oc_main.js~plugins.js~oc_main_init.js~OcScriptCombine_Minify0?uniqueid=20250321123243" defer="true"></script>
+    
+    
+
+                                <script>!function(e){var n="https://s.go-mpulse.net/boomerang/";if("False"=="True")e.BOOMR_config=e.BOOMR_config||{},e.BOOMR_config.PageParams=e.BOOMR_config.PageParams||{},e.BOOMR_config.PageParams.pci=!0,n="https://s2.go-mpulse.net/boomerang/";if(window.BOOMR_API_key="UYNRY-2YMH8-7PYXA-RUTF9-QCXU8",function(){function e(){if(!r){var e=document.createElement("script");e.id="boomr-scr-as",e.src=window.BOOMR.url,e.async=!0,o.appendChild(e),r=!0}}function t(e){r=!0;var n,t,a,i,d=document,O=window;if(window.BOOMR.snippetMethod=e?"if":"i",t=function(e,n){var t=d.createElement("script");t.id=n||"boomr-if-as",t.src=window.BOOMR.url,BOOMR_lstart=(new Date).getTime(),e=e||d.body,e.appendChild(t)},!window.addEventListener&&window.attachEvent&&navigator.userAgent.match(/MSIE [67]\./))return window.BOOMR.snippetMethod="s",void t(o,"boomr-async");a=document.createElement("IFRAME"),a.src="about:blank",a.title="",a.role="presentation",a.loading="eager",i=(a.frameElement||a).style,i.width=0,i.height=0,i.border=0,i.display="none",o.appendChild(a);try{O=a.contentWindow,d=O.document.open()}catch(_){n=document.domain,a.src="javascript:var d=document.open();d.domain='"+n+"';void 0;",O=a.contentWindow,d=O.document.open()}if(n)d._boomrl=function(){this.domain=n,t()},d.write("<bo"+"dy onload='document._boomrl();'>");else if(O._boomrl=function(){t()},O.addEventListener)O.addEventListener("load",O._boomrl,!1);else if(O.attachEvent)O.attachEvent("onload",O._boomrl);d.close()}function a(e){window.BOOMR_onload=e&&e.timeStamp||(new Date).getTime()}if(!window.BOOMR||!window.BOOMR.version&&!window.BOOMR.snippetExecuted){window.BOOMR=window.BOOMR||{},window.BOOMR.snippetStart=(new Date).getTime(),window.BOOMR.snippetExecuted=!0,window.BOOMR.snippetVersion=14,window.BOOMR.url=n+"UYNRY-2YMH8-7PYXA-RUTF9-QCXU8";var i=document.currentScript||document.getElementsByTagName("script")[0],o=i.parentNode,r=!1,d=document.createElement("link");if(d.relList&&"function"==typeof d.relList.supports&&d.relList.supports("preload")&&"as"in d)window.BOOMR.snippetMethod="p",d.href=window.BOOMR.url,d.rel="preload",d.as="script",d.addEventListener("load",e),d.addEventListener("error",function(){t(!0)}),setTimeout(function(){if(!r)t(!0)},3e3),BOOMR_lstart=(new Date).getTime(),o.appendChild(d);else t(!1);if(window.addEventListener)window.addEventListener("load",a,!1);else if(window.attachEvent)window.attachEvent("onload",a)}}(),"".length>0)if(e&&"performance"in e&&e.performance&&"function"==typeof e.performance.setResourceTimingBufferSize)e.performance.setResourceTimingBufferSize();!function(){if(BOOMR=e.BOOMR||{},BOOMR.plugins=BOOMR.plugins||{},!BOOMR.plugins.AK){var n=""=="true"?1:0,t="",a="amvj3cyx3cj6o2zpqhla-f-35172704b-clientnsv4-s.akamaihd.net",i="false"=="true"?2:1,o={"ak.v":"41","ak.cp":"1803822","ak.ai":parseInt("1075936",10),"ak.ol":"0","ak.cr":6,"ak.ipv":4,"ak.proto":"http/1.1","ak.rid":"8e8feae3","ak.r":51518,"ak.a2":n,"ak.m":"","ak.n":"essl","ak.cport":13493,"ak.gh":"23.46.208.167","ak.quicv":"","ak.tlsv":"tls1.3","ak.0rtt":"","ak.0rtt.ed":"","ak.csrc":"-","ak.acc":"bbr","ak.t":"1798275542","ak.ak":"hOBiQwZUYzCg5VSAfCLimQ==DdlThns6AjCp4poXc02DAbV84bf8R+v94dZEl495iMBncFQNO957WL17r0BZtEwl1UmOZf657tiiTKPJQSdjbKPyg2KnwlWVwnuU56YsxSP38tjHtpfbfwYwFgvlAnLUxKIbd/lmJrndCvCBD57QTtCj9zZOC5aV6rkuHcl7C0RziT+pA773S2TK1i9LmrRhg8warFcMhpFVsg1Rn+q2Haro5ojpINDAQiZ9s6bTNP6rtGdPs35a15w0KVF9XwTc8BQKMM6mB4iKqFuRVYwmOfQv9UNy+BiGRgQ89qKDe6K2qUHdZWuT5NOXMXYnb4+Fkbv3FwmTYrZIdBLzxZ/hmTT+LPezCz9r62gySayxDiF1eDrnKhOYE2s6beg8z1p12HGDMkOlCAv4n5G6nQDj8LCgvu7Vjw+pCa3WRpAy+LU=","ak.pv":"160","ak.dpoabenc":"","ak.tf":i};if(""!==t)o["ak.ruds"]=t;var r={i:!1,av:function(n){var t="http.initiator";if(n&&(!n[t]||"spa_hard"===n[t]))o["ak.feo"]=void 0!==e.aFeoApplied?1:0,BOOMR.addVar(o)},rv:function(){var e=["ak.cport","ak.cr","ak.csrc","ak.gh","ak.ipv","ak.m","ak.n","ak.ol","ak.proto","ak.quicv","ak.tlsv","ak.0rtt","ak.0rtt.ed","ak.r","ak.acc","ak.t","ak.tf"];BOOMR.removeVar(e)}};BOOMR.plugins.AK={akVars:o,akDNSPreFetchDomain:a,init:function(){if(!r.i){var e=BOOMR.subscribe;e("before_beacon",r.av,null,null),e("onbeacon",r.rv,null,null),r.i=!0}return this},is_complete:function(){return!0}}}}()}(window);</script></head>
+<body class="body layout-modern side-menu side-menu-right site-search-always-visble header-full-width content-type-oc-landing-page content-template-oc-3-columns-with-images group-template-oc-full-width-with-default-header page-name-what-s-on page-sequence-2 page-depth-1 page-section-2 website-type-defaultsubsite device-desktop " id="body-top">
+    <div id="skip-to-content-container">
+        <a href="#main-content" class="visuallyhidden focusable" id="skip-to-content-link">Skip to main content</a>
+    </div>
+    <script>
+        // OCNOW-11988 (Cursor): Proactively focus skip link when returning from browser chrome.
+        // Must run inline (not deferred oc_main.js) so focus is intercepted before NVDA speaks footer.
+        (function () {
+            var awaitingReentry = false;
+            var inertSupported = 'inert' in HTMLElement.prototype;
+
+            function isExplicitlyOutsideDocument(node) {
+                return node != null && !document.documentElement.contains(node);
+            }
+
+            function getSkipContainer() {
+                return document.getElementById('skip-to-content-container');
+            }
+
+            function getSkipLink() {
+                return document.getElementById('skip-to-content-link');
+            }
+
+            function applyGuard() {
+                awaitingReentry = true;
+                if (!inertSupported) {
+                    return;
+                }
+                var skipContainer = getSkipContainer();
+                var children = document.body.children;
+                for (var i = 0; i < children.length; i++) {
+                    if (children[i] !== skipContainer) {
+                        children[i].setAttribute('inert', '');
+                    }
+                }
+            }
+
+            function clearGuard() {
+                awaitingReentry = false;
+                if (!inertSupported) {
+                    return;
+                }
+                var children = document.body.children;
+                for (var i = 0; i < children.length; i++) {
+                    children[i].removeAttribute('inert');
+                }
+            }
+
+            function isSkipLinkElement(target) {
+                if (!target) {
+                    return false;
+                }
+                var skipContainer = getSkipContainer();
+                return target.id === 'skip-to-content-link' ||
+                    (skipContainer && skipContainer.contains(target));
+            }
+
+            function focusSkipLink() {
+                var skipLink = getSkipLink();
+                if (!skipLink) {
+                    return;
+                }
+                if (window.scrollY > 0) {
+                    window.scrollTo(0, 0);
+                }
+                skipLink.focus({ preventScroll: true });
+            }
+
+            function scheduleGuardIfDocumentLostFocus() {
+                window.setTimeout(function () {
+                    if (!document.hasFocus()) {
+                        applyGuard();
+                    }
+                }, 0);
+            }
+
+            document.addEventListener('focusout', function (e) {
+                if (isExplicitlyOutsideDocument(e.relatedTarget)) {
+                    applyGuard();
+                }
+            }, true);
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Tab') {
+                    scheduleGuardIfDocumentLostFocus();
+                } else if (e.key === 'F6' || (e.key === 'l' && e.ctrlKey)) {
+                    scheduleGuardIfDocumentLostFocus();
+                }
+            }, true);
+
+            window.addEventListener('focus', function () {
+                if (!awaitingReentry) {
+                    return;
+                }
+                applyGuard();
+                focusSkipLink();
+            }, true);
+
+            document.addEventListener('focusin', function (e) {
+                var reentryFromChrome = awaitingReentry || isExplicitlyOutsideDocument(e.relatedTarget);
+                if (!reentryFromChrome) {
+                    return;
+                }
+                if (isSkipLinkElement(e.target)) {
+                    clearGuard();
+                    return;
+                }
+                applyGuard();
+                focusSkipLink();
+                clearGuard();
+            }, true);
+        })();
+    </script>
+    <form name="mainForm" method="post" action="/Whats-on" id="mainForm">
+<div>
+<input type="hidden" name="ctl04_seamless_script_manager_TSM" id="ctl04_seamless_script_manager_TSM" value="" />
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__SEAMLESSVIEWSTATE" id="__SEAMLESSVIEWSTATE" value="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" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="" />
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['mainForm'];
+if (!theForm) {
+    theForm = document.mainForm;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/WebResource.axd?d=pynGkmcFUV13He1Qd6_TZEwxevNHYVPiVa1Imd_CfwV7Ab8FE1aS0qMo2VVt5LKJo2QwSrlAqlF7-BPzzVxibA2&amp;t=639320497590353778" type="text/javascript"></script>
+
+
+<script src="/Telerik.Web.UI.WebResource.axd?_TSM_HiddenField_=ctl04_seamless_script_manager_TSM&amp;compress=1&amp;_TSM_CombinedScripts_=%3b%3bSystem.Web.Extensions%2c+Version%3d4.0.0.0%2c+Culture%3dneutral%2c+PublicKeyToken%3d31bf3856ad364e35%3aen-GB%3a5be0f87d-5de1-47e7-ad47-5024518166a0%3aea597d4b%3ab25378d2" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=aR3HkSWfqBgdpbeizQT4l4zutKfjED9cdqBEksXAehj3o76rqWXXNZphyjto5Rx2m2hX_UOTFYRgss0y-V7fuF57ZgJJBncBEshCXqtjRvNnF6reG8G_q8HZIN9-S076CxQnqMbvFmOUB6O7Obb0ZPIWjNpx05v7tNux1-MZ7RlvA69aLIOKjogsa_56JojupztYV09J7eHMTA0olF1-naytudS2JT5up33oyfHh3m7ftt7yA0FuJp1OIhy6V6g7CD2MYVSI1VXUHhYmv3G9vMZBeUXwPDAd3jYOSuD_XmgKc09AkTnoQKch1Jts21XRpKh1_wW3y2BNa7oCxp_8wf-TgKAy0LE_Bm4uPaarNrKQveSD-1nauAADpZsqvujwgk0AGvuoy1_BQo0kZeLjw-GUQ_U8IHnjD2t1P9HRCsK9Wo6AjzA11fZuV0_xs6qV0" type="text/javascript"></script>
+<script src="/Telerik.Web.UI.WebResource.axd?_TSM_HiddenField_=ctl04_seamless_script_manager_TSM&amp;compress=1&amp;_TSM_CombinedScripts_=%3b%3bOpenCities.CustomControls%3aen-GB%3af97714c8-19f6-43a7-aa7b-897791a075ff%3a8e1d32bf" type="text/javascript"></script>
+    <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ctl04$seamless_script_manager', 'mainForm', [], [], [], 90, '');
+//]]>
+</script>
+
+<script type="text/javascript">
+    try{
+        function SeamlessEndRequestHandler(sender, args) {
+            try {
+                var dataItems = args.get_dataItems();
+                if(dataItems.ctl04_seamless_script_manager)
+                    document.getElementById('__SEAMLESSVIEWSTATE').value = dataItems.ctl04_seamless_script_manager;
+            }
+            catch (e) { }
+        }
+
+        Sys.WebForms.PageRequestManager.getInstance().add_endRequest(SeamlessEndRequestHandler);
+    }
+    catch (e) { }
+</script>
+
+    <div class="unsupported-browser-warning js-element"></div>
+    
+    <div hidden>
+        <span id="new-window-0">opens in new tab or window </span>
+    </div>
+    <div class="overlay-container"></div>
+    
+    <div class="background-container">
+        <div class="page-container">
+            <!-- OC Layout Element GROUP TEMPLATE -->
+            <!--groupTemplateStart--><header><div class="print-header-outer-container print-element">
+<img src="/files/templates/00000000-0000-0000-0000-000000000000/e8bd55d1-a93a-480e-a22f-0cda3c3d0b55/v/163/print-header.png" alt="City of Whittlesea - Logo" />
+</div>
+            <div class="toolbar-outer-container">
+  <div class="toolbar-inner-container clearfix">
+    <div class="toolbar-item toolbar-language notranslate toolbar-display-dropdown"><div class="no-js-element">
+		  <ul>
+		    <li id="toolbar-language-option-en-au-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=en-AU" class="lang-item lang-en-au" data-translate-to="en-au" lang="en-AU">English (Australia)<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-ar-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=ar" class="lang-item lang-ar" data-translate-to="ar" lang="en">Arabic<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-zh-cn-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=zh-CN" class="lang-item lang-zh-cn" data-translate-to="zh-cn" lang="en">Chinese (Simplified)<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-zh-tw-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=zh-TW" class="lang-item lang-zh-tw" data-translate-to="zh-tw" lang="en">Chinese (Traditional)<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-hr-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=hr" class="lang-item lang-hr" data-translate-to="hr" lang="en">Croatian<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-fr-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=fr" class="lang-item lang-fr" data-translate-to="fr" lang="en">French<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-el-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=el" class="lang-item lang-el" data-translate-to="el" lang="en">Greek<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-hi-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=hi" class="lang-item lang-hi" data-translate-to="hi" lang="en">Hindi<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-id-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=id" class="lang-item lang-id" data-translate-to="id" lang="en">Indonesian<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-it-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=it" class="lang-item lang-it" data-translate-to="it" lang="en">Italian<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-mk-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=mk" class="lang-item lang-mk" data-translate-to="mk" lang="en">Macedonian<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-ml-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=ml" class="lang-item lang-ml" data-translate-to="ml" lang="en">Malayalam<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-ne-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=ne" class="lang-item lang-ne" data-translate-to="ne" lang="en">Nepali<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-fa-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=fa" class="lang-item lang-fa" data-translate-to="fa" lang="en">Persian<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-pa-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=pa" class="lang-item lang-pa" data-translate-to="pa" lang="en">Punjabi<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-si-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=si" class="lang-item lang-si" data-translate-to="si" lang="en">Sinhala (Sinhalese)<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-so-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=so" class="lang-item lang-so" data-translate-to="so" lang="en">Somali<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-es-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=es" class="lang-item lang-es" data-translate-to="es" lang="en">Spanish<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-tl-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=tl" class="lang-item lang-tl" data-translate-to="tl" lang="en">Tagalog (Filipino)<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-ta-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=ta" class="lang-item lang-ta" data-translate-to="ta" lang="en">Tamil<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-tr-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=tr" class="lang-item lang-tr" data-translate-to="tr" lang="en">Turkish<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-ur-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=ur" class="lang-item lang-ur" data-translate-to="ur" lang="en">Urdu<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-vi-noscript"><a href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=vi" class="lang-item lang-vi" data-translate-to="vi" lang="en">Vietnamese<span class="visuallyhidden"> Select this as your preferred language</span></a></li>
+          </ul>
+		</div>
+	<button type="button" role="combobox" aria-controls="toolbar-language-drop-down" aria-expanded="false" aria-haspopup="listbox" aria-autocomplete="none" aria-labelledby="toolbar-language-label" class="toolbar-button toolbar-button-language js-element">  
+        <span class="toolbar-language-globe-icon" aria-hidden="true"></span>
+        <span id="toolbar-language-label" class="current-language">
+            Select a language to translate to
+		</span>
+		<i aria-hidden="true"></i>
+	</button>
+	<div id="toolbar-language-drop-down" role="listbox" aria-label="Available languages" class="toolbar-drop-down toolbar-language-drop-down js-element clearfix">
+		<ul role="group">
+		    <li role="presentation"><a id="toolbar-language-option-en-au" role="option" aria-selected="true" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=en-AU" class="lang-item lang-en-au" data-translate-to="en-au" lang="en-AU">English (Australia)<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-ar" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=ar" class="lang-item lang-ar" data-translate-to="ar" lang="en">Arabic<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-zh-cn" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=zh-CN" class="lang-item lang-zh-cn" data-translate-to="zh-cn" lang="en">Chinese (Simplified)<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-zh-tw" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=zh-TW" class="lang-item lang-zh-tw" data-translate-to="zh-tw" lang="en">Chinese (Traditional)<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-hr" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=hr" class="lang-item lang-hr" data-translate-to="hr" lang="en">Croatian<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-fr" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=fr" class="lang-item lang-fr" data-translate-to="fr" lang="en">French<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-el" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=el" class="lang-item lang-el" data-translate-to="el" lang="en">Greek<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-hi" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=hi" class="lang-item lang-hi" data-translate-to="hi" lang="en">Hindi<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-id" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=id" class="lang-item lang-id" data-translate-to="id" lang="en">Indonesian<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-it" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=it" class="lang-item lang-it" data-translate-to="it" lang="en">Italian<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-mk" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=mk" class="lang-item lang-mk" data-translate-to="mk" lang="en">Macedonian<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-ml" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=ml" class="lang-item lang-ml" data-translate-to="ml" lang="en">Malayalam<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-ne" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=ne" class="lang-item lang-ne" data-translate-to="ne" lang="en">Nepali<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-fa" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=fa" class="lang-item lang-fa" data-translate-to="fa" lang="en">Persian<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-pa" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=pa" class="lang-item lang-pa" data-translate-to="pa" lang="en">Punjabi<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-si" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=si" class="lang-item lang-si" data-translate-to="si" lang="en">Sinhala (Sinhalese)<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-so" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=so" class="lang-item lang-so" data-translate-to="so" lang="en">Somali<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-es" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=es" class="lang-item lang-es" data-translate-to="es" lang="en">Spanish<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-tl" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=tl" class="lang-item lang-tl" data-translate-to="tl" lang="en">Tagalog (Filipino)<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-ta" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=ta" class="lang-item lang-ta" data-translate-to="ta" lang="en">Tamil<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-tr" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=tr" class="lang-item lang-tr" data-translate-to="tr" lang="en">Turkish<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-ur" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=ur" class="lang-item lang-ur" data-translate-to="ur" lang="en">Urdu<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-vi" role="option" aria-selected="false" href="https://www.explore.whittlesea.vic.gov.au/Whats-on?oc_lang=vi" class="lang-item lang-vi" data-translate-to="vi" lang="en">Vietnamese<span class="visuallyhidden"> Select this as your preferred language</span></a></li>
+        </ul>
+	</div></div>
+  </div>
+</div>
+            <div class="header-outer-container clearfix">
+ 	<div class="header-container header-layout-2 clearfix">
+			<div class="header-site-logo">
+				<a href="https://www.explore.whittlesea.vic.gov.au/Home" lang="en-AU" aria-label="City of Whittlesea - Home - Logo">
+				</a>
+			</div>
+		    <div class="mobile-search-btn js-element">
+		        <button><i aria-hidden="true"></i><span class="mobile-search-btn-text"><span class="visuallyhidden">Open </span>Search</span></button>
+		    </div>			
+			<div class="header-search-control-container" id="header-search">
+				<div class="search-inner-container">
+					<div class="sc-search-panel" onkeypress="javascript:return WebForm_FireDefaultButton(event, &#39;ctl07_btnSearch&#39;)">
+	<label for="ctl07_txtSearch" id="ctl07_lblSearch" class="sc-search-label">Search</label><input name="ctl07$txtSearch" type="text" id="ctl07_txtSearch" class="sc-search-text" placeholder="Search" /><input type="submit" name="ctl07$btnSearch" value="Search" id="ctl07_btnSearch" class="sc-search-button" />
+</div>
+					<div role="status" id="predictiveResults"></div>
+				</div>
+			</div>
+	</div>
+            <div class="side-menu-btn js-element">
+		            <button type="button" aria-expanded="false" aria-controls="nav"><i aria-hidden="true"></i><span class="side-menu-btn-text">Menu</span></button>
+		            </div>
+</div>
+<div class="navigation-outer-container">
+	<div id="nav" role="navigation" class="navigation-container" data-menu-type="offscreen" data-offscreen-position="right" aria-label="primary">
+		<div class="grid">
+			<div class="col-xs-12">              
+                <ul class="sf-menu" id="sc-main-menu"><li class="nav-section-quarters-1 nav-active-path nav-active-page first-item nav-item-seq-1">
+<a href="https://www.explore.whittlesea.vic.gov.au/Whats-on" class="nav-level-1 "  target="">
+	<i class="item-icon" aria-hidden="true"></i><span class="item-text">What's on</span>
+</a>
+</li>
+          
+            <li class="nav-section-quarters-1   nav-item-seq-2">
+<a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do" class="nav-level-1 nav-has-children"  target="">Things to do</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-2">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-2">
+
+          
+            <li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Festivals-and-events" class="nav-has-children"  target="">Festivals and events</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-1">
+          
+            <li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Festivals-and-events/Bundoora-Beats"  target="">Bundoora Beats</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Festivals-and-events/Carols-by-Candlelight"  target="">Carols by Candlelight</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Festivals-and-events/City-of-Whittlesea-Community-Festival"  target="">City of Whittlesea Community Festival</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Festivals-and-events/Walking-Thomastown"  target="">Walking Thomastown</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Festivals-and-events/Whittlesea-Ricotta-Festival"  target="">Ricotta Festival</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Festivals-and-events/Whittlesea-Country-Music-Festival"  target="">Whittlesea Country Music Festival</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Festivals-and-events/Whittlesea-Agricultural-Show"  target="">Whittlesea Agricultural Show</a></li></ul></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Classes" class=""  target="">Classes</a></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Entertainment" class=""  target="">Entertainment</a></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Food-trail-and-itineraries" class=""  target="">Food trail and itineraries</a></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Active-leisure" class=""  target="">Active leisure</a></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Local-markets" class="nav-has-children"  target="">Local markets</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-6"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-6">
+          
+            <li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Local-markets/Pipeworks-Market"  target="">Pipeworks Market</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Local-markets/Whittlesea-Monday-Market"  target="">Whittlesea Monday Market</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Local-markets/Circular-Fashion-Market"  target="">Circular Fashion Market</a></li></ul></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Nature" class="nav-has-children"  target="">Nature</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-7"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-7">
+          
+            <li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Nature/Birdwatching"  target="">Birdwatching</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Nature/Wildlife-spotting"  target="">Wildlife spotting</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Nature/Pet-friendly-and-off-leash-parks"  target="">Pet friendly and off leash parks</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Nature/Metropolitan-Ring-Road-Trail"  target="">Metropolitan Ring Road Trail</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Nature/Darebin-Creek-Trail"  target="">Darebin Creek Trail</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Nature/bunjil-nganga-Parkland-Quarry-Hills"  target="">bunjil nganga Parkland (Quarry Hills)</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Nature/Yan-Yean-Reservoir"  target="">Yan Yean Reservoir</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Nature/Plenty-Gorge-Parklands"  target="">Plenty Gorge Parklands</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Nature/Kinglake-National-Park"  target="">Kinglake National Park</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Nature/Parks-trails-and-playgrounds"  target="">Parks, trails and playgrounds</a></li></ul></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Top-things-to-do" class="nav-has-children"  target="">Top things to do</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-8"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-8">
+          
+            <li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Top-things-to-do/Funfields-Theme-Park"  target="">Funfields Theme Park</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Top-things-to-do/Museum-of-Play-and-Art-MOPA"  target="">Museum of Play and Art (MOPA)</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Top-things-to-do/Five-Vineyard"  target="">Five Vineyard</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Top-things-to-do/Ziebells-Farmhouse-Museum"  target="_self">Ziebell's Farmhouse Museum</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Top-things-to-do/Hoopla"  target="">Hoopla</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Top-things-to-do/Farm-Vigano"  target="_self">Farm Vigano</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Top-things-to-do/Growling-Frog-Golf-Course-and-Restaurante"  target="_self">Growling Frog Golf Course and Restaurant</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Things-to-do/Top-things-to-do/Yan-Yean-Reservoir"  target="_self">Yan Yean Reservoir</a></li></ul></li></ul></li>
+          
+            <li class="nav-section-quarters-2   nav-item-seq-3">
+<a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink" class="nav-level-1 nav-has-children"  target="">Food and drink</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-3">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-3">
+
+          
+            <li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Cafés-and-takeaway" class="nav-has-children"  target="">Cafés and takeaway</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-1">
+          
+            <li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Cafés-and-takeaway/Bundoora"  target="">Bundoora</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Cafés-and-takeaway/Doreen"  target="">Doreen</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Cafés-and-takeaway/Epping"  target="">Epping</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Cafés-and-takeaway/Lalor"  target="">Lalor</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Cafés-and-takeaway/Mernda"  target="">Mernda</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Cafés-and-takeaway/Mill-Park"  target="">Mill Park</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Cafés-and-takeaway/South-Morang"  target="">South Morang</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Cafés-and-takeaway/Thomastown"  target="">Thomastown</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Cafés-and-takeaway/Whittlesea"  target="">Whittlesea</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Cafés-and-takeaway/Wollert"  target="">Wollert</a></li></ul></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Restaurants" class="nav-has-children"  target="">Restaurants</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-2"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-2">
+          
+            <li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Restaurants/Julias-Restaurant-Doreen"  target="">Julia's Restaurant Doreen</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Restaurants/Farm-Vigano"  target="">Farm Vigano</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Restaurants/Roccella-Bundoora"  target="">Roccella Bundoora</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Restaurants/Angies-Dumplings-Bar"  target="">Angies Dumplings Bar</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Restaurants/Kinn-Thai-Restaurant"  target="">Kinn Thai Restaurant</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Restaurants/Bar-Novanta-–-Lalor-Hub"  target="">Bar Novanta – Lalor Hub</a></li></ul></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Pubs-bars-and-wineries" class="nav-has-children"  target="">Pubs, bars and wineries</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-3"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-3">
+          
+            <li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Pubs-bars-and-wineries/Five-Vineyard"  target="">Five Vineyard</a></li></ul></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Nightlife-activities" class=""  target="">Nightlife activities</a></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Local-produce" class="nav-has-children"  target="">Local produce</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-5"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-5">
+          
+            <li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Local-produce/Heather-Brae-Shortbreads"  target="">Heather Brae Shortbreads</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Local-produce/Bertocchi-Smallgoods"  target="">Bertocchi Smallgoods</a></li><li  class=" "><a href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink/Local-produce/Floridia-Cheese"  target="">Floridia Cheese</a></li></ul></li></ul></li>
+          
+            <li class="nav-section-quarters-2   nav-item-seq-4">
+<a href="https://www.explore.whittlesea.vic.gov.au/Shopping" class="nav-level-1 "  target="">Shopping</a>
+</li>
+          
+            <li class="nav-section-quarters-3   nav-item-seq-5">
+<a href="https://www.explore.whittlesea.vic.gov.au/Arts-Culture-and-Heritage" class="nav-level-1 nav-has-children"  target="">Arts, Culture and Heritage</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-5">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-5">
+
+          
+            <li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Arts-Culture-and-Heritage/Plenty-Ranges-Arts-and-Convention-Centre" class=""  target="">Plenty Ranges Arts and Convention Centre</a></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Arts-Culture-and-Heritage/Historic-Wollert-Church" class=""  target="">Historic Wollert Church</a></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Arts-Culture-and-Heritage/Keelbundoora-Scarred-Tree" class=""  target="">Keelbundoora Scarred Tree</a></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Arts-Culture-and-Heritage/Le-Page-Homestead" class=""  target="">Le Page Homestead</a></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Arts-Culture-and-Heritage/Sites-of-Significance" class=""  target="">Sites of Significance</a></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Arts-Culture-and-Heritage/Ziebells-Farmhouse-Museum-and-Heritage-Garden" class=""  target="">Ziebell's Farmhouse Museum and Heritage Garden</a></li></ul></li>
+          
+            <li class="nav-section-quarters-3   nav-item-seq-6">
+<a href="https://www.explore.whittlesea.vic.gov.au/Plan-your-visit" class="nav-level-1 nav-has-children"  target="">Plan your visit</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-6">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-6">
+
+          
+            <li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Plan-your-visit/Accommodation" class=""  target="">Accommodation</a></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Plan-your-visit/Accessible-sites" class=""  target="">Accessible sites</a></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Plan-your-visit/Function-conference-and-event-spaces" class=""  target="">Function, conference and event spaces</a></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Plan-your-visit/Getting-here-and-around" class=""  target="">Getting here and around</a></li><li class=" "><a  href="https://www.explore.whittlesea.vic.gov.au/Plan-your-visit/EV-charging-stations" class=""  target="">EV charging stations</a></li></ul></li>
+          
+            </ul>
+			</div>
+		</div>
+	</div>
+</div>
+            </header>
+            <div class="content-outer-container">
+                <div id="main" role="main" class="main-outer-container clearfix">
+                        
+                        <div class="content-main-container">
+                            <div class="grid">
+					            <div class="col-xs-12">
+						            <nav id="breadcrumbs-container" aria-label="You Are Here :">
+							            <span role="list">
+<span role="listitem">
+	<a href="https://www.explore.whittlesea.vic.gov.au/Home"  lang="en-AU">Home</a>
+	<span class="nav-separator" aria-hidden="true" role="presentation">/</span>
+</span>
+          <span class="current-page" role="listitem" aria-current="page" >What's on</span></span>
+						            </nav>
+					            </div>
+                      
+					            <div class="col-xs-12">
+						            <div class="main-inner-container">
+							            <div id="main-content" class="main-container clearfix">
+							              
+                            <!-- OC Layout Element Conent Template -->
+							              <!--normalTemplateStart--><h1 class='oc-page-title '>What's on</h1>
+<div class="clearfix">
+    
+    <h2>Something for everyone</h2>
+<p>Get ready to experience the vibrant atmosphere of Whittlesea with a diverse range of events throughout the year. Whether you're a fan of live music, cultural festivals, family-friendly activities, or seasonal celebrations, there's always something happening to make your visit memorable.&nbsp;</p>
+<p><div class="oc-quick-list oc-quick-list-special oc-quick-list-event-1 clearfix"><div class="grid"><div class="list-container events-list-container left" role="list"><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/The-Y-YMCA-Summer-School-Holiday-Program"  target="">
+			<H2 class="list-item-title">The Y (YMCA) Summer School Holiday Program</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/content/mycity/v/1/events/the-y-ymca-summer-school-holiday-program/cp26_oshc_shp_summer-socials_organic_02_hero-1080-x-1080.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/content/mycity/v/1/events/the-y-ymca-summer-school-holiday-program/cp26_oshc_shp_summer-socials_organic_02_hero-1080-x-1080.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/content/mycity/v/1/events/the-y-ymca-summer-school-holiday-program/cp26_oshc_shp_summer-socials_organic_02_hero-1080-x-1080.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/content/mycity/v/1/events/the-y-ymca-summer-school-holiday-program/cp26_oshc_shp_summer-socials_organic_02_hero-1080-x-1080.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">28</span>
+<span class="part-month">Dec</span>
+<span class="part-year">2026</span></span>
+				<span class="list-item-block-desc">
+				Our school holiday programs are located within primary schools and community recreation centres across Melbourne and regional Victoria.
+				</span>
+			</p>
+			
+			<p class="published-on small-text">22 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Kids & family</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Supporting-memory-wellbeing-and-social-connection"  target="">
+			<H2 class="list-item-title">Supporting memory, wellbeing and social connection</H2>		
+			
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">28</span>
+<span class="part-month">Dec</span>
+<span class="part-year">2026</span></span>
+				<span class="list-item-block-desc">
+				Memory Connections, a welcoming and supportive<br/>group where participants can enjoy meaningful activities,<br/>social interaction and opportunities to connect with<br/>others in a relaxed and friendly environment.
+				</span>
+			</p>
+			<p class="list-item-address">Mernda Social Support Centre - Mernda Village Community Centre,&nbsp;70 Mernda Village Dr,,&nbsp;Mernda&nbsp;3754</p>
+			<p class="published-on small-text">40 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Seniors</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Soccer-Social-Games-All-Skills-and-Genders-Welcome"  target="">
+			<H2 class="list-item-title">Soccer social games</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/content/mycity/v/3/events/soccer-social-games/2b112f7d-a9f5-405e-9c20-3b1f0a935568.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/content/mycity/v/3/events/soccer-social-games/2b112f7d-a9f5-405e-9c20-3b1f0a935568.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/content/mycity/v/3/events/soccer-social-games/2b112f7d-a9f5-405e-9c20-3b1f0a935568.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/content/mycity/v/3/events/soccer-social-games/2b112f7d-a9f5-405e-9c20-3b1f0a935568.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">28</span>
+<span class="part-month">Dec</span>
+<span class="part-year">2026</span></span>
+				<span class="list-item-block-desc">
+				We expect players from all levels to join us. If you want to stay fit, connect with your community and have fun, then our games are for you.
+				</span>
+			</p>
+			<p class="list-item-address">Thomas Street Reserve,&nbsp;21 Thomas St, Thomastown VIC 3074,&nbsp;Whittlesea&nbsp;3074</p>
+			<p class="published-on small-text">5 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Community events<span class="separator">,&nbsp;</span>Kids & family<span class="separator">,&nbsp;</span>Sports</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/One-on-one-social-connection"  target="">
+			<H2 class="list-item-title">One-on-one social connection</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/content/mycity/v/14/events/one-on-one-social-connection/one-on-one-social.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/content/mycity/v/14/events/one-on-one-social-connection/one-on-one-social.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/content/mycity/v/14/events/one-on-one-social-connection/one-on-one-social.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/content/mycity/v/14/events/one-on-one-social-connection/one-on-one-social.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">30</span>
+<span class="part-month">Dec</span>
+<span class="part-year">2026</span></span>
+				<span class="list-item-block-desc">
+				Join our one-on-one social support program, where you’ll be matched with a volunteer for social outings in comfortable settings such as cafes, restaurants or local parks.
+				</span>
+			</p>
+			
+			<p class="published-on small-text">50 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Community events</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Aurora-parkrun"  target="">
+			<H2 class="list-item-title">Aurora parkrun</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/content/mycity/v/2/events/aurora-parkrun/parkrun-logo-png_seeklogo-433559.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/content/mycity/v/2/events/aurora-parkrun/parkrun-logo-png_seeklogo-433559.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/content/mycity/v/2/events/aurora-parkrun/parkrun-logo-png_seeklogo-433559.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/content/mycity/v/2/events/aurora-parkrun/parkrun-logo-png_seeklogo-433559.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">02</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				A great way to get physically active by running, jogging, or walking!
+				</span>
+			</p>
+			<p class="list-item-address">Aurora parkrun,&nbsp;Edgars Road,&nbsp;Epping&nbsp;3076</p>
+			<p class="published-on small-text">5 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Sports</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Harvest-Home-Market"  target="">
+			<H2 class="list-item-title">Harvest Home Market</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/content/mycity/v/1/events/harvest-home-market/havesthomemarket2.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/content/mycity/v/1/events/harvest-home-market/havesthomemarket2.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/content/mycity/v/1/events/harvest-home-market/havesthomemarket2.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/content/mycity/v/1/events/harvest-home-market/havesthomemarket2.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">02</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Harvest Home Markets at Al Siraat College bring together local makers, small businesses, food vendors, fresh produce, handmade crafts and unique gifts for a vibrant community market. Held on the first Saturday of each month starting October 3rd at 10am, the markets offer free entry and a welcoming family-friendly atmosphere for the local community to shop, connect and enjoy.
+				</span>
+			</p>
+			<p class="list-item-address">Al Siraaat College,&nbsp;45 Harvest Home Road, Epping,&nbsp;Epping&nbsp;3076</p>
+			<p class="published-on small-text">1 more date</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Business<span class="separator">,&nbsp;</span>Community events<span class="separator">,&nbsp;</span>Exhibitions & festivals<span class="separator">,&nbsp;</span>Kids & family<span class="separator">,&nbsp;</span>Major events<span class="separator">,&nbsp;</span>Markets & popup shops<span class="separator">,&nbsp;</span>Seniors<span class="separator">,&nbsp;</span>Support for business</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Social-Pickleball-at-Mill-Park-Stadium"  target="">
+			<H2 class="list-item-title">Social Pickleball at Mill Park Stadium</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/content/mycity/v/2/events/social-pickleball-at-mill-park-stadium/community-open-day-pickleball-1.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/content/mycity/v/2/events/social-pickleball-at-mill-park-stadium/community-open-day-pickleball-1.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/content/mycity/v/2/events/social-pickleball-at-mill-park-stadium/community-open-day-pickleball-1.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/content/mycity/v/2/events/social-pickleball-at-mill-park-stadium/community-open-day-pickleball-1.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">04</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Enjoy a social hit of pickleball on Mondays &amp; Tuesdays at Mill Park Stadium. Fun for all ages and abilities.
+				</span>
+			</p>
+			<p class="list-item-address">Mill Park Stadium,&nbsp;Redleap Avenue,&nbsp;Mill Park&nbsp;3082</p>
+			<p class="published-on small-text">6 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Seniors<span class="separator">,&nbsp;</span>Sports</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Cinemagic"  target="">
+			<H2 class="list-item-title">Cinemagic</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/content/mycity/v/12/events/cinemagic/cinemagic-event.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/content/mycity/v/12/events/cinemagic/cinemagic-event.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/content/mycity/v/12/events/cinemagic/cinemagic-event.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/content/mycity/v/12/events/cinemagic/cinemagic-event.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">06</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Join us on the first and third Wednesday of each month for a movie outing at Village Cinemas, Westfield Plenty Valley.
+				</span>
+			</p>
+			<p class="list-item-address">Village Cinemas, Westfield Plenty Valley,&nbsp;415 McDonalds Road,&nbsp;Mill Park&nbsp;3082</p>
+			<p class="published-on small-text">23 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Community events</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Lunch-and-laugh"  target="">
+			<H2 class="list-item-title">Lunch and laugh</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/content/mycity/v/12/events/lunch-and-laugh/lunch-and-learn.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/content/mycity/v/12/events/lunch-and-laugh/lunch-and-learn.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/content/mycity/v/12/events/lunch-and-laugh/lunch-and-learn.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/content/mycity/v/12/events/lunch-and-laugh/lunch-and-learn.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">07</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Join us for a casual meal and enjoy good food, friendly conversations, and the opportunity to meet people in a welcoming community setting.
+				</span>
+			</p>
+			<p class="list-item-address">Galada Community Centre,&nbsp;10A Forum Way,&nbsp;Epping&nbsp;3076</p>
+			<p class="published-on small-text">25 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Community events</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.explore.whittlesea.vic.gov.au/Whats-on/The-Winemaker’s-Lunch-at-Five-Vineyard"  target="">
+			<H2 class="list-item-title">The Winemaker’s Lunch at Five Vineyard</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/explore/v/1/images/food-and-drink/wineries-and-brewhouses/five-winemakers-lunch.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/explore/v/1/images/food-and-drink/wineries-and-brewhouses/five-winemakers-lunch.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/explore/v/1/images/food-and-drink/wineries-and-brewhouses/five-winemakers-lunch.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/explore/v/1/images/food-and-drink/wineries-and-brewhouses/five-winemakers-lunch.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">07</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Treat yourself to a relaxed vineyard lunch every Thursday and Friday at Five Vineyard’s Wine Bar.
+				</span>
+			</p>
+			<p class="list-item-address">Five Vineyard,&nbsp;280 Bridge Inn Road,&nbsp;Mernda&nbsp;3754</p>
+			<p class="published-on small-text">45 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Music & arts</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Drawing-Workshop"  target="">
+			<H2 class="list-item-title">Drawing Workshop</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/mycity/v/1/events/drawing-workshop-shutterstock_2790569655.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/mycity/v/1/events/drawing-workshop-shutterstock_2790569655.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/mycity/v/1/events/drawing-workshop-shutterstock_2790569655.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/mycity/v/1/events/drawing-workshop-shutterstock_2790569655.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">12</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				School Holiday Activity for ages 8 - 12. A drawing workshop where young people will be guided by a Mural artist who will teach them techniques and allow young people to express their creativity through art.
+				</span>
+			</p>
+			<p class="list-item-address">Laurimar Community Activity Centre,&nbsp;110 Hazel Glen Drive,&nbsp;Doreen&nbsp;3754</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Youth events</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Multisports-Day"  target="">
+			<H2 class="list-item-title">Multisports Day</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/mycity/v/1/events/multisports-day-shutterstock_2463190611.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/mycity/v/1/events/multisports-day-shutterstock_2463190611.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/mycity/v/1/events/multisports-day-shutterstock_2463190611.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/mycity/v/1/events/multisports-day-shutterstock_2463190611.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">13</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				A school holiday activity for 13 - 18 year olds providing them with a multi-sports day where they can try different sports, compete with other young people and make new friends.
+				</span>
+			</p>
+			<p class="list-item-address">The Y Leisure City,&nbsp;41 - 53 Miller Street,&nbsp;Epping&nbsp;3076</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Youth events</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Pretzel-Workshop"  target="">
+			<H2 class="list-item-title">Pretzel Workshop</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/mycity/v/1/events/pretzel-workshop-shutterstock_2234862491.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/mycity/v/1/events/pretzel-workshop-shutterstock_2234862491.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/mycity/v/1/events/pretzel-workshop-shutterstock_2234862491.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/mycity/v/1/events/pretzel-workshop-shutterstock_2234862491.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">14</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				A school holiday activity for young people ages 8 - 12 who enjoy baking or would like the opportunity to learn how to bake German pretzels. A great way to learn a new skill and make new friends.
+				</span>
+			</p>
+			<p class="list-item-address">Barry Road Community Activity Centre,&nbsp;36 Barry Road,&nbsp;Thomastown&nbsp;3074</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Youth events</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/All-Events/Pecalbari"  target="">
+			<H2 class="list-item-title">Pecalbari</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2026/pećalbari-website.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2026/pećalbari-website.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2026/pećalbari-website.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2026/pećalbari-website.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">16</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				The Migrant Workers (Pečalbari) by Anton Panov Pečalbari is one of the most celebrated works of Macedonian theatre, written by Anton Panov. Set in a traditional Macedonian village, the drama explores the emotional and social consequences of economic migration, a reality that has shaped generations of families.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Theatre Performance</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Find-Your-Voice-A-Summer-Creative-Workshop"  target="">
+			<H2 class="list-item-title">Find Your Voice: A Summer Creative Workshop</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/mycity/v/1/events/find-your-voice-summer-creative-workshop-shutterstock_2560349993.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/mycity/v/1/events/find-your-voice-summer-creative-workshop-shutterstock_2560349993.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/mycity/v/1/events/find-your-voice-summer-creative-workshop-shutterstock_2560349993.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/mycity/v/1/events/find-your-voice-summer-creative-workshop-shutterstock_2560349993.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">18</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				A 3 day workshop for ages 16 - 21 during the school holidays. Young people will be able to explore stories, poetry and creative writing.
+				</span>
+			</p>
+			<p class="list-item-address">Plenty Ranges Arts &amp; Convention Centre,&nbsp;35 Ferres Blvd,&nbsp;South Morang&nbsp;3752</p>
+			<p class="published-on small-text">2 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Arts<span class="separator">,&nbsp;</span>Talks & workshops<span class="separator">,&nbsp;</span>Youth events</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/All-Events/Cirque-Nouvelle-2027"  target="">
+			<H2 class="list-item-title">Cirque Nouvelle 2027</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/cirque-nouvelle-oc.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/cirque-nouvelle-oc.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/cirque-nouvelle-oc.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/cirque-nouvelle-oc.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">20</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Cirque Nouvelle - A New Evolution of Circus. After sell out shows across Australia, this internationally acclaimed all-star cast are back and ready to present a truly unique and versatile production.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Circus/Physical Theatre</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/LEGO"  target="">
+			<H2 class="list-item-title">LEGO</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/mycity/v/1/events/lego-shutterstock_2479223673.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/mycity/v/1/events/lego-shutterstock_2479223673.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/mycity/v/1/events/lego-shutterstock_2479223673.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/mycity/v/1/events/lego-shutterstock_2479223673.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">21</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				This school holiday activity invites young people age 13 - 18 to showcase their creativity with LEGO. There will be a LEGO challenge where young people will demonstrate their skills and ability in completing the challenge.
+				</span>
+			</p>
+			<p class="list-item-address">Barry Road Community Activity Centre,&nbsp;36 Barry Road,&nbsp;Thomastown&nbsp;3074</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Youth events</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Stories-Through-Symbols"  target="">
+			<H2 class="list-item-title">Stories Through Symbols</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/mycity/v/1/events/stories-through-symbols-shutterstock_2787854007.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/mycity/v/1/events/stories-through-symbols-shutterstock_2787854007.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/mycity/v/1/events/stories-through-symbols-shutterstock_2787854007.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/mycity/v/1/events/stories-through-symbols-shutterstock_2787854007.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">22</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				A school holiday activity that provides the wider community as well as first nations young people with the opportunity to hear and experience how art and storytelling are represented through traditional symbols in artwork. Young people will learn how certain painting techniques tells a story in indigenous artwork.
+				</span>
+			</p>
+			<p class="list-item-address">Edge Youth Services - Westfield Plenty Valley,&nbsp;415 McDonalds Road, South Morang (Westfield Plenty Valley - underneath Revo Fitness).,&nbsp;South Morang&nbsp;3752</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Youth events</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/All-Events/THE-PALESTINIAN-ARTS-AND-CINEMA-FESTIVAL-SEASON-ONE"  target="">
+			<H2 class="list-item-title">THE PALESTINIAN ARTS AND CINEMA FESTIVAL-SEASON ONE</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/palestinian-image-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/palestinian-image-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/palestinian-image-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/palestinian-image-oc.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">23</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Join the Australian Palestinian Community Association (APCA) for the Palestinian Arts and Cinema Festival, an evening celebrating Palestinian cinema, music, arts and cultural heritage. The event features a screening of the Palestinian film Heavier than Life (أثقل من الحياة), a 2026 production written and directed by Mustafa Alnabih, presented with an English translation.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Cultural Event</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Australia-Day-2027-–-Our-Shared-Australia"  target="">
+			<H2 class="list-item-title">Australia Day 2027 – Our Shared Australia</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/content/mycity/v/2/events/australia-day-2027-–-our-shared-australia/australia-day-2027_-our-shared-australia.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/content/mycity/v/2/events/australia-day-2027-–-our-shared-australia/australia-day-2027_-our-shared-australia.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/content/mycity/v/2/events/australia-day-2027-–-our-shared-australia/australia-day-2027_-our-shared-australia.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/content/mycity/v/2/events/australia-day-2027-–-our-shared-australia/australia-day-2027_-our-shared-australia.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">26</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				A free, family-friendly multicultural Australia Day celebration featuring Bollywood dance performances, Chenda Melam, Aboriginal and First Nations cultural programs, food trucks, jewellery and Indian fashion stalls, face painting, glow toys, community stalls and cultural displays. Everyone is welcome to celebrate Our Shared Australia – One Community, Many Cultures!
+				</span>
+			</p>
+			<p class="list-item-address">Epping Memorial Hall,&nbsp;827 High St, Epping VIC 3076,&nbsp;Epping&nbsp;3076</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Arts<span class="separator">,&nbsp;</span>Business<span class="separator">,&nbsp;</span>Community events<span class="separator">,&nbsp;</span>Exhibitions & festivals<span class="separator">,&nbsp;</span>Kids & family<span class="separator">,&nbsp;</span>Major events<span class="separator">,&nbsp;</span>Markets & popup shops<span class="separator">,&nbsp;</span>Music & arts<span class="separator">,&nbsp;</span>Support for business<span class="separator">,&nbsp;</span>Talks & workshops<span class="separator">,&nbsp;</span>Youth events</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Business-Concierge-popup-sessions-Doreen"  target="">
+			<H2 class="list-item-title">Business Concierge popup sessions (Doreen)</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/mycity/v/1/events/business-concierge-service-4.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/mycity/v/1/events/business-concierge-service-4.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/mycity/v/1/events/business-concierge-service-4.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/mycity/v/1/events/business-concierge-service-4.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">03</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Thinking about starting, growing or relocating a business? Our Business Concierge popup sessions make it easier for you to access advice and support.
+				</span>
+			</p>
+			<p class="list-item-address">Laurimar Community Activity Centre,&nbsp;110 Hazel Glen Drive,&nbsp;Doreen&nbsp;3754</p>
+			<p class="published-on small-text">2 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Business<span class="separator">,&nbsp;</span>Support for business</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.explore.whittlesea.vic.gov.au/Whats-on/Summer-Fruit-Tree-Pruning-Workshop"  target="">
+			<H2 class="list-item-title">Summer Fruit Tree Pruning Workshop</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/explore/v/1/images/things-to-do/nature/summer-fruit-tree-pruning.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/explore/v/1/images/things-to-do/nature/summer-fruit-tree-pruning.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/explore/v/1/images/things-to-do/nature/summer-fruit-tree-pruning.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/explore/v/1/images/things-to-do/nature/summer-fruit-tree-pruning.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">06</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Join us for a hands-on workshop focused on the care and maintenance of summer deciduous fruit trees. While winter is the traditional time to prune many fruit trees, summer pruning offers real benefits — by early February, harvest is finished for many varieties, making it the ideal time to prune if you want to control the height and size of your trees.
+				</span>
+			</p>
+			<p class="list-item-address">The Cottage and Orchard, Farm Vigano,&nbsp;10 Bushmans Way,&nbsp;South Morang&nbsp;3752</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Talks & workshops</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/All-Events/THE-LEGENDS-CONCERT-The-Music-of-Santana-Toto"  target="">
+			<H2 class="list-item-title">THE LEGENDS CONCERT - The Music of Santana & Toto</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/santana-and-toto-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/santana-and-toto-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/santana-and-toto-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/santana-and-toto-oc.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">06</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				THE LEGENDS CONCERT The Music of Santana & Toto Two iconic bands. One unforgettable night. Get ready for an incredible night celebrating the music of two legendary acts Toto and Santana brought to life by two of Australia’s premier tribute productions.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Music Concerts</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/West-Wollert-Community-Centre-opening-event"  target="">
+			<H2 class="list-item-title">West Wollert Community Centre opening event</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/about-us/news/events/west-wollert-cc-open-day.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/about-us/news/events/west-wollert-cc-open-day.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/images/about-us/news/events/west-wollert-cc-open-day.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/images/about-us/news/events/west-wollert-cc-open-day.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">13</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				The City of Whittlesea invites you to join us to celebrate the opening of the West Wollert Community Centre.
+				</span>
+			</p>
+			<p class="list-item-address">West Wollert Community Centre,&nbsp;63 Jardin Road,&nbsp;Wollert&nbsp;3750</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Community events<span class="separator">,&nbsp;</span>Kids & family</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Speed-date-a-sustainability-expert"  target="">
+			<H2 class="list-item-title">Speed-date a sustainability expert</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/content/mycity/v/3/events/speed-date-a-sustainability-expert/speed-date-a-sustainability-expert.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/content/mycity/v/3/events/speed-date-a-sustainability-expert/speed-date-a-sustainability-expert.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/content/mycity/v/3/events/speed-date-a-sustainability-expert/speed-date-a-sustainability-expert.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/content/mycity/v/3/events/speed-date-a-sustainability-expert/speed-date-a-sustainability-expert.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">13</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Sit down for a free 20-minute appointment with an expert in sustainable living.
+				</span>
+			</p>
+			<p class="list-item-address">Plenty Ranges Arts and Convention Centre,&nbsp;35 Ferres Boulevard,&nbsp;South Morang&nbsp;3752</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Community events</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/All-Events/Bjorn-Again-ABBA-Forever-Tour"  target="">
+			<H2 class="list-item-title">Bjorn Again: ABBA Forever Tour</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2026/1080x720.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2026/1080x720.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2026/1080x720.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2026/1080x720.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">13</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				South Morang, get ready to party with BJÖRN AGAIN! The only ABBA-endorsed tribute show hits the stage for one spectacular night that is bound to be a Super Trouper celebration of ABBA’s timeless discography.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Music Concerts</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/All-Events/Atawana-Buwaneka"  target="">
+			<H2 class="list-item-title">Atawana Buwaneka</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/atawana-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/atawana-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/atawana-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/atawana-oc.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">14</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Creative Circle Entertainment presents Atawana Buwaneka<br/>Sri Lankan Stage Drama
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Cultural Event</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/All-Events/QUEEN-ROCKS-A-Kind-of-Magic-Tour"  target="">
+			<H2 class="list-item-title">QUEEN ROCKS - A Kind of Magic Tour</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/prc27-website-listing-215x120.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/prc27-website-listing-215x120.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/prc27-website-listing-215x120.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/prc27-website-listing-215x120.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">20</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				QUEEN ROCKS present an unforgettable live experience, celebrating the music that made Queen one of the greatest rock bands in history. This incredible two-and-a-half-hour show delivers hit after hit in a non-stop celebration of Queen’s iconic anthems.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Music Concerts</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Business-Concierge-popup-sessions-Epping"  target="">
+			<H2 class="list-item-title">Business Concierge popup sessions (Epping)</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/mycity/v/1/events/business-concierge-service-4.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/mycity/v/1/events/business-concierge-service-4.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/mycity/v/1/events/business-concierge-service-4.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/mycity/v/1/events/business-concierge-service-4.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">23</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Thinking about starting, growing or relocating a business? Our Business Concierge popup sessions make it easier for you to access advice and support.
+				</span>
+			</p>
+			<p class="list-item-address">Galada Community Activity Centre,&nbsp;10A Forum Way,&nbsp;Epping&nbsp;3076</p>
+			<p class="published-on small-text">2 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Business<span class="separator">,&nbsp;</span>Support for business</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/PRACC-Performance-Program/RHONDA-BURCHMORE"  target="">
+			<H2 class="list-item-title">RHONDA BURCHMORE</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/rhonda-burchmore-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/rhonda-burchmore-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/rhonda-burchmore-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/rhonda-burchmore-oc.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">24</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Relive the glamour of Australian showbiz with Rhonda Burchmore in I Loved Being Here With You. The musical theatre icon looks back on a glittering career with the songs that defined it, including "When You Wish Upon a Star", "Diamonds Are a Girl's Best Friend" and "All That Jazz".
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>PRACC Program</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Kindergarten-Open-Day"  target="">
+			<H2 class="list-item-title">Kindergarten Open Day</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/services/support-for-people/children-and-families/2028-2029-kindergarten-campaign-019-web.jpeg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/services/support-for-people/children-and-families/2028-2029-kindergarten-campaign-019-web.jpeg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/images/services/support-for-people/children-and-families/2028-2029-kindergarten-campaign-019-web.jpeg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/images/services/support-for-people/children-and-families/2028-2029-kindergarten-campaign-019-web.jpeg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">25</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				The Kindergarten Open Day is a great opportunity to connect with teachers and explore the quality programs available across the municipality.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Kids & family</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/All-Events/Everly-Brothers-Friends-and-Roy-Orbison"  target="">
+			<H2 class="list-item-title">Everly Brothers & Friends and Roy Orbison</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/everly-brothers-and-friends-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/everly-brothers-and-friends-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/everly-brothers-and-friends-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/everly-brothers-and-friends-oc.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">26</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Australia’s #1 vocal duo, the much-loved Robertson Brothers, join forces with the internationally acclaimed Dean Bourne — the world’s greatest Roy Orbison tribute artist — and the Variety Show team for an unforgettable 2-hour audio-visual spectacular.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Music Concerts</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/All-Events/Joe-Avati-Good-Old-Days"  target="">
+			<H2 class="list-item-title">Joe Avati Good Old Days</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/goodod-metaad-1920x1080-sthmorang.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/goodod-metaad-1920x1080-sthmorang.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/goodod-metaad-1920x1080-sthmorang.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/goodod-metaad-1920x1080-sthmorang.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">27</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Get ready to laugh until your sides hurt as one of the worlds most loved comedians, Joe Avati, brings his hilarious 'trip down memory lane' show to Australia.
+				</span>
+			</p>
+			
+			<p class="published-on small-text">1 more date</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Comedy</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Circular-Fashion-Market"  target="">
+			<H2 class="list-item-title">Circular Fashion Market</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/2/images/things-to-see-and-do/events/circular-fashion-market-web-tile.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/2/images/things-to-see-and-do/events/circular-fashion-market-web-tile.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/2/images/things-to-see-and-do/events/circular-fashion-market-web-tile.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/2/images/things-to-see-and-do/events/circular-fashion-market-web-tile.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">28</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				This pre-loved clothing market offers a unique shopping experience that combines affordability, sustainability and style. Get your shopping fix while helping reduce the environmental effects of fast fashion.
+				</span>
+			</p>
+			<p class="list-item-address">Civic Centre carpark,&nbsp;25 Ferres Boulevard,&nbsp;South Morang&nbsp;3752</p>
+			<p class="published-on small-text">3 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Community events<span class="separator">,&nbsp;</span>Kids & family<span class="separator">,&nbsp;</span>Markets & popup shops</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/All-Events/KENNY-ROGERS-Glen-Campbell-John-Denver"  target="">
+			<H2 class="list-item-title">KENNY ROGERS Glen Campbell & John Denver</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/listing-image-1080x720px-pracc.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/listing-image-1080x720px-pracc.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/listing-image-1080x720px-pracc.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/listing-image-1080x720px-pracc.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">28</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Graham is best known for his acclaimed Kenny Rogers & Friends theatre show performing timeless hits including Lady, The Gambler, She believes in me, Rhinestone Cowboy, Thank God I’m a Country Boy, Country Roads. Lucille, Galveston, You Can’t make old Friend
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Music Concerts</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/The-Harmony-Collective"  target="">
+			<H2 class="list-item-title">The Harmony Collective</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/things-to-see-and-do/events/the-harmony-collective.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/things-to-see-and-do/events/the-harmony-collective.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/images/things-to-see-and-do/events/the-harmony-collective.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/images/things-to-see-and-do/events/the-harmony-collective.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">02</span>
+<span class="part-month">Mar</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				The Harmony Collective brings together local singers and community choirs from across the municipality to perform culturally diverse songs at the 2027 Community Festival and Harmony Day events in South Morang.
+				</span>
+			</p>
+			<p class="list-item-address">Plenty Ranges Arts and Convention Centre,&nbsp;35 Ferres Boulevard,&nbsp;South Morang&nbsp;3752</p>
+			<p class="published-on small-text">1 more date</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Community events<span class="separator">,&nbsp;</span>Kids & family</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/All-Events/The-Italian-Divorce-2027"  target="">
+			<H2 class="list-item-title">The Italian Divorce 2027</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2026/the-italian-divorce.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2026/the-italian-divorce.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2026/the-italian-divorce.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2026/the-italian-divorce.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">06</span>
+<span class="part-month">Mar</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				From marriage breakdown to family meltdown. A heart-warming new comedy about love, guilt, and discovering that some prisons come with home-cooked meals and unconditional judgment.
+				</span>
+			</p>
+			
+			<p class="published-on small-text">1 more date</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Comedy</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/PRACC-Performance-Program/SUTRA-SECRETS-OF-CLASSICAL-INDIAN-DANCE"  target="">
+			<H2 class="list-item-title">SUTRA: SECRETS OF CLASSICAL INDIAN DANCE</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-16.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-16.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-16.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-16.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">20</span>
+<span class="part-month">Mar</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Discover classical Indian dance as you've never seen it. After sold-out seasons at the Sydney Opera House and in Toronto, award-winning Karma Dance shares the stage with local performers of all generations. A 3,000-year-old tradition, brought to life by artists and community together.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>PRACC Program</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Water-Stories-Photographing-Waterways-Fostering-Connections"  target="">
+			<H2 class="list-item-title">Water stories: Photographing waterways – fostering connections</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/content/mycity/v/3/events/water-stories-photographing-waterways-–-fostering-connections/living-green_humantix-bannner.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/content/mycity/v/3/events/water-stories-photographing-waterways-–-fostering-connections/living-green_humantix-bannner.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/content/mycity/v/3/events/water-stories-photographing-waterways-–-fostering-connections/living-green_humantix-bannner.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/content/mycity/v/3/events/water-stories-photographing-waterways-–-fostering-connections/living-green_humantix-bannner.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">22</span>
+<span class="part-month">Mar</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				This workshop explores photography as a tool for revealing the character and complexity of waterways and communicating landscape values.
+				</span>
+			</p>
+			<p class="list-item-address">Janefield Community Centre,&nbsp;2 Manchester Cres,&nbsp;Bundoora&nbsp;3083</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Arts<span class="separator">,&nbsp;</span>Talks & workshops</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/PRACC-Performance-Program/TENORI"  target="">
+			<H2 class="list-item-title">TENORI</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-18.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-18.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-18.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-18.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">24</span>
+<span class="part-month">Mar</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				From Puccini to Tom Jones and Les Misérables, Tenori's Men Behaving Loudly is a morning of big voices and bigger personalities. Stewart Morris, Andrew Pryor and David Kidd bring soaring harmonies, razor-sharp with and enough vocal firepower to rattle the chandeliers.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>PRACC Program</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/All-Events/Ross-Wilson-The-Peaceniks"  target="">
+			<H2 class="list-item-title">Ross Wilson & The Peaceniks - "50 Years of Hits"</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/2/images/images-2027/ross-wilson-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/2/images/images-2027/ross-wilson-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/2/images/images-2027/ross-wilson-oc.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/2/images/images-2027/ross-wilson-oc.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">02</span>
+<span class="part-month">Apr</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Due to overwhelming popular demand Ross Wilson’s “50 Years of Hits Tour” extends into 2027 and to over 277 shows making it the biggest tour of his incredible multi decade career!
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Music Concerts</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/PRACC-Performance-Program/Australian-Ballet-Workshops-2027"  target="">
+			<H2 class="list-item-title">Australian Ballet Workshops 2027</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-9.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-9.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-9.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-9.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">05</span>
+<span class="part-month">Apr</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Step into the studio with The Australian Ballet! These school holidays, the company’s Education and Outreach team is coming to PRACC for a day of dance workshops for movers of every age, from tiny dancers to seniors.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Children's Performance<span class="separator">,&nbsp;</span>PRACC Program</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/PRACC-Performance-Program/Australian-Ballet-–-Seniors-workshop-2027"  target="">
+			<H2 class="list-item-title">Australian Ballet – Seniors workshop 2027</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-8.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-8.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-8.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-8.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">05</span>
+<span class="part-month">Apr</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Channel the grace of ballet in a class following the traditional barre and centre format, with seated, standing and supported options for everyone.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>PRACC Program</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/PRACC-Performance-Program/WHISTLE-TRICK"  target="">
+			<H2 class="list-item-title">WHISTLE & TRICK</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-21_1.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-21_1.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-21_1.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-21_1.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">08</span>
+<span class="part-month">Apr</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Sing, dance and cause a little mischief with ARIA-nominated ABC Kids favourites Whistle & Trick! Childhood friends Esther and Maddy make bright, clever songs the whole family can boogie to.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Children's Performance<span class="separator">,&nbsp;</span>PRACC Program</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/All-Events/Jimeoin-Ballyhoo"  target="">
+			<H2 class="list-item-title">Jimeoin - Ballyhoo</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/jimeoin_ballyhoo_1080x720.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/jimeoin_ballyhoo_1080x720.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/jimeoin_ballyhoo_1080x720.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/jimeoin_ballyhoo_1080x720.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">11</span>
+<span class="part-month">Apr</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Catch Jimeoin for his unique blend of observational humour, physical expressiveness, and spontaneity. Join Jimeoin as he turns the everyday into the absurd, often riffing on mundane moments.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Comedy</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/All-Events/Aged-Care-and-Disability-Expo"  target="">
+			<H2 class="list-item-title">Aged Care and Disability Expo</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/nubevest-image-2027.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/nubevest-image-2027.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/nubevest-image-2027.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/nubevest-image-2027.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">16</span>
+<span class="part-month">Apr</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Join us at Nubevest's Aged Care & Disability Expo 2027 on Friday, 16 April, at PRACC, South Morang. Bringing together the aged care and disability sectors under one roof, the expo offers an exciting opportunity to discover services, connect with industry professionals and explore support options. Whether you're a participant, family member, carer or service provider, there's something for everyone
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Exhibitions & festivals</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Nature-Discovery-Walk-2"  target="">
+			<H2 class="list-item-title">Nature Discovery Walk (Epping)</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/content/mycity/v/2/events/nature-discovery-walk-epping/nature-discovery-walk-2026_social-media-event-2.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/content/mycity/v/2/events/nature-discovery-walk-epping/nature-discovery-walk-2026_social-media-event-2.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/content/mycity/v/2/events/nature-discovery-walk-epping/nature-discovery-walk-2026_social-media-event-2.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/content/mycity/v/2/events/nature-discovery-walk-epping/nature-discovery-walk-2026_social-media-event-2.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">18</span>
+<span class="part-month">Apr</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Bring the family for a free outdoor adventure at Epping North Conservation Reserve. Activities are appropriate for kids aged 2–10.
+				</span>
+			</p>
+			<p class="list-item-address">Epping Stadium,&nbsp;Harvest Home Road,&nbsp;Epping&nbsp;3076</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Kids & family</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/Women-in-Business-2027"  target="">
+			<H2 class="list-item-title">Women in Business 2027</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/bec-daniher.jpeg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/bec-daniher.jpeg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/images/bec-daniher.jpeg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/images/bec-daniher.jpeg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">20</span>
+<span class="part-month">Apr</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Join us for the City of Whittlesea's Women in Business event, featuring an inspiring keynote from Bec Daniher, Executive Director and spokesperson for FightMND.
+				</span>
+			</p>
+			<p class="list-item-address">Eucalypt Room, Plenty Ranges Arts Centre,&nbsp;25 Ferres Boulevard,&nbsp;South Morang&nbsp;3076</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Business</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar/2027-Art-Exhibition-Renew"  target="">
+			<H2 class="list-item-title">2027 Art Exhibition - Renew</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/things-to-see-and-do/arts-and-culture/exhibitions/renew-web.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/things-to-see-and-do/arts-and-culture/exhibitions/renew-web.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/images/things-to-see-and-do/arts-and-culture/exhibitions/renew-web.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/images/things-to-see-and-do/arts-and-culture/exhibitions/renew-web.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">01</span>
+<span class="part-month">May</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Join us for an unforgettable celebration of creativity, innovation, and artistic expression at the City of Whittlesea’s 2027 Art Exhibition.
+				</span>
+			</p>
+			<p class="list-item-address">Plenty Ranges Art and Convention Centre (PRACC), Bluegum Room,&nbsp;35 Ferres Boulevard,&nbsp;South Morang&nbsp;3752</p>
+			<p class="published-on small-text">21 more dates</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Arts<span class="separator">,&nbsp;</span>Community events<span class="separator">,&nbsp;</span>Exhibitions<span class="separator">,&nbsp;</span>Kids & family</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.pracc.com.au/Whats-On/PRACC-Performance-Program/B-BIG-BAND"  target="">
+			<H2 class="list-item-title">B# BIG BAND</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-2.png?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-2.png?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-2.png?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/pracc/v/1/images/images-2027/pracc-whats-on-listing-2.png?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">05</span>
+<span class="part-month">May</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Get set for a swingin’ morning! Australia’s renowned B# Big Band and favourite swing vocalists Sarah Maclaine and Rick Correnza bring you the sound of the 1930s, ’40s and ’50s, with tunes made famous by Frank Sinatra, Ella Fitzgerald, Dean Martin, Peggy Lee and more.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>PRACC Program</span></p>
+		</a>
+	</article>
+</div></div></div></div></p>
+<h3>Explore more events in the City of Whittlesea</h3>
+<p><a href="https://www.whittlesea.vic.gov.au/Things-to-see-and-do/Events/Events-calendar" title="Events calendar" class="styled-button">See more</a>
+</p>
+</div>
+
+<div class="wysiwyg-content subpage-content" ><p>Keep an eye on this space to stay informed about the latest happenings in the City of Whittlesea.</p>
+<p><a href="https://www.pracc.com.au" title="What's On at PRACC" class="styled-button">See what's on at the Plenty Ranges Arts and Convention Centre</a></p>
+<p><span style="font-family: inherit; font-size: 1.778em; font-weight: bold;">Next on your itinerary</span></p>
+<div data-layout="4" data-title-level="3" class="featured-links featured-links-option-4">
+<div class="featured-links-body clearfix">
+<ul class="clearfix">
+<li><a class="featured-link" href="https://www.explore.whittlesea.vic.gov.au/Things-to-do" target="">Things to do</a></li>
+<li><a class="featured-link" href="https://www.explore.whittlesea.vic.gov.au/Food-and-drink" target="">Food and drink</a></li>
+<li><a class="featured-link" href="https://www.explore.whittlesea.vic.gov.au/Plan-your-visit/Accommodation" target="">Accommodation</a></li>
+<li><a class="featured-link" href="https://www.explore.whittlesea.vic.gov.au/Plan-your-visit" target="">Visitor information</a></li>
+</ul>
+</div>
+</div>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+
+</div>
+
+<!--normalTemplateEnd-->
+                            
+                            
+                            
+							            </div>
+						            </div>
+					            </div>
+                        <div class="col-xs-12">
+					            	<div class="share-page-container share-page-link-right share-page-link-small share-page-link-rounded share-page-link-no-labels" data-item-id="b6ddd678-e114-487a-8bc7-7e8efbbbb81a" id="share-page-container clearfix">
+                                        <section aria-labelledby="share-page-info-label">
+                                            <span id="share-page-info-label" class="share-page-info">Share</span><ul class="share-page-links no-translate"><li><a href="https://www.facebook.com/sharer/sharer.php?u=https%3a%2f%2fwww.explore.whittlesea.vic.gov.au%2fWhats-on" target="{ShareTarget}" class="share-page-link share-page-link-facebook" data-channel="facebook" data-channel-id="1"><i aria-hidden="true"></i><span class="share-page-link-name share-page-link-name-facebook">Facebook</span></a></li><li><a href="https://twitter.com/share?url=https%3a%2f%2fwww.explore.whittlesea.vic.gov.au%2fWhats-on" target="_blank" class="share-page-link share-page-link-x" data-channel="x" data-channel-id="2"><i aria-hidden="true"></i><span class="share-page-link-name share-page-link-name-x">X</span></a></li><li><a href="mailto:?Body=https%3a%2f%2fwww.explore.whittlesea.vic.gov.au%2fWhats-on" target="_self" class="share-page-link share-page-link-email" data-channel="email" data-channel-id="3"><i aria-hidden="true"></i><span class="share-page-link-name share-page-link-name-email">Email</span></a></li><li><a href="#" target="_self" class="share-page-link share-page-link-print" data-channel="print" data-channel-id="5"><i aria-hidden="true"></i><span class="share-page-link-name share-page-link-name-print">Print</span></a></li><li><a href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fwww.explore.whittlesea.vic.gov.au%2fWhats-on" target="_blank" class="share-page-link share-page-link-linkedin" data-channel="linkedin" data-channel-id="7"><i aria-hidden="true"></i><span class="share-page-link-name share-page-link-name-linkedin">LinkedIn</span></a></li></ul>
+                                        </section>
+                                    </div></div>
+                            </div>
+                        </div>
+                        <div class="back-to-top-container text-center">
+                            <a href="#body-top" id="back-to-top"><i aria-hidden="true"></i><span class="js-visuallyhidden">Back to top</span></a>
+                        </div>
+                </div>
+            </div><!--groupTemplateEnd-->
+            <footer>
+                
+                    <div class="footer-outer-container footer-first-row">
+                        <div class="footer-container clearfix">
+                            <div class="grid grid-pad">
+                                <div class="col-xs-12 col-s-12 col-m-6 col-lg-6 footer-widget-community" >
+	
+	<p><a href="https://confirmsubscription.com/h/y/54A8686BE3A65AFC" target="_blank" class="styled-button-calltoaction">Community eNews</a></p>
+<p><strong>Subscribe to our Community eNews</strong> to stay updated on what is happening near you.</p>
+
+
+	
+	
+</div><div class="col-xs-12 col-s-12 col-m-6 col-lg-6 footer-widget-business" >
+	
+	<p><a href="https://forms.office.com/Pages/ResponsePage.aspx?id=B9TrA1VZBEmXohzoXcoKId_nnAaKdjBBlOVvYlDJizVUREs4UURPMlE0T0I5SUlZM0dEUkFZQjJESSQlQCN0PWcu&amp;wdLOR=cF8FC7540-0C21-4796-ADBB-641E64A5F0D3" target="_blank" class="styled-button-calltoaction">Business eNews</a></p>
+<p><strong>Business eNews</strong> Are you a local business? Subscribe and find out how we can help support your business.</p>
+
+
+	
+	
+</div><div class="col-xs-12 col-s-6 col-m-4 col-lg-4 footer-widget-offices" >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Council Offices</h3>
+			
+	<p class="council-text"><strong>Civic Centre</strong><br />
+25 Ferres Boulevard, South Morang, VIC 3752<br />
+<a>03 9217 2170</a></p>
+<p class="services-text"><strong>Whittlesea Services Hub</strong><br />
+63 Church Street, Whittlesea, VIC 3757</p>
+<p class="relay-text"><strong>National Relay Service (NRS)</strong><br />
+<a href="https://www.accesshub.gov.au/about-the-nrs/nrs-call-numbers-and-links" target="_blank">NRS call numbers and links</a></p>
+
+
+	
+	
+</div><div class="col-xs-12 col-s-6 col-m-4 col-lg-4 footer-widget-links" >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Visit our other websites</h3>
+			
+	
+	<ul class="footer-links without-icons ">  <li>
+<a href="https://www.pracc.com.au/" target="_self"  >Plenty Ranges Arts and Convention Centre</a>
+</li>
+          <li>
+<a href="https://www.whittlesea.vic.gov.au/Home" target="_self"  >City of Whittlesea</a>
+</li>
+          <li>
+<a href="https://engage.whittlesea.vic.gov.au/" target="_self"  >Engage Whittlesea</a>
+</li>
+           </ul>
+	
+</div><div class="col-xs-12 col-s-12 col-m-4 col-lg-4 footer-widget-logo" >
+	
+	<p><a href="https://www.whittlesea.vic.gov.au/"><img src="/files/assets/explore/v/1/logo/whittlesea-council-logo.png" alt="City of Whittlesea logo" width="228" height="71" /></a></p>
+
+
+	
+	
+</div><div class="col-xs-12 col-s-12 col-m-12 col-lg-12 footer-widget-aoc" >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Acknowledgement of Traditional Owners</h3>
+			
+	<p>We recognise the rich Aboriginal heritage of this country and acknowledge the Wurundjeri Willum Clan and Taungurung People as the Traditional Owners of lands within the City of Whittlesea.</p>
+
+
+	
+	
+</div>
+                            </div>
+                        </div>
+                    </div>
+                
+                <div class="footer-outer-container footer-second-row">
+                    <div class="footer-container clearfix">
+                        <div class="grid grid-pad footer-secondary-links">
+                            <div class="col-xs-12 col-m-7">
+                                
+                                    <div><a href="https://www.whittlesea.vic.gov.au/About-us/Council/Local-laws-and-legislation/Privacy-statement-copyright-and-disclaimer" target="_self"  >Privacy Statement</a>&nbsp;| <a href="https://www.whittlesea.vic.gov.au/About-us/Council/Local-laws-and-legislation/Privacy-statement-copyright-and-disclaimer" target="_self"  >Disclaimer & Copyright</a>&nbsp;| <a href="https://www.explore.whittlesea.vic.gov.au/Sitemap" target="_self"  >Sitemap</a></div>
+                                
+                            </div>
+                            <div class="col-xs-12 col-m-5 powered-by">
+                                <div class="right">
+                                    &copy; 2026 City of Whittlesea&nbsp;|&nbsp;<span class="powered-by">Powered by <a href="https://granicus.com/solution/govaccess/opencities/" target="_blank">Granicus</a></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="/files/oc-resources/7422c12a-fd97-4390-8395-36e9310f18d2/JsTextSnippets.js?ocsvclang=en-AU" type="text/javascript"></script><script></script>
+    
+    
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DG0Q3YR1P1"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+
+gtag('config', 'G-DG0Q3YR1P1');
+</script>
+    
+    
+
+<script type="text/javascript">
+//<![CDATA[
+window.__TsmHiddenField = $get('ctl04_seamless_script_manager_TSM');//]]>
+</script>
+</form>
+</body>
+</html>

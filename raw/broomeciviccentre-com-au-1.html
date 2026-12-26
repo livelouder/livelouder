@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7" lang="en"> <![endif]-->
+<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8" lang="en"> <![endif]-->
+<!--[if IE 8]>         <html class="no-js lt-ie9" lang="en"> <![endif]-->
+<!--[if gt IE 8]><!-->
+<html class="no-js" lang="en-AU">
+<!--<![endif]-->
+<head>
+	<!-- Published by OpenCities, 1.38.1.0 -->
+
+    
+        
+    
+    
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="theme-color" content="#C54A00"/>
+    <title>Broome Civic Centre Shire of Broome</title>
+	<meta name="generator" content="OpenCities - https://granicus.com/product/opencities" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Using mobile-web-app-capable for now to enable full-screen experience on supported platforms -->
+    <!-- Note: This tag works mainly on Android Chrome. It does NOT enable full-screen mode on iOS Safari. -->
+    <!-- For iOS, the correct tag is: <meta name="apple-mobile-web-app-capable" content="yes"> -->
+    <!-- TODO: Monitor for updated meta tag standards from Apple or other browser vendors -->
+    <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="description" content="Welcome to Broome&#39;s most versatile events venue." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre" />
+    <meta property="og:title" content="Broome Civic Centre" />
+    <meta property="og:description" content="Welcome to Broome&#39;s most versatile events venue." />
+    <meta property="og:image" content="https://www.broome.wa.gov.au/files/assets/public/v/1/images/broome-civic-centre/210187315_2688760907935903_1628240861258024546_n.jpg?w=1200" />
+    <meta property="twitter:card" content="summary" />
+    <meta property="twitter:title" content="Broome Civic Centre" />
+    <meta property="twitter:description" content="Welcome to Broome&#39;s most versatile events venue." />
+    <meta property="twitter:image" content="https://www.broome.wa.gov.au/files/assets/public/v/1/images/broome-civic-centre/210187315_2688760907935903_1628240861258024546_n.jpg?w=1080" />
+    <meta property="fb:app_id" content="479267896805847" />
+    <link rel="canonical" href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre" />
+<meta name="robots" content="noindex" />
+    
+    <link rel="apple-touch-icon" sizes="180x180" href="/files/ocfavicon/Public/apple-touch-icon.png?V=637176206035759667">
+<link rel="icon" type="image/png" sizes="32x32" href="/files/ocfavicon/Public/favicon-32x32.png?V=637176206035759667">
+<link rel="icon" type="image/png" sizes="16x16" href="/files/ocfavicon/Public/favicon-16x16.png?V=637176206035759667">
+<link rel="manifest" href="/files/ocfavicon/Public/site.webmanifest?V=637176206035759667">
+<link rel="shortcut icon" href="/files/ocfavicon/Public/favicon.ico?V=637176206035759667">
+<meta name="msapplication-TileColor" content="#000000">
+<meta name="msapplication-config" content="/files/ocfavicon/Public/browserconfig.xml?V=637176206035759667">
+    <script>
+        (function () {
+            if (window.__UNLOAD_LAZY_PATCH__) return;
+            window.__UNLOAD_LAZY_PATCH__ = true;
+
+            var supportsPageHide = ("onpagehide" in window);
+            var mappedType = supportsPageHide ? "pagehide" : "beforeunload";
+            var nativeAdd = window.addEventListener;
+            var nativeRemove = window.removeEventListener;
+            var unloadMap = null;
+            var patched = false;
+
+            function ensurePatched() {
+                if (patched) return;
+                unloadMap = new WeakMap();
+
+                window.addEventListener = function (type, listener, options) {
+                    if (type === "unload") {
+                        var wrapped = function (evt) {
+                            if (supportsPageHide && evt.persisted) return;
+                            listener.call(this, evt);
+                        };
+                        unloadMap.set(listener, wrapped);
+                        return nativeAdd.call(this, mappedType, wrapped, options);
+                    }
+                    return nativeAdd.call(this, type, listener, options);
+                };
+
+                window.removeEventListener = function (type, listener, options) {
+                    if (type === "unload") {
+                        var wrapped = unloadMap.get(listener);
+                        if (wrapped) {
+                            nativeRemove.call(this, mappedType, wrapped, options);
+                            unloadMap.delete(listener);
+                        }
+                        return;
+                    }
+                    return nativeRemove.call(this, type, listener, options);
+                };
+
+                var orig = null;
+                Object.defineProperty(window, "onunload", {
+                    configurable: true, enumerable: true,
+                    get: function () { return orig; },
+                    set: function (h) {
+                        orig = h;
+                        if (typeof h === "function") window.addEventListener("unload", h);
+                    }
+                });
+                patched = true;
+            }
+
+            window.addEventListener = function (type, listener, options) {
+                if (type === "unload") {
+                    ensurePatched();
+                    return window.addEventListener(type, listener, options);
+                }
+                return nativeAdd.call(this, type, listener, options);
+            };
+
+            window.removeEventListener = function (type, listener, options) {
+                if (type === "unload" && !patched) {
+                    return;
+                }
+                return nativeRemove.call(this, type, listener, options);
+            };
+
+            function patchTelerik() {
+                ensurePatched();
+                var ns = window.RadAjaxNamespace;
+                if (!ns || !ns.EventManager || !ns.EventManager.Add || ns.EventManager.__UnloadPatched) return;
+                var origAdd = ns.EventManager.Add;
+                ns.EventManager.Add = function (el, evtName, handler, clientId) {
+                    if (el === window && evtName === "unload") {
+                        return window.addEventListener("unload", handler);
+                    }
+                    return origAdd.call(this, el, evtName, handler, clientId);
+                };
+                ns.EventManager.__UnloadPatched = true;
+            }
+
+            if (window.RadAjaxNamespace)
+                patchTelerik();
+            else (window.requestIdleCallback || function (cb)
+            {
+                setTimeout(cb, 120);
+            })(patchTelerik);
+        })();
+    </script>
+    <!-- Preconnecting to Google Fonts servers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Defer Roboto font loading to avoid render-blocking -->
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const robotoLink = document.createElement('link');
+            robotoLink.rel = 'stylesheet';
+            robotoLink.href = 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap';
+            document.head.appendChild(robotoLink);
+        });
+    </script>
+
+    <style>
+        .gm-style, .gm-style * {
+            font-family: 'Roboto', system-ui, -apple-system, "Segoe UI", Arial, sans-serif !important;
+        }
+    </style>
+
+    <script>
+        document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, "js");
+    </script>
+    <link href="https://fonts.googleapis.com/css?family=Merriweather:400,700|Source+Sans+Pro:300,400,600,700" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css?family=Montserrat:400,700&display=swap" rel="stylesheet">
+    
+        
+            <script type="text/javascript">
+                window.__oc_flags_ImprovedBreakpointEventHandling = true;
+            </script>
+            
+        
+    
+    
+    
+        <script type="text/javascript">
+            var __metaQueryBreakpoints = {
+                'sc-size-4': '(max-width: 480px)',
+                'sc-size-3': '(min-width: 480px) and (max-width: 768px)',
+                'sc-size-2': '(min-width: 768px) and (max-width: 992px)',
+                'sc-size-1': '(min-width: 992px)'
+            }
+
+            var __ocSizePoints = [
+                { min: 0, name: 'sc-size-4' },
+                { min: 480, name: 'sc-size-3' },
+                { min: 768, name: 'sc-size-2' },
+                { min: 992, name: 'sc-size-1' }
+            ];
+
+        </script>
+    
+
+    <!-- Framework Section -->
+    
+    <script src="//ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+    <script>window.jQuery || document.write('<script src="/files/templates/00000000-0000-0000-0000-000000000000/e8e45ca2-7a72-4d5b-babe-1aba23ae94a0/v/517/jquery-1.12.4.min.js?seamlessts=639305581103253779" ><\/script>')</script>
+
+    <!--Google Maps API Loader – Improved Version to avoid Warning
+    This script loads the Google Maps JavaScript API using a dynamic and async method.
+    It replaces the old static <script> tag to avoid performance warnings from Google.
+
+    Dynamically creates the <script> tag with loading = async for better performance
+    Builds the API URL with required libraries(places, geometry, marker, geocoding)
+    Uses a Promise and callback(google.maps.__ib__) to confirm when the script is ready
+
+    It Avoids Google’s warning about direct script loading
+    Improves page load speed by loading the API asynchronously-->
+
+    
+        <script>
+            (function (root) {
+                root.OpenCities = root.OpenCities || {};
+                if (!root.OpenCities.GoogleMapsLoader) {
+                    root.OpenCities.GoogleMapsLoader = {
+                        _cbs: [],
+                        _ready: false,
+                        onReady: function (cb) {
+                            if (this._ready) { try { cb(); } catch (e) { console.error(e); } }
+                            else if (typeof cb === 'function') this._cbs.push(cb);
+                        },
+                        _fire: function () {
+                            if (this._ready) return;
+                            this._ready = true;
+                            var q = this._cbs.splice(0);
+                            for (var i = 0; i < q.length; i++) {
+                                try { q[i](); } catch (e) { console.error(e); }
+                            }
+                        }
+                    };
+                }
+            })(window);
+
+            (g => {
+                var h, a, k, p = "The Google Maps JavaScript API", c = "google", l = "importLibrary", q = "__ib__",
+                    m = document, b = window;
+                b = b[c] || (b[c] = {});
+                var d = b.maps || (b.maps = {}), r = new Set, e = new URLSearchParams,
+                    u = () => h || (h = new Promise(async (resolve, reject) => {
+                        a = m.createElement("script");
+                        e.set("libraries", [...r] + "");
+                        for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]);
+                        e.set("callback", c + ".maps." + q);
+                        a.src = "https://maps." + c + "apis.com/maps/api/js?" + e.toString();
+                        a.loading = "async";
+                        a.async = true;
+                        a.defer = true;
+                        d[q] = resolve;
+                        a.onerror = () => reject(Error(p + " could not load."));
+                        a.nonce = m.querySelector("script[nonce]")?.nonce || "";
+                        m.head.append(a);
+                    }));
+                if (d[l]) {
+                    console.warn(p + " only loads once. Ignoring duplicate load.");
+                } else {
+                    d[l] = (f, ...n) => (r.add(f), u().then(() => d[l](f, ...n)));
+                }
+            })({
+                key: "AIzaSyDVFLW9t7--TYbz9DM3XDTa8MBE3gQrOo4",
+                v: "3.65"
+            });
+
+            (async () => {
+                try {
+                    if (!google?.maps?.importLibrary) return;
+
+                    if (!window.OpenCities.__mapsLibsPromise) {
+                        window.OpenCities.__mapsLibsPromise = Promise.all([
+                            google.maps.importLibrary('maps'),
+                            google.maps.importLibrary('places'),
+                            google.maps.importLibrary('geocoding'),
+                            google.maps.importLibrary('marker'),
+                            google.maps.importLibrary('geometry')
+                        ]);
+                    }
+                    await window.OpenCities.__mapsLibsPromise;
+
+                    if (window.OpenCities?.GoogleMapsLoader) {
+                        window.OpenCities.GoogleMapsLoader._fire();
+                    }
+                } catch (err) {
+                    console.error('Google Maps failed to initialise', err);
+                }
+            })();
+        </script>
+    
+    <script src="/files/templates/00000000-0000-0000-0000-000000000000/e8e45ca2-7a72-4d5b-babe-1aba23ae94a0/v/517/modernizr.custom.710f3bf.js?seamlessts=639305581103253779" defer></script>
+    
+    <!--// End Framework Section -->
+    <!-- OpenCities Section -->
+    <script>
+        var OpenCities = OpenCities || {};
+        OpenCities.Paths = {
+            SiteTemplate: '/files/templates/00000000-0000-0000-0000-000000000000/e8e45ca2-7a72-4d5b-babe-1aba23ae94a0/v/517/',
+            ThemePath: '/files/templates/00000000-0000-0000-0000-000000000000/e8e45ca2-7a72-4d5b-babe-1aba23ae94a0/v/517/'
+        };
+    </script>
+    <script src='/ocapi/8bb1a71a-6e17-4430-bb52-ccba8db0eaa1/en-AU/websitesettings.js'></script>
+    <script src="/files/templates/00000000-0000-0000-0000-000000000000/e8e45ca2-7a72-4d5b-babe-1aba23ae94a0/v/517/oc_head.js?applied=20260904040958"></script>
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/e8e45ca2-7a72-4d5b-babe-1aba23ae94a0/v/517/oc_grid.css~oc_style.css~oc_wizard_style.css~oc_main.css~oc_forms.css~oc_wizard.css~oc_wizard_menu.css~oc_main_s1.css~oc_wizard_s1.css~oc_wizard_menu_s1.css~oc_grid_s1.css~OcScriptCombine_Minify0?uniqueid=20260904040958" rel="stylesheet" type="text/css">
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/e8e45ca2-7a72-4d5b-babe-1aba23ae94a0/v/517/client_style.css~client.css~client_menu.css~client_s1.css~client_menu_s1.css~client_forms.css~OcScriptCombine_Minify0?uniqueid=20260904040958" rel="stylesheet" type="text/css">
+    <script>
+(function (BackgroundSettings, $, undefined) {
+    BackgroundSettings.initialise = function () {
+        this.Application = {"CSSSelector":".content-outer-container","EnableFade":true,"MediaType":"image"};
+    };
+} (OpenCities.BackgroundSettings = OpenCities.BackgroundSettings || {}, jQuery));
+OpenCities.BackgroundSettings.initialise();
+</script>
+    
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/e8e45ca2-7a72-4d5b-babe-1aba23ae94a0/v/517/oc_print.css~client_print.css~OcScriptCombine_Minify0?uniqueid=20260904040958" rel="stylesheet" type="text/css" media="print">
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<script src="/files/oc-templates/00000000-0000-0000-0000-000000000000/e8e45ca2-7a72-4d5b-babe-1aba23ae94a0/v/517/external_plugins.js~oc_form_helper.js~oc_main.js~plugins.js~oc_main_init.js~OcScriptCombine_Minify0?uniqueid=20260904040958" defer="true"></script>
+    
+    
+
+                                <script>!function(e){var n="https://s.go-mpulse.net/boomerang/";if("False"=="True")e.BOOMR_config=e.BOOMR_config||{},e.BOOMR_config.PageParams=e.BOOMR_config.PageParams||{},e.BOOMR_config.PageParams.pci=!0,n="https://s2.go-mpulse.net/boomerang/";if(window.BOOMR_API_key="UYNRY-2YMH8-7PYXA-RUTF9-QCXU8",function(){function e(){if(!r){var e=document.createElement("script");e.id="boomr-scr-as",e.src=window.BOOMR.url,e.async=!0,o.appendChild(e),r=!0}}function t(e){r=!0;var n,t,a,i,d=document,O=window;if(window.BOOMR.snippetMethod=e?"if":"i",t=function(e,n){var t=d.createElement("script");t.id=n||"boomr-if-as",t.src=window.BOOMR.url,BOOMR_lstart=(new Date).getTime(),e=e||d.body,e.appendChild(t)},!window.addEventListener&&window.attachEvent&&navigator.userAgent.match(/MSIE [67]\./))return window.BOOMR.snippetMethod="s",void t(o,"boomr-async");a=document.createElement("IFRAME"),a.src="about:blank",a.title="",a.role="presentation",a.loading="eager",i=(a.frameElement||a).style,i.width=0,i.height=0,i.border=0,i.display="none",o.appendChild(a);try{O=a.contentWindow,d=O.document.open()}catch(_){n=document.domain,a.src="javascript:var d=document.open();d.domain='"+n+"';void 0;",O=a.contentWindow,d=O.document.open()}if(n)d._boomrl=function(){this.domain=n,t()},d.write("<bo"+"dy onload='document._boomrl();'>");else if(O._boomrl=function(){t()},O.addEventListener)O.addEventListener("load",O._boomrl,!1);else if(O.attachEvent)O.attachEvent("onload",O._boomrl);d.close()}function a(e){window.BOOMR_onload=e&&e.timeStamp||(new Date).getTime()}if(!window.BOOMR||!window.BOOMR.version&&!window.BOOMR.snippetExecuted){window.BOOMR=window.BOOMR||{},window.BOOMR.snippetStart=(new Date).getTime(),window.BOOMR.snippetExecuted=!0,window.BOOMR.snippetVersion=14,window.BOOMR.url=n+"UYNRY-2YMH8-7PYXA-RUTF9-QCXU8";var i=document.currentScript||document.getElementsByTagName("script")[0],o=i.parentNode,r=!1,d=document.createElement("link");if(d.relList&&"function"==typeof d.relList.supports&&d.relList.supports("preload")&&"as"in d)window.BOOMR.snippetMethod="p",d.href=window.BOOMR.url,d.rel="preload",d.as="script",d.addEventListener("load",e),d.addEventListener("error",function(){t(!0)}),setTimeout(function(){if(!r)t(!0)},3e3),BOOMR_lstart=(new Date).getTime(),o.appendChild(d);else t(!1);if(window.addEventListener)window.addEventListener("load",a,!1);else if(window.attachEvent)window.attachEvent("onload",a)}}(),"".length>0)if(e&&"performance"in e&&e.performance&&"function"==typeof e.performance.setResourceTimingBufferSize)e.performance.setResourceTimingBufferSize();!function(){if(BOOMR=e.BOOMR||{},BOOMR.plugins=BOOMR.plugins||{},!BOOMR.plugins.AK){var n=""=="true"?1:0,t="",a="amvj3cyx3cj7c2zpqfdq-f-ed752ca1a-clientnsv4-s.akamaihd.net",i="false"=="true"?2:1,o={"ak.v":"41","ak.cp":"1820398","ak.ai":parseInt("1075936",10),"ak.ol":"0","ak.cr":7,"ak.ipv":4,"ak.proto":"http/1.1","ak.rid":"b1f87a3b","ak.r":51518,"ak.a2":n,"ak.m":"","ak.n":"essl","ak.cport":43358,"ak.gh":"23.46.208.177","ak.quicv":"","ak.tlsv":"tls1.3","ak.0rtt":"","ak.0rtt.ed":"","ak.csrc":"-","ak.acc":"bbr","ak.t":"1798275399","ak.ak":"hOBiQwZUYzCg5VSAfCLimQ==bCeFQI/RWdrmDHDHYwLSpPBzRt8lx6nzcP6VyeDDP+BNXA8gGVUFCxHDZ1BYz3vRyBVmQmQF3sdVAoeVSB7W3SjC7inDeKv7ODvoF2G4Q2llGkuYmyNRKpPl94qYLxxpFSll2uQ13XGX/0aLaD488UO/wqBpwUAacdWSaPIvYNJQFH2GmyjufvwIwIRSonzTIcpVRdZAiiVsKRqUVIbpAO6GaCX1eK8pzoHTMS2AwbWyUA+61Utk6ehrmi4vv7zYF9PU4B/wDotyUJOLPZaNGOG8u+1TsW8WsQZ8i9r7BKOHveilOaevDF/TMmvuH7uFKwQTyGrTfeIuIiP1CFVKQWupDbfNu/KnJwpCBVtQ/EDWwqQ1LYwWDdkhnVmbKV/zqGgrDhxCC7kpWIQ+ZPTbP4gvk+vP3o3ln3A0MADQlXc=","ak.pv":"160","ak.dpoabenc":"","ak.tf":i};if(""!==t)o["ak.ruds"]=t;var r={i:!1,av:function(n){var t="http.initiator";if(n&&(!n[t]||"spa_hard"===n[t]))o["ak.feo"]=void 0!==e.aFeoApplied?1:0,BOOMR.addVar(o)},rv:function(){var e=["ak.cport","ak.cr","ak.csrc","ak.gh","ak.ipv","ak.m","ak.n","ak.ol","ak.proto","ak.quicv","ak.tlsv","ak.0rtt","ak.0rtt.ed","ak.r","ak.acc","ak.t","ak.tf"];BOOMR.removeVar(e)}};BOOMR.plugins.AK={akVars:o,akDNSPreFetchDomain:a,init:function(){if(!r.i){var e=BOOMR.subscribe;e("before_beacon",r.av,null,null),e("onbeacon",r.rv,null,null),r.i=!0}return this},is_complete:function(){return!0}}}}()}(window);</script></head>
+<body class="body layout-modern    content-type-oc-landing-page content-template-oc-3-columns-with-images group-template-oc-full-width-with-default-header page-name-broome-civic-centre page-sequence-1 page-depth-2 page-section-32 website-type-primary device-desktop " id="body-top">
+    <div id="skip-to-content-container">
+        <a href="#main-content" class="visuallyhidden focusable" id="skip-to-content-link">Skip to main content</a>
+    </div>
+    <script>
+        // OCNOW-11988 (Cursor): Proactively focus skip link when returning from browser chrome.
+        // Must run inline (not deferred oc_main.js) so focus is intercepted before NVDA speaks footer.
+        (function () {
+            var awaitingReentry = false;
+            var inertSupported = 'inert' in HTMLElement.prototype;
+
+            function isExplicitlyOutsideDocument(node) {
+                return node != null && !document.documentElement.contains(node);
+            }
+
+            function getSkipContainer() {
+                return document.getElementById('skip-to-content-container');
+            }
+
+            function getSkipLink() {
+                return document.getElementById('skip-to-content-link');
+            }
+
+            function applyGuard() {
+                awaitingReentry = true;
+                if (!inertSupported) {
+                    return;
+                }
+                var skipContainer = getSkipContainer();
+                var children = document.body.children;
+                for (var i = 0; i < children.length; i++) {
+                    if (children[i] !== skipContainer) {
+                        children[i].setAttribute('inert', '');
+                    }
+                }
+            }
+
+            function clearGuard() {
+                awaitingReentry = false;
+                if (!inertSupported) {
+                    return;
+                }
+                var children = document.body.children;
+                for (var i = 0; i < children.length; i++) {
+                    children[i].removeAttribute('inert');
+                }
+            }
+
+            function isSkipLinkElement(target) {
+                if (!target) {
+                    return false;
+                }
+                var skipContainer = getSkipContainer();
+                return target.id === 'skip-to-content-link' ||
+                    (skipContainer && skipContainer.contains(target));
+            }
+
+            function focusSkipLink() {
+                var skipLink = getSkipLink();
+                if (!skipLink) {
+                    return;
+                }
+                if (window.scrollY > 0) {
+                    window.scrollTo(0, 0);
+                }
+                skipLink.focus({ preventScroll: true });
+            }
+
+            function scheduleGuardIfDocumentLostFocus() {
+                window.setTimeout(function () {
+                    if (!document.hasFocus()) {
+                        applyGuard();
+                    }
+                }, 0);
+            }
+
+            document.addEventListener('focusout', function (e) {
+                if (isExplicitlyOutsideDocument(e.relatedTarget)) {
+                    applyGuard();
+                }
+            }, true);
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Tab') {
+                    scheduleGuardIfDocumentLostFocus();
+                } else if (e.key === 'F6' || (e.key === 'l' && e.ctrlKey)) {
+                    scheduleGuardIfDocumentLostFocus();
+                }
+            }, true);
+
+            window.addEventListener('focus', function () {
+                if (!awaitingReentry) {
+                    return;
+                }
+                applyGuard();
+                focusSkipLink();
+            }, true);
+
+            document.addEventListener('focusin', function (e) {
+                var reentryFromChrome = awaitingReentry || isExplicitlyOutsideDocument(e.relatedTarget);
+                if (!reentryFromChrome) {
+                    return;
+                }
+                if (isSkipLinkElement(e.target)) {
+                    clearGuard();
+                    return;
+                }
+                applyGuard();
+                focusSkipLink();
+                clearGuard();
+            }, true);
+        })();
+    </script>
+    <form name="mainForm" method="post" action="/Broome-Civic-Centre/Broome-Civic-Centre" id="mainForm">
+<div>
+<input type="hidden" name="ctl04_seamless_script_manager_TSM" id="ctl04_seamless_script_manager_TSM" value="" />
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__SEAMLESSVIEWSTATE" id="__SEAMLESSVIEWSTATE" value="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" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="" />
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['mainForm'];
+if (!theForm) {
+    theForm = document.mainForm;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/WebResource.axd?d=pynGkmcFUV13He1Qd6_TZEwxevNHYVPiVa1Imd_CfwV7Ab8FE1aS0qMo2VVt5LKJo2QwSrlAqlF7-BPzzVxibA2&amp;t=639320389590353778" type="text/javascript"></script>
+
+
+<script src="/Telerik.Web.UI.WebResource.axd?_TSM_HiddenField_=ctl04_seamless_script_manager_TSM&amp;compress=1&amp;_TSM_CombinedScripts_=%3b%3bSystem.Web.Extensions%2c+Version%3d4.0.0.0%2c+Culture%3dneutral%2c+PublicKeyToken%3d31bf3856ad364e35%3aen-GB%3a5be0f87d-5de1-47e7-ad47-5024518166a0%3aea597d4b%3ab25378d2" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=aR3HkSWfqBgdpbeizQT4l4zutKfjED9cdqBEksXAehj3o76rqWXXNZphyjto5Rx2m2hX_UOTFYRgss0y-V7fuF57ZgJJBncBEshCXqtjRvNnF6reG8G_q8HZIN9-S076CxQnqMbvFmOUB6O7Obb0ZPIWjNpx05v7tNux1-MZ7RlvA69aLIOKjogsa_56JojupztYV09J7eHMTA0olF1-naytudS2JT5up33oyfHh3m7ftt7yA0FuJp1OIhy6V6g7CD2MYVSI1VXUHhYmv3G9vMZBeUXwPDAd3jYOSuD_XmgKc09AkTnoQKch1Jts21XRpKh1_wW3y2BNa7oCxp_8wf-TgKAy0LE_Bm4uPaarNrKQveSD-1nauAADpZsqvujwgk0AGvuoy1_BQo0kZeLjw-GUQ_U8IHnjD2t1P9HRCsK9Wo6AjzA11fZuV0_xs6qV0" type="text/javascript"></script>
+<script src="/Telerik.Web.UI.WebResource.axd?_TSM_HiddenField_=ctl04_seamless_script_manager_TSM&amp;compress=1&amp;_TSM_CombinedScripts_=%3b%3bOpenCities.CustomControls%3aen-GB%3af97714c8-19f6-43a7-aa7b-897791a075ff%3a8e1d32bf" type="text/javascript"></script>
+    <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ctl04$seamless_script_manager', 'mainForm', [], [], [], 90, '');
+//]]>
+</script>
+
+<script type="text/javascript">
+    try{
+        function SeamlessEndRequestHandler(sender, args) {
+            try {
+                var dataItems = args.get_dataItems();
+                if(dataItems.ctl04_seamless_script_manager)
+                    document.getElementById('__SEAMLESSVIEWSTATE').value = dataItems.ctl04_seamless_script_manager;
+            }
+            catch (e) { }
+        }
+
+        Sys.WebForms.PageRequestManager.getInstance().add_endRequest(SeamlessEndRequestHandler);
+    }
+    catch (e) { }
+</script>
+
+    <div class="unsupported-browser-warning js-element"></div>
+    
+    <div hidden>
+        <span id="new-window-0">opens in new tab or window </span>
+    </div>
+    <div class="overlay-container"></div>
+    
+    <div role="region" aria-label="Site announcements" class="emergency-container emergency-container-position-1"><div id="PublicEmergencyAnnouncementList" data-cookiekeydismisseditems="OC_EA_EmergencyAnnouncementList_Dismissed" data-querykeydismisseditem="OC_EA_EmergencyAnnouncementList_Dismiss">
+   <div class="oc-emergency-announcement-container">
+  <div class="oc-emergency-undismissed max-severity-10 results-2">
+    <div class="side-box message-box emergency-message-box oc-emergency-severity-10 " >
+   <h3 class="side-box-title">Christmas and New Year Waste Facility Closures & Collection Changes</h3>
+   <div class="side-box-content">
+      <p >Christmas and New Year Waste Facility Closures & Collection Changes</p>
+      
+      
+   </div>
+   <button type="button" class="emergency-announcement-item-dismiss" aria-label="Close this announcement" data-cvid="64f4f5bf-5eb3-49ae-b3b2-df9979e16aa9"></button>
+</div>
+        
+  
+    <div class="side-box message-box emergency-message-box oc-emergency-severity-20 " >
+   <h3 class="side-box-title">Broome Recreation & Aquatic Centre Christmas & New Year's Closure</h3>
+   <div class="side-box-content">
+      <p >Please Note: The Broome Recreation & Aquatic Centre will be closed for Christmas Day, Boxing Day and New Year's Day</p>
+      
+      
+   </div>
+   <button type="button" class="emergency-announcement-item-dismiss" aria-label="Close this announcement" data-cvid="96b557e3-465a-4ef5-bac1-a10b7a80465b"></button>
+</div>
+        
+  </div><div class="oc-emergency-dismissed results-0"></div></div></div></div>
+    <div class="background-container">
+        <div class="page-container">
+            <!-- OC Layout Element GROUP TEMPLATE -->
+            <!--groupTemplateStart--><header><div class="print-header-outer-container print-element">
+<img src="/files/assets/public/templateimages/print-header.png" alt="Shire of Broome - Logo" />
+</div>
+            <div class="toolbar-outer-container">
+  <div class="toolbar-inner-container clearfix">
+    <div class="toolbar-item toolbar-quicklinks toolbar-display-dropdown">
+	<button type="button" aria-controls="toolbar-quicklinks-drop-down" aria-expanded="false" class="toolbar-button toolbar-button-quicklinks js-element"><span>Quick Links</span><i aria-hidden="true"></i></button>	
+	<div id="toolbar-quicklinks-drop-down" class="toolbar-drop-down toolbar-quicklinks-drop-down clearfix">
+		<ul>
+		  <li><a href="https://www.facebook.com/BroomeWesternAustralia/" class="oc-icon-b oc-i-facebook link-type-external link-hide-text" target="_blank"><span>Facebook</span></a></li><li><a href="https://au.linkedin.com/company/shire-of-broome" class="oc-icon-b oc-i-linkedin link-type-external link-hide-text" target="_blank"><span>LinkedIn</span></a></li><li><a href="https://www.broome.wa.gov.au/Council/Media-Centre/Shire-News-Subscription" class="oc-icon-b oc-i-email link-type-internal link-hide-text"><span>Subscribe to newsletter</span></a></li>
+		</ul>
+	</div>
+</div><div class="toolbar-item toolbar-language notranslate toolbar-display-dropdown"><div class="no-js-element">
+		  <ul>
+		    <li id="toolbar-language-option-en-au-noscript"><a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=en-AU" class="lang-item lang-en-au" data-translate-to="en-au" lang="en-AU">English (Australia)<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-de-noscript"><a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=de" class="lang-item lang-de" data-translate-to="de" lang="en">German<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-tl-noscript"><a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=tl" class="lang-item lang-tl" data-translate-to="tl" lang="en">Tagalog (Filipino)<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-zh-cn-noscript"><a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=zh-CN" class="lang-item lang-zh-cn" data-translate-to="zh-cn" lang="en">Chinese (Simplified)<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-ko-noscript"><a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=ko" class="lang-item lang-ko" data-translate-to="ko" lang="en">Korean<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-es-noscript"><a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=es" class="lang-item lang-es" data-translate-to="es" lang="en">Spanish<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-vi-noscript"><a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=vi" class="lang-item lang-vi" data-translate-to="vi" lang="en">Vietnamese<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-it-noscript"><a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=it" class="lang-item lang-it" data-translate-to="it" lang="en">Italian<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-ru-noscript"><a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=ru" class="lang-item lang-ru" data-translate-to="ru" lang="en">Russian<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-fr-noscript"><a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=fr" class="lang-item lang-fr" data-translate-to="fr" lang="en">French<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-ms-noscript"><a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=ms" class="lang-item lang-ms" data-translate-to="ms" lang="en">Malay<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li id="toolbar-language-option-km-noscript"><a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=km" class="lang-item lang-km" data-translate-to="km" lang="en">Khmer<span class="visuallyhidden"> Select this as your preferred language</span></a></li>
+          </ul>
+		</div>
+	<button type="button" role="combobox" aria-controls="toolbar-language-drop-down" aria-expanded="false" aria-haspopup="listbox" aria-autocomplete="none" aria-labelledby="toolbar-language-label" class="toolbar-button toolbar-button-language js-element">  
+        <span class="toolbar-language-globe-icon" aria-hidden="true"></span>
+        <span id="toolbar-language-label" class="current-language">
+            Select a language to translate to
+		</span>
+		<i aria-hidden="true"></i>
+	</button>
+	<div id="toolbar-language-drop-down" role="listbox" aria-label="Available languages" class="toolbar-drop-down toolbar-language-drop-down js-element clearfix">
+		<ul role="group">
+		    <li role="presentation"><a id="toolbar-language-option-en-au" role="option" aria-selected="true" href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=en-AU" class="lang-item lang-en-au" data-translate-to="en-au" lang="en-AU">English (Australia)<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-de" role="option" aria-selected="false" href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=de" class="lang-item lang-de" data-translate-to="de" lang="en">German<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-tl" role="option" aria-selected="false" href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=tl" class="lang-item lang-tl" data-translate-to="tl" lang="en">Tagalog (Filipino)<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-zh-cn" role="option" aria-selected="false" href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=zh-CN" class="lang-item lang-zh-cn" data-translate-to="zh-cn" lang="en">Chinese (Simplified)<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-ko" role="option" aria-selected="false" href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=ko" class="lang-item lang-ko" data-translate-to="ko" lang="en">Korean<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-es" role="option" aria-selected="false" href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=es" class="lang-item lang-es" data-translate-to="es" lang="en">Spanish<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-vi" role="option" aria-selected="false" href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=vi" class="lang-item lang-vi" data-translate-to="vi" lang="en">Vietnamese<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-it" role="option" aria-selected="false" href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=it" class="lang-item lang-it" data-translate-to="it" lang="en">Italian<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-ru" role="option" aria-selected="false" href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=ru" class="lang-item lang-ru" data-translate-to="ru" lang="en">Russian<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-fr" role="option" aria-selected="false" href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=fr" class="lang-item lang-fr" data-translate-to="fr" lang="en">French<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-ms" role="option" aria-selected="false" href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=ms" class="lang-item lang-ms" data-translate-to="ms" lang="en">Malay<span class="visuallyhidden"> Select this as your preferred language</span></a></li><li role="presentation"><a id="toolbar-language-option-km" role="option" aria-selected="false" href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre?oc_lang=km" class="lang-item lang-km" data-translate-to="km" lang="en">Khmer<span class="visuallyhidden"> Select this as your preferred language</span></a></li>
+        </ul>
+	</div></div>
+  </div>
+</div>
+            <div class="header-outer-container">
+    <div class="header-container header-layout-2  clearfix">
+			<div class="header-site-logo">
+				<a href="https://www.broome.wa.gov.au/Home" lang="en-AU" aria-label="Shire of Broome - Home - Logo">
+				</a>
+			</div>
+		    <div class="header-website-settings">
+                <button id="btn-mob-nav" type="button" aria-expanded="false" aria-controls="nav">
+                    <i aria-hidden="true"></i><span class="side-menu-btn-text">Menu</span>
+                </button>
+        	</div>
+			
+			<div class="header-search-control-container" id="header-search">
+				<div class="search-inner-container">
+					<div class="sc-search-panel" onkeypress="javascript:return WebForm_FireDefaultButton(event, &#39;ctl07_btnSearch&#39;)">
+	<label for="ctl07_txtSearch" id="ctl07_lblSearch" class="sc-search-label">Search</label><input name="ctl07$txtSearch" type="text" id="ctl07_txtSearch" class="sc-search-text" placeholder="Search for..." /><input type="submit" name="ctl07$btnSearch" value="Search" id="ctl07_btnSearch" class="sc-search-button" />
+</div>
+					<div role="status" id="predictiveResults"></div>
+				</div>
+			</div>
+    </div>
+</div>
+<div class="navigation-outer-container">
+	<div id="nav" role="navigation" class="navigation-container navigation-container-option-1" data-menu-type="horizontal" aria-label="primary">
+        <div class="grid">
+            <div class="col-xs-12">                
+                <ul class="sf-menu" id="sc-main-menu"><li class="nav-section-quarters-1   first-item nav-item-seq-1">
+<a href="https://www.broome.wa.gov.au/Home" class="nav-level-1 "  target="">
+	<i class="item-icon" aria-hidden="true"></i><span class="item-text">Home</span>
+</a>
+</li>
+          
+            <li class="nav-section-quarters-1   nav-item-seq-2">
+<a href="https://www.broome.wa.gov.au/Council" class="nav-level-1 nav-has-children"  target="">Council</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-2">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-2">
+
+          
+            <li class=" "><a  href="https://www.broome.wa.gov.au/Council/About-the-Shire-of-Broome" class="nav-has-children"  target="">About the Shire</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-1">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Council/About-the-Shire-of-Broome/Contacts-and-Opening-Hours"  target="">Locations and Contacts</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/About-the-Shire-of-Broome/Our-Heritage"  target="">Our Heritage</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/About-the-Shire-of-Broome/Our-People-and-Values"  target="">Our People and Values</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/About-the-Shire-of-Broome/Find-your-future-in-Broome"  target="">Find your future in Broome</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/About-the-Shire-of-Broome/Visit-Broome"  target="">Visit Broome</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/About-the-Shire-of-Broome/Kimberley-Regional-Group"  target="">Kimberley Regional Group</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Council/Join-the-Shire-of-Broome-Team" class="nav-has-children"  target="">Join the Shire of Broome Team</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-2"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-2">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Council/Join-the-Shire-of-Broome-Team/Working-with-us"  target="">Working with us</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Join-the-Shire-of-Broome-Team/Current-Vacancies"  target="">Current Vacancies</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Join-the-Shire-of-Broome-Team/Our-Recruitment-Process"  target="">Our Recruitment Process</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Council/Your-Council" class="nav-has-children"  target="">Your Council</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-3"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-3">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Council/Your-Council/Customer-Service-Charter"  target="">Customer Service Charter</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Your-Council/Elected-Members"  target="">Elected Members</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Your-Council/Elected-Members-Annual-Training"  target="">Elected Members Annual Training</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Your-Council/Executive-Management-Structure"  target="">Executive Management Structure</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Your-Council/Election-Information"  target="">Council Elections</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Your-Council/2025-Shire-of-Broome-Election"  target="">2025 Shire of Broome Election</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Council/Council-Meetings-and-Minutes" class="nav-has-children"  target="">Council Meetings and Minutes</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-4"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-4">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Council/Council-Meetings-and-Minutes/Meeting-Dates"  target="">Meeting Dates</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Council-Meetings-and-Minutes/Minutes-and-Agendas"  target="">Minutes and Agendas</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Council-Meetings-and-Minutes/Petition-Guidelines"  target="">Petition Guidelines</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Council-Meetings-and-Minutes/Public-Questions"  target="">Public Questions</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Council-Meetings-and-Minutes/Annual-Electors-Meeting-2027"  target="">Annual Electors Meeting 2027</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Council-Meetings-and-Minutes/Deputation-Guidelines"  target="">Deputation Guidelines</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Council/Rates-Fees-and-Charges" class="nav-has-children"  target="">Rates, Fees and Charges</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-5"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-5">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Council/Rates-Fees-and-Charges/About-Council-Rates"  target="">About Council Rates</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Rates-Fees-and-Charges/Fees-and-Charges"  target="">Fees and Charges</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Rates-Fees-and-Charges/Change-of-address"  target="">Change of address</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Rates-Fees-and-Charges/Register-for-eRates"  target="">Register for eRates</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Council/Media-Centre" class="nav-has-children"  target="">Media Centre</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-6"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-6">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Council/Media-Centre/Media-Releases"  target="">Media Releases</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Media-Centre/Newsletter"  target="">Shire News</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Media-Centre/Public-notices"  target="">Public notices</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Media-Centre/Corporate-Communication-and-Engagement-Strategy"  target="">Corporate Communication and Engagement Strategy</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Council/Publications-and-Reports" class="nav-has-children"  target="">Publications and Reports</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-7"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-7">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Council/Publications-and-Reports/Strategic-and-Corporate-Reports"  target="">Strategic and Corporate Reports</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Publications-and-Reports/Adopted-Budgets-and-Financial-Reports"  target="">Adopted Budgets and Financial Reports</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Publications-and-Reports/Annual-Reports"  target="">Annual Reports</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Publications-and-Reports/Other-Publications"  target="">Other Publications</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Council/Governance" class="nav-has-children"  target="">Governance</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-8"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-8">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Council/Governance/Code-of-Conduct"  target="">Code of Conduct</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Governance/Council-Policies"  target="">Council Policies</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Governance/Freedom-of-Information"  target="">Freedom of Information</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Governance/Registers-for-Public-Viewing"  target="">Registers for Public Viewing</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Governance/Local-Laws-and-Regulations"  target="">Local Laws and Regulation</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Governance/Public-Interest-Disclosure"  target="">Public Interest Disclosure</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Governance/Delegation-of-Authority"  target="">Delegation of Authority</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Governance/Refund-policy"  target="">Refund policy</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Governance/CEO-Standards-and-Performance-Criteria"  target="">CEO Standards and Performance Criteria</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Council/Procurement" class="nav-has-children"  target="">Procurement</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-9"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-9">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Council/Procurement/Tenders"  target="">Tenders</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Procurement/Quotes"  target="">Quotes</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Council/Procurement/Statement-of-Business-Ethics"  target="">Statement of Business Ethics</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Council/COVID-19-Coronavirus-updates" class=""  target="">COVID-19 / Coronavirus updates</a></li></ul></li>
+          
+            <li class="nav-section-quarters-2   nav-item-seq-3">
+<a href="https://www.broome.wa.gov.au/Community" class="nav-level-1 nav-has-children"  target="">Community</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-3">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-3">
+
+          
+            <li class=" "><a  href="https://www.broome.wa.gov.au/Community/Arts-and-Culture" class="nav-has-children"  target="">Arts and Culture</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-1">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Community/Arts-and-Culture/Arts-and-Culture-Strategy"  target="">Arts and Culture Strategy and Action Plan</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Arts-and-Culture/Broome-Arts-Register"  target="">Broome Arts Register</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Arts-and-Culture/Public-Art"  target="">Public Art</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Arts-and-Culture/Shire-of-Broome-Acquisitive-Art-Collection"  target="">Shire of Broome Acquisitive Art Collection</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Arts-and-Culture/Explore-Broome-App"  target="">Explore Broome App</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Community/Broome-Public-Library" class="nav-has-children"  target="">Broome Public Library</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-2"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-2">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Community/Broome-Public-Library/Membership"  target="">Membership</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Broome-Public-Library/Library-Programs-and-Events"  target="">Library Programs and Events</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Broome-Public-Library/Catalogue-Search-and-Reserve"  target="">Catalogue Search and Reserve</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Broome-Public-Library/e-Library"  target="">e-Library</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Broome-Public-Library/Contacts-and-Opening-Hours"  target="">Contacts and Opening Hours</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Broome-Public-Library/About-Broome-Public-Library"  target="">About Broome Public Library</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Broome-Public-Library/Disability-Access"  target="">Disability Access</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Broome-Public-Library/eSmart-Library"  target="">eSmart Library</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Broome-Public-Library/Local-History-Collection"  target="">Local History Collection</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Community/Community-Services" class="nav-has-children"  target="">Community Services</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-3"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-3">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Community/Community-Services/Amenities-and-Camping"  target="">Amenities and Camping</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Community-Services/Cemetery"  target="">Cemetery</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Community-Services/Community-Services-Directory"  target="">Community Services Directory</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Community-Services/Youth"  target="">Youth</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Community-Services/Community-Funding-Programs"  target="">Community Funding Programs</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Community/Parks-and-Gardens" class="nav-has-children"  target="">Parks and Gardens</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-4"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-4">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Community/Parks-and-Gardens/Verges-Street-Trees"  target="">Verges & Street Trees</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Parks-and-Gardens/Weed-Management"  target="">Weed Management</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Community/Environmental-Health" class="nav-has-children"  target="">Environmental Health</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-5"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-5">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Community/Environmental-Health/Food-Safety"  target="">Food Safety</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Environmental-Health/Mosquitos-Pests"  target="">Mosquitos & Pests</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Environmental-Health/Storms-and-Cyclones"  target="">Storms and Cyclones</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Environmental-Health/Caravan-Parks-Camping-and-Accommodation"  target="">Caravan Parks, Camping and Accommodation</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Environmental-Health/Trading-Outdoor-Dining-and-Street-Entertainment"  target="">Trading, Outdoor Dining and Street Entertainment</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Environmental-Health/Public-Buildings"  target="">Public Buildings</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Environmental-Health/Water-Safety"  target="">Water Safety</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Environmental-Health/Waste-Water"  target="">Waste Water</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Environmental-Health/Asbestos-Management"  target="">Asbestos Management</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Environmental-Health/Noise"  target="">Noise</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Environmental-Health/Skin-Penetration-Beauty-Treatments"  target="">Skin Penetration & Beauty Treatments</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Environmental-Health/Public-Health-Plan-2026-2031"  target="">Public Health Plan 2026-2031</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Community/Ranger-Services" class="nav-has-children"  target="">Ranger Services</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-6"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-6">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Community/Ranger-Services/Contact-Ranger-Services"  target="">Contact Ranger Services</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Ranger-Services/Responsible-Pet-Ownership"  target="">Responsible Pet Ownership</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Ranger-Services/Animal-Registration-Records"  target="">Animal Registration & Records</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Ranger-Services/Infringements-Compliance"  target="">Infringements & Compliance</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Ranger-Services/Fire-Management"  target="">Fire Management</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Community/Recreation" class="nav-has-children"  target="">Recreation</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-7"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-7">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Community/Recreation/Beaches"  target="">Beaches</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Recreation/Broome-Recreation-Aquatic-Centre"  target="">Broome Recreation & Aquatic Centre</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Recreation/Sport-and-Recreation"  target="">Sport and Recreation</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Recreation/Town-Beach-Jetty"  target="">Town Beach Jetty</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Recreation/Filming-in-Broome"  target="">Filming in Broome</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Community/Supporting-Communities" class="nav-has-children"  target="">Supporting Communities</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-8"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-8">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Community/Supporting-Communities/Access-and-Inclusion"  target="">Access and Inclusion</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Supporting-Communities/Citizenship"  target="">Citizenship</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Supporting-Communities/Community-Safety-Plan-2025-2029"  target="">Community Safety Plan 2025-2029</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Community/Liquor-Restrictions-within-the-Shire-of-Broome" class=""  target="">Liquor Restrictions within the Shire of Broome</a></li><li class=" "><a  href="https://www.broome.wa.gov.au/Community/Community-Scorecards" class="nav-has-children"  target="">Community Scorecards</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-10"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-10">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Community/Community-Scorecards/Community-Scorecard-2020"  target="">Community Scorecard - 2020</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Community-Scorecards/Community-Scorecard-2022"  target="">Community Scorecard - 2022</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Community-Scorecards/Community-Scorecard-2024"  target="">Community Scorecard - 2024</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Community/Community-Scorecards/Community-Scorecard-2026"  target="">Community Scorecard - 2026</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Community/Event-Permits" class=""  target="">Event Permits</a></li></ul></li>
+          
+            <li class="nav-section-quarters-2   nav-item-seq-4">
+<a href="https://www.broome.wa.gov.au/Shire-Services" class="nav-level-1 nav-has-children"  target="">Services</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-4">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-4">
+
+          
+            <li class=" "><a  href="https://www.broome.wa.gov.au/Shire-Services/Building" class="nav-has-children"  target="">Building</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-1">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Building/When-is-a-building-permit-required"  target="">When is a building permit required?</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Building/Building-Services"  target="">Building Services</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Building/Lodge-an-Application"  target="">Lodge an Application</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Building/Your-Project-Quick-Guide"  target="">Your Project Quick Guide</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Building/Latest-News-and-Information"  target="">Latest Building News and Information</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Building/Swimming-Pools"  target="">Swimming Pools</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Building/Fencing"  target="">Fencing</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Building/Request-for-Copy-of-Approved-Plans"  target="">Request for  Copy of Approved Plans</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Building/Building-Approval-Statistics"  target="">Building approval statistics</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Shire-Services/Major-Projects" class="nav-has-children"  target="">Major Projects</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-2"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-2">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Major-Projects/Broome-Boating-Facility"  target="">Broome Boating Facility</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Major-Projects/BRAC-Redevelopment"  target="">Broome Recreation & Aquatic Centre Redevelopment</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Major-Projects/Broome-Townsite-Coastal-Hazard-Risk-Management-and-Adaptation-Plan-CHRMAP"  target="">Broome Townsite Coastal Hazard Risk Management and Adaptation Plan</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Major-Projects/Walmanyjun-Cable-Beach-Foreshore-Redevelopment"  target="">Walmanyjun Cable Beach Foreshore Redevelopment</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Major-Projects/Major-Road-Projects"  target="">Major Road Projects</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Major-Projects/McMahon-Estate-Project"  target="">McMahon Estate Project</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Major-Projects/Regional-Resource-Recovery-Park"  target="">Regional Resource Recovery Park</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Major-Projects/Broome-Turf-Club"  target="">Broome Turf Club Masterplan 2023</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Major-Projects/Sanctuary-Road-Caravan-Park-Key-Worker-and-Over-55s-Village"  target="">Sanctuary Village Holiday Park and Key Worker Accommodation</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Shire-Services/Waste-and-Recycling" class="nav-has-children"  target="">Waste and Recycling</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-3"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-3">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Waste-and-Recycling/Cyclones-and-Waste-Disposal"  target="">Cyclones and Waste Disposal</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Waste-and-Recycling/Greenwaste-and-Mulch"  target="">Greenwaste and Mulch</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Waste-and-Recycling/Illegal-Dumping"  target="">Illegal Dumping</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Waste-and-Recycling/Kerbside-Bin-Service"  target="">Kerbside Bin Service</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Waste-and-Recycling/Waste-Management-Facility"  target="">Waste Management Facility</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Waste-and-Recycling/Waste-Local-Law-2021"  target="">Waste Local Law 2021</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Waste-and-Recycling/A-Z-of-Waste-all-your-waste-questions-answered"  target="">A-Z of Waste - all your waste questions answered</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Waste-and-Recycling/Waste-Management-and-Resource-Recovery-Strategy-2026-2030"  target="">Waste Management and Resource Recovery Strategy 2026-2030</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Waste-and-Recycling/Home-Composting-Dual-Bin-Rebate"  target="">Home Composting & Dual Bin Rebate</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Shire-Services/Environment" class="nav-has-children"  target="">Environment</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-4"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-4">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Environment/Yawuru-Conservation-Estate"  target="">Yawuru Conservation Estate</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Environment/State-of-the-Environment-and-Environmental-Management-Plan"  target="">State of the Environment and Environmental Management Plan</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Shire-Services/Infrastructure" class="nav-has-children"  target="">Infrastructure</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-5"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-5">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Infrastructure/Standard-Drawings-and-Specifications"  target="">Standard Drawings and Specifications</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Infrastructure/Blue-and-White-Directional-Signs"  target="">Blue and White Directional Signs</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Infrastructure/Road-Condition-Report-and-Planned-Maintenance"  target="">Road Condition Report and Planned Maintenance</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Infrastructure/Application-for-Vehicle-Crossover"  target="">Application for Vehicle Crossover</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Infrastructure/Cape-Leveque-Sign"  target="">Cape Leveque Visitor Road Information Advertising Sign</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Shire-Services/Planning" class="nav-has-children"  target="">Planning</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-6"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-6">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Planning/Local-Development-Plans"  target="">Local Development Plans</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Planning/Structure-Plans"  target="">Structure Plans</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Planning/Local-Planning-Policies-and-Strategies"  target="">Local Planning Policies and Strategies</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Planning/Online-mapping"  target="">Online Mapping (Intramaps)</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Planning/Planning-Forms-and-Fees"  target="">Planning Forms and Fees</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Planning/Planning-Information-Sheets"  target="">Planning Information Sheets</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Planning/Local-Planning-Scheme-and-Local-Planning-Strategy"  target="">Local Planning Scheme and Local Planning Strategy</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Planning/Unhosted-Short-Term-Rental-Accommodation-AirbnbHoliday-House"  target="">Unhosted Short Term Rental Accommodation (Airbnb/Holiday House)</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Planning/Precinct-Structure-Plan"  target="">Precinct Structure Plan</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Shire-Services/Property-Management" class="nav-has-children"  target="">Property Management</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-7"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-7">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Property-Management/Asbestos-Management"  target="">Asbestos Management</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Property-Management/Property-Maintenance-Request-Form"  target="">Property Maintenance Request Form</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Shire-Services/Roads-and-Parking" class="nav-has-children"  target="">Roads and Parking</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-8"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-8">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Roads-and-Parking/Road-Condition-Reports"  target="">Road Condition Reports</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Roads-and-Parking/Parking-in-Chinatown"  target="">Parking in Chinatown</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Shire-Services/Roads-and-Parking/Cable-Beach-Vehicle-Ramp"  target="">Cable Beach Access (North)</a></li></ul></li></ul></li>
+          
+            <li class="nav-section-quarters-3   nav-item-seq-5">
+<a href="https://www.broome.wa.gov.au/Business" class="nav-level-1 nav-has-children"  target="">Business</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-5">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-5">
+
+          
+            <li class=" "><a  href="https://www.broome.wa.gov.au/Business/Economic-Development" class="nav-has-children"  target="">Economic Development</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-1">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Business/Economic-Development/Supporting-Local-Business"  target="">Supporting Local Business</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Business/Economic-Development/Small-Business-Support"  target="">Small Business Support</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Business/Economic-Development/Economic-Development-Strategy-2021-2026"  target="">Economic Development Strategy 2021-2026</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Business/Economic-Development/Broome-Growth-Plan"  target="">Broome Growth Plan</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Business/Economic-Development/Invest-in-Broome"  target="">Invest in Broome</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Business/Economic-Development/Broome-Building-a-Future-for-Everyone"  target="">Broome: Building a Future for Everyone</a></li></ul></li><li class=" "><a  href="https://www.broome.wa.gov.au/Business/Popular-Forms-Permits" class="nav-has-children"  target="">Popular Forms & Permits</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-2"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-2">
+          
+            <li  class=" "><a href="https://www.broome.wa.gov.au/Business/Popular-Forms-Permits/New-Creditor-Request-Form"  target="">New Creditor Request Form</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Business/Popular-Forms-Permits/New-Debtor-Request-Form"  target="">New Debtor Request Form</a></li><li  class=" "><a href="https://www.broome.wa.gov.au/Business/Popular-Forms-Permits/Event-Application-Form"  target="">Event Application Form</a></li></ul></li></ul></li>
+          
+            <li class="nav-section-quarters-3   nav-item-seq-6">
+<a href="https://www.broome.wa.gov.au/Contact-Us" class="nav-level-1 nav-has-children"  target="">Contact Us</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-6">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-6">
+
+          
+            <li class=" "><a  href="https://www.broome.wa.gov.au/Contact-Us/Administration-Office" class=""  target="">Administration Office</a></li><li class=" "><a  href="https://www.broome.wa.gov.au/Contact-Us/Broome-Civic-Centre" class=""  target="">Broome Civic Centre</a></li><li class=" "><a  href="https://www.broome.wa.gov.au/Contact-Us/Broome-Public-Library" class=""  target="">Broome Public Library</a></li><li class=" "><a  href="https://www.broome.wa.gov.au/Contact-Us/Rangers" class=""  target="_self">Rangers</a></li><li class=" "><a  href="https://www.broome.wa.gov.au/Contact-Us/Broome-Recreation-and-Aquatic-Centre" class=""  target="_self">Broome Recreation and Aquatic Centre</a></li><li class=" "><a  href="https://www.broome.wa.gov.au/Contact-Us/Waste-Management-Facility" class=""  target="">Waste Management Facility</a></li><li class=" "><a  href="https://www.broome.wa.gov.au/Contact-Us/Service-Request" class=""  target="">Service Request</a></li><li class=" "><a  href="https://www.broome.wa.gov.au/Contact-Us/Customer-Feedback-and-Contact-Form" class=""  target="">Customer Feedback and Contact Form</a></li><li class=" "><a  href="https://www.broome.wa.gov.au/Contact-Us/E-Newsletter" class=""  target="">E-Newsletter</a></li></ul></li>
+          
+            </ul>
+            </div>
+        </div>
+    </div>
+</div>
+            </header>
+            <div class="content-outer-container">
+                <div id="main" role="main" class="main-outer-container clearfix">
+                        
+                        <div class="content-main-container">
+                            <div class="grid">
+					            <div class="col-xs-12">
+						            <nav id="breadcrumbs-container" aria-label="You Are Here :">
+							            <span role="list">
+<span role="listitem">
+	<a href="https://www.broome.wa.gov.au/Home"  lang="en-AU">Home</a>
+	<span class="nav-separator" aria-hidden="true" role="presentation">/</span>
+</span>
+          <span class="current-page" role="listitem" aria-current="page" >Broome Civic Centre</span></span>
+						            </nav>
+					            </div>
+                      
+					            <div class="col-xs-12">
+						            <div class="main-inner-container">
+							            <div id="main-content" class="main-container clearfix">
+							              
+                            <!-- OC Layout Element Conent Template -->
+							              <!--normalTemplateStart--><h1 class='oc-page-title '>Broome Civic Centre</h1>
+<div class="clearfix">
+    
+    <h2 style="margin-top: 5px; margin-bottom: 10px; line-height: 1.1; color: rgb(169, 31, 63); background-color: rgb(255, 255, 255);">Welcome to Broome's most versatile events venue.</h2>
+<p style="margin-bottom: 10px; font-family: &quot;Century Gothic&quot;, Helvetica, Arial, sans-serif; font-size: 14px; color: rgb(34, 34, 34); background-color: rgb(255, 255, 255);">From conferences to community meetings and&nbsp;fundraisers&nbsp;to performances, Broome Civic Centre has a space to suit events of all sizes. This iconic Broome landmark has been cleverly refurbished and includes electronic presentation equipment, technical support staff, catering facilities and a fully operational bar.</p>
+<p style="margin-bottom: 10px; font-family: &quot;Century Gothic&quot;, Helvetica, Arial, sans-serif; font-size: 14px; color: rgb(34, 34, 34); background-color: rgb(255, 255, 255);">Instead of providing full events services, the Broome Civic Centre gives you access to a variety of events support services, which will allow you to self-cater, or select from a good quality range of local options. The Broome Civic Centre also programs a wide range of diverse and exciting events.</p>
+<p>&nbsp;</p>
+
+
+</div>
+<div class="list-container landing-page-list-container">
+	<div class="grid"><div class="col-xs-12 col-s-6 col-m-4">
+	<div class="list-item-container small-panel nav-item-seq-1">			
+		<article>
+		<a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre/Buy-Tickets"  target="_self">
+			<div class="panel-image">
+				
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/events/2024/art_awards_presentation_shinju-scaled-e1689928270101-2048x1341.jpeg?dimension=largethumbnail&w=380&h=250">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/events/2024/art_awards_presentation_shinju-scaled-e1689928270101-2048x1341.jpeg?dimension=largethumbnail&w=330&h=218">
+  <source srcset="/files/assets/public/v/1/events/2024/art_awards_presentation_shinju-scaled-e1689928270101-2048x1341.jpeg?dimension=largethumbnail&w=480&h=316">
+  <img class="large-thumbnail-image" src="/files/assets/public/v/1/events/2024/art_awards_presentation_shinju-scaled-e1689928270101-2048x1341.jpeg?dimension=largethumbnail&w=480&h=316"  alt=""/>
+  </picture>
+			</div>
+			<h2 class="list-item-title">Buy Tickets</h2>
+			<p>Tickets for all upcoming events at the Broome Civic Centre can be purchased online through our official website or at the box office during opening hours.</p>
+		</a>
+		</article>
+	</div>	
+</div>
+          <div class="col-xs-12 col-s-6 col-m-4">
+	<div class="list-item-container small-panel nav-item-seq-2">			
+		<article>
+		<a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre/Venue-Hire"  target="">
+			<div class="panel-image">
+				
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/broome-civic-centre/490914357_1239314124866104_7956782157448962926_n.jpg?dimension=largethumbnail&w=380&h=250">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/broome-civic-centre/490914357_1239314124866104_7956782157448962926_n.jpg?dimension=largethumbnail&w=330&h=218">
+  <source srcset="/files/assets/public/v/1/images/broome-civic-centre/490914357_1239314124866104_7956782157448962926_n.jpg?dimension=largethumbnail&w=480&h=316">
+  <img class="large-thumbnail-image" src="/files/assets/public/v/1/images/broome-civic-centre/490914357_1239314124866104_7956782157448962926_n.jpg?dimension=largethumbnail&w=480&h=316"  alt=""/>
+  </picture>
+			</div>
+			<h2 class="list-item-title">Venue Hire</h2>
+			<p>Whether it's a show, an expo, conference or a private booking - the magnificent Broome Civic Centre is here for hire for you.</p>
+		</a>
+		</article>
+	</div>	
+</div>
+          <div class="col-xs-12 col-s-6 col-m-4">
+	<div class="list-item-container small-panel nav-item-seq-3">			
+		<article>
+		<a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre/Planning-Your-Visit"  target="">
+			<div class="panel-image">
+				
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/broome-civic-centre/558139038_1393365959460919_2390118493410395097_n.jpg?dimension=largethumbnail&w=380&h=250">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/broome-civic-centre/558139038_1393365959460919_2390118493410395097_n.jpg?dimension=largethumbnail&w=330&h=218">
+  <source srcset="/files/assets/public/v/1/images/broome-civic-centre/558139038_1393365959460919_2390118493410395097_n.jpg?dimension=largethumbnail&w=480&h=316">
+  <img class="large-thumbnail-image" src="/files/assets/public/v/1/images/broome-civic-centre/558139038_1393365959460919_2390118493410395097_n.jpg?dimension=largethumbnail&w=480&h=316"  alt=""/>
+  </picture>
+			</div>
+			<h2 class="list-item-title">Planning Your Visit</h2>
+			<p>Before coming to the centre, there are a few things to consider before leaving. Here's some information that will help you to take in to account before getting getting here.</p>
+		</a>
+		</article>
+	</div>	
+</div>
+          <div class="col-xs-12 col-s-6 col-m-4">
+	<div class="list-item-container small-panel nav-item-seq-4">			
+		<article>
+		<a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre/Contact-Us"  target="">
+			<div class="panel-image">
+				
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/broome-civic-centre/490598536_1239313914866125_4979439618897613038_n.jpg?dimension=largethumbnail&w=380&h=250">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/broome-civic-centre/490598536_1239313914866125_4979439618897613038_n.jpg?dimension=largethumbnail&w=330&h=218">
+  <source srcset="/files/assets/public/v/1/images/broome-civic-centre/490598536_1239313914866125_4979439618897613038_n.jpg?dimension=largethumbnail&w=480&h=316">
+  <img class="large-thumbnail-image" src="/files/assets/public/v/1/images/broome-civic-centre/490598536_1239313914866125_4979439618897613038_n.jpg?dimension=largethumbnail&w=480&h=316"  alt=""/>
+  </picture>
+			</div>
+			<h2 class="list-item-title">Contact Us</h2>
+			<p>Get in touch with the Broome Civic Centre.</p>
+		</a>
+		</article>
+	</div>	
+</div>
+          <div class="col-xs-12 col-s-6 col-m-4">
+	<div class="list-item-container small-panel nav-item-seq-5">			
+		<article>
+		<a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre/About-Broome-Civic-Centre"  target="">
+			<div class="panel-image">
+				
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/content/public/v/3/broome-civic-centre/broome-civic-centre/about-broome-civic-centre/2003-1963.jpeg?dimension=largethumbnail&w=380&h=250">
+  <source media="(min-width: 768px)" srcset="/files/content/public/v/3/broome-civic-centre/broome-civic-centre/about-broome-civic-centre/2003-1963.jpeg?dimension=largethumbnail&w=330&h=218">
+  <source srcset="/files/content/public/v/3/broome-civic-centre/broome-civic-centre/about-broome-civic-centre/2003-1963.jpeg?dimension=largethumbnail&w=480&h=316">
+  <img class="large-thumbnail-image" src="/files/content/public/v/3/broome-civic-centre/broome-civic-centre/about-broome-civic-centre/2003-1963.jpeg?dimension=largethumbnail&w=480&h=316"  alt=""/>
+  </picture>
+			</div>
+			<h2 class="list-item-title">About Broome Civic Centre</h2>
+			<p>A little history about us. From past to present.</p>
+		</a>
+		</article>
+	</div>	
+</div>
+          <div class="col-xs-12 col-s-6 col-m-4">
+	<div class="list-item-container small-panel nav-item-seq-6">			
+		<article>
+		<a href="https://www.broome.wa.gov.au/Broome-Civic-Centre/Broome-Civic-Centre/Newsletter"  target="_blank">
+			<div class="panel-image">
+				
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/images/broome-civic-centre/516242319_1307440338053482_9220935315488475479_n.jpg?dimension=largethumbnail&w=380&h=250">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/images/broome-civic-centre/516242319_1307440338053482_9220935315488475479_n.jpg?dimension=largethumbnail&w=330&h=218">
+  <source srcset="/files/assets/public/v/1/images/broome-civic-centre/516242319_1307440338053482_9220935315488475479_n.jpg?dimension=largethumbnail&w=480&h=316">
+  <img class="large-thumbnail-image" src="/files/assets/public/v/1/images/broome-civic-centre/516242319_1307440338053482_9220935315488475479_n.jpg?dimension=largethumbnail&w=480&h=316"  alt=""/>
+  </picture>
+			</div>
+			<h2 class="list-item-title">Newsletter</h2>
+			<p>Stay updated on the latest events happening at the Broome Civic Centre</p>
+		</a>
+		</article>
+	</div>	
+</div>
+          </div></div>
+<div class="wysiwyg-content subpage-content" ><p><br /></p>
+<p>&nbsp;</p>
+<div>&nbsp;</div>
+
+</div>
+
+<!--normalTemplateEnd-->
+                            
+                            
+                            
+							            </div>
+						            </div>
+					            </div>
+                        <div class="col-xs-12">
+					            	<div class="share-page-container share-page-link-right share-page-link-small share-page-link-rounded share-page-link-no-labels" data-item-id="8bb1a71a-6e17-4430-bb52-ccba8db0eaa1" id="share-page-container clearfix">
+                                        <section aria-labelledby="share-page-info-label">
+                                            <span id="share-page-info-label" class="share-page-info">Share</span><ul class="share-page-links no-translate"><li><a href="https://www.facebook.com/sharer/sharer.php?u=https%3a%2f%2fwww.broome.wa.gov.au%2fBroome-Civic-Centre%2fBroome-Civic-Centre" target="{ShareTarget}" class="share-page-link share-page-link-facebook" data-channel="facebook" data-channel-id="1"><i aria-hidden="true"></i><span class="share-page-link-name share-page-link-name-facebook">Facebook</span></a></li><li><a href="https://twitter.com/share?url=https%3a%2f%2fwww.broome.wa.gov.au%2fBroome-Civic-Centre%2fBroome-Civic-Centre" target="_blank" class="share-page-link share-page-link-x" data-channel="x" data-channel-id="2"><i aria-hidden="true"></i><span class="share-page-link-name share-page-link-name-x">X</span></a></li><li><a href="mailto:?Body=https%3a%2f%2fwww.broome.wa.gov.au%2fBroome-Civic-Centre%2fBroome-Civic-Centre" target="_self" class="share-page-link share-page-link-email" data-channel="email" data-channel-id="3"><i aria-hidden="true"></i><span class="share-page-link-name share-page-link-name-email">Email</span></a></li><li><a href="https://www.linkedin.com/shareArticle?mini=true&amp;url=https%3a%2f%2fwww.broome.wa.gov.au%2fBroome-Civic-Centre%2fBroome-Civic-Centre" target="_blank" class="share-page-link share-page-link-linkedin" data-channel="linkedin" data-channel-id="7"><i aria-hidden="true"></i><span class="share-page-link-name share-page-link-name-linkedin">LinkedIn</span></a></li></ul>
+                                        </section>
+                                    </div></div>
+                            </div>
+                        </div>
+                        <div class="back-to-top-container text-center">
+                            <a href="#body-top" id="back-to-top"><i aria-hidden="true"></i><span class="js-visuallyhidden">Back to top</span></a>
+                        </div>
+                </div>
+            </div><!--groupTemplateEnd-->
+            <footer>
+                
+                    <div class="footer-outer-container footer-first-row">
+                        <div class="footer-container clearfix">
+                            <div class="grid grid-pad">
+                                <div class="col-xs-8 col-s-8 col-m-4 col-lg-4" >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Contact Us</h3>
+			
+	<p>Shire of Broome<br />
+Cnr Weld and Haas Street<br />
+Broome, Western Australia, 6725<br />
+PO Box 44 Broome 6725</p>
+<p>Ph: <a href="tel:0891913456">08 9191 3456</a><br />
+Email: <a href="mailto:shire@broome.wa.gov.au">shire@broome.wa.gov.au</a><br />
+Website : <a href="https://au.openforms.com/Form/8d6058bb-8765-447d-9a77-d4d819278982" target="_self">Website Feedback Form</a></p>
+
+
+	
+	
+</div><div class="col-xs-12 col-s-12 col-m-4 col-lg-4" >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Share &amp; Connect</h3>
+			
+	<p>&nbsp;</p>
+
+
+	<ul class="footer-links with-icons social-media-links">  <li class="footer-link-facebook">
+	<a href="https://www.facebook.com/BroomeWesternAustralia/" target="_blank"  >
+<i aria-hidden="true"></i>Facebook
+</a>
+</li>
+          <li class="footer-link-twitter">
+	<a href="https://twitter.com/BroomeShire" target="_blank"  >
+<i aria-hidden="true"></i>@BroomeShire
+</a>
+</li>
+          <li class="footer-link-linkedin">
+	<a href="https://au.linkedin.com/company/shire-of-broome" target="_blank"  >
+<i aria-hidden="true"></i>LinkedIn
+</a>
+</li>
+          <li class="footer-link-instagram">
+	<a href="https://www.instagram.com/shireofbroome/" target="_blank"  >
+<i aria-hidden="true"></i>Instagram
+</a>
+</li>
+          <li class="footer-link-">
+	<a href="https://www.broome.wa.gov.au/Council/Media-Centre/Shire-News-Subscription" target="_blank"  >
+<i aria-hidden="true"></i>Subscribe to Newsletter
+</a>
+</li>
+           </ul>
+	<p>&nbsp;</p>
+<p>&nbsp;</p>
+<p style="text-align: center;"><em><strong>The Shire of Broome acknowledges the Yawuru people as the native title holders of the lands and waters in and around Rubibi (the town of Broome) together with all native title holders throughout the Shire.</strong></em></p>
+<p style="text-align: center;"><em><strong>We pay respect to the Elders, past, present and emerging, of the Yawuru people and extend that respect to all Aboriginal Australians living within the Shire of Broome.</strong></em></p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+
+
+</div>
+                            </div>
+                        </div>
+                    </div>
+                
+                <div class="footer-outer-container footer-second-row">
+                    <div class="footer-container clearfix">
+                        <div class="grid grid-pad footer-secondary-links">
+                            <div class="col-xs-12 col-m-7">
+                                
+                                    <div><a href="https://www.broome.wa.gov.au/Site-Footer/Sub-Footer-Links/Disclaimer/Disclaimer-Content" target="_self"  >Disclaimer</a>&nbsp;| <a href="https://www.broome.wa.gov.au/Site-Footer/Sub-Footer-Links/Privacy-Statement/Privacy-Content" target="_self"  >Privacy Statement</a></div>
+                                
+                            </div>
+                            <div class="col-xs-12 col-m-5 powered-by">
+                                <div class="right">
+                                    &copy; 2026 Shire of Broome&nbsp;|&nbsp;<span class="powered-by">Powered by <a href="https://granicus.com/solution/govaccess/opencities/" target="_blank">Granicus</a></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="/files/oc-resources/b9015858-988c-48a4-9473-7c193df083e4/JsTextSnippets.js?ocsvclang=en-AU" type="text/javascript"></script><script></script>
+    
+    
+
+
+
+
+
+
+
+
+
+
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-2863631-12"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'UA-2863631-12');
+</script>
+    
+    
+
+<script type="text/javascript">
+//<![CDATA[
+window.__TsmHiddenField = $get('ctl04_seamless_script_manager_TSM');//]]>
+</script>
+</form>
+</body>
+</html>

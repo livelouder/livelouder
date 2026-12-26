@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7" lang="en"> <![endif]-->
+<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8" lang="en"> <![endif]-->
+<!--[if IE 8]>         <html class="no-js lt-ie9" lang="en"> <![endif]-->
+<!--[if gt IE 8]><!-->
+<html class="no-js" lang="en-AU">
+<!--<![endif]-->
+<head>
+	<!-- Published by OpenCities, 1.38.1.0 -->
+
+    
+        
+    
+    
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="theme-color" content="#FFFFFF"/>
+    <title>Performance season  - Macedon Ranges Shire Council</title>
+	<meta name="generator" content="OpenCities - https://granicus.com/product/opencities" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Using mobile-web-app-capable for now to enable full-screen experience on supported platforms -->
+    <!-- Note: This tag works mainly on Android Chrome. It does NOT enable full-screen mode on iOS Safari. -->
+    <!-- For iOS, the correct tag is: <meta name="apple-mobile-web-app-capable" content="yes"> -->
+    <!-- TODO: Monitor for updated meta tag standards from Apple or other browser vendors -->
+    <meta name="mobile-web-app-capable" content="yes" />
+        <meta name="description" content="Performance season includes comedy, music, dance and Creative Kids events." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture/Arts-and-Cultural-Events/Performance-season" />
+    <meta property="og:title" content="Performance season" />
+    <meta property="og:description" content="Performance season includes comedy, music, dance and Creative Kids events." />
+    <meta property="og:image" content="https://www.mrsc.vic.gov.au/files/assets/public/v/2/see-amp-do/arts-amp-culture/venues/comedy-festival.jpg?w=1200" />
+    <meta property="twitter:card" content="summary" />
+    <meta property="twitter:title" content="Performance season" />
+    <meta property="twitter:description" content="Performance season includes comedy, music, dance and Creative Kids events." />
+    <meta property="twitter:image" content="https://www.mrsc.vic.gov.au/files/assets/public/v/2/see-amp-do/arts-amp-culture/venues/comedy-festival.jpg?w=1080" />
+    <meta name="google-site-verification" content="DJqFoW-4QJmIwiqG9t64sOx1fxBLh5WMBw2YcgY1ick" />
+    <link rel="canonical" href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture/Arts-and-Cultural-Events/Performance-season" />
+
+    
+    <link rel="apple-touch-icon" sizes="152x152" href="/files/ocfavicon/Public/apple-touch-icon.png?V=636346755088917622">
+<link rel="icon" type="image/png" sizes="32x32" href="/files/ocfavicon/Public/favicon-32x32.png?V=636346755088917622">
+<link rel="icon" type="image/png" sizes="16x16" href="/files/ocfavicon/Public/favicon-16x16.png?V=636346755088917622">
+<link rel="manifest" href="/files/ocfavicon/Public/manifest.json?V=636346755088917622">
+<link rel="shortcut icon" href="/files/ocfavicon/Public/favicon.ico?V=636346755088917622">
+<meta name="msapplication-config" content="/files/ocfavicon/Public/browserconfig.xml?V=636346755088917622">
+    <script>
+        (function () {
+            if (window.__UNLOAD_LAZY_PATCH__) return;
+            window.__UNLOAD_LAZY_PATCH__ = true;
+
+            var supportsPageHide = ("onpagehide" in window);
+            var mappedType = supportsPageHide ? "pagehide" : "beforeunload";
+            var nativeAdd = window.addEventListener;
+            var nativeRemove = window.removeEventListener;
+            var unloadMap = null;
+            var patched = false;
+
+            function ensurePatched() {
+                if (patched) return;
+                unloadMap = new WeakMap();
+
+                window.addEventListener = function (type, listener, options) {
+                    if (type === "unload") {
+                        var wrapped = function (evt) {
+                            if (supportsPageHide && evt.persisted) return;
+                            listener.call(this, evt);
+                        };
+                        unloadMap.set(listener, wrapped);
+                        return nativeAdd.call(this, mappedType, wrapped, options);
+                    }
+                    return nativeAdd.call(this, type, listener, options);
+                };
+
+                window.removeEventListener = function (type, listener, options) {
+                    if (type === "unload") {
+                        var wrapped = unloadMap.get(listener);
+                        if (wrapped) {
+                            nativeRemove.call(this, mappedType, wrapped, options);
+                            unloadMap.delete(listener);
+                        }
+                        return;
+                    }
+                    return nativeRemove.call(this, type, listener, options);
+                };
+
+                var orig = null;
+                Object.defineProperty(window, "onunload", {
+                    configurable: true, enumerable: true,
+                    get: function () { return orig; },
+                    set: function (h) {
+                        orig = h;
+                        if (typeof h === "function") window.addEventListener("unload", h);
+                    }
+                });
+                patched = true;
+            }
+
+            window.addEventListener = function (type, listener, options) {
+                if (type === "unload") {
+                    ensurePatched();
+                    return window.addEventListener(type, listener, options);
+                }
+                return nativeAdd.call(this, type, listener, options);
+            };
+
+            window.removeEventListener = function (type, listener, options) {
+                if (type === "unload" && !patched) {
+                    return;
+                }
+                return nativeRemove.call(this, type, listener, options);
+            };
+
+            function patchTelerik() {
+                ensurePatched();
+                var ns = window.RadAjaxNamespace;
+                if (!ns || !ns.EventManager || !ns.EventManager.Add || ns.EventManager.__UnloadPatched) return;
+                var origAdd = ns.EventManager.Add;
+                ns.EventManager.Add = function (el, evtName, handler, clientId) {
+                    if (el === window && evtName === "unload") {
+                        return window.addEventListener("unload", handler);
+                    }
+                    return origAdd.call(this, el, evtName, handler, clientId);
+                };
+                ns.EventManager.__UnloadPatched = true;
+            }
+
+            if (window.RadAjaxNamespace)
+                patchTelerik();
+            else (window.requestIdleCallback || function (cb)
+            {
+                setTimeout(cb, 120);
+            })(patchTelerik);
+        })();
+    </script>
+    <!-- Preconnecting to Google Fonts servers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Defer Roboto font loading to avoid render-blocking -->
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const robotoLink = document.createElement('link');
+            robotoLink.rel = 'stylesheet';
+            robotoLink.href = 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap';
+            document.head.appendChild(robotoLink);
+        });
+    </script>
+
+    <style>
+        .gm-style, .gm-style * {
+            font-family: 'Roboto', system-ui, -apple-system, "Segoe UI", Arial, sans-serif !important;
+        }
+    </style>
+
+    <script>
+        document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, "js");
+    </script>
+    <link href="https://fonts.googleapis.com/css?family=Roboto:400,500,700" rel="stylesheet">
+    
+        
+            <script type="text/javascript">
+                window.__oc_flags_ImprovedBreakpointEventHandling = true;
+            </script>
+            
+        
+    
+    
+    
+        <script type="text/javascript">
+            var __metaQueryBreakpoints = {
+                'sc-size-4': '(max-width: 480px)',
+                'sc-size-3': '(min-width: 480px) and (max-width: 768px)',
+                'sc-size-2': '(min-width: 768px) and (max-width: 992px)',
+                'sc-size-1': '(min-width: 992px)'
+            }
+
+            var __ocSizePoints = [
+                { min: 0, name: 'sc-size-4' },
+                { min: 480, name: 'sc-size-3' },
+                { min: 768, name: 'sc-size-2' },
+                { min: 992, name: 'sc-size-1' }
+            ];
+
+        </script>
+    
+
+    <!-- Framework Section -->
+    
+    <script src="//ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+    <script>window.jQuery || document.write('<script src="/files/templates/00000000-0000-0000-0000-000000000000/7d7464b8-f248-4433-b870-efe915aca122/v/2560/jquery-3.7.1.min.js?seamlessts=639305581298378947" ><\/script>')</script>
+
+    <!--Google Maps API Loader – Improved Version to avoid Warning
+    This script loads the Google Maps JavaScript API using a dynamic and async method.
+    It replaces the old static <script> tag to avoid performance warnings from Google.
+
+    Dynamically creates the <script> tag with loading = async for better performance
+    Builds the API URL with required libraries(places, geometry, marker, geocoding)
+    Uses a Promise and callback(google.maps.__ib__) to confirm when the script is ready
+
+    It Avoids Google’s warning about direct script loading
+    Improves page load speed by loading the API asynchronously-->
+
+    
+        <script>
+            (function (root) {
+                root.OpenCities = root.OpenCities || {};
+                if (!root.OpenCities.GoogleMapsLoader) {
+                    root.OpenCities.GoogleMapsLoader = {
+                        _cbs: [],
+                        _ready: false,
+                        onReady: function (cb) {
+                            if (this._ready) { try { cb(); } catch (e) { console.error(e); } }
+                            else if (typeof cb === 'function') this._cbs.push(cb);
+                        },
+                        _fire: function () {
+                            if (this._ready) return;
+                            this._ready = true;
+                            var q = this._cbs.splice(0);
+                            for (var i = 0; i < q.length; i++) {
+                                try { q[i](); } catch (e) { console.error(e); }
+                            }
+                        }
+                    };
+                }
+            })(window);
+
+            (g => {
+                var h, a, k, p = "The Google Maps JavaScript API", c = "google", l = "importLibrary", q = "__ib__",
+                    m = document, b = window;
+                b = b[c] || (b[c] = {});
+                var d = b.maps || (b.maps = {}), r = new Set, e = new URLSearchParams,
+                    u = () => h || (h = new Promise(async (resolve, reject) => {
+                        a = m.createElement("script");
+                        e.set("libraries", [...r] + "");
+                        for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]);
+                        e.set("callback", c + ".maps." + q);
+                        a.src = "https://maps." + c + "apis.com/maps/api/js?" + e.toString();
+                        a.loading = "async";
+                        a.async = true;
+                        a.defer = true;
+                        d[q] = resolve;
+                        a.onerror = () => reject(Error(p + " could not load."));
+                        a.nonce = m.querySelector("script[nonce]")?.nonce || "";
+                        m.head.append(a);
+                    }));
+                if (d[l]) {
+                    console.warn(p + " only loads once. Ignoring duplicate load.");
+                } else {
+                    d[l] = (f, ...n) => (r.add(f), u().then(() => d[l](f, ...n)));
+                }
+            })({
+                key: "AIzaSyDTlcTUVePGfN-Kxl_SmUuDGrClpZ6qWfo",
+                v: "3.65"
+            });
+
+            (async () => {
+                try {
+                    if (!google?.maps?.importLibrary) return;
+
+                    if (!window.OpenCities.__mapsLibsPromise) {
+                        window.OpenCities.__mapsLibsPromise = Promise.all([
+                            google.maps.importLibrary('maps'),
+                            google.maps.importLibrary('places'),
+                            google.maps.importLibrary('geocoding'),
+                            google.maps.importLibrary('marker'),
+                            google.maps.importLibrary('geometry')
+                        ]);
+                    }
+                    await window.OpenCities.__mapsLibsPromise;
+
+                    if (window.OpenCities?.GoogleMapsLoader) {
+                        window.OpenCities.GoogleMapsLoader._fire();
+                    }
+                } catch (err) {
+                    console.error('Google Maps failed to initialise', err);
+                }
+            })();
+        </script>
+    
+    <script src="/files/templates/00000000-0000-0000-0000-000000000000/7d7464b8-f248-4433-b870-efe915aca122/v/2560/modernizr.custom.710f3bf.js?seamlessts=639305581298378947" defer></script>
+    <script src="//f1-oc.readspeaker.com/script/6739/ReadSpeaker.js?pids=embhl" type="text/javascript"></script><script type="text/javascript">window.rsConf = {general: {usePost: true}};</script>
+    <!--// End Framework Section -->
+    <!-- OpenCities Section -->
+    <script>
+        var OpenCities = OpenCities || {};
+        OpenCities.Paths = {
+            SiteTemplate: '/files/templates/00000000-0000-0000-0000-000000000000/7d7464b8-f248-4433-b870-efe915aca122/v/2560/',
+            ThemePath: '/files/templates/00000000-0000-0000-0000-000000000000/7d7464b8-f248-4433-b870-efe915aca122/v/2560/'
+        };
+    </script>
+    <script src='/ocapi/5b6d2b9f-d3d0-4758-8b78-cfef20adbeb7/en-AU/websitesettings.js'></script>
+    <script src="/files/templates/00000000-0000-0000-0000-000000000000/7d7464b8-f248-4433-b870-efe915aca122/v/2560/oc_head.js?applied=20240219014622"></script>
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/7d7464b8-f248-4433-b870-efe915aca122/v/2560/oc_grid.css~oc_style.css~oc_wizard_style.css~oc_main.css~oc_forms.css~oc_wizard.css~oc_wizard_menu.css~oc_main_s1.css~oc_wizard_s1.css~oc_wizard_menu_s1.css~oc_grid_s1.css~OcScriptCombine_Minify0?uniqueid=20240219014622" rel="stylesheet" type="text/css">
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/7d7464b8-f248-4433-b870-efe915aca122/v/2560/client_style.css~client.css~client_menu.css~client_s1.css~client_menu_s1.css~client_forms.css~OcScriptCombine_Minify0?uniqueid=20240219014622" rel="stylesheet" type="text/css">
+    <script>
+(function (BackgroundSettings, $, undefined) {
+    BackgroundSettings.initialise = function () {
+        this.Application = {"CSSSelector":".content-outer-container","EnableFade":true,"MediaType":"image"};
+    };
+} (OpenCities.BackgroundSettings = OpenCities.BackgroundSettings || {}, jQuery));
+OpenCities.BackgroundSettings.initialise();
+</script>
+    
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/7d7464b8-f248-4433-b870-efe915aca122/v/2560/oc_print.css~client_print.css~OcScriptCombine_Minify0?uniqueid=20240219014622" rel="stylesheet" type="text/css" media="print">
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<script src="/files/oc-templates/00000000-0000-0000-0000-000000000000/7d7464b8-f248-4433-b870-efe915aca122/v/2560/external_plugins.js~oc_form_helper.js~oc_main.js~plugins.js~oc_main_init.js~OcScriptCombine_Minify0?uniqueid=20240219014622" defer="true"></script>
+    <!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-P4Q28N6T');</script>
+<!-- End Google Tag Manager -->
+    
+
+                                <script>!function(e){var n="https://s.go-mpulse.net/boomerang/";if("False"=="True")e.BOOMR_config=e.BOOMR_config||{},e.BOOMR_config.PageParams=e.BOOMR_config.PageParams||{},e.BOOMR_config.PageParams.pci=!0,n="https://s2.go-mpulse.net/boomerang/";if(window.BOOMR_API_key="UYNRY-2YMH8-7PYXA-RUTF9-QCXU8",function(){function e(){if(!r){var e=document.createElement("script");e.id="boomr-scr-as",e.src=window.BOOMR.url,e.async=!0,o.appendChild(e),r=!0}}function t(e){r=!0;var n,t,a,i,d=document,O=window;if(window.BOOMR.snippetMethod=e?"if":"i",t=function(e,n){var t=d.createElement("script");t.id=n||"boomr-if-as",t.src=window.BOOMR.url,BOOMR_lstart=(new Date).getTime(),e=e||d.body,e.appendChild(t)},!window.addEventListener&&window.attachEvent&&navigator.userAgent.match(/MSIE [67]\./))return window.BOOMR.snippetMethod="s",void t(o,"boomr-async");a=document.createElement("IFRAME"),a.src="about:blank",a.title="",a.role="presentation",a.loading="eager",i=(a.frameElement||a).style,i.width=0,i.height=0,i.border=0,i.display="none",o.appendChild(a);try{O=a.contentWindow,d=O.document.open()}catch(_){n=document.domain,a.src="javascript:var d=document.open();d.domain='"+n+"';void 0;",O=a.contentWindow,d=O.document.open()}if(n)d._boomrl=function(){this.domain=n,t()},d.write("<bo"+"dy onload='document._boomrl();'>");else if(O._boomrl=function(){t()},O.addEventListener)O.addEventListener("load",O._boomrl,!1);else if(O.attachEvent)O.attachEvent("onload",O._boomrl);d.close()}function a(e){window.BOOMR_onload=e&&e.timeStamp||(new Date).getTime()}if(!window.BOOMR||!window.BOOMR.version&&!window.BOOMR.snippetExecuted){window.BOOMR=window.BOOMR||{},window.BOOMR.snippetStart=(new Date).getTime(),window.BOOMR.snippetExecuted=!0,window.BOOMR.snippetVersion=14,window.BOOMR.url=n+"UYNRY-2YMH8-7PYXA-RUTF9-QCXU8";var i=document.currentScript||document.getElementsByTagName("script")[0],o=i.parentNode,r=!1,d=document.createElement("link");if(d.relList&&"function"==typeof d.relList.supports&&d.relList.supports("preload")&&"as"in d)window.BOOMR.snippetMethod="p",d.href=window.BOOMR.url,d.rel="preload",d.as="script",d.addEventListener("load",e),d.addEventListener("error",function(){t(!0)}),setTimeout(function(){if(!r)t(!0)},3e3),BOOMR_lstart=(new Date).getTime(),o.appendChild(d);else t(!1);if(window.addEventListener)window.addEventListener("load",a,!1);else if(window.attachEvent)window.attachEvent("onload",a)}}(),"".length>0)if(e&&"performance"in e&&e.performance&&"function"==typeof e.performance.setResourceTimingBufferSize)e.performance.setResourceTimingBufferSize();!function(){if(BOOMR=e.BOOMR||{},BOOMR.plugins=BOOMR.plugins||{},!BOOMR.plugins.AK){var n=""=="true"?1:0,t="",a="amvj3cyx3cj6i2zpqhbq-f-964b48cd1-clientnsv4-s.akamaihd.net",i="false"=="true"?2:1,o={"ak.v":"41","ak.cp":"1822655","ak.ai":parseInt("1075936",10),"ak.ol":"0","ak.cr":6,"ak.ipv":4,"ak.proto":"http/1.1","ak.rid":"b192ab35","ak.r":51518,"ak.a2":n,"ak.m":"dscb","ak.n":"essl","ak.cport":61763,"ak.gh":"23.46.208.164","ak.quicv":"","ak.tlsv":"tls1.3","ak.0rtt":"","ak.0rtt.ed":"","ak.csrc":"-","ak.acc":"bbr","ak.t":"1798275523","ak.ak":"hOBiQwZUYzCg5VSAfCLimQ==tvv8BWW6AKsYWmFOO1u+QdJNiqLJzg4AgllFjdyJA29A+6Wn9mr8y33OZDDgFbet1N0zvA/GcNxxHnJbejvB0o/IZXl6NcF/lYnkcATzVaKxAdiRvpxMycyOo8L53KGb6S1iMmTbcvp1lGdw17SwktVaQMHbXQsOCyROX6mMSTmd4drsY/OQIP9Kzh9itI+9KN4wNj8EyrKlfEXcPiglD9qUYfe4La3xygZe+c6U2dqUggk5l8hfU/y8wrrM5ZIYGsLhVN13vx8nJYHT3vDEk0aSP28XkKmB1yOYXxYnolsVrgnpcvUn/+oX7ndeu7kAQN14YwzSPmLwH332mOjSetdFjMi1fYYfH+aBzh3mY03meTv4CZIVut0kNyqQAqtYkrbWQOkPHm5HAq7wFmuQABUWjtuNbE7Ljird25pLk5o=","ak.pv":"160","ak.dpoabenc":"","ak.tf":i};if(""!==t)o["ak.ruds"]=t;var r={i:!1,av:function(n){var t="http.initiator";if(n&&(!n[t]||"spa_hard"===n[t]))o["ak.feo"]=void 0!==e.aFeoApplied?1:0,BOOMR.addVar(o)},rv:function(){var e=["ak.cport","ak.cr","ak.csrc","ak.gh","ak.ipv","ak.m","ak.n","ak.ol","ak.proto","ak.quicv","ak.tlsv","ak.0rtt","ak.0rtt.ed","ak.r","ak.acc","ak.t","ak.tf"];BOOMR.removeVar(e)}};BOOMR.plugins.AK={akVars:o,akDNSPreFetchDomain:a,init:function(){if(!r.i){var e=BOOMR.subscribe;e("before_beacon",r.av,null,null),e("onbeacon",r.rv,null,null),r.i=!0}return this},is_complete:function(){return!0}}}}()}(window);</script></head>
+<body class="body layout-modern    content-type-oc-general content-template-oc-2-column group-template-oc-2-column-with-default-header page-name-performance-season page-sequence-1 page-depth-4 page-section-4 website-type-primary device-desktop " id="body-top">
+    <div id="skip-to-content-container">
+        <a href="#main-content" class="visuallyhidden focusable" id="skip-to-content-link">Skip to main content</a>
+    </div>
+    <script>
+        // OCNOW-11988 (Cursor): Proactively focus skip link when returning from browser chrome.
+        // Must run inline (not deferred oc_main.js) so focus is intercepted before NVDA speaks footer.
+        (function () {
+            var awaitingReentry = false;
+            var inertSupported = 'inert' in HTMLElement.prototype;
+
+            function isExplicitlyOutsideDocument(node) {
+                return node != null && !document.documentElement.contains(node);
+            }
+
+            function getSkipContainer() {
+                return document.getElementById('skip-to-content-container');
+            }
+
+            function getSkipLink() {
+                return document.getElementById('skip-to-content-link');
+            }
+
+            function applyGuard() {
+                awaitingReentry = true;
+                if (!inertSupported) {
+                    return;
+                }
+                var skipContainer = getSkipContainer();
+                var children = document.body.children;
+                for (var i = 0; i < children.length; i++) {
+                    if (children[i] !== skipContainer) {
+                        children[i].setAttribute('inert', '');
+                    }
+                }
+            }
+
+            function clearGuard() {
+                awaitingReentry = false;
+                if (!inertSupported) {
+                    return;
+                }
+                var children = document.body.children;
+                for (var i = 0; i < children.length; i++) {
+                    children[i].removeAttribute('inert');
+                }
+            }
+
+            function isSkipLinkElement(target) {
+                if (!target) {
+                    return false;
+                }
+                var skipContainer = getSkipContainer();
+                return target.id === 'skip-to-content-link' ||
+                    (skipContainer && skipContainer.contains(target));
+            }
+
+            function focusSkipLink() {
+                var skipLink = getSkipLink();
+                if (!skipLink) {
+                    return;
+                }
+                if (window.scrollY > 0) {
+                    window.scrollTo(0, 0);
+                }
+                skipLink.focus({ preventScroll: true });
+            }
+
+            function scheduleGuardIfDocumentLostFocus() {
+                window.setTimeout(function () {
+                    if (!document.hasFocus()) {
+                        applyGuard();
+                    }
+                }, 0);
+            }
+
+            document.addEventListener('focusout', function (e) {
+                if (isExplicitlyOutsideDocument(e.relatedTarget)) {
+                    applyGuard();
+                }
+            }, true);
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Tab') {
+                    scheduleGuardIfDocumentLostFocus();
+                } else if (e.key === 'F6' || (e.key === 'l' && e.ctrlKey)) {
+                    scheduleGuardIfDocumentLostFocus();
+                }
+            }, true);
+
+            window.addEventListener('focus', function () {
+                if (!awaitingReentry) {
+                    return;
+                }
+                applyGuard();
+                focusSkipLink();
+            }, true);
+
+            document.addEventListener('focusin', function (e) {
+                var reentryFromChrome = awaitingReentry || isExplicitlyOutsideDocument(e.relatedTarget);
+                if (!reentryFromChrome) {
+                    return;
+                }
+                if (isSkipLinkElement(e.target)) {
+                    clearGuard();
+                    return;
+                }
+                applyGuard();
+                focusSkipLink();
+                clearGuard();
+            }, true);
+        })();
+    </script>
+    <form name="mainForm" method="post" action="/See-Do/Arts-Culture/Arts-and-Cultural-Events/Performance-season" onsubmit="javascript:return WebForm_OnSubmit();" id="mainForm">
+<div>
+<input type="hidden" name="ctl05_seamless_script_manager_TSM" id="ctl05_seamless_script_manager_TSM" value="" />
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="" />
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="" />
+<input type="hidden" name="__SEAMLESSVIEWSTATE" id="__SEAMLESSVIEWSTATE" value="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" />
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="" />
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['mainForm'];
+if (!theForm) {
+    theForm = document.mainForm;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/WebResource.axd?d=pynGkmcFUV13He1Qd6_TZEwxevNHYVPiVa1Imd_CfwV7Ab8FE1aS0qMo2VVt5LKJo2QwSrlAqlF7-BPzzVxibA2&amp;t=639320497590353778" type="text/javascript"></script>
+
+
+<script src="/ScriptResource.axd?d=nv7asgRUU0tRmHNR2D6t1Oqj8G-4sCZZwXgMJKyTDeITAYtZcqyMreKPEfs6iVm7_iIoxkpURJvB5pBC-Rlkx922UsN_1zEXYz9w2cqDaKsR4dgVWD5YlFIreMNr9jFmN0TBG4DTBlHWiqJJl2gWUw2&amp;t=3a94bf76" type="text/javascript"></script>
+<script src="/Telerik.Web.UI.WebResource.axd?_TSM_HiddenField_=ctl05_seamless_script_manager_TSM&amp;compress=1&amp;_TSM_CombinedScripts_=%3b%3bSystem.Web.Extensions%2c+Version%3d4.0.0.0%2c+Culture%3dneutral%2c+PublicKeyToken%3d31bf3856ad364e35%3aen-GB%3a5be0f87d-5de1-47e7-ad47-5024518166a0%3aea597d4b%3ab25378d2" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=aR3HkSWfqBgdpbeizQT4l4zutKfjED9cdqBEksXAehj3o76rqWXXNZphyjto5Rx2m2hX_UOTFYRgss0y-V7fuF57ZgJJBncBEshCXqtjRvNnF6reG8G_q8HZIN9-S076CxQnqMbvFmOUB6O7Obb0ZPIWjNpx05v7tNux1-MZ7RlvA69aLIOKjogsa_56JojupztYV09J7eHMTA0olF1-naytudS2JT5up33oyfHh3m7ftt7yA0FuJp1OIhy6V6g7CD2MYVSI1VXUHhYmv3G9vMZBeUXwPDAd3jYOSuD_XmgKc09AkTnoQKch1Jts21XRpKh1_wW3y2BNa7oCxp_8wf-TgKAy0LE_Bm4uPaarNrKQveSD-1nauAADpZsqvujwgk0AGvuoy1_BQo0kZeLjw-GUQ_U8IHnjD2t1P9HRCsK9Wo6AjzA11fZuV0_xs6qV0" type="text/javascript"></script>
+<script src="/Telerik.Web.UI.WebResource.axd?_TSM_HiddenField_=ctl05_seamless_script_manager_TSM&amp;compress=1&amp;_TSM_CombinedScripts_=%3b%3bSeamless.Web%3aen-GB%3ab0ba8dfd-b59a-4c35-bc93-9cde714ef562%3ac38c7732%3bTelerik.Web.UI%2c+Version%3d2020.1.114.45%2c+Culture%3dneutral%2c+PublicKeyToken%3d121fae78165ba3d4%3aen-GB%3a40a36146-6362-49db-b4b5-57ab81f34dac%3a16e4e7cd%3a11e117d7" type="text/javascript"></script>
+<script type="text/javascript">
+//<![CDATA[
+function WebForm_OnSubmit() {
+if (typeof(ValidatorOnSubmit) == "function" && ValidatorOnSubmit() == false) return false;
+return true;
+}
+//]]>
+</script>
+
+    <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ctl05$seamless_script_manager', 'mainForm', ['tctl10$CAPTCHA_Image$ctl01',''], ['ctl10$CAPTCHA_Image$CaptchaLinkButton',''], [], 90, '');
+//]]>
+</script>
+
+<script type="text/javascript">
+    try{
+        function SeamlessEndRequestHandler(sender, args) {
+            try {
+                var dataItems = args.get_dataItems();
+                if(dataItems.ctl05_seamless_script_manager)
+                    document.getElementById('__SEAMLESSVIEWSTATE').value = dataItems.ctl05_seamless_script_manager;
+            }
+            catch (e) { }
+        }
+
+        Sys.WebForms.PageRequestManager.getInstance().add_endRequest(SeamlessEndRequestHandler);
+    }
+    catch (e) { }
+</script>
+
+    <div class="unsupported-browser-warning js-element"></div>
+    
+    <div hidden>
+        <span id="new-window-0">opens in new tab or window </span>
+    </div>
+    <div class="overlay-container"></div>
+    
+    <div role="region" aria-label="Site announcements" class="emergency-container emergency-container-position-1"><div id="PublicEmergencyAnnouncementList" data-cookiekeydismisseditems="OC_EA_EmergencyAnnouncementList_Dismissed" data-querykeydismisseditem="OC_EA_EmergencyAnnouncementList_Dismiss">
+   <div class="oc-emergency-announcement-container">
+  <div class="oc-emergency-undismissed max-severity-10 results-2">
+    <div class="side-box message-box emergency-message-box oc-emergency-severity-10 " >
+   <h3 class="side-box-title">Fire Danger Period</h3>
+   <div class="side-box-content">
+      <p >The Fire Danger Period for Macedon Ranges Shire will commence from 1am Monday 21 December and will remain in force until further notice. During this time, no fire may be lit in the open air without a permit.</p>
+      <p class="oc-single-url"><a href="https://www.mrsc.vic.gov.au/Live-Work/Fire-flood-storms/Fire-Heat/Fire-Danger-Period" target="_self">Find out more about what you can and can’t do</a></p>
+      
+   </div>
+   <button type="button" class="emergency-announcement-item-dismiss" aria-label="Close this announcement" data-cvid="3996dc66-9667-4ffd-8c8f-d31165aec535"></button>
+</div>
+        
+  
+    <div class="side-box message-box emergency-message-box oc-emergency-severity-20 " >
+   <h3 class="side-box-title">Services and bin collections over Christmas/New Year</h3>
+   <div class="side-box-content">
+      <p >Council wishes you a safe and happy holiday season. There will be some facility closures and changes to bin collections during this time. For enquiries during this time, call (03) 5422 0333.</p>
+      <p class="oc-single-url"><a href="https://www.mrsc.vic.gov.au/Contact-Us/Services-over-Christmas-and-the-New-Year" target="_self">Find out more</a></p>
+      
+   </div>
+   <button type="button" class="emergency-announcement-item-dismiss" aria-label="Close this announcement" data-cvid="9bb1def0-44de-41cc-81f3-6ce53c66cbde"></button>
+</div>
+        
+  </div><div class="oc-emergency-dismissed results-0"></div></div></div></div>
+    <div class="background-container">
+        <div class="page-container">
+            <!-- OC Layout Element GROUP TEMPLATE -->
+            <!--groupTemplateStart--><header><div class="print-header-outer-container print-element">
+<img src="/files/assets/public/templateimages/print-header.png" alt="Macedon Ranges Shire Council - Logo" />
+</div>
+            <div class="toolbar-outer-container">
+  <div class="toolbar-inner-container clearfix">
+    <div class="toolbar-item toolbar-quicklinks toolbar-display-dropdown">
+	<button type="button" aria-controls="toolbar-quicklinks-drop-down" aria-expanded="false" class="toolbar-button toolbar-button-quicklinks js-element"><span>Quick Links</span><i aria-hidden="true"></i></button>	
+	<div id="toolbar-quicklinks-drop-down" class="toolbar-drop-down toolbar-quicklinks-drop-down clearfix">
+		<ul>
+		  <li><a href="tel:(03) 5422 0333" class="oc-icon-b oc-i-phone link-type-phone"><span>Call us</span></a></li><li><a href="https://www.mrsc.vic.gov.au/Live-Work/Fire-flood-storms/Emergency-and-support-services" class="oc-icon-b oc-i-information link-type-internal"><span>Emergency contacts</span></a></li>
+		</ul>
+	</div>
+</div>
+  </div>
+</div>
+            <div class="header-outer-container">
+    <div class="header-container header-layout-2  clearfix">
+			<div class="header-site-logo">
+				<a href="https://www.mrsc.vic.gov.au/Home" lang="en-AU" aria-label="Macedon Ranges Shire Council - Home - Logo">
+				</a>
+			</div>
+		    <div class="header-website-settings">
+                <button id="btn-mob-nav" type="button" aria-expanded="false" aria-controls="nav">
+                    <i aria-hidden="true"></i><span class="side-menu-btn-text">Menu</span>
+                </button>
+        	</div>
+			
+			<div class="header-search-control-container" id="header-search">
+				<div class="search-inner-container">
+					<div class="sc-search-panel" onkeypress="javascript:return WebForm_FireDefaultButton(event, &#39;ctl07_btnSearch&#39;)">
+	<label for="ctl07_txtSearch" id="ctl07_lblSearch" class="sc-search-label">Search</label><input name="ctl07$txtSearch" type="text" id="ctl07_txtSearch" class="sc-search-text" placeholder="Find almost anything on our website" /><input type="submit" name="ctl07$btnSearch" value="Search" onclick="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;ctl07$btnSearch&quot;, &quot;&quot;, true, &quot;&quot;, &quot;&quot;, false, false))" id="ctl07_btnSearch" class="sc-search-button" />
+</div>
+					<div role="status" id="predictiveResults"></div>
+				</div>
+			</div>
+    </div>
+</div>
+<div class="navigation-outer-container">
+	<div id="nav" role="navigation" class="navigation-container navigation-container-option-1" data-menu-type="horizontal" aria-label="primary">
+        <div class="grid">
+            <div class="col-xs-12">                
+                <ul class="sf-menu" id="sc-main-menu"><li class="nav-section-quarters-1   first-item nav-item-seq-1">
+<a href="https://www.mrsc.vic.gov.au/Home" class="nav-level-1 "  target="">
+	<i class="item-icon" aria-hidden="true"></i><span class="item-text">Home</span>
+</a>
+</li>
+          
+            <li class="nav-section-quarters-1   nav-item-seq-2">
+<a href="https://www.mrsc.vic.gov.au/About-Council" class="nav-level-1 nav-has-children"  target="">About Council</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-2">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-2">
+
+          
+            <li class=" "><a  href="https://www.mrsc.vic.gov.au/About-Council/Careers-and-jobs" class="nav-has-children"  target="">Careers and jobs</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-1">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Careers-and-jobs/Job-Opportunities"  target="">Job opportunities</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Careers-and-jobs/Hear-from-our-employees"  target="">Hear from our employees</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Careers-and-jobs/Student-Placements"  target="">Student Placements</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Careers-and-jobs/Volunteering-opportunities"  target="">Volunteering opportunities</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/About-Council/Friendships-and-Alliances" class="nav-has-children"  target="">Friendships and Alliances</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-2"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-2">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Friendships-and-Alliances/Macedon-Ranges-Friends-of-Turiscai"  target="">Macedon Ranges Friends of Turiscai</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/About-Council/Find-A-Grant" class="nav-has-children"  target="">Find a grant</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-3"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-3">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Find-A-Grant/ANZAC-Day-Commemorative-Services-Grant"  target="">ANZAC Day Commemorative Services Grant</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Find-A-Grant/Australia-Day-Grants"  target="">Australia Day Grants</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Find-A-Grant/Incentives-and-grants-for-business"  target="">Business Grants & Assistance</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Find-A-Grant/Community-Climate-Action-Grants"  target="">Community Climate Action Grants</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Find-A-Grant/Community-Funding-Scheme"  target="">Community Funding Scheme</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Find-A-Grant/Environment-Group-Grants"  target="">Environment Group Grants</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Find-A-Grant/Events-Festivals-Grant-Program"  target="">Events and Festivals Grant Program</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Find-A-Grant/Grants-workshops-and-resources"  target="">Grants workshops and resources</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Find-A-Grant/Macedon-Ranges-Grants-Hub"  target="">Macedon Ranges Grants Hub</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Find-A-Grant/Small-Project-Grants"  target="">Small Project Grants</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations" class="nav-has-children"  target="">Laws and regulations</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-4"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-4">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Activities-on-Council-land"  target="">Activities on Council land</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Burning-Off"  target="">Burning off</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Busking"  target="">Busking (Council Land)</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Cigarettes-and-smoke-free-areas"  target="">Cigarettes and smoke-free areas</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Community-Local-Law-Permits"  target="">Community Local Law Permits</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Events-Outdoor-Activities"  target="">Events and outdoor activities</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Fences"  target="">Fences</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Fire"  target="">Fire regulations</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Firewood"  target="">Firewood collection</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Fundraising-activities"  target="">Fundraising activities</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Graffiti"  target="">Graffiti</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Infringements-Fines"  target="">Infringements & Fines</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Litter-and-dumped-rubbish"  target="">Litter and dumped rubbish</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Neighbour-Disputes"  target="">Neighbour disputes</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Noise"  target="">Noise Pollution</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Parking-limits-permits-and-fines"  target="">Parking limits, permits and fines</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Roadside-and-Footpath-Trading"  target="">Roadside and Footpath Trading</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Shipping-containers"  target="">Shipping containers</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Signs"  target="">Signs</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Skip-Bins"  target="">Skip Bins (Council Land)</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Trees-Vegetation"  target="">Trees and vegetation</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Trolleys"  target="">Trolleys</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Laws-Regulations/Vehicles"  target="">Vehicles</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/About-Council/News" class="nav-has-children"  target="">News and media</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-5"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-5">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/News/Newsletters"  target="">Newsletters</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/News/Latest-News"  target="">Latest news</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/News/Local-media-and-community-newsletters"  target="">Local media and community newsletters</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/News/Public-Notices"  target="">Public notices</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/About-Council/Our-Council" class="nav-has-children"  target="">Our Council</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-6"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-6">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Our-Council/Aboriginal-and-Torres-Strait-Islander-Reconciliation"  target="">Aboriginal and Torres Strait Islander Reconciliation</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Our-Council/Advocacy"  target="">Advocacy</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Our-Council/Annual-and-quarterly-reports"  target="">Annual and quarterly reports</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Our-Council/Budget"  target="">Annual Budget</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Our-Council/Community-Vision"  target="">Community Vision</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Our-Council/Councillors-Wards"  target="">Councillors & Wards</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Our-Council/Council-Meetings"  target="">Council Meetings</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Our-Council/Cultural-Diversity"  target="">Cultural Diversity</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Our-Council/How-Council-Works"  target="">How Council works</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Our-Council/Claims-Against-Council"  target="">Claims against Council</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Our-Council/Local-Members-Of-Parliament"  target="">Local members of parliament</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Our-Council/Organisation-Structure"  target="">Organisation structure</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Our-Council/Policies"  target="">Policies</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Our-Council/Population-Profile"  target="">Population profile</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Our-Council/Shaping-the-Ranges-2025-2035"  target="_self">Shaping the Ranges 2025-2035</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Our-Council/Strategies-Plans"  target="">Strategies and plans</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/About-Council/Projects-and-works" class="nav-has-children"  target="">Projects and works</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-7"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-7">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Projects-and-works/Projects"  target="">Projects</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Projects-and-works/Works-and-upgrades"  target="">Works and upgrades</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Projects-and-works/Third-Party-Works"  target="">Third Party Works</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/About-Council/Rates-Charges" class="nav-has-children"  target="">Rates and charges</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-8"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-8">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Rates-Charges/Concessions-Exemptions"  target="">Concessions and exemptions</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Rates-Charges/Property-Certificates"  target="">Land, planning and building certificates</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Rates-Charges/Payments-Due-Dates"  target="">Paying your rates</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Rates-Charges/Property-Valuations"  target="">Property valuations</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Rates-Charges/Rates-eNotices"  target="">Rates eNotices</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Rates-Charges/Request-Rates-Or-Valuation-History"  target="">Request your rates or valuation history</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Rates-Charges/Rural-Addressing"  target="">Rural addressing</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Rates-Charges/Update-your-contact-information"  target="">Update your contact information</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Rates-Charges/Rates-and-charges-explained"  target="">Your rates and charges explained</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/About-Council/Local-Directories" class="nav-has-children"  target="">Search a local directory</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-2-nav-item-seq-9"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-2-nav-item-seq-9">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Local-Directories/Find-a-business"  target="">Find a business</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/About-Council/Local-Directories/Find-a-community-group"  target="">Find a community group</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/About-Council/Tenders-Contractors" class=""  target="">Tenders and contractors</a></li></ul></li>
+          
+            <li class="nav-section-quarters-2   nav-item-seq-3">
+<a href="https://www.mrsc.vic.gov.au/Build-Plan" class="nav-level-1 nav-has-children"  target="">Build & Plan</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-3">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-3">
+
+          
+            <li class=" "><a  href="https://www.mrsc.vic.gov.au/Build-Plan/Build-Renovate-Extend" class="nav-has-children"  target="">Build, renovate and extend</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-1">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Build-Renovate-Extend/Amend-or-Extend-Your-Permit"  target="">Amend or extend your permit</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Build-Renovate-Extend/Asbestos"  target="">Asbestos</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Build-Renovate-Extend/Asset-Protection"  target="">Asset Protection</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Build-Renovate-Extend/Building-Design-Siting"  target="">Building Design & Siting</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Build-Renovate-Extend/Building-Forms-Fees"  target="">Building forms and fees</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Build-Renovate-Extend/Building-Permit-Application-Process"  target="">Building permit application process</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Build-Renovate-Extend/Bushfire-Management-Overlay"  target="">Bushfire Management Overlay</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Build-Renovate-Extend/Can-I-Build-On-This-Land"  target="">Can I build on this land?</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Build-Renovate-Extend/Do-I-Need-A-Permit"  target="">Do I need a permit?</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Build-Renovate-Extend/Owner-Builders"  target="">Owner-builders</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Build-Renovate-Extend/Request-A-Copy-Of-Plans-Or-Permits"  target="">Request a copy of plans or permits</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Build-Renovate-Extend/Shipping-containers"  target="">Shipping containers</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Build-Renovate-Extend/Types-Of-Building-Works"  target="">Types of building works</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Build-Plan/Buy-Sell" class="nav-has-children"  target="">Buying and selling</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-2"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-2">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Buy-Sell/Can-I-Build-On-This-Land"  target="">Can I build on this land?</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Buy-Sell/Certificates"  target="">Land, planning and building certificates</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Buy-Sell/Request-A-Copy-Of-Plans"  target="">Request a copy of plans or permits</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Buy-Sell/Request-Rates-Or-Valuation-History"  target="">Request your rates or valuation history</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Build-Plan/Engineering-and-Development" class="nav-has-children"  target="">Engineering and Development</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-3"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-3">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Engineering-and-Development/Asset-Protection"  target="">Asset Protection</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Engineering-and-Development/Building-over-easements"  target="">Building over easements</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Engineering-and-Development/Commercial-Industrial-Developments"  target="">Commercial and industrial developments</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Engineering-and-Development/Design-Guidelines"  target="">Design guidelines</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Engineering-and-Development/Drainage-Legal-Point-Of-Discharge"  target="">Legal Point of Discharge</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Engineering-and-Development/Engineering-Applications"  target="">Engineering Applications</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Engineering-and-Development/Road-Street-Place-Naming"  target="">Naming a road, street or place</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Engineering-and-Development/Residential-Developments"  target="">Residential developments</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Engineering-and-Development/Subdivisions"  target="">Subdivisions</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Engineering-and-Development/Subdivision-and-engineering-guidelines"  target="">Subdivision and engineering guidelines</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Engineering-and-Development/Traffic-Management-Plans"  target="">Traffic Management Plans</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Engineering-and-Development/Development-Contributions-in-the-Macedon-Ranges"  target="">Development Contributions in the Macedon Ranges</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Build-Plan/Heritage-Protection-and-Planning" class="nav-has-children"  target="">Heritage protection & planning</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-4"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-4">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Heritage-Protection-and-Planning/Heritage-Studies"  target="">Heritage studies</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Heritage-Protection-and-Planning/Macedon-Ranges-Heritage-Strategy-2024-2034"  target="">Macedon Ranges Heritage Strategy 2024-2034</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Heritage-Protection-and-Planning/Protecting-Aboriginal-heritage"  target="">Protecting Aboriginal heritage</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Heritage-Protection-and-Planning/Restore-A-Heritage-Property"  target="">Restoring a heritage property</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Heritage-Protection-and-Planning/Thematic-Environmental-History"  target="">Thematic Environmental History</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Heritage-Protection-and-Planning/Why-we-protect-heritage"  target="">Why we protect heritage</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Build-Plan/Planning-For-Our-Future" class="nav-has-children"  target="">Planning for our future</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-5"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-5">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Planning-For-Our-Future/Approved-Development-Plans"  target="">Approved Development Plans</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Planning-For-Our-Future/Development-Plans-under-assessment"  target="">Development Plans under assessment</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Planning-For-Our-Future/Planning-Scheme-and-Amendments"  target="">Planning Scheme and Amendments</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Planning-For-Our-Future/Shire-wide-Projects"  target="">Shire-wide planning projects</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Planning-For-Our-Future/Town-planning-projects"  target="">Town planning projects</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Build-Plan/Planning-Permits-Forms" class="nav-has-children"  target="">Planning permits and forms</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-6"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-6">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Planning-Permits-Forms/Do-I-Need-A-Permit-Approval-Or-Consent"  target="">Do I need a permit?</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Planning-Permits-Forms/Pre-Application-Meetings"  target="">Pre-Application Meetings</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Planning-Permits-Forms/Apply-for-a-planning-permit"  target="">Apply for a planning permit</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Planning-Permits-Forms/Amend-Or-Extend-A-Permit"  target="">Changes to your permit</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Planning-Permits-Forms/Planning-Forms-and-Fees"  target="">Planning forms and fees</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Planning-Permits-Forms/View-planning-applications-online"  target="">View planning applications online</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Planning-Permits-Forms/Object-to-an-application"  target="">Object to a planning permit application</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Planning-Permits-Forms/VCAT-Review-Applications"  target="">VCAT Review Applications</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Planning-Permits-Forms/VicSmart-Application-Process"  target="">VicSmart Applications</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Build-Plan/Macedon-Ranges-Planning-Scheme" class=""  target="">Macedon Ranges Planning Scheme</a></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Build-Plan/Pools-Spas-Fences" class="nav-has-children"  target="">Pools, spas and fences</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-8"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-8">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Pools-Spas-Fences/Pools-Spas"  target="">Pool and spa permits / registration</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Build-Plan/Pools-Spas-Fences/Pool-Spa-Fences"  target="">Fences</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Build-Plan/Protecting-native-vegetation" class=""  target="">Protecting Native Vegetation</a></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Build-Plan/Online-Planning-Register" class=""  target="">View planning applications online</a></li></ul></li>
+          
+            <li class="nav-section-quarters-2 nav-active-path  nav-item-seq-4">
+<a href="https://www.mrsc.vic.gov.au/See-Do" class="nav-level-1 nav-has-children"  target="">See & Do</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-4">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-4">
+
+          
+            <li class="nav-active-path "><a  href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture" class="nav-has-children"  target="">Arts and culture</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-1">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture/Arts-Culture-eNewsletters"  target="">Arts & Culture eNews</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture/Creative-venues-for-hire"  target="">Creative venues for hire</a></li><li  class="nav-active-path "><a href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture/Arts-and-Cultural-Events"  target="">Arts and Cultural Events</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture/Get-Involved-In-The-Arts"  target="">Get involved in  the arts</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/See-Do/Community-Facilities" class="nav-has-children"  target="">Community facilities</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-2"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-2">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Community-Facilities/Community-Centres-and-Halls"  target="">Find a community centre or hall</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Community-Facilities/Flags"  target="">Flags</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Community-Facilities/Libraries"  target="">Libraries</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Community-Facilities/Mens-Sheds"  target="">Men's sheds</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Community-Facilities/Neighbourhood-and-Community-Houses"  target="">Neighbourhood and Community Houses</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Community-Facilities/Public-liability-insurance"  target="">Public liability insurance</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Community-Facilities/Public-Toilets"  target="">Public toilets</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/See-Do/Culture-Heritage" class="nav-has-children"  target="">Culture and heritage</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-3"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-3">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Culture-Heritage/Aboriginal-and-Torres-Strait-Islander-Reconciliation"  target="">Aboriginal and Torres Strait Islander Reconciliation</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Culture-Heritage/Historical-Societies"  target="">Historical societies</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Culture-Heritage/Kyneton-Museum"  target="">Kyneton Museum</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards" class="nav-has-children"  target="">Events and Awards</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-4"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-4">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/16-Days"  target="">16 Days of Activism</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Macedon-Ranges-Autumn-Festival"  target="">Autumn Festival</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/ChangeMakers-Macedon-Ranges"  target="">ChangeMakers Macedon Ranges</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Business-Excellence-Awards"  target="">Josh's Rainbow Eggs Macedon Ranges Business Excellence Awards</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Markets"  target="">Buy local at markets</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Community-Awards"  target="">Community Awards</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Events-at-Hanging-Rock"  target="">Events at Hanging Rock</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/IDAHOBIT"  target="">International Day Against LGBTQIA+ Discrimination</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/International-Womens-Day"  target="">International Women's Day</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Performance-season"  target="">Performance season</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/NAIDOC-Week"  target="">NAIDOC Week</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Reconciliation-Week"  target="">Reconciliation Week</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Register-Your-Event"  target="">Register your event</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/School-holiday-activities"  target="">School holiday activities</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Running-An-Event"  target="">Running an event</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Telstra-Macedon-Ranges-Community-Choice-Awards"  target="_self">Telstra Macedon Ranges Community Choice Awards</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Whats-on-around-the-shire"  target="">What's on around the shire</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/See-Do/Geographic-Profile" class=""  target="">Geographic profile</a></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/See-Do/Hanging-Rock" class="nav-has-children"  target="">Hanging Rock</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-6"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-6">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Hanging-Rock/Plan-Your-Visit"  target="">Plan your visit</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Hanging-Rock/Events-at-Hanging-Rock"  target="">Events at Hanging Rock</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Hanging-Rock/Experiences-Hanging-Rock"  target="">Experiences</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Hanging-Rock/Facilities-Hanging-Rock"  target="">Facilities</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Hanging-Rock/History-and-culture-Hanging-Rock"  target="">History and culture</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Hanging-Rock/Weddings-and-functions-Hanging-Rock"  target="">Weddings and functions</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Hanging-Rock/Hanging-Rock-plans-and-strategies"  target="">Hanging Rock plans and strategies</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/See-Do/Local-maps" class=""  target="">Local maps</a></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/See-Do/Parks-Gardens-Reserves" class="nav-has-children"  target="">Parks, gardens and reserves</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-8"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-8">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Parks-Gardens-Reserves/Botanic-Gardens"  target="">Botanic gardens</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Parks-Gardens-Reserves/Bushland-Reserves"  target="">Bushland reserves</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Parks-Gardens-Reserves/Dog-Off-Leash-Areas"  target="">Dog off leash and prohibited areas</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Parks-Gardens-Reserves/Find-a-park"  target="">Find a park, recreation area or playground</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Parks-Gardens-Reserves/Hanging-Rock"  target="">Hanging Rock</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Parks-Gardens-Reserves/Hire-A-Venue-Or-Facility"  target="">Hire a venue or park</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Parks-Gardens-Reserves/Macedon-Regional-Park"  target="">Macedon Regional Park</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Parks-Gardens-Reserves/Open-Gardens"  target="">Open gardens</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Parks-Gardens-Reserves/Skate-Parks-BMX-Tracks"  target="">Skate parks and BMX tracks</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/See-Do/School-Holiday-Activities" class=""  target="">School holiday activities</a></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/See-Do/Swimming-Sport-Fitness" class="nav-has-children"  target="">Swimming, sport and fitness</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-10"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-10">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres"  target="">Pools and leisure centres</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Swimming-Sport-Fitness/Sport-Fitness"  target="">Sport and fitness</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/See-Do/Townships" class="nav-has-children"  target="">Townships</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-4-nav-item-seq-11"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-4-nav-item-seq-11">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Townships/Gisborne-Township"  target="">Gisborne</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Townships/Lancefield-Township"  target="">Lancefield</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Townships/Kyneton-Township"  target="">Kyneton</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Townships/Macedon-Township"  target="">Macedon</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Townships/Malmsbury-Township"  target="">Malmsbury</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Townships/Mount-Macedon-Township"  target="">Mount Macedon</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Townships/Riddells-Creek-Township"  target="">Riddells Creek</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Townships/Romsey-Township"  target="">Romsey</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Townships/Woodend-Township"  target="">Woodend</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/See-Do/Townships/Town-Beauty-Cleanliness"  target="">Town beauty and cleanliness</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/See-Do/Visitor-Information" class=""  target="">Visitor Information Centres</a></li></ul></li>
+          
+            <li class="nav-section-quarters-3   nav-item-seq-5">
+<a href="https://www.mrsc.vic.gov.au/Live-Work" class="nav-level-1 nav-has-children"  target="">Live & Work</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-5">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-5">
+
+          
+            <li class=" "><a  href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling" class="nav-has-children"  target="">Bins, rubbish and recycling</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-1">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Bins-and-collection-days"  target="">Bins and collection days</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Resource-Recovery-Facilities"  target="">Resource recovery facilities</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Waste-Index-A-Z"  target="">Waste A-Z of what goes where</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Chemicals-and-paint"  target="">Chemicals and paint</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Container-Deposit-Scheme"  target="">Container Deposit Scheme</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Donating-items-to-op-shops"  target="">Donating to op shops</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Hard-rubbish-and-tip-vouchers"  target="">Hard rubbish and tip vouchers</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Litter-Rubbish-Dumping"  target="">Litter and dumped rubbish</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Managing-closed-landfills"  target="">Managing closed landfills</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Waste-eNews"  target="">Waste eNews</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Waste-Education"  target="">Waste education</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Reducing-your-waste"  target="">Reducing your waste</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Agricultural-Waste"  target="">Agricultural waste</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/E-waste-and-batteries"  target="">E-waste and batteries</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Bin-truck-art-competition"  target="">Bin truck art competition</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Everyday-Heroes-in-Macedon-Ranges"  target="">Everyday Heroes in Macedon Ranges</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Public-waste-and-recycling-bins"  target="">Public waste and recycling bins</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Live-Work/Business-Economy" class="nav-has-children"  target="">Business and economy</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-2"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-2">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Business-Economy/Business-News-Events"  target="">Business news and events</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Business-Economy/Economic-Profile"  target="">Economic profile</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Business-Economy/Find-a-local-business"  target="">Find a business</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Business-Economy/Industry-Groups-Networks"  target="">Industry groups and networks</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Business-Economy/Permits-Licences-Laws"  target="">Permits, licences and laws</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Business-Economy/Strategies-Plans-Business"  target="">Strategies & Plans</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Business-Economy/Signage"  target="">Signs</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Business-Economy/Support-Services"  target="">Support and services</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Business-Economy/The-Circular-Economy"  target="_self">The Circular Economy</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Live-Work/Cats-Dogs-Pets" class="nav-has-children"  target="">Cats, dogs and pets</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-3"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-3">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Cats-Dogs-Pets/For-the-Love-of-Paws-Campaign"  target="">'For the Love of Paws' Campaign</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Cats-Dogs-Pets/Adopt-A-Pet"  target="">Adopt a pet</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Cats-Dogs-Pets/How-many-pets-can-you-keep"  target="">Animals you can keep</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Cats-Dogs-Pets/Barking-Dogs"  target="">Barking dogs</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Cats-Dogs-Pets/Dangerous-Dogs"  target="">Dangerous dogs</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Cats-Dogs-Pets/Dog-Off-Leash-and-Prohibited-Areas"  target="">Dog off leash and prohibited areas</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Cats-Dogs-Pets/Fireworks-and-thunderstorms"  target="">Fireworks and thunderstorms</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Cats-Dogs-Pets/Lost-Found-Animals"  target="">Lost, found and roaming animals</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Cats-Dogs-Pets/Owning-a-cat"  target="">Owning a cat</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Cats-Dogs-Pets/Pet-Ownership"  target="">Pet ownership</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Cats-Dogs-Pets/Pet-Registrations"  target="">Pet Registration</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Cats-Dogs-Pets/Picking-up-after-your-dog"  target="">Picking up after your dog</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Cats-Dogs-Pets/Surrendering-Your-Pet"  target="">Surrendering your pet</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Live-Work/Children" class="nav-has-children"  target="">Children</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-4"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-4">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Children/Branch-Out"  target="">Branch Out</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Children/Child-Safety"  target="">Child Safety</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Children/Keeping-children-and-young-people-safe-online"  target="">Keeping children and young people safe online</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Children/Maternal-Child-Health"  target="">Maternal and Child Health</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Children/Schools"  target="">Schools</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Children/Kindergarten-and-childcare"  target="">Kindergarten and childcare</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Children/Macedon-Ranges-Kids-eNewsletter"  target="">Macedon Ranges Kids eNews</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Children/Playgroups-and-toy-libraries"  target="">Playgroups and toy libraries</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Children/Equity-and-Respect-Kits"  target="">Equity and Respect Kits</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Live-Work/Emergency-Relief-and-Recovery" class="nav-has-children"  target="">Emergency relief and recovery</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-5"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-5">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Emergency-Relief-and-Recovery/Disaster-Recovery-Funding-Arrangements"  target="">Disaster Recovery Funding Arrangements</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Emergency-Relief-and-Recovery/Drought-support"  target="">Drought support</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Emergency-Relief-and-Recovery/Emergency-contacts-and-warnings"  target="">Emergency and support services</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Emergency-Relief-and-Recovery/Emergency-Management-Plans"  target="">Emergency Management Plans</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Emergency-Relief-and-Recovery/Family-violence-in-emergencies"  target="">Family violence in emergencies</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Emergency-Relief-and-Recovery/Foot-and-mouth-disease"  target="">Foot-and-mouth disease</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Emergency-Relief-and-Recovery/Flagship-storm-waste-facility"  target="">Flagship storm waste facility</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Emergency-Relief-and-Recovery/Neighbours-Connect"  target="">Neighbours Connect</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Emergency-Relief-and-Recovery/Relief-and-recovery-centres"  target="">Relief and recovery centres</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Emergency-Relief-and-Recovery/Recovery-support-and-resources"  target="">Recovery support and resources</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Emergency-Relief-and-Recovery/Bird-Flu"  target="">H5N1 avian influenza (Bird flu)</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Live-Work/Disability-Support" class="nav-has-children"  target="">Disability support</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-6"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-6">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Disability-Support/Access-and-inclusion"  target="">Access and Inclusion</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Disability-Support/Accessible-parking-permits"  target="">Accessible parking permits</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Disability-Support/Employing-people-with-a-disability"  target="">Employing people with a disability</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Disability-Support/Exercise-Fitness"  target="">Exercise and fitness</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Disability-Support/Social-and-seniors-housing"  target="">Social and seniors housing</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Disability-Support/International-Day-of-People-with-Disability"  target="">International Day of People with Disability</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Disability-Support/National-Disability-Insurance-Scheme"  target="">National Disability Insurance Scheme (NDIS)</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Disability-Support/Changing-Places-toilets"  target="">Changing Places toilets</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Live-Work/Environment" class="nav-has-children"  target="">Environment</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-7"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-7">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Environment/Animals-of-the-Macedon-Ranges"  target="">Animals of the Macedon Ranges</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Environment/Backyard-Biodiversity"  target="">Backyard Biodiversity</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Environment/Biodiversity"  target="">Biodiversity</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Environment/Climate-Change-and-Sustainability"  target="">Climate Change and Sustainability</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Environment/Environment-eNews"  target="">Environment eNews</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Environment/Environment-Events"  target="">Environment events</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Environment/Environment-Groups"  target="">Environment Groups</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Environment/Land-Management"  target="">Land management and conservation</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Environment/Macedon-Ranges-Nature-Pod"  target="">Macedon Ranges Nature Pod</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Environment/Native-Vegetation"  target="">Native Vegetation</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Environment/Nature-Guides"  target="">Nature guides</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Environment/Weeds-and-pest-animals"  target="">Weeds and pest animals</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Live-Work/Fire-flood-storms" class="nav-has-children"  target="">Fire, flood and storms</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-8"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-8">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Fire-flood-storms/Emergency-and-support-services"  target="">Emergency and support services</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Fire-flood-storms/Fire-Heat"  target="">Fire and heat</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Fire-flood-storms/Floods-Storms"  target="">Floods and storms</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Fire-flood-storms/Stay-informed-during-and-after-a-disaster"  target="">Stay informed during and after a disaster</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Live-Work/Health-wellbeing-and-support" class="nav-has-children"  target="">Health, wellbeing and support</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-9"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-9">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Health-wellbeing-and-support/Community-Gardens"  target="">Community gardens</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Health-wellbeing-and-support/Community-maps"  target="">Community maps</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Health-wellbeing-and-support/DV-Safe-Phones"  target="">DV Safe Phones</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Health-wellbeing-and-support/Healthy-Loddon-Campaspe"  target="">Healthy Loddon Campaspe</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Health-wellbeing-and-support/Free-pads-and-tampons"  target="">Free pads and tampons</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Health-wellbeing-and-support/Immunisation"  target="">Immunisation</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Health-wellbeing-and-support/Meals-and-Food-Services"  target="">Meals and food services</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Health-wellbeing-and-support/Prevention-of-violence-against-women"  target="">Prevention of violence against women</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Health-wellbeing-and-support/Syringes-Needles-and-Sharps-Containers"  target="">Syringes, Needles and Sharps Containers</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Live-Work/Housing-and-transport" class="nav-has-children"  target="">Housing and transport</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-10"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-10">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Housing-and-transport/Affordable-Housing-Policy"  target="">Affordable Housing Policy</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Housing-and-transport/Homelessness-in-our-community"  target="">Homelessness in our community</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Housing-and-transport/Social-and-seniors-housing"  target="">Social and seniors housing</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Housing-and-transport/Public-transport-options"  target="">Public transport options</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals" class="nav-has-children"  target="">Livestock and animals</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-11"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-11">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Barking-Dogs"  target="_self">Barking Dogs</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Bees-and-European-Wasps"  target="">Bees and European Wasps</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Cats"  target="_self">Cats</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Dangerous-Dogs"  target="_self">Dangerous Dogs</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Dog-Off-Leash-and-Prohibited-Areas"  target="_self">Dog Off Leash and Prohibited Areas</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Dog-poo"  target="_self">Dog poo</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Fireworks-and-thunderstorms"  target="">Fireworks and thunderstorms</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Foot-and-mouth-disease"  target="">Foot-and-mouth disease</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Impounded-Livestock"  target="">Impounded Livestock</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Injured-Or-Dead-Animals"  target="">Injured or dead animals</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Keeping-Livestock-Animals"  target="">Keeping livestock and animals</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Livestock-sales-Kyneton-Saleyards"  target="">Kyneton Saleyards</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Livestock-Droving-and-Grazing"  target="">Livestock Droving and Grazing</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Living-with-wildlife"  target="_self">Living with wildlife</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Lost-found-and-roaming-animals"  target="">Lost, found and roaming animals</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Pest-animals"  target="_self">Pest animals</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Pet-registration"  target="_self">Pet registration</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Livestock-Animals/Surrendering-your-pet"  target="_self">Surrendering your pet</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Live-Work/New-residents" class="nav-has-children"  target="">New residents</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-12"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-12">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/New-residents/Citizenship-ceremonies"  target="">Citizenship ceremonies</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/New-residents/My-Neighbourhood"  target="">My Neighbourhood</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Live-Work/Older-People" class="nav-has-children"  target="">Older people</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-13"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-13">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Older-People/Age-friendly-Community-Group-Directory"  target="">Age-friendly Community Group Directory</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Older-People/Carer-support-and-respite"  target="">Carer support and respite</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Older-People/Elder-Abuse"  target="">Elder abuse</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Older-People/Housing"  target="">Social and seniors housing</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Older-People/Exercise-Fitness"  target="">Exercise and fitness</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Older-People/Seniors-Festival-2026"  target="">Seniors Festival 2026!</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Older-People/Village-Connect"  target="">Village Connect</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Live-Work/Roads-Drains-Paths" class="nav-has-children"  target="">Roads, drains and paths</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-14"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-14">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Roads-Drains-Paths/Drains-Stormwater"  target="">Drains and stormwater</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Roads-Drains-Paths/Footpaths-and-nature-strips"  target="">Footpaths and nature strips</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Roads-Drains-Paths/Stormwater-and-neighbours"  target="">Stormwater and neighbours</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Roads-Drains-Paths/Parking"  target="">Parking</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Roads-Drains-Paths/Roads"  target="">Roads</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Roads-Drains-Paths/Driveways-and-crossovers"  target="">Driveways and crossovers</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Live-Work/Water-Wastewater" class="nav-has-children"  target="">Water and wastewater</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-15"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-15">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Water-Wastewater/Protecting-Our-Waterways"  target="">Protecting our waterways</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Water-Wastewater/Septic-Tanks"  target="">Septic tanks</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Water-Wastewater/Standpipes"  target="">Standpipes</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Water-Wastewater/Water-use-and-catchment-areas"  target="">Water use and catchment areas</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Water-Wastewater/Blocked-or-overflowing-drains"  target="">Blocked or overflowing drains</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Water-Wastewater/Legal-Point-of-Discharge"  target="">Legal Point of Discharge</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Water-Wastewater/Locating-drains-on-your-property"  target="">Locating drains on your property</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Water-Wastewater/Integrated-Water-Management"  target="">Integrated Water Management</a></li></ul></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Live-Work/Youth" class="nav-has-children"  target="">Youth</a><button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-5-nav-item-seq-16"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-5-nav-item-seq-16">
+          
+            <li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Youth/Escape-the-Vape"  target="">Escape the Vape</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Youth/Music-in-the-Sticks"  target="">Music in the Sticks</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Youth/Youth-Spaces"  target="">Youth Spaces</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Youth/Youth-Climate-Group"  target="">Youth Climate Group</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Youth/Your-Voice.-Your-Youth-Council"  target="_self">Your Voice. Your Youth Council</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Youth/Youth-eNews"  target="">Youth eNews</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Youth/Youth-events"  target="">Youth events</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Youth/Youth-Fest"  target="">Youth Fest</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Youth/Youth-Mental-Health-First-Aid"  target="">Youth Mental Health First Aid</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Youth/Youth-Strategy-Charter"  target="">Youth Strategy and Youth Charter</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Youth/Youth-Summit"  target="">Youth Summit</a></li><li  class=" "><a href="https://www.mrsc.vic.gov.au/Live-Work/Youth/Resilient-Futures-for-our-Young-People"  target="_self">Resilient Futures for our Young People</a></li></ul></li></ul></li>
+          
+            <li class="nav-section-quarters-3   nav-item-seq-6">
+<a href="https://www.mrsc.vic.gov.au/Contact-Us" class="nav-level-1 nav-has-children"  target="">Contact us</a>
+<button aria-label="Expand" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-6">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-6">
+
+          
+            <li class=" "><a  href="https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us" class=""  target="">Contact Us</a></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Contact-Us/Our-service-changes-during-Christmas-the-New-Year" class=""  target="">Our service changes during Christmas & the New Year</a></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Contact-Us/Complaints" class=""  target="">Complaints</a></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Contact-Us/Contact-your-councillors" class=""  target="">Councillors & Wards</a></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Contact-Us/Make-A-Payment" class=""  target="">Make a payment</a></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Contact-Us/Report-an-issue" class=""  target="">Report an issue or request online</a></li><li class=" "><a  href="https://www.mrsc.vic.gov.au/Contact-Us/Your-Say" class=""  target="">Your Say</a></li></ul></li>
+          
+            </ul>
+            </div>
+        </div>
+    </div>
+</div>
+            </header>
+            <div class="content-outer-container">
+                <div id="main" role="main" class="main-outer-container clearfix">
+                        
+                        <div class="content-main-container">
+                            <div class="grid">
+					            <div class="col-xs-12">
+						            <nav id="breadcrumbs-container" aria-label="You Are Here :">
+							            <span role="list">
+<span role="listitem">
+	<a href="https://www.mrsc.vic.gov.au/Home"  lang="en-AU">Home</a>
+	<span class="nav-separator" aria-hidden="true" role="presentation">/</span>
+</span>
+          <span role="listitem"><a href="https://www.mrsc.vic.gov.au/See-Do" >See & Do</a><span class='nav-separator' aria-hidden="true" role="presentation">/</span></span><span role="listitem">
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture" >
+		Arts and culture
+	</a>
+	<span class='nav-separator' aria-hidden="true" role="presentation">/</span>
+</span>
+<span role="listitem">
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture/Arts-and-Cultural-Events" >
+		Arts and Cultural Events
+	</a>
+	<span class='nav-separator' aria-hidden="true" role="presentation">/</span>
+</span>
+<span class="current-page" role="listitem" aria-current="page" >Performance season</span>
+          
+          </span>
+						            </nav>
+					            </div>
+                      
+					            <div class="col-xs-12">
+						            <div class="main-inner-container">
+                                        <div class="grid">							
+								            <div class="col-lg-4">								
+									            <div id="sub-navigation-outter-container" role="navigation" aria-label="Section Navigation">
+									            &nbsp;
+									            <div id="sub-navigation-container">
+                                <p class="sub-nav-header" role="heading" aria-level="2" id="in-this-section" >
+	In This Section
+</p>
+<ul><li class='nav-level-1 nav-active-path  nav-has-children'>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture"  target="">Arts and culture</a>
+	<ul><li class='nav-level-2   '>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture/Arts-Culture-eNewsletters"  target="">Arts & Culture eNews</a>
+	
+</li><li class='nav-level-2   '>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture/Creative-venues-for-hire"  target="">Creative venues for hire</a>
+	
+</li><li class='nav-level-2 nav-active-path  nav-has-children'>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture/Arts-and-Cultural-Events"  target="">Arts and Cultural Events</a>
+	<ul><li class='nav-level-3 nav-active-path nav-active-page '>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture/Arts-and-Cultural-Events/Performance-season"  target="">Performance season</a>
+	
+</li><li class='nav-level-3   '>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture/Arts-and-Cultural-Events/Ticketing-information"  target="">Ticketing information</a>
+	
+</li><li class='nav-level-3   '>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture/Arts-and-Cultural-Events/Creative-Kids-school-holiday-program"  target="">Creative Kids school holiday program</a>
+	
+</li></ul>
+</li><li class='nav-level-2   nav-has-children'>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture/Get-Involved-In-The-Arts"  target="">Get involved in  the arts</a>
+	
+</li></ul>
+</li><li class='nav-level-1   nav-has-children'>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Community-Facilities"  target="">Community facilities</a>
+	
+</li><li class='nav-level-1   nav-has-children'>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Culture-Heritage"  target="">Culture and heritage</a>
+	
+</li><li class='nav-level-1   nav-has-children'>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards"  target="">Events and Awards</a>
+	
+</li><li class='nav-level-1   '>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Geographic-Profile"  target="">Geographic profile</a>
+	
+</li><li class='nav-level-1   nav-has-children'>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Hanging-Rock"  target="">Hanging Rock</a>
+	
+</li><li class='nav-level-1   '>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Local-maps"  target="">Local maps</a>
+	
+</li><li class='nav-level-1   nav-has-children'>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Parks-Gardens-Reserves"  target="">Parks, gardens and reserves</a>
+	
+</li><li class='nav-level-1   '>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/School-Holiday-Activities"  target="">School holiday activities</a>
+	
+</li><li class='nav-level-1   nav-has-children'>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Swimming-Sport-Fitness"  target="">Swimming, sport and fitness</a>
+	
+</li><li class='nav-level-1   nav-has-children'>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Townships"  target="">Townships</a>
+	
+</li><li class='nav-level-1   '>
+	<a href="https://www.mrsc.vic.gov.au/See-Do/Visitor-Information"  target="">Visitor Information Centres</a>
+	
+</li></ul>
+									            </div>
+									            </div>
+								            </div>
+								            <div class="col-xs-12 col-lg-8">
+							                <div id="main-content" class="main-container clearfix">
+							                  <div id="readspeaker_button_default" class="rs_skip rsbtn rs_preserve rs_position_right">
+    <a rel="nofollow" class="rsbtn_play" accesskey="L" title="Listen to this page using ReadSpeaker" href="//app-oc.readspeaker.com/cgi-bin/rsent?customerid=6739&amp;lang=en_au&amp;readid=main-content&amp;url=https%3A%2F%2Fwww.mrsc.vic.gov.au%2FSee-Do%2FArts-Culture%2FArts-and-Cultural-Events%2FPerformance-season">
+        <span class="rsbtn_left rsimg rspart"><span class="rsbtn_text"><span>Listen</span></span></span>
+        <span class="rsbtn_right rsimg rsplay rspart"></span>
+    </a>
+</div>
+                                <!-- OC Layout Element Conent Template -->
+							                  <!--normalTemplateStart--><h1 class='oc-page-title '>Performance season</h1>
+
+
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/2/see-amp-do/arts-amp-culture/venues/comedy-festival.jpg?dimension=pageimage&w=480">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/2/see-amp-do/arts-amp-culture/venues/comedy-festival.jpg?dimension=pageimage&w=480">
+  <source srcset="/files/assets/public/v/2/see-amp-do/arts-amp-culture/venues/comedy-festival.jpg?dimension=pageimage&w=480">
+  <img class="main-page-image" src="/files/assets/public/v/2/see-amp-do/arts-amp-culture/venues/comedy-festival.jpg?dimension=pageimage&w=480" alt="Comedy-Festival" />
+</picture> 
+      
+<p>Our annual performance season features a range of events, including comedy, music, panel discussions, theatre, and film screenings. All upcoming events are listed as information becomes available.&nbsp;</p>
+<p>You can also find out in advance what's coming up and opportunities for pre-sale tickets by subscribing to&nbsp;our Arts &amp; Culture <a href="https://www.mrsc.vic.gov.au/See-Do/Arts-Culture/Arts-Culture-eNewsletters">eNewsletter</a>.</p>
+<p><span class="emphasis-box-2">Please note the Box Office will be closed from Monday 21 December 2026 to Friday 8 January 2027. We will respond to any phone and email enquiries when we reopen on Monday 11 January.</span></p>
+<p><div class="oc-quick-list oc-quick-list-special oc-quick-list-event-1 clearfix"><div class="grid"><div class="list-container events-list-container left" role="list"><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Whats-on-around-the-shire/Steve-Kilbey-of-The-Church"  target="">
+			<H2 class="list-item-title">Steve Kilbey of The Church</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/168mm-x-163mm-300dpi.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/168mm-x-163mm-300dpi.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/168mm-x-163mm-300dpi.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/168mm-x-163mm-300dpi.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">13</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Macedon Ranges Arts & Culture and Luna Live present Steve Kilbey of The Church at the Kyneton Town Hall
+				</span>
+			</p>
+			<p class="list-item-address">Kyneton Town Hall,&nbsp;129 Mollison St,&nbsp;Kyneton&nbsp;3444</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Music</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Whats-on-around-the-shire/Hannah-Gadsby"  target="">
+			<H2 class="list-item-title">Hannah Gadsby: Meat Tray</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/han27_noo_800x600.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/han27_noo_800x600.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/han27_noo_800x600.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/han27_noo_800x600.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">20</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Macedon Ranges Arts & Culture and Token Events proudly present Hannah Gadsby: Meat Tray at Kyneton Town Hall
+				</span>
+			</p>
+			<p class="list-item-address">Kyneton Town Hall,&nbsp;129 Mollison St,&nbsp;Kyneton&nbsp;3444</p>
+			<p class="published-on small-text">1 more date</p>
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Theatre and shows</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Whats-on-around-the-shire/Ross-Wilson"  target="">
+			<H2 class="list-item-title">Ross Wilson & The Peaceniks - 50 Years Of Hits</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/2/see-amp-do/arts-amp-culture/2026-events/ross-wilson-website-image.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/2/see-amp-do/arts-amp-culture/2026-events/ross-wilson-website-image.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/2/see-amp-do/arts-amp-culture/2026-events/ross-wilson-website-image.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/2/see-amp-do/arts-amp-culture/2026-events/ross-wilson-website-image.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">26</span>
+<span class="part-month">Feb</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Flying Saucer presents for one night only at the Kyneton Town Hall - Ross Wilson & The Peaceniks - 50 Years Of Hits, supported by Gretta Ziller.
+				</span>
+			</p>
+			<p class="list-item-address">Kyneton Town Hall,&nbsp;129 Mollison Street,&nbsp;Kyneton&nbsp;3444</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Music</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Whats-on-around-the-shire/Don-Watson"  target="">
+			<H2 class="list-item-title">Don Watson on The United States: Sacred & Profane</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/don-watson-web-page-asset-updated.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/don-watson-web-page-asset-updated.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/don-watson-web-page-asset-updated.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/don-watson-web-page-asset-updated.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">03</span>
+<span class="part-month">Mar</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Macedon Ranges Arts & Culture and Northern Books present Don Watson speaking on The United States of America at Kyneton Town Hall
+				</span>
+			</p>
+			<p class="list-item-address">Kyneton Town Hall,&nbsp;129 Mollison St,&nbsp;Kyneton&nbsp;3444</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Theatre and shows</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Whats-on-around-the-shire/Running-in-the-Shadows"  target="">
+			<H2 class="list-item-title">Running in the Shadows of Fleetwood Mac</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/180-x-180.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/180-x-180.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/180-x-180.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/180-x-180.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">20</span>
+<span class="part-month">Mar</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Macedon Ranges Arts & Culture and Coast 2 Coast Events present Running in the Shadows of Fleetwood Mac at Kyneton Town Hall
+				</span>
+			</p>
+			<p class="list-item-address">Kyneton Town Hall,&nbsp;129 Mollison St,&nbsp;Kyneton&nbsp;3444</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Music</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Whats-on-around-the-shire/Akmal-My-Family-and-Other-Criminals"  target="">
+			<H2 class="list-item-title">Akmal - My Family and Other Criminals</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/akmal_myfamily_1600x1200.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/akmal_myfamily_1600x1200.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/akmal_myfamily_1600x1200.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/akmal_myfamily_1600x1200.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">02</span>
+<span class="part-month">Apr</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Macedon Ranges Arts & Culture and A-List Entertainment present Akmal - My Family and Other Criminals at the Kyneton Town Hall
+				</span>
+			</p>
+			<p class="list-item-address">Kyneton Town Hall,&nbsp;129 Mollison St,&nbsp;Kyneton&nbsp;3444</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Theatre and shows</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Whats-on-around-the-shire/Seven-Drunken-Nights"  target="">
+			<H2 class="list-item-title">Seven Drunken Nights: A Tribute to The Dubliners</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/sdn-2027-1080x1080px.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/sdn-2027-1080x1080px.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/sdn-2027-1080x1080px.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/sdn-2027-1080x1080px.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">19</span>
+<span class="part-month">Jun</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Macedon Ranges Arts & Culture and Andrew Kay & Associates present Seven Drunken Nights at Kyneton Town Hall
+				</span>
+			</p>
+			<p class="list-item-address">Kyneton Town Hall,&nbsp;129 Mollison St,&nbsp;Kyneton&nbsp;3444</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Music</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Whats-on-around-the-shire/Georgie-Carroll"  target="">
+			<H2 class="list-item-title">Nurse Georgie Carroll: INFECTIOUS</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/georgiecarroll_infectious_1080x1080.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/georgiecarroll_infectious_1080x1080.jpg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/georgiecarroll_infectious_1080x1080.jpg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/georgiecarroll_infectious_1080x1080.jpg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">17</span>
+<span class="part-month">Jul</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Macedon Ranges Arts & Culture and A-List Entertainment present Nurse Georgie Carroll: INFECTIOUS at Kyneton Town Hall
+				</span>
+			</p>
+			<p class="list-item-address">Kyneton Town Hall,&nbsp;129 Mollison St,&nbsp;Kyneton&nbsp;3444</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Theatre and shows</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show" role="listitem">	
+	<article>
+		<a href="https://www.mrsc.vic.gov.au/See-Do/Events-and-Awards/Whats-on-around-the-shire/Kate-Miller-Heidke"  target="">
+			<H2 class="list-item-title">Kate Miller-Heidke: The Sirens & The Stars Tour</H2>		
+			<p class='oc-thumbnail-image'>
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/1.-kmh-sirens-stars-tour-art-photo-1-by-simon-lekias-crop.jpeg?dimension=smallthumbnail&w=150&h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/1.-kmh-sirens-stars-tour-art-photo-1-by-simon-lekias-crop.jpeg?dimension=smallthumbnail&w=150&h=100">
+  <source srcset="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/1.-kmh-sirens-stars-tour-art-photo-1-by-simon-lekias-crop.jpeg?dimension=smallthumbnail&w=150&h=100">
+  <img class="thumbnail-image right" src="/files/assets/public/v/1/see-amp-do/arts-amp-culture/2027-events/1.-kmh-sirens-stars-tour-art-photo-1-by-simon-lekias-crop.jpeg?dimension=smallthumbnail&w=150&h=100"  alt=""/>
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">19</span>
+<span class="part-month">Aug</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Macedon Ranges Arts & Culture, Craft Music & One Louder present Kate Miller-Heidke: The Sirens & The Stars Tour at Kyneton Town Hall.
+				</span>
+			</p>
+			<p class="list-item-address">Kyneton Town Hall,&nbsp;129 Mollison St,&nbsp;Kyneton&nbsp;3444</p>
+			
+			<p class="tagged-as-list">
+	<span class='label'>Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Music</span></p>
+		</a>
+	</article>
+</div></div></div></div>
+</p>
+      
+
+
+<!--normalTemplateEnd-->
+                                
+                                
+<script type="text/javascript">
+    function ctl10_divFormContainer_ValidateSeamlessForm() {
+        var $ = $seamless.$;
+        
+        $('a[href$="se_form"], a[href*="se_form_JsDatePicker_dateInput_text"], a.captcha-class',
+                    document.getElementById('ctl10_divFormContainer'))
+        .each(function () {
+            this.onclick = function () {
+                $($(this).attr('href')).trigger('focus');
+                return false;
+            }
+        });
+    }
+</script>
+
+<div>
+	<div id="ctl10_divFormContainer" class="se-form-container">
+        <div class="sc-feedback-form sc-form">
+   <div class="sc-form-errors">
+      
+   </div>
+          
+		
+				
+			
+				
+			
+				<div class="sc-element-container sc-radio-button generic-form-radiobutton">
+	<fieldset>
+		<legend>
+			<span id='span_ctl10_rpControls_ctl02_fiControl_se_form' class='sc-label se-matrix-control-label'>Was this page useful?<span class="se-form-required-asterisk"> * </span> <span class="se-form-required-text">(required)</span></span>
+   			<span class="sc-description">Help us improve this site</span>
+		</legend>
+   		<div class="sc-form-control"><ul id="ctl10_rpControls_ctl02_fiControl_se_form" class="generic-form-radiobutton" aria-labelledby="span_ctl10_rpControls_ctl02_fiControl_se_form">
+	<li><input id="ctl10_rpControls_ctl02_fiControl_se_form_0" type="radio" name="ctl10$rpControls$ctl02$fiControl$se_form" value="Yes" /><label for="ctl10_rpControls_ctl02_fiControl_se_form_0">Yes</label></li>
+	<li><input id="ctl10_rpControls_ctl02_fiControl_se_form_1" type="radio" name="ctl10$rpControls$ctl02$fiControl$se_form" value="Maybe" /><label for="ctl10_rpControls_ctl02_fiControl_se_form_1">Maybe</label></li>
+	<li><input id="ctl10_rpControls_ctl02_fiControl_se_form_2" type="radio" name="ctl10$rpControls$ctl02$fiControl$se_form" value="No" /><label for="ctl10_rpControls_ctl02_fiControl_se_form_2">No</label></li>
+
+</ul></div>
+	</fieldset>   
+</div>
+          
+			
+				<div class="sc-element-container sc-textarea generic-form-textarea">
+   <div class="sc-label"><label for='ctl10_rpControls_ctl03_fiControl_se_form'>How can we improve this page?</label></div>
+   <div class="sc-description"></div>
+   <div class="sc-form-control"><textarea name="ctl10$rpControls$ctl03$fiControl$se_form" rows="2" cols="20" id="ctl10_rpControls_ctl03_fiControl_se_form" class="generic-form-textarea" maxlength="1000">
+</textarea></div>
+</div>
+          
+			
+				<div class="sc-element-container sc-textbox generic-form-textbox">
+   <div class="sc-label"><label for='ctl10_rpControls_ctl04_fiControl_se_form'>Please enter your email address if you would like a response to your feedback.</label></div>
+   <div class="sc-description"></div>
+   <div class="sc-form-control"><input name="ctl10$rpControls$ctl04$fiControl$se_form" type="text" maxlength="300" id="ctl10_rpControls_ctl04_fiControl_se_form" class="generic-form-textbox" /></div>
+</div>
+          
+			
+		<div id="ctl10_pnlCaptcha">
+	
+		    <div class="sc-element-container sc-captcha">
+	<fieldset>
+	<legend>
+	   <div class="sc-captcha-description"><span class="sc-captcha-description-text">Type the characters you see in the image below<span><span class="se-form-required-asterisk"> * </span> <span class="se-form-required-text">(Required)</span></div>
+   </legend>
+   <div class="sc-captcha-image">
+   	<div id="ctl10_CAPTCHA_Image" class="RadCaptcha RadCaptcha_Default  CaptchaImageDiv">
+		<!-- 2020.1.114.45 --><span id="ctl10_CAPTCHA_Image_ctl00" style="color:Red;visibility:hidden;"></span><div id="ctl10_CAPTCHA_Image_SpamProtectorPanel" class="CaptchaImageDiv">
+			<div id="ctl10_CAPTCHA_Image_ctl01">
+				<img id="ctl10_CAPTCHA_Image_CaptchaImageUP" alt="Type the letters in the image or Type the first letter of the words spoken in the audio." src="../../../Telerik.Web.UI.WebResource.axd?type=rca&amp;isc=true&amp;guid=ae157624-ab64-4868-b8b2-44fc58955560" style="height:50px;width:180px;border-width:0px;display:block;" /><a id="ctl10_CAPTCHA_Image_CaptchaLinkButton" class="rcRefreshImage" title="Generate new image" href="javascript:__doPostBack(&#39;ctl10$CAPTCHA_Image$CaptchaLinkButton&#39;,&#39;&#39;)" style="display:block;">Generate new image</a><span style='display:none;'>&nbsp;</span><a href="../../../Telerik.Web.UI.WebResource.axd?type=cah&amp;isc=true&amp;guid=ae157624-ab64-4868-b8b2-44fc58955560" id="ctl10_CAPTCHA_Image_CaptchaAudioCodeUP" title="Read aloud" class="rcCaptchaAudioLink" style="display:block;">Read aloud</a>
+			</div>
+		</div><input id="ctl10_CAPTCHA_Image_ClientState" name="ctl10_CAPTCHA_Image_ClientState" type="hidden" />
+	</div>
+   </div>
+   <div class="sc-captcha-input"><label for="ctl10_CAPTCHA_Input" class="visuallyhidden">Please enter the text in the image</label><input name="ctl10$CAPTCHA_Input" type="text" maxlength="5" id="ctl10_CAPTCHA_Input" /></div>
+   </fieldset>
+</div>
+          
+		
+</div>
+		<div class="sc-form-submit-row">
+	<div class="sc-form-submit-button-container">
+		<input type="submit" name="ctl10$ctl00" value="Submit Feedback" onclick="javascript:WebForm_DoPostBackWithOptions(new WebForm_PostBackOptions(&quot;ctl10$ctl00&quot;, &quot;&quot;, true, &quot;&quot;, &quot;&quot;, false, false))" />
+	</div>
+	<div class="sc-form-clear-button-container">
+		<input type="reset" value="Cancel">
+	</div>
+</div>
+</div>
+<script>
+$(document).ready(function(){
+  if(typeof(OpenCities.SeamlessForms.init) == "function")
+  {
+	  OpenCities.SeamlessForms.init();
+  }
+});
+</script>
+          
+	</div>
+	
+	
+</div>
+                                
+							                </div>
+							                </div>
+							             </div>
+						            </div>
+						            </div>
+                        <div class="col-xs-12">
+					            	<div class="share-page-container share-page-link-right share-page-link-small share-page-link-rounded share-page-link-no-labels" data-item-id="5b6d2b9f-d3d0-4758-8b78-cfef20adbeb7" id="share-page-container clearfix">
+                                        <section aria-labelledby="share-page-info-label">
+                                            <span id="share-page-info-label" class="share-page-info">Share</span><ul class="share-page-links no-translate"><li><a href="#" target="_self" class="share-page-link share-page-link-print" data-channel="print" data-channel-id="5"><i aria-hidden="true"></i><span class="share-page-link-name share-page-link-name-print">Print</span></a></li><li><a href="mailto:?Body=https%3a%2f%2fwww.mrsc.vic.gov.au%2fSee-Do%2fArts-Culture%2fArts-and-Cultural-Events%2fPerformance-season" target="_self" class="share-page-link share-page-link-email" data-channel="email" data-channel-id="3"><i aria-hidden="true"></i><span class="share-page-link-name share-page-link-name-email">Email</span></a></li><li><a href="https://www.facebook.com/sharer/sharer.php?u=https%3a%2f%2fwww.mrsc.vic.gov.au%2fSee-Do%2fArts-Culture%2fArts-and-Cultural-Events%2fPerformance-season" target="{ShareTarget}" class="share-page-link share-page-link-facebook" data-channel="facebook" data-channel-id="1"><i aria-hidden="true"></i><span class="share-page-link-name share-page-link-name-facebook">Facebook</span></a></li><li><a href="https://twitter.com/share?url=https%3a%2f%2fwww.mrsc.vic.gov.au%2fSee-Do%2fArts-Culture%2fArts-and-Cultural-Events%2fPerformance-season" target="_blank" class="share-page-link share-page-link-x" data-channel="x" data-channel-id="2"><i aria-hidden="true"></i><span class="share-page-link-name share-page-link-name-x">X</span></a></li></ul>
+                                        </section>
+                                    </div></div>
+					                  </div>
+                        </div>
+                        <div class="back-to-top-container text-center">
+                            <a href="#body-top" id="back-to-top"><i aria-hidden="true"></i><span class="js-visuallyhidden">Back to top</span></a>
+                        </div>
+                </div>
+            </div><!--groupTemplateEnd-->
+            <footer>
+                
+                    <div class="footer-outer-container footer-first-row">
+                        <div class="footer-container clearfix">
+                            <div class="grid grid-pad">
+                                <div class="col-xs-12 col-s-6 col-m-4  contact-us-footer-widget" >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Contact us</h3>
+			
+	<p>Call&nbsp;<a href="tel:0354220333">(03) 5422 0333</a><span style="font-size: 1em;">&nbsp;</span></p>
+<p>Visit a <a href="https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us">customer service centre</a>&nbsp;</p>
+
+
+	
+	
+</div><div class="col-xs-12 col-s-12 col-m-4 " >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Connect with us</h3>
+			
+	
+	<ul class="footer-links with-icons social-media-links">  <li class="footer-link-facebook">
+	<a href="https://www.facebook.com/MacedonRangesShireCouncil" target="_blank"  >
+<i aria-hidden="true"></i>Like us on Facebook
+</a>
+</li>
+          <li class="footer-link-instagram">
+	<a href="https://www.instagram.com/macedonrangessc/" target="_self"  >
+<i aria-hidden="true"></i>Follow us on Instagram
+</a>
+</li>
+          <li class="footer-link-linkedin">
+	<a href="https://www.linkedin.com/company/macedon-ranges-shire-council" target="_blank"  >
+<i aria-hidden="true"></i>Follow us on LinkedIn
+</a>
+</li>
+          <li class="footer-link-">
+	<a href="https://www.mrsc.vic.gov.au/Contact-Us/Contact-Us" target="_self"  >
+<i aria-hidden="true"></i>Other social media
+</a>
+</li>
+           </ul>
+	
+</div><div class="col-xs-12 col-s-12 col-m-4 " >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Visit Macedon Ranges</h3>
+			
+	
+	<ul class="footer-links with-icons social-media-links">  <li class="footer-link-">
+	<a href="https://www.visitmacedonranges.com/" target="_self"  >
+<i aria-hidden="true"></i>Visit Macedon Ranges
+</a>
+</li>
+          <li class="footer-link-instagram">
+	<a href="https://www.instagram.com/visitmacedonranges/" target="_self"  >
+<i aria-hidden="true"></i>Visit Macedon Ranges
+</a>
+</li>
+          <li class="footer-link-facebook">
+	<a href="https://www.facebook.com/MacedonRangesNaturallyCool/" target="_self"  >
+<i aria-hidden="true"></i>Macedon Ranges Naturally Cool
+</a>
+</li>
+           </ul>
+	
+</div><div class="col-xs-12 col-s-12 col-m-12 col-lg-12" >
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Acknowledgement of Country</h3>
+			
+	<p>Macedon Ranges Shire Council acknowledges the Dja Dja Wurrung, Taungurung and Wurundjeri Woi Wurrung Peoples as the Traditional Owners and Custodians of this land and waterways. Council recognises their living cultures and ongoing connection to Country and pays respect to their Elders past, present and emerging. Council also acknowledges local Aboriginal and/or Torres Strait Islander residents of Macedon Ranges for their ongoing contribution to the diverse culture of our community.</p>
+
+
+	
+	
+</div>
+                            </div>
+                        </div>
+                    </div>
+                
+                <div class="footer-outer-container footer-second-row">
+                    <div class="footer-container clearfix">
+                        <div class="grid grid-pad footer-secondary-links">
+                            <div class="col-xs-12 col-m-7">
+                                
+                                    <div><a href="https://www.mrsc.vic.gov.au/About-Council/Tenders-Contractors" target="_self"  >ABN: 42 686 389 537</a>&nbsp;| <a href="https://www.mrsc.vic.gov.au/Privacy-and-disclaimers/Disclaimer-Copyright" target="_self"  >Disclaimer & Copyright</a>&nbsp;| <a href="https://www.mrsc.vic.gov.au/Privacy-and-disclaimers/Website-Privacy-Statement" target="_self"  >Privacy Statement</a>&nbsp;| <a href="https://www.mrsc.vic.gov.au/System-pages/Sitemap" target="_self"  >Sitemap</a></div>
+                                
+                            </div>
+                            <div class="col-xs-12 col-m-5 powered-by">
+                                <div class="right">
+                                    &copy; 2026 Macedon Ranges Shire Council&nbsp;|&nbsp;<span class="powered-by">Powered by <a href="https://granicus.com/solution/govaccess/opencities/" target="_blank">Granicus</a></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </footer>
+        </div>
+    </div>
+
+    <script src="/files/oc-resources/720cfbd8-df7e-4b88-bf92-e218d51ee173/JsTextSnippets.js?ocsvclang=en-AU" type="text/javascript"></script><script>OpenCitiesResourceStrings["Sys Js MyArea Enter street address"] = "Enter street address";</script>
+    
+    <script type="text/javascript">
+    window._monsido = window._monsido || {
+        token: "GV6Pna6feLfNB_x_83JJ5Q",
+        statistics: {
+            enabled: true,
+            documentTracking: {
+                enabled: true,
+                documentCls: "monsido_download",
+                documentIgnoreCls: "monsido_ignore_download",
+                documentExt: ["pdf","xls","xlsx","doc","docx"],
+            },
+        },
+    };
+</script>
+<script type="text/javascript" async src="https://app-script.monsido.com/v2/monsido-script.js"></script>
+
+<!-- Google Tag Manager (noscript) -->
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P4Q28N6T"
+height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
+<!-- End Google Tag Manager (noscript) -->
+
+
+
+<script id="COVID_TEMP-messages" type="text/template">
+    <div data-nosnippet>
+
+<div class="item">
+	<div class="title">240 litre bins are currently unavailable</div>
+	<div class="description">240 litre FOGO and Recycling bins are currently unavailable. Council are expecting 240 litre bins to be available from early January 2027. Residents can dispose of cardboard, polystyrene and soft plastic for free at our resource recovery facilities.</div>
+	<div class="link"><p class="view-page-link"><a href="https://www.mrsc.vic.gov.au/Live-Work/Bins-Rubbish-Recycling/Resource-Recovery-Facilities/Resource-Recovery-Facility-Locations-and-Hours"  target="_self">Find out more</a></p></div>
+	<div class="type">Announcement</div>
+	<div class="conditions"><a href="/Live-Work/Bins-Rubbish-Recycling/Bins-and-collection-days/Order-bins"  target="_self" >startswith</a></div>	
+</div><div class="item">
+	<div class="title">Cat Trap Hire paused over festive season</div>
+	<div class="description">Macedon Ranges Shire Council Cat Trap Hire paused over the Festive Season from Monday 21 December 2026. Hire services will recommence from Monday 4th January 2027. For enquiries during this time, call (03) 5422 0333</div>
+	<div class="link"></div>
+	<div class="type">Announcement</div>
+	<div class="conditions"><a href="/Live-Work/Livestock-Animals/Lost-found-and-roaming-animals/Cat-trap-hire"  target="_self" >equals</a></div>	
+</div><div class="item">
+	<div class="title">Bin collections during Christmas and New Year</div>
+	<div class="description">Bin collection days will change over the Christmas period and New Year period.</div>
+	<div class="link"><p class="view-page-link"><a href="https://www.mrsc.vic.gov.au/Contact-Us/Services-over-Christmas-and-the-New-Year"  target="_self">View bin collection days over Christmas period</a></p></div>
+	<div class="type">Announcement</div>
+	<div class="conditions"><a href="/Live-Work/Bins-Rubbish-Recycling/Resource-Recovery-Facilities"  target="_self" >equals</a></div>	
+</div><div class="item">
+	<div class="title">Christmas and New Year service hours</div>
+	<div class="description">Council services and opening hours will change over the Christmas and New Year period.</div>
+	<div class="link"><p class="view-page-link"><a href="https://www.mrsc.vic.gov.au/Contact-Us/Services-over-Christmas-and-the-New-Year"  target="_self">View holiday opening hours and service changes</a></p></div>
+	<div class="type">Announcement</div>
+	<div class="conditions"><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Kyneton-Toyota-Sports-Aquatic-Centre"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Gisborne-Aquatic-Centre"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Gisborne-Fitness-Centre"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Macedon-Ranges-Sports-Precinct"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Macedon-Ranges-Sports-Precinct"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Riddells-Creek-Leisure-Centre"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Romsey-Recreation-Centre"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/The-Stadium-Gisborne"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Woodend-Buffalo-Sports-Stadium"  target="_self" >equals</a><a href="/See-Do/Culture-Heritage/Kyneton-Museum"  target="_self" >equals</a><a href="/See-Do/Hanging-Rock"  target="_self" >equals</a><a href="/Live-Work/Children/Maternal-Child-Health"  target="_self" >equals</a><a href="/Live-Work/Children/Kindergarten-and-childcare"  target="_self" >equals</a><a href="/See-Do/Culture-Heritage/Kyneton-Museum"  target="_self" >equals</a></div>	
+</div><div class="item">
+	<div class="title">12 Days of Christmas</div>
+	<div class="description">12 Days of Christmas - Join a Direct Debit membership and receive 4 weeks FREE!</div>
+	<div class="link"><p class="view-page-link"><a href="https://www.mrsc.vic.gov.au/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Kyneton-Toyota-Sports-Aquatic-Centre/Special-Offer"  target="_self">Find out more</a></p></div>
+	<div class="type">Announcement</div>
+	<div class="conditions"><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Kyneton-Toyota-Sports-Aquatic-Centre/Aquatic-Programs-Fees-KTSAC"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Kyneton-Toyota-Sports-Aquatic-Centre/Memberships-Passes"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Gisborne-Aquatic-Centre/Aquatic-entry-fees-and-programs-GAC"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Gisborne-Aquatic-Centre/Memberships-Passes"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Gisborne-Fitness-Centre/Memberships-Passes"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Sport-Fitness/Fitness-Centres/Memberships-Passes"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Gisborne-Fitness-Centre/Members-Portal"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Gisborne-Aquatic-Centre/Members-Portal"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Kyneton-Toyota-Sports-Aquatic-Centre"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Kyneton-Toyota-Sports-Aquatic-Centre/Pool-Availability-KTSAC"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Kyneton-Toyota-Sports-Aquatic-Centre/Opening-Hours-and-Group-Fitness-Timetables-KTSAC"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Kyneton-Toyota-Sports-Aquatic-Centre/Fitness-Centre-KTSAC"  target="_self" >equals</a></div>	
+</div><div class="item">
+	<div class="title">12 Days of Christmas</div>
+	<div class="description">12 Days of Christmas - Join a Direct Debit membership and receive 4 weeks FREE!</div>
+	<div class="link"><p class="view-page-link"><a href="https://www.mrsc.vic.gov.au/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Kyneton-Toyota-Sports-Aquatic-Centre/Special-Offer"  target="_self">Find out more</a></p></div>
+	<div class="type">Announcement</div>
+	<div class="conditions"><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Kyneton-Toyota-Sports-Aquatic-Centre/Aquatic-Programs-Fees-KTSAC"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Kyneton-Toyota-Sports-Aquatic-Centre/Memberships-Passes"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Gisborne-Aquatic-Centre/Aquatic-entry-fees-and-programs-GAC"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Gisborne-Aquatic-Centre/Memberships-Passes"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Gisborne-Fitness-Centre/Memberships-Passes"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Sport-Fitness/Fitness-Centres/Memberships-Passes"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Gisborne-Fitness-Centre/Members-Portal"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Gisborne-Aquatic-Centre/Members-Portal"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Kyneton-Toyota-Sports-Aquatic-Centre"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Kyneton-Toyota-Sports-Aquatic-Centre/Pool-Availability-KTSAC"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Kyneton-Toyota-Sports-Aquatic-Centre/Opening-Hours-and-Group-Fitness-Timetables-KTSAC"  target="_self" >equals</a><a href="/See-Do/Swimming-Sport-Fitness/Pools-and-leisure-centres/Kyneton-Toyota-Sports-Aquatic-Centre/Fitness-Centre-KTSAC"  target="_self" >equals</a></div>	
+</div><div class="item">
+	<div class="title">Disclaimer</div>
+	<div class="description">All listings in this Business Directory are created and maintained by the businesses themselves. Council does not endorse the business, products, or services listed in this directory.</div>
+	<div class="link"></div>
+	<div class="type">Announcement</div>
+	<div class="conditions"><a href="/About-Council/Local-Directories/Find-a-business/"  target="_self" >startswith</a></div>	
+</div><div class="item">
+	<div class="title">2025/26 Annual Report adopted</div>
+	<div class="description">Our 2025/26 Annual Report was adopted at the 28 October 2026 Council Meeting and is available to download below:</div>
+	<div class="link"></div>
+	<div class="type">Announcement</div>
+	<div class="conditions"><a href="/About-Council/Our-Council/Annual-and-quarterly-reports"  target="_self" >equals</a></div>	
+</div><div class="item">
+	<div class="title">Cr Bonanno - leave of absence</div>
+	<div class="description">Council approved a leave of absence for Dominic Bonanno from 24 September 2026 until 30 November 2026 under section 35(4) of the Local Government Act 2020.<br/><br/><br/>During this time, please contact your other Ward councillors or call our customer service team on (03) 5422 0333.</div>
+	<div class="link"></div>
+	<div class="type">Announcement</div>
+	<div class="conditions"><a href="/Live-Work/New-residents/My-Neighbourhood/Councillor-Dominic-Bonanno"  target="_self" >equals</a></div>	
+</div><div class="item">
+	<div class="title">Cr Kendall - leave of absence</div>
+	<div class="description">Council approved a leave of absence for Kate Kendall under section 35(4) of the Local Government Act 2020, commencing 1 October 2026 and concluding upon the declaration of the result for the District of Macedon in the 2026 Victorian State Election.<br/><br/><br/>During this time, please contact your other Ward councillors or call our customer service team on (03) 5422 0333.</div>
+	<div class="link"></div>
+	<div class="type">Announcement</div>
+	<div class="conditions"><a href="/Live-Work/New-residents/My-Neighbourhood/Councillor-Kate-Kendall"  target="_self" >equals</a></div>	
+</div><div class="item">
+	<div class="title">Dogs must be on leash</div>
+	<div class="description">As of the 1 October 2026, this location is no longer a designated off leash dog area. Dogs must be on leash at all times.</div>
+	<div class="link"></div>
+	<div class="type">Announcement</div>
+	<div class="conditions"><a href="/See-Do/Parks-Gardens-Reserves/Find-a-park/I.R.-Robertson-Reserve"  target="_self" >equals</a></div>	
+</div><div class="item">
+	<div class="title">Latest Top Paddock article (April 2026)</div>
+	<div class="description">If you've landed here after clicking the latest Top Paddock link in our April eNewsletter - sorry about that - there was a mistake in the link! You can still read what you were looking for via the link below.</div>
+	<div class="link"><p class="view-page-link"><a href="https://www.mrsc.vic.gov.au/Live-Work/Environment/Land-Management/Healthy-Landscapes/Top-Paddock-articles/Resilience"  target="_self">Read the latest article</a></p></div>
+	<div class="type">Announcement</div>
+	<div class="conditions"><a href="/Live-Work/Environment/Land-Management/Healthy-Landscapes/Top-Paddock-articles/Recent-Rain-Rethink-Responding-and-Resilience"  target="_self" >equals</a></div>	
+</div><div class="item">
+	<div class="title">Safety reminder</div>
+	<div class="description">Asbestos is dangerous when you breath in fibres as dust, which can happen if materials are damaged, crumbling, cut, drilled, sawed, or disturbed. Before starting any property improvement projects or renovations, check for asbestos with a qualified professional. If found, use a licensed removalist for safe handling. If you choose to remove it, follow strict safety precautions.</div>
+	<div class="link"><p class="view-page-link"><a href="https://www.asbestos.vic.gov.au/"  target="_self">Guidance on removal, personal protective equipment (PPE) use, and decontamination</a></p></div>
+	<div class="type">Warning</div>
+	<div class="conditions"><a href="/Live-Work/Bins-Rubbish-Recycling/Resource-Recovery-Facilities/Safe-asbestos-disposal-point"  target="_self" >equals</a><a href="/Build-Plan/Build-Renovate-Extend/Asbestos"  target="_self" >equals</a><a href="/Live-Work/Bins-Rubbish-Recycling/Resource-Recovery-Facilities/Building-Rubbish-Asbestos"  target="_self" >equals</a></div>	
+</div><div class="item">
+	<div class="title">Office closures over Christmas & New Year</div>
+	<div class="description">Council’s customer service centres in Gisborne, Kyneton, Romsey and Woodend will be closed from 12:30pm on Thursday 24 December. <br/><br/>All offices will reopen on Monday 4 January 2026 at the following times: Gisborne: 8.30am, Kyneton: 8.30am, Romsey: 9.30am</div>
+	<div class="link"><p class="view-page-link"><a href="https://www.mrsc.vic.gov.au/Contact-Us/Services-over-Christmas-and-the-New-Year"  target="_self">View holiday opening hours and service changes</a></p></div>
+	<div class="type">Announcement</div>
+	<div class="conditions"><a href="/Contact-Us/Contact-Us"  target="_self" >equals</a><a href="/Contact-Us/Report-an-issue"  target="_self" >equals</a><a href="/See-Do/Our-Facilities/Find-A-Venue/Woodend-Community-Centre-and-Library"  target="_self" >equals</a><a href="/See-Do/Our-Facilities/Find-A-Venue/Romsey-Hub"  target="_self" >equals</a><a href="/See-Do/Our-Facilities/Find-A-Venue/Kyneton-Administration-Centre"  target="_self" >equals</a><a href="/See-Do/Our-Facilities/Find-A-Venue/Gisborne-Administration-Centre"  target="_self" >equals</a></div>	
+</div><div class="item">
+	<div class="title">Bin collections over Christmas/New Year</div>
+	<div class="description">If your bin collection day is Friday (Xmas Day – 25 Dec), there will be a delay in the collection of your bins. Bins will be collected on Sat 26 Dec by 6pm. Leave your bins out until they have been emptied. No other collections will be affected over the holiday period, including Fri 1 Jan public holiday collection. Services will resume as normal from Mon 28 Dec 2026.</div>
+	<div class="link"><p class="view-page-link"><a href="/ced1a16e-c785-4cb4-abef-df5731d31464"  target="_self">More information about service changes and opening hours</a></p></div>
+	<div class="type">Announcement</div>
+	<div class="conditions"><a href="/Live-Work/Bins-Rubbish-Recycling"  target="_self" >equals</a><a href="/Live-Work/Bins-Rubbish-Recycling/Bins-and-collection-days"  target="_self" >equals</a></div>	
+</div><div class="item">
+	<div class="title">Improving the online customer experience</div>
+	<div class="description">We are making continuous improvements to make things easier online, expand our digital services, and offer more convenient ways to contact us. We are in the process of transitioning many applications and forms to online platforms (rather than PDF/Word files that need to be downloaded and printed).</div>
+	<div class="link"><p class="view-page-link"><a href="https://www.mrsc.vic.gov.au/Privacy-and-disclaimers/Improving-the-online-customer-experience"  target="_self">Find out more</a></p></div>
+	<div class="type">Announcement</div>
+	<div class="conditions"><a href="/System-pages/A-Z-Index-of-Forms-and-Permits"  target="_self" >equals</a><a href="/Privacy-and-disclaimers/Website-accessibility"  target="_self" >equals</a></div>	
+</div><div class="item">
+	<div class="title">Statutory Planning counter service - change of hours</div>
+	<div class="description">Council’s in-person Statutory Planning counter service at Gisborne Administration Centre is currently available during the following times until further notice: Mondays: 8:30am – 1pm, Tuesdays: 1pm – 4:30pm, Wednesdays: 8:30am – 1pm, Thursdays: 1pm – 4:30pm.</div>
+	<div class="link"></div>
+	<div class="type">Announcement</div>
+	<div class="conditions"><a href="/Build-Plan/Planning-Permits-Approvals-Forms"  target="_self" >startswith</a></div>	
+</div>
+</div></script>
+<script id="COVID_TEMP-script">
+	$(document.getElementById('COVID_TEMP-messages').innerHTML).find('.item').each(function(){
+		var $message = $(this);
+		var isMatch = false;
+		$message.find('.conditions a').each(function(){
+			var $a = $(this);
+			var mode = $a.text().split(' ')[0].toLowerCase();
+			var value = $a.attr('href').replace(/^https?:\/\//g, '');
+
+			switch(mode)
+			{
+				case 'startswith':
+					if(document.location.pathname.toLowerCase().startsWith(value.toLowerCase()))
+					{
+						isMatch = true;
+						return false;//stop jquery each
+					}
+					break;
+
+				case 'contains':
+					if(document.location.pathname.toLowerCase().indexOf(value.toLowerCase()) !== -1)
+					{
+						isMatch = true;
+						return false;//stop jquery each
+					}
+					break;
+
+				case 'regex':
+					var re = new RegExp(value);
+					if(new RegExp(value).test(document.location.pathname))
+					{
+						isMatch = true;
+						return false;//stop jquery each
+					}
+					break;
+
+				default:
+					if(document.location.pathname.toLowerCase() === value.toLowerCase())
+					{
+						isMatch = true;
+						return false;//stop jquery each
+					}
+					break;
+			}
+		});
+		if(isMatch)
+		{
+			var $main = $('#main-content');
+			if($main.length === 0) return false;
+			var $h1 = $main.find('h1').first();
+
+			var title = $message.find('.title').text().trim();
+			var type = $message.find('.type').text().trim();
+			var description = $message.find('.description').html();
+			var link = $message.find('.link').html();
+
+			var $content = $('<section>').addClass('obj-venue');//class is a hack to inherit styling
+			var $sideBox = $('<div>').addClass('side-box message-box message-type-'+type).appendTo($content);
+
+			if(title !== '')
+			{
+				$('<h2>').addClass('side-box-title').text(title).appendTo($sideBox);
+			}
+
+			var descriptionBox = ''
+
+			if(description.trim() !== '')
+			{
+				//If the description contains no html tags, wrap the text in p tags
+				var noBrDesc = description.split('<br>').join('\r\n');
+				if (!/<[^>]+>/.test(noBrDesc)) {
+					description = '<p>' + noBrDesc.replace(/(\r\n|\r|\n){2}((\r\n|\r|\n)+)?/g, '$2</p><p>') + '</p>';
+					description = description.replace(/(\r\n|\r|\n)/g, '<br>');
+					description = description.replace('</p><p></p>', '</p>');
+				}
+				descriptionBox += description;
+			}
+
+			var hasLink = false;
+			if(link.trim() !== '')
+			{
+				hasLink = true;
+				descriptionBox += link;
+			}
+
+			var $descriptionBox = null;
+			if(descriptionBox.trim() !== '')
+			{
+				$descriptionBox = $(descriptionBox);
+				$('<div>').addClass('side-box-content').html(descriptionBox).appendTo($sideBox);
+			}
+
+			if($h1.length === 1)
+			{
+				$content.insertAfter($h1);
+			}
+			else
+			{
+				$content.appendTo($main);
+			}
+
+			if(hasLink)
+			{
+				var color = ($content.find('p').first() || $content.find('.side-box-content').first()).css('color');
+				$content.find('a').css('color', color);
+			}
+
+			 return false;
+		}
+	});
+	(function(){
+		function killElem(id){
+			var elem = document.getElementById(id);
+			if(elem !== null){elem.parentNode.removeChild(elem);}
+		}
+		killElem('COVID_TEMP-messages');
+		killElem('COVID_TEMP-script');
+	})();
+</script>
+
+
+
+
+
+
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=UA-24403341-1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-2XKMWNRYDE');
+  gtag('config', 'UA-24403341-1');
+</script>
+    
+    
+<script type="text/javascript">
+//<![CDATA[
+var Page_Validators =  new Array(document.getElementById("ctl10_CAPTCHA_Image_ctl00"));
+//]]>
+</script>
+
+<script type="text/javascript">
+//<![CDATA[
+var ctl10_CAPTCHA_Image_ctl00 = document.all ? document.all["ctl10_CAPTCHA_Image_ctl00"] : document.getElementById("ctl10_CAPTCHA_Image_ctl00");
+ctl10_CAPTCHA_Image_ctl00.evaluationfunction = "CustomValidatorEvaluateIsValid";
+//]]>
+</script>
+
+
+<script type="text/javascript">
+//<![CDATA[
+window.__TsmHiddenField = $get('ctl05_seamless_script_manager_TSM');
+var Page_ValidationActive = false;
+if (typeof(ValidatorOnLoad) == "function") {
+    ValidatorOnLoad();
+}
+
+function ValidatorOnSubmit() {
+    if (Page_ValidationActive) {
+        return ValidatorCommonOnSubmit();
+    }
+    else {
+        return true;
+    }
+}
+        
+document.getElementById('ctl10_CAPTCHA_Image_ctl00').dispose = function() {
+    Array.remove(Page_Validators, document.getElementById('ctl10_CAPTCHA_Image_ctl00'));
+}
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadCaptcha, {"_audioUrl":"/Telerik.Web.UI.WebResource.axd?type=cah\u0026isc=true\u0026guid=ae157624-ab64-4868-b8b2-44fc58955560","_enableAudio":true,"_persistCode":false,"clientStateFieldID":"ctl10_CAPTCHA_Image_ClientState"}, null, null, $get("ctl10_CAPTCHA_Image"));
+});
+//]]>
+</script>
+</form>
+</body>
+</html>
