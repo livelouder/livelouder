@@ -12,6 +12,12 @@ function niceTime(x) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(x || '').trim
   const h = +m[1]; return `${h % 12 || 12}${m[2] === '00' ? '' : ':' + m[2]}${h < 12 ? 'am' : 'pm'}`; }
 window.LLTIME = niceTime;
 // Ticket links: same rules as link_kind() in build.py. 'tickets' = buy here, 'resale' (Tixel etc.), 'info' = listing/news page.
+// Which country's pages this is (used all through this file). livelouder.co.nz shows the pages in /nz/.
+const LLROOT = document.body.dataset.root || '', cc = document.body.dataset.cc || '', nzHost = /(^|\.)livelouder\.co\.nz$/.test(location.hostname),
+  croot = nzHost ? '/' : LLROOT + cc, droot = LLROOT + cc;   // croot: this country's gig pages (New Zealand's are under nz/)
+const gpath = p => nzHost && p ? p.replace(/^\/nz\//, '/') : p;   // gig pages are /gig/... on livelouder.co.nz, /nz/gig/... on livelouder.com.au
+const CN = cc ? 'New Zealand' : 'Australia', CC2 = cc ? 'nz' : 'au';
+
 window.LLLINK = (() => {
   const RESALE = ['tixel.com', 'viagogo.com', 'viagogo.com.au', 'stubhub.com', 'stubhub.com.au', 'twickets.live', 'ticketswap.com'];
   const INFO = ['songkick.com', 'jambase.com', 'allevents.in', 'musick.com.au', 'tasguide.com.au', 'pubsandevents.com.au', 'russh.com',
@@ -197,8 +203,7 @@ window.LL = (function () {
   const iso = x => `${x.getFullYear()}-${pad(x.getMonth() + 1)}-${pad(x.getDate())}`;
   const now = new Date(), today = iso(now);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const root = document.body.dataset.root || '', cc = document.body.dataset.cc || '', croot = root + cc;   // croot: this country's gig pages (New Zealand's are under nz/)
-  const CN = cc ? 'New Zealand' : 'Australia', CC2 = cc ? 'nz' : 'au';
+  const root = LLROOT;
 
   // Hide shows that have already happened (the site is rebuilt daily, this covers the gap).
   document.querySelectorAll('[data-date]').forEach(el => {
@@ -340,7 +345,7 @@ window.LL = (function () {
     const soon = (s, st) => { if (st !== 'later') return ''; const m = Math.round((startOf(s) - Date.now()) / 6e4); return m <= 90 ? `<span class="tag soon">Starts in ${m} min</span>` : ''; };
     const near = () => place === NEAR && loc;
     function row(s, dayTag) {
-      const st = stateOf(s), u = pic(pics.a[s[3]] || pics.v[s[11]]).replace('/500x500-', '/120x120-'), gp = esc(s[14] || (croot + 'artists/' + s[3])), t = tix(s);
+      const st = stateOf(s), u = pic(pics.a[s[3]] || pics.v[s[11]]).replace('/500x500-', '/120x120-'), gp = esc(gpath(s[14]) || (croot + 'artists/' + s[3])), t = tix(s);
       const th = u ? `<a class="gth" href="${gp}" tabindex="-1" aria-hidden="true"><img src="${esc(u)}" alt="" loading="lazy" width="58" height="58"></a>` : LLPOSTER.small(s[2], s[12], gp);
       const far = near() ? walk(s) : '';
       return `<li class="gig th tng">${timeBlock(s, st)}${th}<div class="gi"><a class="gname" href="${gp}">${esc(s[2])}</a>` +
@@ -384,7 +389,7 @@ window.LL = (function () {
       const big = u => !u ? '' : u.startsWith('dz:') ? `https://cdn-images.dzcdn.net/images/artist/${u.slice(3)}/500x500-000000-80-0-0.jpg` : u;
       tonightEl.innerHTML = `<div class="ghead"><h2>Tonight ${place ? 'in ' + esc(place) : 'around ' + CN}</h2>${tn.length > top.length ? `<button type="button" class="linkish" data-tonight>All ${tn.length} tonight →</button>` : ''}</div><div class="gcgrid">` +
         top.map(s => { const u = big(pics.a[s[3]] || pics.v[s[11]]); const face = u ? `<span class="gcpic" style="background-image:url(&quot;${esc(u)}&quot;)"></span>` : LLPOSTER.big(s[2], s[12]);
-          return `<a class="gcard" href="${esc(s[14] || (croot + 'artists/' + s[3]))}">${face}<span class="gcd"><b>${s[1] ? t12(s[1]) : 'Today'}</b></span>` +
+          return `<a class="gcard" href="${esc(gpath(s[14]) || (croot + 'artists/' + s[3]))}">${face}<span class="gcd"><b>${s[1] ? t12(s[1]) : 'Today'}</b></span>` +
             `<span class="gcin"><strong>${esc(s[2])}</strong><span>${esc(s[4])}, ${esc(s[5] && s[5] !== s[6] ? s[5] : s[6])}</span></span></a>`; }).join('') + '</div>';
     }
     if (tonightEl) tonightEl.addEventListener('click', ev => { if (ev.target.closest('[data-tonight]')) { when = 'd:' + night; shown = 80; render(); } });
@@ -536,7 +541,7 @@ window.LL = (function () {
           const dl = x => { const st = stateOf(x); if (st === 'now') return 'On now'; const [y, m, d] = x[0].split('-').map(Number);
             const dd = st ? '' : new Date(y, m - 1, d).toLocaleDateString('en-AU', {weekday: 'short', day: 'numeric'}) + ' '; return dd + (x[1] ? niceTime(x[1]) : st ? 'Time TBC' : ''); };
           const html = `<div class="tnpop"><b>${esc(s[4])}</b>${near() ? `<small>${walk(s)}</small>` : ''}` + xs.slice(0, 6).map(x =>
-            `<p><span class="tnptime">${esc(dl(x))}</span> <a href="${esc(x[14] || (croot + 'artists/' + x[3]))}">${esc(x[2])}</a></p>`).join('') +
+            `<p><span class="tnptime">${esc(dl(x))}</span> <a href="${esc(gpath(x[14]) || (croot + 'artists/' + x[3]))}">${esc(x[2])}</a></p>`).join('') +
             (xs.length > 6 ? `<p><a href="${croot}venues/${esc(s[11])}.html">+${xs.length - 6} more →</a></p>` : '') +
             `<p class="tnpa">${buy(s, '', tix(s))} <a href="${esc(dirUrl(s))}" target="_blank" rel="noopener" data-tk="directions" data-artist="${esc(s[2])}" data-venue="${esc(s[4])}">Directions ↗</a></p></div>`;
           L.circleMarker(ll, {radius: on ? 11 : 9, color: '#fff', weight: 2, fillColor: on ? '#d4341b' : '#141414', fillOpacity: 1}).bindPopup(html, {maxWidth: 260}).addTo(layer);
@@ -556,7 +561,7 @@ window.LL = (function () {
     more.addEventListener('click', () => { shown += 120; render(); });
     city.value = place;
     if (params.get('tonight') === '1' && !loc) openBox(true);   // Tonight near me, but we don't know where you are yet
-    Promise.all([fetch(croot + 'gigs.json').then(r => r.json()), fetch(croot + 'data/pics.json').then(r => r.json()).catch(() => null)])
+    Promise.all([fetch(droot + 'gigs.json').then(r => r.json()), fetch(droot + 'data/pics.json').then(r => r.json()).catch(() => null)])
       .then(([d, p]) => { all = d; if (p) pics = p; render(); if (LLRANK.knows()) LLRANK.loadRel().then(render); })
       .catch(() => { count.textContent = 'Could not load the gig list. Try refreshing the page.'; });
     // Already let us use your location? Get a fresh fix, since you're probably out, not at home.
@@ -630,7 +635,7 @@ document.addEventListener("click", function (ev) {
       const u = pic(pics.a[s[3]] || pics.v[s[11]]);
       const face = u ? `<span class="gcpic" style="background-image:url(&quot;${esc(u)}&quot;)"></span>` : LLPOSTER.big(s[2], s[12]);
       // An artist with several shows gets one tile that opens their page, where all the dates and venues are.
-      const multi = n > 1, href = multi ? croot + 'artists/' + s[3] : (s[14] || (croot + 'artists/' + s[3]));
+      const multi = n > 1, href = multi ? croot + 'artists/' + s[3] : (gpath(s[14]) || (croot + 'artists/' + s[3]));
       return `<a class="gcard" href="${esc(href)}">${face}<span class="gcd"><b>${dd}</b><small>${months[m - 1]}</small></span>` +
         `<span class="gcin"><strong>${esc(s[2])}</strong><span>${day} · ${esc(s[4])}${loc ? ', ' + esc(town) : ''}</span>` +
         `${multi ? `<em class="gmore">+${n - 1} more ${n === 2 ? 'date' : 'dates'}</em>` : ''}${far}</span></a>`;
@@ -761,7 +766,7 @@ document.addEventListener("click", function (ev) {
       } catch (err) { msg.textContent = "Couldn't look that up right now. Try again in a moment."; }
     });
     render();
-    Promise.all([fetch(croot + 'gigs.json').then(r => r.json()), fetch(croot + 'data/pics.json').then(r => r.json()).catch(() => null)])
+    Promise.all([fetch(droot + 'gigs.json').then(r => r.json()), fetch(droot + 'data/pics.json').then(r => r.json()).catch(() => null)])
       .then(([d, p]) => { all = d; if (p) pics = p; render(); if (LLRANK.knows()) LLRANK.loadRel().then(render); }).catch(() => {});
   }
 }

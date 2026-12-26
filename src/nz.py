@@ -5,34 +5,117 @@ build.py calls add() as its last step. It copies the build into a scratch folder
 to build.py, style.css or app.js reaches both countries at once, and nothing here can change the Australian pages:
 if the New Zealand run fails or takes too long, the site publishes without it and the build log says why.
 
+THE DOMAIN: livelouder.co.nz is a second address (domain alias) for this same Netlify site. The rules this file writes to
+site/_redirects show the files in site/nz/ at livelouder.co.nz/..., so visitors stay on the .co.nz address. News, vinyl, My gigs
+and the other shared pages get a copy with New Zealand's menu and footer, and tell Google the livelouder.com.au one is the
+original. Tours, festivals, the scene and genres are Australian: on livelouder.co.nz those addresses open livelouder.com.au.
+
 data/nz/config.json: "cities" (the main cities, biggest first) and "live".
-  "live": false  the pages exist at /nz/gigs/ but aren't linked anywhere, aren't in the sitemap, and tell Google not to list them.
-  "live": true   linked from the Gigs menu, in the sitemap, open to Google.
+  "live": false  everything above works, but nothing links to it and Google is told not to list it. Preview: livelouder.com.au/nz/
+  "live": true   Google can list it, "New Zealand" is in the Australian Gigs menu, and livelouder.com.au/nz/... moves to livelouder.co.nz.
+Only set live once livelouder.co.nz is connected in Netlify and opens the New Zealand home page, or those links go nowhere.
 """
 import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 
 DATA = ("gigs_found.json", "venue_sources.json")                          # written by the New Zealand gig finder task
 KEEP = ("ticketmaster.json", "geo.json", "gig_archive.json")              # New Zealand's own lookups, kept between builds (keep-cache)
-EMPTY = {"tours.json": [], "news.json": [], "stories.json": [], "festivals.json": [], "picks.json": [], "seller_events.json": {},
+EMPTY = {"tours.json": [], "festivals.json": [], "picks.json": [], "seller_events.json": {},
          "ticket_links.json": {}, "venue_guides.json": {}, "venue_websites.json": {}, "gig_archive_seed.json": {}, "geo.json": {},
          "gig_archive.json": {}}
 
 
-def add(root, out, site, elapsed=0):
+AU, NZ = "https://livelouder.com.au", "https://livelouder.co.nz"
+
+
+def _shared(html, chrome, keep, data):
+    """A shared page (news, vinyl, My gigs...) with New Zealand's menu, footer and phone bar."""
+    r = re.search(r'<body data-root="([^"]*)"', html).group(1)
+    on = re.search(r'<a class="ndt" href="[^"]*" aria-current=page>([^<]+)<', html)      # the menu item this page sits under
+    def part(rx, s): return re.search(rx, s, re.S)
+    for rx in (r'<nav id="mainnav".*?</nav>', r'<footer class="foot">.*?</footer>'):
+        new = part(rx, chrome).group(0).replace(" aria-current=page", "")
+        if on: new = re.sub(r'(<a class="ndt" href="[^"]*")>(' + re.escape(on.group(1)) + "<)", r"\1 aria-current=page>\2", new)
+        old = part(rx, html)
+        html = html[:old.start()] + "\0" + str(len(data["bits"])) + "\0" + html[old.end():]
+        data["bits"].append(new)
+    html = re.sub(r'<section class="band signup">.*?</section>', "", html, flags=re.S)   # the Weekly only covers Australian gigs so far
+    def link(m):
+        attr, u = m.group(1), m.group(2)
+        if re.match(r"[a-z]+:|//|#|\?|/|\0", u): return m.group(0)
+        path = re.sub(r"^(\.\./)+", "", u)
+        n = re.split(r"[?#]", path)[0]
+        if n in ("", "./") or n.rstrip("/") in keep: return m.group(0)
+        if "." not in n.rsplit("/", 1)[-1] and not n.startswith((".netlify", "u/", "data/")):   # an Australian page
+            return f'{attr}="{AU}/{path}" target="_blank" rel="noopener"'
+        return f'{attr}="{r}../{path}"'   # design files, pictures
+    html = re.sub(r'\b(href|src|action)="([^"]*)"', link, html)
+    html = re.sub("\0(\\d+)\0", lambda m: data["bits"][int(m.group(1))], html)
+    html = html.replace(f'<body data-root="{r}"', f'<body data-root="{r}../"').replace('lang="en-AU"', 'lang="en-NZ"', 1)
+    return html
+
+
+def _shared_pages(out, nz_out, shared, cities, live):
+    """Copies the shared pages into site/nz/. Returns how many."""
+    esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;")
+    files = [p for s in shared for p in ([out / s] if s.endswith(".html") else sorted((out / s).rglob("*.html")))]
+    files = [p for p in files if p.exists()]
+    keep = set()
+    for p in [x.relative_to(nz_out) for x in nz_out.rglob("*.html")] + [x.relative_to(out) for x in files]:
+        s = p.as_posix()[:-5]
+        keep |= {s, s + ".html", s[:-6] if s.endswith("/index") else s}
+    chrome = {0: (nz_out / "index.html").read_text(), 1: (nz_out / "gigs" / "index.html").read_text()}
+    search = json.loads((nz_out / "data" / "search.json").read_text())
+    for p in files:
+        rel = p.relative_to(out)
+        h = _shared(p.read_text(), chrome[len(rel.parts) - 1], keep, {"bits": []})
+        if rel.name == "search.html":
+            h = (h.replace("fetch('/data/search.json').then(r=>r.json())", "fetch('/nz/data/search.json').then(r=>r.json()).then(j=>{if(!/co\\.nz$/.test(location.hostname))j.forEach(r=>r[2]='/nz'+r[2]);return j})")
+                  .replace("fetch('/data/followable.json').then(r=>r.json())", "Promise.resolve([])").replace("artists, venues, towns, festivals", "artists, venues, towns")
+                  .replace("Artists, venues, towns, festivals, genres and news. Artists with no dates yet can be followed from here.", "Artists, venues, towns and news."))
+            assert "/nz/data/search.json" in h, "search page changed: update src/nz.py"
+        if rel.name == "submit-a-gig.html":
+            h = re.sub(r'(<datalist id="gvenues">).*?(</datalist>)', lambda m: m.group(1) + "".join(f'<option value="{esc(x[1])}">{esc(x[3])}</option>' for x in search if x[0] == "Venue") + m.group(2), h, flags=re.S)
+            h = re.sub(r'(<option value="">Pick a city</option>).*?(<option value="other">)', lambda m: m.group(1) + "".join(f"<option>{c}</option>" for c in cities) + m.group(2), h, flags=re.S)
+            h, n = re.subn(r'(<select name="state"[^>]*>).*?(</select>)', r"\1<option selected>NZ</option>\2", h, flags=re.S)
+            assert n, "gig form changed: update src/nz.py"
+            h = h.replace("across Australia", "across New Zealand")
+        (nz_out / rel).parent.mkdir(parents=True, exist_ok=True)
+        (nz_out / rel).write_text(h)
+    return len(files)
+
+
+def _rules(nz_out, live):
+    """Netlify rules (first match wins) that show site/nz/ at livelouder.co.nz. Anything not listed is a file both share."""
+    L = [f"https://www.livelouder.co.nz/*  {NZ}/:splat  301!", f"{NZ}/  /nz/index.html  200!"]
+    for p in sorted(nz_out.iterdir()):
+        if p.is_dir() and p.name != "data":
+            L += [f"{NZ}/{p.name}  /nz/{p.name}/index.html  200!"] + ([f"{NZ}/{p.name}/*  /nz/{p.name}/:splat  200!"])
+        elif p.suffix == ".html" and p.name != "index.html":
+            L += [f"{NZ}/{p.stem}  /nz/{p.name}  200!", f"{NZ}/{p.name}  /nz/{p.name}  200!"]
+    L += [f"{NZ}/{f}  /nz/{f}  200!" for f in ("robots.txt", "sitemap.xml")]
+    for s in ("tours", "festivals", "scene", "genres", "on-sale", "presales", "weekly", "your-band", "safe-tickets"):
+        L += [f"{NZ}/{s}  {AU}/{s}  302!", f"{NZ}/{s}.html  {AU}/{s}  302!"] + ([f"{NZ}/{s}/*  {AU}/{s}/:splat  302!"] if s in ("festivals", "scene", "genres") else [])
+    if live:
+        L += [f"{AU}/nz  {NZ}/  301!", f"{AU}/nz/*  {NZ}/:splat  301!"]
+    return "\n".join(L) + "\n"
+
+
+def add(root, out, site, elapsed=0, shared=()):
     root, out = Path(root), Path(out)
     nz = root / "data" / "nz"
     if os.environ.get("LL_COUNTRY") or not (nz / "gigs_found.json").exists():
         return
     try:
-        _add(root, out, site, nz, elapsed)
+        _add(root, out, site, nz, elapsed, shared)
     except Exception as ex:
         shutil.rmtree(out / "nz", ignore_errors=True)
         print("new zealand: section left out of this build:", repr(ex)[:300])
 
 
-def _add(root, out, site, nz, elapsed):
-    live = bool(json.loads((nz / "config.json").read_text()).get("live"))
+def _add(root, out, site, nz, elapsed, shared):
+    cfg = json.loads((nz / "config.json").read_text())
+    live = bool(cfg.get("live"))
     with tempfile.TemporaryDirectory() as tmp:
         t = Path(tmp)
         shutil.copy(root / "build.py", t / "build.py")
@@ -63,8 +146,13 @@ def _add(root, out, site, nz, elapsed):
         if (t / "data" / "deezer.json").exists():
             shutil.copy(t / "data" / "deezer.json", root / "data" / "deezer.json")   # Australia's lookups plus any new ones
         print(re.search(r"built nz:.*", r.stdout).group(0) + (", live" if live else ", not launched yet"))
-    if live:
-        sm = out / "sitemap.xml"
-        urls = [p for p in sorted((out / "nz").rglob("*.html")) if 'content="noindex' not in p.read_text()[:4000]]
-        add_ = "".join(f"<url><loc>{site}/{re.sub(r'(index)?[.]html$', '', p.relative_to(out).as_posix())}</loc></url>" for p in urls)
-        sm.write_text(sm.read_text().replace("</urlset>", add_ + "</urlset>"))
+    nz_out = out / "nz"
+    # New Zealand's own pages only: the shared ones are in livelouder.com.au's sitemap.
+    urls = [p.relative_to(nz_out).as_posix() for p in sorted(nz_out.rglob("*.html")) if live and 'content="noindex' not in p.read_text()[:6000]]
+    (nz_out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        + "".join(f"<url><loc>{NZ}/{re.sub(r'(^|/)index[.]html$|[.]html$', lambda m: m.group(1) or '', u)}</loc></url>" for u in urls) + "</urlset>")
+    (nz_out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {NZ}/sitemap.xml\n")
+    n = _shared_pages(out, nz_out, shared, [c["name"] for c in cfg["cities"]], live)
+    f = out / "_redirects"
+    f.write_text(_rules(nz_out, live) + (f.read_text() if f.exists() else ""))
+    print(f"new zealand: {n} shared pages copied")

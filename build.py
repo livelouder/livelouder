@@ -59,11 +59,15 @@ CN, CADJ, CTY = ("New Zealand", "New Zealand", "NZ") if NZ else ("Australia", "A
 NZ_CFG = json.loads((ROOT / "data/nz/config.json").read_text()) if (ROOT / "data/nz/config.json").exists() else {"live": False, "cities": []}
 NZ_LIVE = bool(NZ_CFG.get("live"))
 if NZ:
-    SITE += "/nz"
+    SITE = "https://livelouder.co.nz"   # its own address; the files sit in site/nz/ and Netlify shows them there (rules: src/nz.py)
     feed.COUNTRY = "NZ"
     feed.METROS = [(c_["name"], "NZ", c_["lat"], c_["lon"], 40) for c_ in NZ_CFG["cities"]]
     CITY_CENTRE = {c_["name"]: (c_["lat"], c_["lon"]) for c_ in NZ_CFG["cities"]}
-NZ_PAGES = ("gigs/", "gig/", "venues/", "artists/", "this-weekend.html")   # the pages the NZ section has; everything else is shared
+NZ_PAGES = ("index.html", "gigs/", "gig/", "venues/", "artists/", "this-weekend.html")   # pages made from New Zealand's own gigs
+# Pages both countries share: src/nz.py puts a copy with New Zealand's menu and footer on livelouder.co.nz. Google is told
+# the livelouder.com.au one is the original. Anything not listed (tours, festivals, scene, genres) is Australian: links to it open livelouder.com.au.
+NZ_SHARED = ("news/", "stories/", "out-soon.html", "most-wanted.html", "picks.html", "my-gigs.html", "messages.html", "search.html", "submit-a-gig.html",
+             "about.html", "how-we-work.html", "contact.html", "privacy.html", "terms.html", "photo-credits.html")
 NOW_UTC = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
 if os.environ.get("LL_NOW"): NOW_UTC = dt.datetime.fromisoformat(os.environ["LL_NOW"])   # testing: build as if it were another day
 try:
@@ -806,13 +810,16 @@ MEGA = {
                                     ("Labels", "scene/labels/index.html", "Australian independent labels")])],
     "news/index.html": [("Read", [("Latest news", "news/index.html", ""), ("Stories", "stories/index.html", "Guides, interviews and longer reads")])],
     "out-soon.html": [("Vinyl", [("Out soon on vinyl", "out-soon.html", ""), ("Most wanted", "most-wanted.html", ""), ("Mick's picks", "picks.html", "")])]}
-if NZ:   # same menu, with New Zealand's places under Gigs
+if NZ:   # same menu, with New Zealand's places under Gigs; tours, festivals and the scene are Australian for now
+    NAV = [("Gigs", "gigs/index.html"), ("Artists", "artists/index.html"), ("News", "news/index.html"), ("Vinyl", "out-soon.html")]
+    for h_ in ("tours.html", "festivals/index.html", "scene/index.html"): MEGA.pop(h_)
+    MEGA["artists/index.html"] = [("Artists", [("Artists A–Z", "artists/index.html", "")])]
     MEGA["gigs/index.html"] = [("Find a gig", [("Gig guide", "gigs/index.html", "Every gig in New Zealand"), ("This weekend", "this-weekend.html", ""),
                                                ("Tonight near me", "gigs/index.html?tonight=1", "Gigs around you tonight")]),
                                ("By city", [(c_, f"gigs/{slug(c_)}.html", "") for c_ in MAIN_CITIES[:5]] + [("Other towns", "gigs/regional.html", "")]),
                                ("Browse", [("Venues", "venues/index.html", ""), ("Submit a gig", "submit-a-gig.html", ""), ("Australian gigs", "@au/gigs/index.html", "")])]
 elif NZ_LIVE:
-    MEGA["gigs/index.html"][1][1].append(("New Zealand", "nz/gigs/index.html", "Auckland, Wellington, Christchurch and more"))
+    MEGA["gigs/index.html"][1][1].append(("New Zealand", "https://livelouder.co.nz/", "Auckland, Wellington, Christchurch and more"))
 MEGA_PAGE = {h: (sec, n) for sec, cols in MEGA.items() for _, links in cols for n, h, _ in links}
 # Pages that live under each menu item (for highlighting the menu, and the small sub-menu under the header).
 NAV_GROUP = {"this-weekend.html": "gigs/index.html", "on-sale.html": "gigs/index.html", "genres/index.html": "gigs/index.html",
@@ -1077,7 +1084,7 @@ def banner(path, body):
 
 
 # Clean web addresses: every page is served at /page and /page.html; the short one is the official address everywhere.
-_ABS_HTML = re.compile(r'(https://livelouder\.com\.au/[^"\s<>\)\]]*?)(?:index\.html|\.html)(?=[#?"\s<>\)\]]|$)')
+_ABS_HTML = re.compile(r'(https://livelouder\.(?:com\.au|co\.nz)/[^"\s<>\)\]]*?)(?:index\.html|\.html)(?=[#?"\s<>\)\]]|$)')
 def clean_urls(t): return _ABS_HTML.sub(lambda m: m.group(1), t)
 # Links between our own pages use the short address too, so Google doesn't see two addresses for every page
 # (it was still picking /page.html as the main one for some pages because every internal link pointed there).
@@ -1151,6 +1158,7 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
     if NZ:
         path = path.removeprefix("nz/")
         if not path.startswith(NZ_PAGES): PLACE = None; return   # shared with the Australian site
+        if active in ("tours.html", "festivals/index.html", "scene/index.html"): active = "artists/index.html" if path.startswith("artists/") else "gigs/index.html"
         if not NZ_LIVE and "noindex" not in extra_head: extra_head += '<meta name="robots" content="noindex,follow">'   # not launched yet: keep it out of Google
         body = body.replace('href="/nz/', 'href="/')
         body = re.sub(r'<button class="saveartist".*?</button>|<button type="button" class="savevenue[^"]*".*?</button>', "", body, flags=re.S)
@@ -1167,10 +1175,10 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
     PLACE = None
     # The "not found" page can be shown at any address (e.g. /artists/typo.html), so its links must start from the root.
     r = "/" if path == "404.html" else "../" * path.count("/")
-    group = NAV_GROUP.get(path) or (MEGA_PAGE[path][0] if path in MEGA_PAGE else NAV_GROUP.get(active, active))
+    group = (None if NZ else NAV_GROUP.get(path)) or (MEGA_PAGE[path][0] if path in MEGA_PAGE else NAV_GROUP.get(active, active))
     def _mcol(t_, links_):
         return (f'<div class="mcol"><p class="mh">{e(t_)}</p>' + "".join(
-            f'<a href="{r}{h2}"{" aria-current=page" if h2 == path else ""}>{e(n2)}{f"<small>{e(s2)}</small>" if s2 else ""}</a>' for n2, h2, s2 in links_) + '</div>')
+            f'<a href="{"" if h2.startswith("http") else r}{h2}"{" aria-current=page" if h2 == path else ""}>{e(n2)}{f"<small>{e(s2)}</small>" if s2 else ""}</a>' for n2, h2, s2 in links_) + '</div>')
     nav = "".join(
         f'<div class="nd"><a class="ndt" href="{r}{h}"{" aria-current=page" if h == group else ""}>{e(n)}</a>'
         + (f'<button type="button" class="ndx" aria-expanded="false" aria-label="More in {e(n)}"><i class=ic-chev aria-hidden=true></i></button>'
@@ -1245,8 +1253,8 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
     tabbar = "".join(f'<a href="{r}{h}"{" aria-current=page" if (h == path or (h == "gigs/index.html" and group == h)) else ""}><i class=ic-{ic} aria-hidden=true></i>{n}</a>' for n, h, ic in _tb)
     tabbar += '<button type="button" class="tbmenu" aria-controls="mainnav" aria-expanded="false"><i class=ic-menu aria-hidden=true></i>Menu</button>'
     # Footer site map: every page once, in the same groups as the header menu
-    fmap = "".join(f'<div><p class="fh"><a href="{r}{h}">{e(n)}</a></p>' + "".join(f'<a href="{r}{h2}">{e(n2)}</a>' for _, l_ in MEGA.get(h, []) for n2, h2, _ in l_ if h2 != h and "#" not in h2 and not h2.startswith("gigs/") or h2 == "gigs/regional.html") + '</div>' for n, h in NAV)
-    fmap += (f'<div><p class="fh">Live Louder</p><a href="{r}my-gigs.html">My gigs</a><a href="{r}weekly.html">Weekly email</a><a href="{r}about.html">About</a><a href="{r}how-we-work.html">How we work</a>'
+    fmap = "".join(f'<div><p class="fh"><a href="{r}{h}">{e(n)}</a></p>' + "".join(f'<a href="{"" if h2.startswith("http") else r}{h2}">{e(n2)}</a>' for _, l_ in MEGA.get(h, []) for n2, h2, _ in l_ if h2 != h and "#" not in h2 and not h2.startswith("gigs/") or h2 == "gigs/regional.html") + '</div>' for n, h in NAV)
+    fmap += (f'<div><p class="fh">Live Louder</p><a href="{r}my-gigs.html">My gigs</a>{"" if NZ else f'<a href="{r}weekly.html">Weekly email</a>'}<a href="{r}about.html">About</a><a href="{r}how-we-work.html">How we work</a>'
              f'<a href="{r}contact.html">Contact</a><a href="{r}search.html">Search</a><a href="{r}privacy.html">Privacy</a><a href="{r}terms.html">Terms</a><a href="{r}photo-credits.html">Photo credits</a></div>')
     doc = f"""<!DOCTYPE html>
 <html lang="{"en-NZ" if NZ else "en-AU"}"><head>{GA_HEAD}<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1265,12 +1273,12 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
 <div class="memenu" hidden><a class="memh" href="{r}my-gigs.html"><span class="meimg"></span><span><strong class="mename">You</strong><small>View your profile</small></span></a>
 <a href="{r}my-gigs.html#gigs"><span>{ICON_HEART} Saved gigs</span><span class="mycount" hidden></span></a><a href="{r}messages.html"><span>{ICON_CHAT} Messages</span><span class="msgcount" hidden></span></a>
 <a href="{r}my-gigs.html#friends"><span>{ICON_FRIENDS} Friends</span></a><a href="{r}my-gigs.html#settings"><span>{ICON_GEAR} Settings</span></a><button type="button" data-signout><span>Sign out</span></button></div></div>
-<button class="menu" type="button" aria-expanded="false" aria-controls="mainnav"><span aria-hidden="true"><i class=ic-menu aria-hidden=true></i></span> Menu</button><nav id="mainnav" aria-label="Main">{nav}<button class="installbtn" type="button" hidden><i class=ic-phone aria-hidden=true></i> Get the app</button><div class="mnfoot"><a class="btn" href="{r}my-gigs.html"><i class=ic-heart aria-hidden=true></i> My gigs</a><a class="btn ghost" href="{r}weekly.html"><i class=ic-bell aria-hidden=true></i> Weekly email</a></div></nav>
+<button class="menu" type="button" aria-expanded="false" aria-controls="mainnav"><span aria-hidden="true"><i class=ic-menu aria-hidden=true></i></span> Menu</button><nav id="mainnav" aria-label="Main">{nav}<button class="installbtn" type="button" hidden><i class=ic-phone aria-hidden=true></i> Get the app</button><div class="mnfoot"><a class="btn" href="{r}my-gigs.html"><i class=ic-heart aria-hidden=true></i> My gigs</a>{"" if NZ else f'<a class="btn ghost" href="{r}weekly.html"><i class=ic-bell aria-hidden=true></i> Weekly email</a>'}</div></nav>
 <form class="hsearch" action="{r}search.html" role="search"><input type="search" name="q" placeholder="Search artists, venues, towns" aria-label="Search Live Louder"></form></div></header>{subnav}
 <main>{body}</main>
 {signup_band(r)}
 <footer class="foot"><div class="wrap"><div><div class="wm">LIVE <span>LOUDER</span></div>
-<p>An independent Australian music site: news, gigs, tours, festivals, new vinyl and stories, made in the Blue Mountains, NSW.</p>
+<p>{"New Zealand gigs, music news, new vinyl and stories, from an independent music site made by music fans in the Blue Mountains, Australia." if NZ else "An independent Australian music site: news, gigs, tours, festivals, new vinyl and stories, made in the Blue Mountains, NSW."}</p>
 <p>Dates change. Always check with the official ticket seller before you buy. Updated every morning.</p><p>{credit}</p></div>
 <nav class="sitemap" aria-label="Site map">{fmap}</nav><div><p>Gigs by city: {cities}</p>
 <p>Records for the drive to the show: our friends at <a href="https://heathenrecords.com.au">Heathen Records</a>.</p>
@@ -1285,11 +1293,14 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
         doc = _as_before(doc)
     if NZ:   # links to the pages this section has stay in it; everything else (news, vinyl, My gigs, the design files) is the main site's
         def _nzl(m_):
-            u_ = m_.group(2)
-            if u_.startswith("@au/"): return m_.group(1) + r + "../" + u_[4:]
-            return m_.group(0) if u_.startswith(("gigs/", "gig/", "venues/", "artists/", "this-weekend")) else m_.group(1) + r + "../" + u_
+            u_ = m_.group(2); n_ = u_.split("?")[0].split("#")[0]
+            if n_ in ("", "index.html") or n_.startswith(tuple(x_.removesuffix(".html") for x_ in NZ_PAGES[1:] + NZ_SHARED)): return m_.group(0)
+            if u_.startswith("@au/") or ("." not in n_.rsplit("/", 1)[-1] and not n_.startswith((".netlify", "u/", "data/"))):   # an Australian page
+                return m_.group(1) + "https://livelouder.com.au/" + u_.removeprefix("@au/") + '" target="_blank" rel="noopener'
+            return m_.group(1) + r + "../" + u_   # design files, pictures
         doc = re.sub(r'((?:href|src|action)=")' + re.escape(r) + r'(?!\.\./|https?:|//|#|\?|data:|mailto:|/)([^"]*)', _nzl, doc)
-        for a_, b_ in ((">Regional<", ">Other towns<"), ("More regional gigs", "More gigs in other towns"), ("to regional pubs", "to small-town pubs")):
+        for a_, b_ in ((">Regional<", ">Other towns<"), ("More regional gigs", "More gigs in other towns"), ("to regional pubs", "to small-town pubs"),
+                       ("https://livelouder.com.au/nz/", "https://livelouder.co.nz/")):
             doc = doc.replace(a_, b_)
         doc = doc.replace(f'data-root="{r}"', f'data-root="{r}../" data-cc="nz/"')
     p = OUT / path
@@ -1899,7 +1910,7 @@ used = set()
 def tour_line(a_):
     t_ = a_.get("tour") or {}
     cs = list(dict.fromkeys(s["city"] for s in a_["shows"]))
-    bits = [t_.get("tour") or "Australian tour", f'{len(a_["shows"])} {"date" if len(a_["shows"]) == 1 else "dates"}', ", ".join(cs[:4]) + (" + more" if len(cs) > 4 else "")]
+    bits = [t_.get("tour") or ("Live in New Zealand" if NZ else "Australian tour"), f'{len(a_["shows"])} {"date" if len(a_["shows"]) == 1 else "dates"}', ", ".join(cs[:4]) + (" + more" if len(cs) > 4 else "")]
     return " · ".join(b for b in bits if b)
 big_tours = sorted([artists[slug(t["artist"])] for t in tours if artists.get(slug(t["artist"])) and artists[slug(t["artist"])]["shows"]],
                    key=lambda a_: -len(a_["shows"]))
@@ -2028,10 +2039,22 @@ elif rel_cov:
     (rd, ra, rt, rf), rc = rot(rel_cov[:10], 1)
     out = "Out now" if rd != "2027" and rd <= TODAY_S else ("Coming 2027" if rd == "2027" else f'Out {d(rd).strftime("%-d %b")}')
     slides.append(hslide(f"New on vinyl · {ra}", rt, f"{rf} · {out}" if rf else out, HEATHEN + quote_plus(ra + " " + rt), "Find it on vinyl ↗", cover=rc))
+if NZ and len(slides) < 4:   # no tours list for New Zealand yet: the next gigs people can buy tickets to, best known acts and acts with a photo first
+    _seen, _more = set(used), []
+    for s_ in sorted((s_ for s_ in shows if TODAY_S < s_["date"] <= _bn_end and tix(s_)["kind"] == "tickets" and not s_.get("soldout")),
+                     key=lambda s_: (not photo_of(s_["artist"]), -((dz.get(s_["artist"]) or {}).get("fans", 0) or 0), s_["date"])):
+        k_ = slug(s_["artist"])
+        if k_ in _seen: continue
+        _seen.add(k_)
+        _more.append(hslide(f'Coming up · {s_["city"]}', s_["artist"], f'{s_["venue"]}, {s_["city"]} · {d(s_["date"]).strftime("%a %-d %b")}' + (f' {nice_time(s_["time"])}' if s_.get("time") else ""),
+                            gig_path(s_), "Get tickets", photo_of(s_["artist"]) or ""))
+        if len(slides) + len(_more) >= 4: break
+    slides = _more[:1] + slides + _more[1:]
 dots = "".join(f'<button type="button" class="cdot" data-i="{i}" aria-label="Show slide {i + 1}"></button>' for i in range(len(slides)))
+HXCITY = '<button type="button" class="hxcity" hidden><i class=ic-pin aria-hidden=true></i><b></b><span class="hxch">Change</span></button>' if LOCAL_TPL or not NZ else ""
 hero_x = (f'<section class="hx full" aria-roledescription="carousel" aria-label="Featured"><div class="hxtrack">{"".join(slides)}</div>'
           f'<button type="button" class="hxgo prev" data-hx="-1" aria-label="Previous">‹</button><button type="button" class="hxgo next" data-hx="1" aria-label="Next">›</button>'
-          f'<div class="cdots">{dots}</div><button type="button" class="hxcity" hidden><i class=ic-pin aria-hidden=true></i><b></b><span class="hxch">Change</span></button></section>{LOCAL_TPL}'
+          f'<div class="cdots">{dots}</div>{HXCITY}</section>{LOCAL_TPL}'
           '<script>(function(){var done=0;function go(){if(done)return;done=1;document.querySelectorAll("img.hmbg[data-src]").forEach(function(i){if(i.dataset.srcset)i.srcset=i.dataset.srcset;i.src=i.dataset.src;i.removeAttribute("data-src")})}if(document.readyState==="complete")go();else{addEventListener("load",go);setTimeout(go,2500)}})()</script>') if slides else ""
 
 # ---- rows of tiles
@@ -2053,7 +2076,7 @@ near_html = (f'<section class="hrow" id="near"><div class="wrap"><div class="hrh
              f'<button class="locbtn" id="nearLoc" type="button" aria-expanded="false" aria-controls="locBox"><i class=ic-pin aria-hidden=true></i> <span id="nearWhere">{e(near_c)}</span> <small>Change</small></button>'
              f'<select id="nearKm" aria-label="How far you\'ll travel" hidden>{km_opts}</select><a id="nearAll" href="/gigs/index.html?city={quote(near_c)}">See all →</a></div>'
              f'<div class="locbox" id="locBox" hidden><button class="btn" id="locGps" type="button"><i class=ic-pin aria-hidden=true></i> Use my location</button>'
-             f'<form id="locForm" class="locform"><input name="q" placeholder="Or type your town or postcode, e.g. Blackheath" aria-label="Your town or postcode" autocomplete="address-level2"><button class="btn ghost">Set</button></form>'
+             f'<form id="locForm" class="locform"><input name="q" placeholder="Or type your town or postcode, e.g. {"Lyttelton" if NZ else "Blackheath"}" aria-label="Your town or postcode" autocomplete="address-level2"><button class="btn ghost">Set</button></form>'
              f'<label class="citypick"><span>or a city</span><select id="nearCity" aria-label="Your city"><option value="" disabled>Pick a city…</option>{city_opts_near}</select></label>'
              f'<p class="note" id="locMsg">Your location stays on this device. We only use it to sort gigs by distance.</p></div>'
              f'<p class="note nearsum" id="nearSum" hidden></p>'
@@ -2069,9 +2092,9 @@ promo_html = ((f'<section class="band gvpromo"><div class="wrap gvwrap"><div><sp
                f'<p class="gvterms">T&amp;Cs apply, ends 11:59pm AEDT 31 December 2026. Find out more at '
                f'<a href="{e(GV_LINK)}" rel="sponsored noopener">premier.ticketek.com.au/shows/show.aspx?sh=GVXMAS</a></p></div>'
                f'<a class="btn big" href="{e(GV_LINK)}" rel="sponsored noopener" data-tk="gift_voucher" data-seller="ticketek.com.au">Get a gift voucher ↗</a>'
-               f'</div></section>') if TODAY.date() <= dt.date(2026, 12, 31) else "")
+               f'</div></section>') if TODAY.date() <= dt.date(2026, 12, 31) and not NZ else "")
 home = f"""{hero_x}
-<section class="hsbar"><div class="wrap"><h1 class="vh">Live Louder: every gig in Australia, the tours, festivals, news and records</h1>
+<section class="hsbar"><div class="wrap"><h1 class="vh">Live Louder: every gig in {CN}, the {"news" if NZ else "tours, festivals, news"} and records</h1>
 <form class="hsform" action="/search.html" role="search"><input type="search" name="q" placeholder="Search artists, venues or towns" aria-label="Search Live Louder"></form>
 </div></section>
 {near_html}
@@ -2083,8 +2106,8 @@ home = f"""{hero_x}
 {hrow("Latest news", "/news/index.html", t_news)}
 {hrow("Out on vinyl", "/out-soon.html", t_rel)}
 <div class="hgap"></div>"""
-page("index.html", "Live Louder | Australian gig guide: every gig near you, and the records to match",
-     "Find gigs near you anywhere in Australia, see what your friends are going to, and keep your record collection. Tours, presales, news and new vinyl.", home,
+page("index.html", f"Live Louder{' NZ' if NZ else ''} | {CADJ} gig guide: every gig near you, and the records to match",
+     f"Find gigs near you anywhere in {CN}, see what your friends are going to, and keep your record collection. {'News' if NZ else 'Tours, presales, news'} and new vinyl.", home,
      extra_head=(lambda m_: '<link rel="preconnect" href="https://cdn-images.dzcdn.net">' + (f'<link rel="preload" as="image" href="{m_.group(1)}" imagesrcset="{m_.group(2)}" imagesizes="100vw" fetchpriority="high">' if m_ else ""))(
          re.search(r'<img class="hmbg" src="([^"]+)" srcset="([^"]+)" sizes="100vw" alt="" fetchpriority="high"', home)))
 # Mick's picks get their own page now that the homepage is simpler
@@ -3270,6 +3293,11 @@ for L in _order:
 <section class="band"><div class="wrap"><p class="azlnav">{_nav}</p><ul class="azlist">{_lis}</ul></div></section>""", "artists/index.html")
 
 if NZ:   # the rest of the site is shared with Australia
+    _srch = ([["Artist", a_["name"], f'/artists/{a_["slug"]}', f'{len(a_["shows"])} {"gig" if len(a_["shows"]) == 1 else "gigs"}'] for a_ in artists.values() if a_["shows"]]
+             + [["Venue", v_["name"], f"/venues/{k_}", v_.get("city", "")] for k_, v_ in venues.items()]
+             + [["City", c_, f"/gigs/{slug(c_)}", "Gig guide"] for c_ in MAIN_CITIES] + [["Town", t_["name"], f'/gigs/{t_["slug"]}', ""] for t_ in _tlist]
+             + [["News", n_["title"], f'/news/{n_["slug"]}', fmt(n_["date"], False)] for n_ in news[:200]])
+    (OUT / "data" / "search.json").write_text(json.dumps(_srch, ensure_ascii=False, separators=(",", ":")))
     print(f"built nz: {len(shows)} shows, {len(artists)} artists, {len(venues)} venues")
     sys.stdout.flush(); os._exit(0)
 # ---------------------------------------------------------------- tours
@@ -3689,7 +3717,7 @@ for a_ in artists.values():
 
 # ---------------------------------------------------------------- submit a gig
 metro_opts = "".join(f"<option>{e(m[0])}</option>" for m in feed.METROS)
-state_opts = "".join(f"<option>{x}</option>" for x in ("NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT") + (("NZ",) if NZ_LIVE else ()))
+state_opts = "".join(f"<option>{x}</option>" for x in ("NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"))
 genre_opts = "".join(f"<option>{e(g)}</option>" for g, _ in GENRES)
 _vlist = "".join(f'<option value="{e(v["name"])}">{e(v["suburb"] or v["city"])}</option>' for v in sorted(venues.values(), key=lambda v: -len(v["shows"])))
 sg = f"""<section class="page-title"><div class="wrap"><h1>Submit a gig</h1><p>Playing a show, running a venue or putting on a night? Add it to the Live Louder gig guide. It's free.</p></div></section>
@@ -4182,4 +4210,4 @@ players = sum(1 for a in artists.values() if a.get("deezer"))
 print(f"gig submissions: {len(sub_ok)} live, {len(sub_held)} held back; venue finder gigs: {n_found}")
 print(f"built: {len(news)} news, {len(shows)} shows, {len(artists)} artists, {len(venues)} venues, {len(fests)} festivals, feed={'on' if have_feed else 'off'}, players={players}, alerts={len(alert_mail)}, social={(social_post or {}).get('kind', 'none')}")
 import nz as _nzs  # noqa: E402
-_nzs.add(ROOT, OUT, SITE, _time.time() - _T0)   # the New Zealand section, last so it can never hold up the Australian site
+_nzs.add(ROOT, OUT, SITE, _time.time() - _T0, NZ_SHARED)   # the New Zealand section, last so it can never hold up the Australian site

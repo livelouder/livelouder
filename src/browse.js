@@ -1,7 +1,8 @@
 /* Tours page and Artists A–Z: city picker (shared with the rest of the site via window.LL), search and filters. */
 document.addEventListener('DOMContentLoaded', function () {
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
-  var root = document.body.dataset.root || '/', cc = document.body.dataset.cc || '', croot = root + cc;   // croot: this country's gig pages
+  var root = document.body.dataset.root || '/', cc = document.body.dataset.cc || '', nzHost = /(^|\.)livelouder\.co\.nz$/.test(location.hostname),
+    croot = nzHost ? '/' : root + cc, droot = root + cc;   // croot: this country's gig pages
   var getCity = function () { return (window.LL && window.LL.city()) || ''; };
   var setCity = function (c) { if (window.LL) window.LL.setCity(c); };
   // Keep the filter bar just under the site header.
@@ -169,7 +170,7 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     };
     window.addEventListener('scroll', pump, { passive: true });
-    fetch(root + 'data/az.json').then(function (r) { return r.json(); }).then(function (d) {
+    fetch(droot + 'data/az.json').then(function (r) { return r.json(); }).then(function (d) {
       R = []; var k = 0;
       d.order.forEach(function (L, li) { for (var m = 0; m < d.n[li]; m++, k++) { var r = d.rows[k]; R.push({ r: r, L: L, n: fold(r[1]), c: '|' + r[8] + '|' }); } });
       apply();

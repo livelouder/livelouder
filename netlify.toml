@@ -54,21 +54,5 @@
   to = "/data/touring-none.json"
   status = 404
 
-# New Zealand section (Dec 2026). livelouder.co.nz (once it's added to this site in Netlify as a domain alias) opens the
-# New Zealand gig guide; any other address on it goes to the same page here.
-[[redirects]]
-  from = "https://livelouder.co.nz/"
-  to = "https://livelouder.com.au/nz/gigs/"
-  status = 302
-  force = true
-
-[[redirects]]
-  from = "https://livelouder.co.nz/*"
-  to = "https://livelouder.com.au/:splat"
-  status = 302
-  force = true
-
-[[redirects]]
-  from = "/nz"
-  to = "/nz/gigs/"
-  status = 302
+# New Zealand (Dec 2026): livelouder.co.nz is a domain alias of this site. Its rules are written by the build (src/nz.py,
+# into site/_redirects) because they list the pages that exist.

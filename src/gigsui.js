@@ -2,7 +2,9 @@
 document.addEventListener('DOMContentLoaded', () => {
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const root = document.body.dataset.root || '/', cc = document.body.dataset.cc || '', croot = root + cc;   // croot: this country's gig pages
+  const root = document.body.dataset.root || '/', cc = document.body.dataset.cc || '', nzHost = /(^|\.)livelouder\.co\.nz$/.test(location.hostname),
+    croot = nzHost ? '/' : root + cc, droot = root + cc;   // croot: this country's gig pages
+  const gpath = p => nzHost && p ? p.replace(/^\/nz\//, '/') : p;   // gig pages are /gig/... on livelouder.co.nz, /nz/gig/... on livelouder.com.au
   const bar = document.querySelector('.bbar');
   const hh = () => { const h = document.querySelector('header'); if (h) document.documentElement.style.setProperty('--hh', h.offsetHeight + 'px'); };
   hh(); addEventListener('resize', hh);
@@ -25,7 +27,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const slotName = ['Afternoon', 'Evening', 'Late'];
     document.querySelectorAll('#wkdays button[data-d]').forEach(b => { if (b.dataset.d && !days.includes(b.dataset.d)) b.remove(); });
     const face = s => { const u = pic(pics.a[s[3]] || pics.v[s[11]]); return u ? `<span class="gcpic" style="background-image:url(&quot;${esc(u)}&quot;)"></span>` : LLPOSTER.big(s[2], s[12]); };
-    const href = s => esc(s[14] || (croot + 'artists/' + s[3]));
+    const href = s => esc(gpath(s[14]) || (croot + 'artists/' + s[3]));
     function render() {
       const c = sel.value, g = gsel.value;
       const mine = all.filter(s => days.includes(s[0]) && s[6] === c && (!g || s[12] === g));
@@ -51,7 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
     sel.addEventListener('change', () => { if (window.LL) LL.setCity(sel.value); render(); });
     gsel.addEventListener('change', () => { if (window.LLRANK) LLRANK.bump('g', gsel.value); render(); });
     chipGroup($('wkdays'), 'd', d => { day = d; render(); });
-    Promise.all([fetch(croot + 'gigs.json').then(r => r.json()), fetch(croot + 'data/pics.json').then(r => r.json()).catch(() => null)])
+    Promise.all([fetch(droot + 'gigs.json').then(r => r.json()), fetch(droot + 'data/pics.json').then(r => r.json()).catch(() => null)])
       .then(([g, p]) => { all = g; if (p) pics = p; render(); })
       .catch(() => { $('wkcount').textContent = 'Could not load the gigs. Try the city links below.'; });
   }
