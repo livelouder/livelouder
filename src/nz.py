@@ -57,11 +57,14 @@ def _shared(html, chrome, keep, data):
     return html
 
 
-def _shared_pages(out, nz_out, shared, cities, live):
+MORE = re.compile(r'<h2>More news</h2><div class="nlist cols">.*?</div></div></section>', re.S)
+
+
+def _shared_pages(out, nz_out, shared, cities, live, more={}):
     """Copies the shared pages into site/nz/. Returns how many."""
     esc = lambda s: s.replace("&", "&amp;").replace("<", "&lt;").replace('"', "&quot;")
     files = [p for s in shared for p in ([out / s] if s.endswith(".html") else sorted((out / s).rglob("*.html")))]
-    files = [p for p in files if p.exists()]
+    files = [p for p in files if p.exists() and not (p.parent.name == "news" and (nz_out / "news" / p.name).exists())]   # New Zealand has its own News page
     keep = set()
     for p in [x.relative_to(nz_out) for x in nz_out.rglob("*.html")] + [x.relative_to(out) for x in files]:
         s = p.as_posix()[:-5]
@@ -70,7 +73,10 @@ def _shared_pages(out, nz_out, shared, cities, live):
     search = json.loads((nz_out / "data" / "search.json").read_text())
     for p in files:
         rel = p.relative_to(out)
-        h = _shared(p.read_text(), chrome[len(rel.parts) - 1], keep, {"bits": []})
+        h = p.read_text()
+        if rel.as_posix() in more:     # "More news" under an article: New Zealand's list
+            h = MORE.sub(lambda m: more[rel.as_posix()], h, count=1)
+        h = _shared(h, chrome[len(rel.parts) - 1], keep, {"bits": []})
         if rel.name == "search.html":
             h = (h.replace("fetch('/data/search.json').then(r=>r.json())", "fetch('/nz/data/search.json').then(r=>r.json()).then(j=>{if(!/co\\.nz$/.test(location.hostname))j.forEach(r=>r[2]='/nz'+r[2]);return j})")
                   .replace("fetch('/data/followable.json').then(r=>r.json())", "Promise.resolve([])").replace("artists, venues, towns, festivals", "artists, venues, towns")
@@ -149,6 +155,13 @@ def _add(root, out, site, nz, elapsed, shared):
             r = run(dict(env, NO_GEOCODE="1"), 120)
         shutil.rmtree(out / "nz", ignore_errors=True)
         shutil.copytree(t / "site", out / "nz", ignore=shutil.ignore_patterns("news", "venue-suggestions.json"))
+        # News: its own News page, feed and stories. The other articles are copies of the Australian pages (_shared_pages).
+        own = [n["slug"] for n in json.loads((nz / "news.json").read_text())] if (nz / "news.json").exists() else []
+        (out / "nz" / "news").mkdir(exist_ok=True)
+        for f in ["index.html", "feed.xml"] + [f"{s}.html" for s in own]:
+            if (t / "site" / "news" / f).exists():
+                shutil.copy(t / "site" / "news" / f, out / "nz" / "news" / f)
+        more = {f"news/{p.name}": m.group(0) for p in (t / "site" / "news").glob("*.html") if (m := MORE.search(p.read_text()))}
         for f in KEEP:
             if (t / "data" / f).exists():
                 shutil.copy(t / "data" / f, nz / f)
@@ -168,7 +181,7 @@ def _add(root, out, site, nz, elapsed, shared):
     (nz_out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
         + "".join(f"<url><loc>{NZ}/{re.sub(r'(^|/)index[.]html$|[.]html$', lambda m: m.group(1) or '', u)}</loc></url>" for u in urls) + "</urlset>")
     (nz_out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {NZ}/sitemap.xml\n")
-    n = _shared_pages(out, nz_out, shared, [c["name"] for c in cfg["cities"]], live)
+    n = _shared_pages(out, nz_out, shared, [c["name"] for c in cfg["cities"]], live, more)
     _check_domain(root, nz_out)
     print(f"new zealand: {n} shared pages copied")
     if live:

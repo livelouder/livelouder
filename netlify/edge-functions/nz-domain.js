@@ -19,7 +19,7 @@ const key = p => { const m = /^\/(artists|gig|venues)\/([^/]+?)(\.html)?$/.exec(
 function route(href, live) {
   const u = new URL(href), p = u.pathname;
   if (u.hostname === "livelouder.com.au") {
-    if (live && nzOnly.has(key(p))) return { to: NZ + p + u.search, status: 302 };      // an artist or venue only New Zealand has
+    if (live && nzOnly.has(key(p) || p.slice(1).replace(/\.html$/, ""))) return { to: NZ + p + u.search, status: 302 };      // an artist, venue or news story only New Zealand has
     return live && (p === "/nz" || p.startsWith("/nz/")) ? { to: NZ + (p.slice(3) || "/") + u.search, status: 301 } : null;
   }
   if (u.hostname === "www.livelouder.co.nz") return { to: NZ + p + u.search, status: 301 };

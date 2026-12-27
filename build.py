@@ -63,7 +63,7 @@ if NZ:
     feed.COUNTRY = "NZ"
     feed.METROS = [(c_["name"], "NZ", c_["lat"], c_["lon"], 40) for c_ in NZ_CFG["cities"]]
     CITY_CENTRE = {c_["name"]: (c_["lat"], c_["lon"]) for c_ in NZ_CFG["cities"]}
-NZ_PAGES = ("index.html", "gigs/", "gig/", "venues/", "artists/", "this-weekend.html")   # pages made from New Zealand's own gigs
+NZ_PAGES = ("index.html", "gigs/", "gig/", "venues/", "artists/", "this-weekend.html", "news/")   # pages made from New Zealand's own gigs and news
 # Pages both countries share: src/nz.py puts a copy with New Zealand's menu and footer on livelouder.co.nz. Google is told
 # the livelouder.com.au one is the original. Anything not listed (tours, festivals, scene, genres) is Australian: links to it open livelouder.com.au.
 NZ_SHARED = ("news/", "stories/", "out-soon.html", "most-wanted.html", "picks.html", "my-gigs.html", "messages.html", "search.html", "submit-a-gig.html",
@@ -208,6 +208,10 @@ stories = [safe_story_images(x) for x in stories]
 held_stories = [x for x in stories if x.get("publish_on", "") > dt.date.today().isoformat()]
 stories = [x for x in stories if x not in held_stories]
 news = sorted(json.loads((ROOT / "data/news.json").read_text()), key=lambda n: n["date"], reverse=True)
+# New Zealand's own news (data/nz/news.json, same format; written by tasks/news/New_Zealand.md) only appears on livelouder.co.nz.
+# "instead_of": the slug of an Australian article on the same subject, which then drops off the New Zealand lists.
+_nzn = ROOT / "data/nz/news.json"
+nz_news = [dict(n, nz=True) for n in json.loads(_nzn.read_text())] if _nzn.exists() else []
 # News review hold (defamation safety). From 15 Dec 2026, a brief about lawsuits, allegations,
 # arrests, court cases or similar isn't published until Mick approves it. Held briefs go to
 # site/email/held-news.json; netlify/functions/news-held-email.mjs emails Mick each morning with
@@ -227,6 +231,28 @@ def news_risk(n):
 news = [n for n in news if not n.get("rejected")]
 held_news = [n for n in news if n["date"] >= NEWS_HOLD_FROM and not n.get("approved") and news_risk(n)]
 news = [n for n in news if n not in held_news]
+nz_news = [n for n in nz_news if not n.get("rejected")]
+_nz_held = [n for n in nz_news if not n.get("approved") and news_risk(n)]
+nz_news = sorted([n for n in nz_news if n not in _nz_held], key=lambda n: n["date"], reverse=True)
+held_news += _nz_held   # reviewed by Mick in the same email
+AU_ONLY_NEWS = []
+if NZ:
+    # The order on livelouder.co.nz: New Zealand's own stories and any that mention New Zealand first, then music news from
+    # anywhere, with Australian tours, festivals, charts and radio in their own list at the bottom of the News page.
+    # Newer still beats older within reason: each kind is held back by a few days rather than sorted strictly by kind.
+    _NZ_IN = re.compile(r"New Zealand|Aotearoa|\bNZ\b|Auckland|Wellington|Christchurch|Dunedin|Queenstown|Tauranga")
+    _AU_IN = re.compile(r"\bARIA\b|triple j|Double J|Triple R|Like A Version|Austral|\bABC\b|Aussie|NSW|Sydney|Melbourne|Brisbane|Perth|Adelaide|Hobart|Darwin|Canberra")
+    def _news_kind(n):
+        if n.get("nz"): return 0
+        t_ = re.sub(r"<[^>]+>", " ", n["title"] + " " + n["body"]).replace("AU/NZ", "")
+        if _NZ_IN.search(t_): return 1
+        return 3 if n["tag"] in ("Tour", "Live", "Festival") or _AU_IN.search(n["title"]) or len(_AU_IN.findall(t_)) > 1 else 2
+    _gone = {n.get("instead_of") for n in nz_news}
+    news = nz_news + [n for n in news if n["slug"] not in _gone]
+    _nk = {n["slug"]: _news_kind(n) for n in news}
+    news.sort(key=lambda n: (dt.date.fromisoformat(n["date"]) - dt.timedelta(days=(0, 2, 6, 0)[_nk[n["slug"]]])).isoformat(), reverse=True)
+    AU_ONLY_NEWS = [n for n in news if _nk[n["slug"]] == 3]
+    news = [n for n in news if _nk[n["slug"]] != 3]
 fests = json.loads((ROOT / "data/festivals.json").read_text())
 picks_all = json.loads((ROOT / "data/picks.json").read_text()) if (ROOT / "data/picks.json").exists() else []
 picks_all.sort(key=lambda x: x["date"], reverse=True)
@@ -1263,7 +1289,7 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
 <meta property="og:title" content="{e(sh_title)}"><meta property="og:description" content="{e(sh_desc)}"><meta property="og:site_name" content="Live Louder"><meta property="og:url" content="{canon}">{og_img}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
-<link rel="alternate" type="application/rss+xml" title="Live Louder news" href="https://livelouder.com.au/news/feed.xml">
+<link rel="alternate" type="application/rss+xml" title="Live Louder news" href="{SITE}/news/feed.xml">
 <link rel="icon" href="{r}favicon.ico" sizes="48x48"><link rel="icon" href="{r}favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="{r}apple-touch-icon.png"><link rel="manifest" href="{r}site.webmanifest"><meta name="theme-color" content="#141414">
 <link rel="stylesheet" href="{r}style.css">{extra_head}</head><body data-root="{r}">
@@ -1586,6 +1612,8 @@ def countdown(date, label):
 
 def news_card(n, big=False):
     a = artists.get(slug(n.get("artist", "")))
+    if NZ and not (a or {}).get("photo") and (dz.get(n.get("artist", "")) or {}).get("picture"):   # an act with no New Zealand dates
+        a = {"name": n["artist"], "photo": _dz_photo(dz[n["artist"]]["picture"])}
     pic = art(a, "art nart") if a else ""
     blurb = plain(n["body"]).split(". ")[0].rstrip(".") + "."
     para = f"<p>{e(blurb)}</p>" if big else ""
@@ -2120,11 +2148,23 @@ if picks_html:
 
 # ---------------------------------------------------------------- news
 lead = news_card(news[0], True) if news else ""
-nl = f"""<section class="page-title"><div class="wrap"><h1>News</h1><p>Tour announcements, festival line-ups, new albums and Australian music news, updated daily.</p></div></section>
+nl = f"""<section class="page-title"><div class="wrap"><h1>News</h1><p>{"Tours, new albums and music news from New Zealand and around the world." if NZ else "Tour announcements, festival line-ups, new albums and Australian music news, updated daily."}</p></div></section>
 <section class="band"><div class="wrap"><div class="newsgrid">{lead}<div class="nlist">{''.join(news_card(n) for n in news[1:5])}</div></div>
 <div class="grid ngrid">{''.join(news_card(n, True) for n in news[5:80])}</div></div></section>"""
-page("news/index.html", "Australian music news | Live Louder", "The latest Australian music news: tour announcements, festival line-ups, new albums and vinyl.", nl, "news/index.html")
-for n in news:
+if AU_ONLY_NEWS:
+    nl += (f'<section class="band" style="padding-top:0"><div class="wrap"><div class="shead"><h2>From Australia</h2><a href="https://livelouder.com.au/news/">All Australian news →</a></div>'
+           f'<div class="nlist cols">{"".join(news_card(n) for n in AU_ONLY_NEWS[:12])}</div></div></section>')
+page("news/index.html", f"{CADJ} music news | Live Louder", f"The latest {CADJ} music news: tour announcements, {'new albums and gigs' if NZ else 'festival line-ups, new albums'} and vinyl.", nl, "news/index.html")
+# Articles are written with plain page addresses ("See all the dates at /artists/beck.html"): shown as a link that says "here".
+NEWS_PATH = re.compile(r'(?:\s+(?:at|on))?\s+(/(?:[a-z-]+/)?[a-z0-9-]+\.html(?:#[\w-]+)?)(?![^<]*</a>)')
+_fest_slugs = {f["slug"] for f in fests}
+def news_body(n):
+    def gone(m):   # the tour or festival is over and its page has gone: leave that sentence out
+        k_, s_ = m.group(1), m.group(2)
+        return "" if (k_ == "artists" and s_ not in artists and not NZ) or (k_ == "festivals" and s_ not in _fest_slugs and not NZ) else m.group(0)
+    b_ = re.sub(r"[^.>]*\s/(artists|festivals)/([a-z0-9-]+)\.html[^.<]*\.?", gone, n["body"]).replace("<p></p>", "")
+    return NEWS_PATH.sub(lambda m: f' <a href="{m.group(1)}">here</a>', b_)
+for n in news + AU_ONLY_NEWS:
     a = artists.get(slug(n.get("artist", "")))
     side = ""
     if a:
@@ -2136,7 +2176,7 @@ for n in news:
     src_name = n.get("sourceName", "original report")
     body = f"""<section class="page-title ptlong"><div class="wrap"><span class="ntag">{e(n['tag'])}</span><h1>{e(n['title'])}</h1>
 <p class="byline">Live Louder news desk · edited by <a href="/about.html">Mick Wells</a> · {fmt(n['date'], False)} · <a href="/how-we-work.html">How we work</a> · <button class="linkshare" type="button" data-share><i class=ic-share aria-hidden=true></i> Share</button></p></div></section>
-<section class="band"><div class="wrap split"><article class="article" style="margin:0">{n['body']}<p class="note">Source: <a href="{e(n['source'])}" rel="noopener">{e(src_name)} ↗</a></p></article>{side}</div></section>
+<section class="band"><div class="wrap split"><article class="article" style="margin:0">{news_body(n)}<p class="note">Source: <a href="{e(n['source'])}" rel="noopener">{e(src_name)} ↗</a></p></article>{side}</div></section>
 <section class="band" style="padding-top:0"><div class="wrap"><h2>More news</h2><div class="nlist cols">{more}</div></div></section>"""
     jsonld = {"@context": "https://schema.org", "@type": "NewsArticle", "headline": n["title"], "datePublished": n["date"], "dateModified": n.get("updated", n["date"]),
               "mainEntityOfPage": f"{SITE}/news/{n['slug']}.html", "isBasedOn": n.get("source", ""),
@@ -2152,7 +2192,7 @@ for n in news[:30]:
     items += (f"<item><title>{e(n['title'])}</title><link>{SITE}/news/{n['slug']}.html</link><guid>{SITE}/news/{n['slug']}.html</guid>"
               f"<pubDate>{pub}</pubDate><description>{e(plain(n['body']))}</description></item>")
 (OUT / "news").mkdir(exist_ok=True)
-(OUT / "news" / "feed.xml").write_text(clean_urls(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Live Louder news</title><link>{SITE}/news/</link><description>Australian music news</description>{items}</channel></rss>'))
+(OUT / "news" / "feed.xml").write_text(clean_urls(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Live Louder news</title><link>{SITE}/news/</link><description>{CADJ} music news</description>{items}</channel></rss>'))
 
 # ---------------------------------------------------------------- gig guide
 # The gig guide (search, city, genre, under-18s, free, date strip). The main guide and every city page use the same one;

@@ -44,9 +44,10 @@ jobs:
             python3 - <<'PY'
           import json, os, sys
           slug, decision = os.environ["SLUG"], os.environ["DECISION"]
-          p = "data/news.json"
-          news = json.load(open(p))
-          hit = [n for n in news if n.get("slug") == slug]
+          for p in ("data/news.json", "data/nz/news.json"):   # Australia's news, then New Zealand's
+              news = json.load(open(p)) if os.path.exists(p) else []
+              hit = [n for n in news if n.get("slug") == slug]
+              if hit: break
           if not hit:
               sys.exit(f"no news brief with slug {slug}")
           for n in hit:
@@ -54,8 +55,8 @@ jobs:
               n[decision] = True
           open(p, "w").write(json.dumps(news, indent=1, ensure_ascii=False))
           PY
-            if git diff --quiet -- data/news.json; then echo "nothing changed"; break; fi
-            git add data/news.json
+            if git diff --quiet -- data/news.json data/nz/news.json; then echo "nothing changed"; break; fi
+            git add data/news.json data/nz/news.json
             git commit -q -m "News: ${DECISION} ${SLUG} [skip netlify]"
             if git push -q origin HEAD:main; then echo "saved"; break; fi
             echo "someone else pushed, retrying"; sleep 10
