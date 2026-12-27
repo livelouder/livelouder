@@ -100,7 +100,20 @@ jobs:
           git config user.name "Mick Wells"
           git config user.email "livelouder@users.noreply.github.com"
           python3 scripts/fetcher/nz.py . /tmp/out fetch
-          python3 scripts/fetcher/nz.py . /tmp/out apply --report
+          for attempt in 1 2 3; do
+            git fetch -q origin main
+            git reset -q --hard origin/main
+            python3 scripts/fetcher/nz.py . /tmp/out apply
+            if git diff --quiet -- data/nz; then echo "nothing changed"; break; fi
+            # both countries' pages must still build before the new data is saved
+            if ! NO_GEOCODE=1 timeout 600 python3 build.py > /tmp/build-nz.log 2>&1 || ! grep -q "^built nz:" /tmp/build-nz.log || grep -q "section left out" /tmp/build-nz.log; then
+              tail -30 /tmp/build-nz.log; echo "build failed, not saving"; exit 1
+            fi
+            git add data/nz/gigs_found.json data/nz/venue_sources.json data/nz/read_memory.json
+            git commit -q -m "$(cat /tmp/out/nz_summary.txt) [skip netlify]"
+            if git push -q origin HEAD:main; then cat /tmp/out/nz_summary.txt; break; fi
+            echo "someone else pushed, retrying"; sleep 15
+          done
 
       - name: Publish page copies (fetch-cache branch)
         if: always() && inputs.mode != 'probe'

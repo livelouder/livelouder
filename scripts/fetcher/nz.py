@@ -42,6 +42,11 @@ MULTI = ("venuesotautahi.co.nz", "aucklandlive.co.nz", "dunedinvenues.co.nz", "a
 # places that also have plays, ballet, talks and exhibitions: only events the page itself marks as music
 MIXED = re.compile(r"theatre|theater|opera house|centre|center|museum|gardens|arena|stadium|town hall|auditorium|incubator|"
                    r"junction|the piano|avondale|vogelmorn|playhouse|church", re.I)
+# these sites mark comedians and kids' shows as music too, or list club nights with no named act: always checked by hand
+EYE_SITES = ("tuningfork.co.nz", "sanfran.co.nz", "bnztheatre.co.nz", "neckofthewoods.co.nz", "thebuttonfactory.co.nz")
+EYE = re.compile(r"\bnye\b|new.year|year.?s.eve|christmas|waitangi|anzac|part(y|ies)\b|festival|carnival|\bfest\b|comed|podcast|"
+                 r"\bnight\b|\bsounds of\b|\s\d+$", re.I)
+SKIP = re.compile(r"private (hire|event|function)|closed|venue hire|master ?class|\btb[ac]\b", re.I)
 PLACES = ("auckland", "wellington", "christchurch", "hamilton", "tauranga", "dunedin", "queenstown", "nelson", "napier",
           "hastings", "rotorua", "taupo", "palmerston north", "new plymouth", "whanganui", "invercargill", "whangarei",
           "gisborne", "wanaka", "raglan", "blenheim", "timaru", "oamaru", "leigh", "melbourne", "sydney", "brisbane")
@@ -73,6 +78,29 @@ def multi(url):
 
 
 _event_to_gig = F.event_to_gig
+
+
+def clean_url(u):
+    """Drop tracking extras (utm_..., fbclid, brand) from a ticket link."""
+    parts = F.urllib.parse.urlsplit(u or "")
+    q = [(k, v) for k, v in F.urllib.parse.parse_qsl(parts.query) if not re.match(r"utm_|fbclid|gclid|_gl|brand$|did$", k, re.I)]
+    return F.urllib.parse.urlunsplit(parts._replace(query=F.urllib.parse.urlencode(q)))
+
+
+def tidy(n):
+    """Last fixes to a gig read from a page."""
+    n = dict(n, url=clean_url(n.get("url", "")))
+    if n.get("time") and not "11:00" <= n["time"] <= "23:30":
+        n["time"] = ""   # 23:59 means "no time given"; 06:30 is nearly always 6:30pm typed wrong
+    a = re.sub(r"\s*\((mon|tue|wed|thu|fri|sat|sun)[a-z]*( night)?\)\s*$", "", n["artist"], flags=re.I)
+    if a.count(",") >= 2:                       # "Ladi6, David Dallas, CHAII"
+        a, rest = a.split(",", 1)
+        n["support"] = ", ".join(x for x in (rest.strip(), n.get("support", "")) if x)
+    if re.fullmatch(r"[A-Z][a-zāēīōū]+ [a-zāēīōū]+", a):
+        a = a.title()
+    n["artist"] = re.sub(r"\s+:", ":", a).strip()
+    n["support"] = re.sub(r"\bspecial guests?:?\s+", "", n.get("support", ""), flags=re.I)
+    return n
 
 
 def event_to_gig(d, venue, base=""):
@@ -158,11 +186,12 @@ def apply(report=False):
     by = {(v["venue"], v.get("city", "")): v for v in venues}
     key = lambda g: f'{g["venue"]}|{g["city"]}|{g["date"]}|{norm(g["artist"])}'
     have = {key(g) for g in gigs}
+    slugs = {F.slugify(v["venue"]): v["venue"] for v in venues if len(F.slugify(v["venue"])) >= 7}
     written = {k for k in mem.get("written", []) if k.split("|")[2] >= TODAY}
     # a gig this program added that has since gone was removed or renamed on purpose: never add it again
     gone = {k for k in mem.get("gone", []) if k.split("|")[2] >= TODAY} | (written - have)
     never = {norm(x) for x in mem.get("never", [])}
-    added, times, links, sold, judge, unread, failed = [], 0, 0, 0, [], [], []
+    added, times, links, sold, judge, unread, failed, changed = [], 0, 0, 0, [], [], [], []
     for r in res["venues"]:
         v = by.get((r["venue"], r["city"]))
         if not v or v.get("url") != r["url"]:
@@ -180,7 +209,11 @@ def apply(report=False):
                 {"venue": r["venue"], "city": r["city"], "url": r["url"], "cache": r.get("cache", ""), "error": r.get("error", "")})
             continue
         mixed = bool(multi(r["url"]) or MIXED.search(r["venue"]))
-        for n in r["gigs"]:
+        eye = any(F.host(r["url"]).endswith(h) for h in EYE_SITES)
+        for n in map(tidy, r["gigs"]):
+            if SKIP.search(n["artist"]):
+                continue
+            path = F.urllib.parse.urlparse(n["url"]).path.lower()
             day = [g for g in gigs if g["date"] == n["date"] and g["venue"] == v["venue"] and g["city"] == v.get("city", "")]
             a = norm(n["artist"])
             same = next((g for g in day if a and (a in norm(g["artist"]) or norm(g["artist"]) in a or a in norm(g.get("support", ""))
@@ -191,6 +224,7 @@ def apply(report=False):
                     same["time"] = n["time"]
                     times += 1
                 if sells and F.link_kind(same.get("url", "")) != "seller" and a == norm(same["artist"]):
+                    changed.append([same["date"], same["artist"], same["url"], n["url"]])
                     same["url"] = n["url"]
                     same.pop("linktype", None)
                     links += 1
@@ -206,6 +240,10 @@ def apply(report=False):
                 why = "that venue already has a gig on this date under another name: " + day[0]["artist"]
             elif any(g["date"] == n["date"] and norm(g["artist"]) == a for g in gigs):
                 why = "this act is already listed somewhere else on this date"
+            elif any(sl in path and name != v["venue"] and sl not in F.slugify(v["venue"]) for sl, name in slugs.items()):
+                why = "the gig's address names another venue"
+            elif eye or EYE.search(n["artist"]) or EYE.search(re.sub(r"[-\d]+", " ", path.rstrip("/").rsplit("/", 1)[-1]).strip()):
+                why = "check it's live music with a named act (not comedy, a party or a club night)"
             elif mixed and not n.get("music"):
                 why = "theatre, hall or shared page: check that it's music and at this venue"
             if why:
@@ -235,7 +273,7 @@ def apply(report=False):
                                             "(venue|city|date|name). 'gone': ones since removed or renamed by hand, never added again.",
                                   "never": mem.get("never", []), "written": sorted(written - gone), "gone": sorted(gone)})
     open(os.path.join(OUT, "nz_summary.txt"), "w").write(summary)
-    F.save("nz/index.json", json.dumps({"day": res["day"], "summary": summary, "added": added, "check_by_hand": judge,
+    F.save("nz/index.json", json.dumps({"day": res["day"], "summary": summary, "added": added, "links_changed": changed, "check_by_hand": judge,
                                         "pages_without_gigs_read": unread, "blocked_or_error": failed,
                                         "not_gigs_skipped": res.get("not_gigs", []), "raw": res["venues"] if report else None},
                                        ensure_ascii=False, indent=1))
