@@ -88,6 +88,20 @@ jobs:
             echo "someone else pushed, retrying"; sleep 15
           done
 
+      # New Zealand's venue pages (data/nz/), after Australia's gigs are saved. If it fails, nothing else is affected.
+      - name: New Zealand venues
+        if: inputs.mode != 'probe'
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          FETCH_BUDGET_MIN: "10"
+          MAX_RENDER: "80"
+        run: |
+          git config user.name "Mick Wells"
+          git config user.email "livelouder@users.noreply.github.com"
+          python3 scripts/fetcher/nz.py . /tmp/out fetch
+          python3 scripts/fetcher/nz.py . /tmp/out apply --report
+
       - name: Publish page copies (fetch-cache branch)
         if: always() && inputs.mode != 'probe'
         run: |
