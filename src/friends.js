@@ -7,7 +7,7 @@
   const hue = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const gslug = x => String(x).toLowerCase().replace(/&/g, 'and').replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'x';
-  const gp = g => g.p || `${root}gig/${gslug(g.id)}.html`;
+  const gp = g => gpath(g.p) || `${root}gig/${gslug(g.id)}.html`;
   const purl = u => `${root}u/?u=${encodeURIComponent(u)}`;
   const first = p => String(p.name || p.username).split(' ')[0];
   const day = iso => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); };

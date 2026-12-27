@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const dparts = iso => { const [y, m, d] = iso.split('-').map(Number); return {y, m, d, dt: new Date(y, m - 1, d)}; };
   const today = MY.today;
   const gslug = x => String(x).toLowerCase().replace(/&/g, 'and').replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'x';
-  const gp = x => x.p || `${root}gig/${gslug(x.id)}.html`;
+  const gp = x => gpath(x.p) || `${root}gig/${gslug(x.id)}.html`;
   const daysTo = iso => Math.round((dparts(iso).dt - dparts(today).dt) / 86400000);
   const when = iso => { const n = daysTo(iso); return n === 0 ? 'Tonight' : n === 1 ? 'Tomorrow' : n > 1 && n < 7 ? 'This ' + dparts(iso).dt.toLocaleDateString('en-AU', {weekday: 'long'}) : dparts(iso).dt.toLocaleDateString('en-AU', {weekday: 'short', day: 'numeric', month: 'short'}); };
 

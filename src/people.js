@@ -11,7 +11,7 @@ document.addEventListener('DOMContentLoaded', function () {
   const norm = s => String(s).toLowerCase().replace(/^the\s+/, '').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
   const dparts = iso => { const [y, m, d] = iso.split('-').map(Number); return {y, m, d, dt: new Date(y, m - 1, d)}; };
   const gslug = x => String(x).toLowerCase().replace(/&/g, 'and').replace(/'/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'x';
-  const gp = x => x.p || `${root}gig/${gslug(x.id)}.html`;
+  const gp = x => gpath(x.p) || `${root}gig/${gslug(x.id)}.html`;
   const $ = id => document.getElementById(id);
 
   const m = location.pathname.match(/\/u\/([^/?#]+)/);

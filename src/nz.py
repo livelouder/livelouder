@@ -17,6 +17,7 @@ Only set live once livelouder.co.nz is connected in Netlify and opens the New Ze
 """
 import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
+import crosslink
 
 DATA = ("gigs_found.json", "venue_sources.json")                          # written by the New Zealand gig finder task
 KEEP = ("ticketmaster.json", "geo.json", "gig_archive.json")              # New Zealand's own lookups, kept between builds (keep-cache)
@@ -104,6 +105,7 @@ def add(root, out, site, elapsed=0, shared=()):
     nz = root / "data" / "nz"
     if os.environ.get("LL_COUNTRY") or not (nz / "gigs_found.json").exists():
         return
+    (root / "netlify" / "nz-pages.json").write_text('{"nz":[],"only":[]}')   # nz-domain.js needs it even if this section fails
     try:
         _add(root, out, site, nz, elapsed, shared)
     except Exception as ex:
@@ -169,3 +171,6 @@ def _add(root, out, site, nz, elapsed, shared):
     n = _shared_pages(out, nz_out, shared, [c["name"] for c in cfg["cities"]], live)
     _check_domain(root, nz_out)
     print(f"new zealand: {n} shared pages copied")
+    if live:
+        try: crosslink.link(root, out)
+        except Exception as ex: print("country links: left out of this build:", repr(ex)[:300])

@@ -589,7 +589,7 @@ window.LL = (function () {
 document.addEventListener("click", function (ev) {
   var a = ev.target.closest && ev.target.closest("a[href]");
   if (!a || a.target || ev.defaultPrevented) return;
-  if (a.host && a.host !== location.host && /^https?:/.test(a.protocol)) {
+  if (a.host && a.host !== location.host && /^https?:/.test(a.protocol) && !/(^|\.)livelouder\.(com\.au|co\.nz)$/.test(a.hostname)) {   // the two country sites count as one
     a.target = "_blank";
     a.rel = (a.rel ? a.rel + " " : "") + "noopener";
   }
@@ -1180,3 +1180,45 @@ document.addEventListener('click', async ev => {
     bar.classList.toggle('on', past); document.body.classList.toggle('gpbaron', past);
   }).observe(btn);
 })();
+
+// Two countries, one site (Dec 2026): the AU | NZ switch in the header, and one line under it for someone who looks to be in
+// the other country. Never moves anyone by itself. The dates blocks on artist and gig pages are made in src/crosslink.py.
+{
+  const NZL = !!cc || nzHost, other = NZL ? 'https://livelouder.com.au' : 'https://livelouder.co.nz', otherName = NZL ? 'Australia' : 'New Zealand';
+  // The same page on the other site: this artist's dates there, else the same section, else its home page.
+  const twin = () => {
+    const x = document.querySelector('[data-xc]'); if (x) return x.dataset.xc;
+    const p = location.pathname.replace(/^\/nz(?=\/)/, '').replace(/index\.html$/, '').replace(/\.html$/, ''), top = p.split('/')[1] || '';
+    if (/^(news|stories|u|about|contact|how-we-work|messages|most-wanted|my-gigs|out-soon|photo-credits|picks|privacy|search|submit-a-gig|terms|this-weekend)$/.test(top)) return p + location.search + location.hash;
+    if (top === 'gigs' || top === 'gig') return '/gigs/' + (/regional$/.test(p) ? 'regional' : '');
+    return top === 'artists' || top === 'venues' ? `/${top}/` : '/';
+  };
+  const bar = document.querySelector('.top .wrap'), before = bar && bar.querySelector('.mylink');
+  if (before) {
+    const s = document.createElement('div'); s.className = 'ccsw'; s.setAttribute('role', 'group'); s.setAttribute('aria-label', 'Country');
+    const on = (t, n) => `<span class="on" aria-current="true"><abbr title="${n}">${t}</abbr></span>`, off = (t, n) => `<a href="${other}${twin().replace(/"/g, '%22')}" aria-label="Switch to Live Louder ${n}" title="Live Louder ${n}">${t}</a>`;
+    s.innerHTML = NZL ? off('AU', 'Australia') + on('NZ', 'New Zealand') : on('AU', 'Australia') + off('NZ', 'New Zealand');
+    before.before(s);
+    const a = s.querySelector('a'), fresh = () => { a.href = other + twin(); };   // searches change the address without a new page
+    a.addEventListener('pointerdown', fresh); a.addEventListener('focus', fresh);
+  }
+  // Links between the two sites open in the same tab, like any other Live Louder link.
+  document.addEventListener('click', ev => {
+    const a = ev.target.closest && ev.target.closest('a[target=_blank]');
+    if (a && /(^|\.)livelouder\.(com\.au|co\.nz)$/.test(a.hostname)) a.removeAttribute('target');
+  }, true);
+  // Which country they're in, from the device's time zone (nothing is looked up or sent). Closing it, or choosing a site, is remembered.
+  let zone = '', seen = '1';
+  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  const KEY = 'llCountryAsked', keep = () => { try { localStorage.setItem(KEY, '1'); } catch (e) {} };
+  try { seen = localStorage.getItem(KEY) || ''; } catch (e) {}
+  if (/^https:\/\/(www\.)?livelouder\.(com\.au|co\.nz)(\/|$)/.test(document.referrer) && new URL(document.referrer).hostname !== location.hostname) { keep(); seen = '1'; }
+  const there = NZL ? /^Australia\//.test(zone) : /^(Pacific\/(Auckland|Chatham)|Antarctica\/McMurdo|NZ)/.test(zone);
+  const head = document.querySelector('header.top');
+  if (there && !seen && head) {
+    const b = document.createElement('div'); b.className = 'ccask'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Choose your country');
+    b.innerHTML = `<p>Looks like you're in ${otherName}. <a href="${other}${twin().replace(/"/g, '%22')}">See ${otherName} gigs →</a></p><button type="button" aria-label="Stay on this site">✕</button>`;
+    head.after(b);
+    b.addEventListener('click', ev => { if (ev.target.closest('a,button')) keep(); if (ev.target.closest('button')) b.remove(); });
+  }
+}
