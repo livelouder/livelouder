@@ -25,10 +25,13 @@ function festMapStart() {
   if (dark) el.classList.add('fdark');
   el.addEventListener('click', function () { map.scrollWheelZoom.enable(); }, { once: true });
 
-  var AU = L.latLngBounds([-43.8, 112.5], [-10.5, 154]);
+  var NZL = document.body.dataset.cc === 'nz/', WHERE = NZL ? 'New Zealand' : 'Australia';
+  var AU = NZL ? L.latLngBounds([-47.4, 166.2], [-34.2, 178.8]) : L.latLngBounds([-43.8, 112.5], [-10.5, 154]);
   var STATES = { NSW: [[-37.6, 141], [-28.1, 153.7]], VIC: [[-39.2, 140.9], [-33.9, 150]], QLD: [[-29.2, 137.9], [-10.6, 153.6]],
     WA: [[-35.2, 112.9], [-13.6, 129]], SA: [[-38.1, 129], [-25.9, 141]], TAS: [[-43.7, 144.5], [-39.5, 148.5]],
-    ACT: [[-35.95, 148.75], [-35.1, 149.4]], NT: [[-26, 129], [-10.9, 138]] };
+    ACT: [[-35.95, 148.75], [-35.1, 149.4]], NT: [[-26, 129], [-10.9, 138]],
+    NI: [[-41.7, 172.6], [-34.3, 178.7]], SI: [[-47.4, 166.2], [-40.4, 174.5]] };
+  var ISLAND = { NI: 'the North Island', SI: 'the South Island' };
 
   var items = {}, markers = {}, month = '', st = '';
   document.querySelectorAll('.flist .fxi').forEach(function (li) { items[li.dataset.slug] = li; });
@@ -87,7 +90,7 @@ function festMapStart() {
       (markers[f.slug] || []).forEach(function (m) { m.setStyle({ opacity: inMonth ? 1 : 0, fillOpacity: inMonth ? 1 : 0 }); });
     });
     var zoomedIn = n < total;
-    count.innerHTML = n + (n === 1 ? ' festival' : ' festivals') + (st ? ' in ' + st + ' · <button type="button" class="linkish" data-z="AU">All of Australia</button>'
+    count.innerHTML = n + (n === 1 ? ' festival' : ' festivals') + (st ? ' in ' + (ISLAND[st] || st) + ' · <button type="button" class="linkish" data-z="AU">All of ' + WHERE + '</button>'
       : zoomedIn ? ' in this area · <button type="button" class="linkish" data-z="AU">Show all ' + total + '</button>' : '');
   }
   map.on('moveend', update);

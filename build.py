@@ -63,9 +63,9 @@ if NZ:
     feed.COUNTRY = "NZ"
     feed.METROS = [(c_["name"], "NZ", c_["lat"], c_["lon"], 40) for c_ in NZ_CFG["cities"]]
     CITY_CENTRE = {c_["name"]: (c_["lat"], c_["lon"]) for c_ in NZ_CFG["cities"]}
-NZ_PAGES = ("index.html", "gigs/", "gig/", "venues/", "artists/", "this-weekend.html", "news/")   # pages made from New Zealand's own gigs and news
+NZ_PAGES = ("index.html", "gigs/", "gig/", "venues/", "artists/", "this-weekend.html", "news/", "tours.html", "festivals/")   # pages made from New Zealand's own gigs and news
 # Pages both countries share: src/nz.py puts a copy with New Zealand's menu and footer on livelouder.co.nz. Google is told
-# the livelouder.com.au one is the original. Anything not listed (tours, festivals, scene, genres) is Australian: links to it open livelouder.com.au.
+# the livelouder.com.au one is the original. Anything not listed (scene, genres, on sale) is Australian: links to it open livelouder.com.au.
 NZ_SHARED = ("news/", "stories/", "out-soon.html", "most-wanted.html", "picks.html", "my-gigs.html", "messages.html", "search.html", "submit-a-gig.html",
              "about.html", "how-we-work.html", "contact.html", "privacy.html", "terms.html", "photo-credits.html")
 NOW_UTC = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
@@ -254,6 +254,7 @@ if NZ:
     AU_ONLY_NEWS = [n for n in news if _nk[n["slug"]] == 3]
     news = [n for n in news if _nk[n["slug"]] != 3]
 fests = json.loads((ROOT / "data/festivals.json").read_text())
+if NZ: fests = [f_ for f_ in fests if f_.get("dates") and max(x_[0] for x_ in f_["dates"]) >= TODAY_S]
 picks_all = json.loads((ROOT / "data/picks.json").read_text()) if (ROOT / "data/picks.json").exists() else []
 picks_all.sort(key=lambda x: x["date"], reverse=True)
 pick = picks_all[0] if picks_all and picks_all[0]["date"] >= (TODAY.date() - dt.timedelta(days=14)).isoformat() else None
@@ -550,6 +551,27 @@ for a in artists.values():
     a["kind"] = ART_KIND.get(a["slug"]) or SORTER.kind_of(a["name"])
     a["cities"] = sorted({s["city"] for s in a["shows"]})
     a["genre"] = a["genre"] or (a["tour"] or {}).get("genre", "")
+if NZ:   # Tours nobody has to type in: an act playing two or more New Zealand towns, or one show here within three weeks of dates
+         # in Australia (most overseas tours only do Auckland). data/nz/tours.json adds the notes, support acts and on-sale times.
+    _aug, _aut = {}, {}
+    for _r in (json.loads((ROOT / "data/au_gigs.json").read_text()) if (ROOT / "data/au_gigs.json").exists() else []): _aug.setdefault(_r[3], []).append(_r[0])
+    for _t in (json.loads((ROOT / "data/au_tours.json").read_text()) if (ROOT / "data/au_tours.json").exists() else []): _aut[slug(_t["artist"])] = _t
+    _diff = set(json.loads((ROOT / "data/nz/same_artist.json").read_text()).get("different", []))
+    _not = set(json.loads((ROOT / "data/nz/same_artist.json").read_text()).get("not_tours", []))   # club nights, tributes
+    _addd = {}
+    for _g in found: _addd[slug(_g.get("artist", ""))] = min(_addd.get(slug(_g.get("artist", "")), "9999"), _g.get("added") or "9999")
+    _day = dt.date.fromisoformat
+    for a in artists.values():
+        if a["tour"] or a["kind"] != "artist" or not a["shows"] or a["slug"] in _not: continue
+        _near = a["slug"] not in _diff and any(abs((_day(x_) - _day(s_["date"])).days) <= 21 for x_ in _aug.get(a["slug"], []) for s_ in a["shows"])
+        if len(a["cities"]) < 2 and not _near: continue
+        _at = _aut.get(a["slug"]) if _near else None
+        _n = (_at or {}).get("tour", "")
+        if not _n or re.search(r"\||new zealand|perth|brisbane|tasmania|adelaide|austral|\baus\b|\bAU\b|national|sydney|melbourne|sideshow|east coast|regional|headline|debut|first|farewell|biggest", _n, re.I):
+            _n = "New Zealand tour" if len(a["cities"]) > 1 else "Live in New Zealand"
+        a["tour"] = {"artist": a["name"], "tour": _n, "support": "", "note": "", "source": "", "tickets": "", "dates": [], "auto": True,
+                     "genre": a["genre"] or (_at or {}).get("genre", ""), "added": (lambda x_: "" if x_ == "9999" else x_)(_addd.get(a["slug"], ""))}
+        tours.append(a["tour"])
 
 # Deezer players and photos: hand-picked artists first, then the busiest touring artists.
 # Every artist with a gig gets looked up (touring acts first, then busiest first). Only new names are looked up,
@@ -836,10 +858,10 @@ MEGA = {
                                     ("Labels", "scene/labels/index.html", "Australian independent labels")])],
     "news/index.html": [("Read", [("Latest news", "news/index.html", ""), ("Stories", "stories/index.html", "Guides, interviews and longer reads")])],
     "out-soon.html": [("Vinyl", [("Out soon on vinyl", "out-soon.html", ""), ("Most wanted", "most-wanted.html", ""), ("Mick's picks", "picks.html", "")])]}
-if NZ:   # same menu, with New Zealand's places under Gigs; tours, festivals and the scene are Australian for now
-    NAV = [("Gigs", "gigs/index.html"), ("Artists", "artists/index.html"), ("News", "news/index.html"), ("Vinyl", "out-soon.html")]
-    for h_ in ("tours.html", "festivals/index.html", "scene/index.html"): MEGA.pop(h_)
-    MEGA["artists/index.html"] = [("Artists", [("Artists A–Z", "artists/index.html", "")])]
+if NZ:   # same menu, with New Zealand's places under Gigs; the scene is Australian for now
+    NAV = [n_ for n_ in NAV if n_[0] != "Scene"]
+    MEGA.pop("scene/index.html")
+    MEGA["tours.html"] = [("Tours", [("All tours", "tours.html", "Who's touring New Zealand")]), ("Artists", [("Artists A–Z", "artists/index.html", "")])]
     MEGA["gigs/index.html"] = [("Find a gig", [("Gig guide", "gigs/index.html", "Every gig in New Zealand"), ("This weekend", "this-weekend.html", ""),
                                                ("Tonight near me", "gigs/index.html?tonight=1", "Gigs around you tonight")]),
                                ("By city", [(c_, f"gigs/{slug(c_)}.html", "") for c_ in MAIN_CITIES[:5]] + [("Other towns", "gigs/regional.html", "")]),
@@ -1184,7 +1206,7 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
     if NZ:
         path = path.removeprefix("nz/")
         if not path.startswith(NZ_PAGES): PLACE = None; return   # shared with the Australian site
-        if active in ("tours.html", "festivals/index.html", "scene/index.html"): active = "artists/index.html" if path.startswith("artists/") else "gigs/index.html"
+        if active == "scene/index.html": active = "gigs/index.html"
         if not NZ_LIVE and "noindex" not in extra_head: extra_head += '<meta name="robots" content="noindex,follow">'   # not launched yet: keep it out of Google
         body = body.replace('href="/nz/', 'href="/')
         body = re.sub(r'<button class="saveartist".*?</button>|<button type="button" class="savevenue[^"]*".*?</button>', "", body, flags=re.S)
@@ -2070,7 +2092,7 @@ elif rel_cov:
     (rd, ra, rt, rf), rc = rot(rel_cov[:10], 1)
     out = "Out now" if rd != "2027" and rd <= TODAY_S else ("Coming 2027" if rd == "2027" else f'Out {d(rd).strftime("%-d %b")}')
     slides.append(hslide(f"New on vinyl · {ra}", rt, f"{rf} · {out}" if rf else out, HEATHEN + quote_plus(ra + " " + rt), "Find it on vinyl ↗", cover=rc))
-if NZ and len(slides) < 4:   # no tours list for New Zealand yet: the next gigs people can buy tickets to, best known acts and acts with a photo first
+if NZ and len(slides) < 4:   # a quiet week: the next gigs people can buy tickets to, best known acts and acts with a photo first
     _seen, _more = set(used), []
     for s_ in sorted((s_ for s_ in shows if TODAY_S < s_["date"] <= _bn_end and tix(s_)["kind"] == "tickets" and not s_.get("soldout")),
                      key=lambda s_: (not photo_of(s_["artist"]), -((dz.get(s_["artist"]) or {}).get("fans", 0) or 0), s_["date"])):
@@ -2125,7 +2147,7 @@ promo_html = ((f'<section class="band gvpromo"><div class="wrap gvwrap"><div><sp
                f'<a class="btn big" href="{e(GV_LINK)}" rel="sponsored noopener" data-tk="gift_voucher" data-seller="ticketek.com.au">Get a gift voucher ↗</a>'
                f'</div></section>') if TODAY.date() <= dt.date(2026, 12, 31) and not NZ else "")
 home = f"""{hero_x}
-<section class="hsbar"><div class="wrap"><h1 class="vh">Live Louder: every gig in {CN}, the {"news" if NZ else "tours, festivals, news"} and records</h1>
+<section class="hsbar"><div class="wrap"><h1 class="vh">Live Louder: every gig in {CN}, the tours, festivals, news and records</h1>
 <form class="hsform" action="/search.html" role="search"><input type="search" name="q" placeholder="Search artists, venues or towns" aria-label="Search Live Louder"></form>
 </div></section>
 {near_html}
@@ -2138,7 +2160,7 @@ home = f"""{hero_x}
 {hrow("Out on vinyl", "/out-soon.html", t_rel)}
 <div class="hgap"></div>"""
 page("index.html", f"Live Louder{' NZ' if NZ else ''} | {CADJ} gig guide: every gig near you, and the records to match",
-     f"Find gigs near you anywhere in {CN}, see what your friends are going to, and keep your record collection. {'News' if NZ else 'Tours, presales, news'} and new vinyl.", home,
+     f"Find gigs near you anywhere in {CN}, see what your friends are going to, and keep your record collection. Tours, {'festivals' if NZ else 'presales'}, news and new vinyl.", home,
      extra_head=(lambda m_: '<link rel="preconnect" href="https://cdn-images.dzcdn.net">' + (f'<link rel="preload" as="image" href="{m_.group(1)}" imagesrcset="{m_.group(2)}" imagesizes="100vw" fetchpriority="high">' if m_ else ""))(
          re.search(r'<img class="hmbg" src="([^"]+)" srcset="([^"]+)" sizes="100vw" alt="" fetchpriority="high"', home)))
 # Mick's picks get their own page now that the homepage is simpler
@@ -2592,7 +2614,7 @@ def fest_btn(f):
     if not u:
         return ""
     return (f'<p><a class="btn big" href="{e(add_utm(u, "festival"))}" rel="noopener" data-tk="festival_tickets" '
-            f'data-seller="{e(link_host(u))}" data-artist="{e(f["name"])}">Get tickets ↗</a></p>')
+            f'data-seller="{e(link_host(u))}" data-artist="{e(f["name"])}">{"Sold out: resale and waitlist" if f.get("soldout") else "Get tickets"} ↗</a></p>')
 
 def venue_map(v, small=False):
     """Map, directions and a "how far is it?" button for a venue."""
@@ -2926,6 +2948,7 @@ _vgeo = {(v["name"].lower(), v["city"]): v["geo"] for v in venues.values() if v.
 _fplaces = json.loads((ROOT / "data/fest_places.json").read_text()) if (ROOT / "data/fest_places.json").exists() else {}
 def _fst(d_, f):
     """A festival site's state: metro, the festival's own "state", a gig-guide town, or a venue we know."""
+    if NZ: return ""
     return (CITY_STATE.get(d_[1]) or f.get("state") or (towns.get(d_[1]) or {}).get("state")
             or next((v.get("state") for v in venues.values() if v.get("state") and v["name"].lower() == d_[2].lower() and v["city"] == d_[1]), "") or "")
 def _fest_geo(town, site, st=""):
@@ -2934,6 +2957,7 @@ def _fest_geo(town, site, st=""):
 _fq = {}
 for f in fests:
     for d_ in f["dates"]:
+        if NZ and f.get("ll"): continue
         if not _fest_geo(d_[1], d_[2], _fst(d_, f)):
             _fq["fest:" + slug(d_[1])] = (d_[2], d_[1], d_[1], _fst(d_, f))
 _fgeo = extras.geocode(_fq, ROOT, limit=0 if os.environ.get("NO_GEOCODE") else 30) if _fq else {}
@@ -2954,10 +2978,10 @@ for f in sorted(fests, key=lambda f: min(x[0] for x in f["dates"])):
         if d_[1] in seen_:
             continue
         seen_.add(d_[1])
-        g_ = _fest_geo(d_[1], d_[2], _fst(d_, f)) or (_fgeo.get("fest:" + slug(d_[1])) or [None, None])[:2]
+        g_ = (f["ll"].get(d_[1]) if isinstance(f.get("ll"), dict) else f.get("ll")) or _fest_geo(d_[1], d_[2], _fst(d_, f)) or (_fgeo.get("fest:" + slug(d_[1])) or [None, None])[:2]
         ll_ = g_ if g_ and g_[0] is not None else None
         pl.append({"town": d_[1], "site": d_[2], "date": d_[0], "ll": ll_,
-                   "st": CITY_STATE.get(d_[1]) or f.get("state") or _fest_state(d_[1], d_[2], ll_)})  # "state" in festivals.json: the festival's state when not a metro
+                   "st": ("" if not ll_ else "SI" if ll_[0] < -40.35 and ll_[1] < 174.4 else "NI") if NZ else CITY_STATE.get(d_[1]) or f.get("state") or _fest_state(d_[1], d_[2], ll_)})  # "state" in festivals.json: the festival's state when not a metro
     first_ = min(x[0] for x in f["dates"])
     fest_pts.append({"slug": f["slug"], "name": f["name"], "when": f["when"], "first": first_, "last": max(x[0] for x in f["dates"]),
                      "places": pl, "head": f.get("headliners", [])[:4]})
@@ -2977,16 +3001,17 @@ _fjson = json.dumps(fest_pts, ensure_ascii=False).replace("</", "<\\/")
 _months = sorted({f["first"][:7] for f in fest_pts})
 _mchips = '<button type="button" class="chip on" data-m="">All</button>' + "".join(
     f'<button type="button" class="chip" data-m="{m_}">{dt.date(int(m_[:4]), int(m_[5:]), 1).strftime("%b")}</button>' for m_ in _months)
-_states = "".join(f'<button type="button" class="chip" data-z="{z_}">{z_}</button>' for z_ in ("NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT"))
-fl = f"""<section class="page-title"><div class="wrap"><h1>Festivals</h1><p>Line-ups, dates, venues and tips for Australia's music festivals, from the big ones to small-town weekenders.</p></div></section>
+_states = "".join(f'<button type="button" class="chip" data-z="{z_}">{z_}</button>' for z_ in ("NSW", "VIC", "QLD", "WA", "SA", "TAS", "ACT", "NT")) if not NZ else (
+    '<button type="button" class="chip" data-z="NI">North Island</button><button type="button" class="chip" data-z="SI">South Island</button>')
+fl = f"""<section class="page-title"><div class="wrap"><h1>Festivals</h1><p>Line-ups, dates, venues and tips for {CN}'s music festivals, from the big ones to small-town weekenders.</p></div></section>
 <section class="fmapsec"><div class="fmw">
-<aside class="fside"><div class="fctl"><div class="chips" aria-label="Month">{_mchips}</div><div class="chips" aria-label="Zoom to a state">{_states}<button type="button" class="chip" data-z="AU">All of Australia</button></div>
+<aside class="fside"><div class="fctl"><div class="chips" aria-label="Month">{_mchips}</div><div class="chips" aria-label="Zoom to {"an island" if NZ else "a state"}">{_states}<button type="button" class="chip" data-z="AU">All of {CN}</button></div>
 <p class="fcount" aria-live="polite">{len(fest_pts)} festivals</p></div>
 <ol class="flist">{"".join(fest_item(f) for f in fest_pts)}</ol></aside>
 <div class="fmapbox"><div id="fmap" role="region" aria-label="Map of festivals"></div></div>
 </div></section>
 <script id="festdata" type="application/json">{_fjson}</script>"""
-page("festivals/index.html", "Australian music festivals: map, line-ups and guides | Live Louder", "Map of Australia's music festivals with line-ups, dates, venues and tips, from the big ones to small regional weekenders.", fl, "festivals/index.html",
+page("festivals/index.html", f"{CADJ} music festivals: map, line-ups and guides | Live Louder", f"Map of {CN}'s music festivals with line-ups, dates, venues and tips, from the big ones to small regional weekenders.", fl, "festivals/index.html",
      extra_head='<link rel="stylesheet" href="/vendor/leaflet/leaflet.css"><script src="/vendor/leaflet/leaflet.js" defer></script><script src="/festmap.js" defer></script>')
 def fest_more(f):
     m0 = min(x[0] for x in f["dates"])[:7]
@@ -3032,12 +3057,12 @@ for f in fests:
     body = f"""<section class="page-title fest{" fcol" if _fb else ""}">{_fb}<div class="wrap"><span class="ntag light">Festival guide</span><h1>{e(f['name'])}</h1><p>{e(f['when'])}</p><div class="fhrow">{fest_btn(f)}<button class="llshare" type="button" data-share aria-label="Share"><i class=ic-share aria-hidden=true></i></button>{countdown(first[0], fest_where(f) if len(set(x[1] for x in f["dates"])) == 1 else first[1])}</div></div></section>
 <section class="band"><div class="wrap split"><div><p class="lead">{e(f['intro'])}</p>
 <h2>Dates and venues</h2><table class="ftable"><tbody>{rows}</tbody></table>
-<h2>Line-up</h2>{fest_faces(f)}<p class="headliners">{heads}</p><p class="lineup">{lineup}</p>
+<h2>Line-up</h2>{fest_faces(f)}<p class="headliners">{heads or "Line-up to be announced"}</p><p class="lineup">{lineup}</p>
 <h2>Good to know</h2><ul class="tips">{tips}</ul>
 <p class="note">Line-up and dates from the festival announcement (<a href="{e(f['source'])}" rel="noopener" data-tk="info" data-artist="{e(f['name'])}">source ↗</a>). Always check the official festival site before you go.</p>{fest_more(f)}</div>
 <aside class="side">{tour_map([x[1] for x in f['dates']])}</aside></div></section>"""
     _fd = sorted(f["dates"])
-    _places = [{"@type": "Place", "name": v_, "address": {"@type": "PostalAddress", "addressLocality": c_, "addressCountry": "AU"}} for _, c_, v_, _x in _fd]
+    _places = [{"@type": "Place", "name": v_, "address": {"@type": "PostalAddress", "addressLocality": c_, "addressCountry": CTY}} for _, c_, v_, _x in _fd]
     _fpic = next((photo_of(n_) for n_ in f["headliners"] + f["lineup"] if photo_of(n_)), "")
     _fld = {"@context": "https://schema.org", "@type": "Festival", "name": f["name"], "description": f.get("intro", "")[:300],
             "startDate": _fd[0][0], "endDate": _fd[-1][0], "eventStatus": "https://schema.org/EventScheduled",
@@ -3335,14 +3360,6 @@ for L in _order:
          f"""<section class="page-title"><div class="wrap"><h1>Artists: {e(L)}</h1><p>{len(_letters[L])} artists with dates</p></div></section>
 <section class="band"><div class="wrap"><p class="azlnav">{_nav}</p><ul class="azlist">{_lis}</ul></div></section>""", "artists/index.html")
 
-if NZ:   # the rest of the site is shared with Australia
-    _srch = ([["Artist", a_["name"], f'/artists/{a_["slug"]}', f'{len(a_["shows"])} {"gig" if len(a_["shows"]) == 1 else "gigs"}'] for a_ in artists.values() if a_["shows"]]
-             + [["Venue", v_["name"], f"/venues/{k_}", v_.get("city", "")] for k_, v_ in venues.items()]
-             + [["City", c_, f"/gigs/{slug(c_)}", "Gig guide"] for c_ in MAIN_CITIES] + [["Town", t_["name"], f'/gigs/{t_["slug"]}', ""] for t_ in _tlist]
-             + [["News", n_["title"], f'/news/{n_["slug"]}', fmt(n_["date"], False)] for n_ in news[:200]])
-    (OUT / "data" / "search.json").write_text(json.dumps(_srch, ensure_ascii=False, separators=(",", ":")))
-    print(f"built nz: {len(shows)} shows, {len(artists)} artists, {len(venues)} venues")
-    sys.stdout.flush(); os._exit(0)
 # ---------------------------------------------------------------- tours
 def tour_block(t):
     a = artists[slug(t["artist"])]
@@ -3410,17 +3427,26 @@ _tsecs = "".join(f'<section class="tmon" data-m="{k_}"><h2>{_mlabel(k_)}</h2><di
 _tcities = sorted({r[1] for x in tour_data for r in x["d"]}, key=lambda c: (c not in MAIN_CITIES, MAIN_CITIES.index(c) if c in MAIN_CITIES else 0, c))
 _tgen = [g for g, _ in GENRES if any(x["g"] == g for x in tour_data)]
 _tjson = json.dumps(tour_data, ensure_ascii=False).replace("</", "<\\/")
-tp = f"""<section class="page-title"><div class="wrap"><h1>Tours</h1><p>The big tours coming to Australia. Pick your city to see your dates.</p></div></section>
+tp = f"""<section class="page-title"><div class="wrap"><h1>Tours</h1><p>{"Who's touring New Zealand" if NZ else "The big tours coming to Australia"}. Pick your city to see your dates.</p></div></section>
 <div class="bbar" id="tbar"><div class="wrap brow"><label class="bcity"><span aria-hidden="true"><i class=ic-pin aria-hidden=true></i></span><select id="tcity" aria-label="Your city"><option value="">All cities</option>{"".join(f'<option>{e(c)}</option>' for c in _tcities)}</select></label>
 <input id="tq" class="bsearch" type="search" placeholder="Search artists or venues" aria-label="Search tours"><div class="bchips" id="tgen" role="group" aria-label="Genre"><button type="button" class="on" data-g="">All genres</button>{"".join(f'<button type="button" data-g="{e(g)}">{e(g)}</button>' for g in _tgen)}</div></div>
 <div class="wrap brow"><div class="bchips" id="tmonths" role="group" aria-label="Jump to month"></div></div></div>
 <section class="band tband"><div class="wrap"><p class="bcount" id="tcount" aria-live="polite">{len(tour_data)} tours</p><div id="tlist">{_tsecs}</div>
 <p class="note">Looking for a smaller act? Every artist with a gig booked is in the <a href="/artists/index.html">Artists A–Z</a>.</p></div></section>
 <script id="tourdata" type="application/json">{_tjson}</script>"""
-page("tours.html", "Australian tours: every artist touring Australia | Live Louder",
-     "The biggest tours coming to Australia, with dates, venues and tickets for your city.", tp, "tours.html",
+page("tours.html", f"{CADJ} tours: every artist touring {CN} | Live Louder",
+     f"The biggest tours coming to {CN}, with dates, venues and tickets for your city.", tp, "tours.html",
      extra_head='<script src="/browse.js" defer></script>')
 
+if NZ:   # the rest of the site is shared with Australia
+    _srch = ([["Artist", a_["name"], f'/artists/{a_["slug"]}', f'{len(a_["shows"])} {"gig" if len(a_["shows"]) == 1 else "gigs"}'] for a_ in artists.values() if a_["shows"]]
+             + [["Venue", v_["name"], f"/venues/{k_}", v_.get("city", "")] for k_, v_ in venues.items()]
+             + [["City", c_, f"/gigs/{slug(c_)}", "Gig guide"] for c_ in MAIN_CITIES] + [["Town", t_["name"], f'/gigs/{t_["slug"]}', ""] for t_ in _tlist]
+             + [["Festival", f_["name"], f'/festivals/{f_["slug"]}', f_["when"]] for f_ in fests]
+             + [["News", n_["title"], f'/news/{n_["slug"]}', fmt(n_["date"], False)] for n_ in news[:200]])
+    (OUT / "data" / "search.json").write_text(json.dumps(_srch, ensure_ascii=False, separators=(",", ":")))
+    print(f"built nz: {len(shows)} shows, {len(artists)} artists, {len(venues)} venues")
+    sys.stdout.flush(); os._exit(0)
 # ---------------------------------------------------------------- releases
 def rel_card(a, b, c, fm):
     hit = (REL_DG.get(f"{b}|{c}") or {}).get("hit") or {}

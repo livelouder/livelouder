@@ -14,13 +14,13 @@ e = lambda s: html.escape(str(s), quote=True)
 def write_pages(root, out):
     """Which artist, gig and venue pages New Zealand has, and which of its artists and venues Australia doesn't."""
     nz, both = [], []
-    for k in ("artists", "gig", "venues"):
+    for k in ("artists", "gig", "venues", "festivals"):
         for p in sorted((out / "nz" / k).glob("*.html")):
             if p.stem == "index": continue
             nz.append(f"{k}/{p.stem}")
             if k != "gig" and not (out / k / p.name).exists(): both.append(f"{k}/{p.stem}")
     both += [f"news/{p.stem}" for p in sorted((out / "nz" / "news").glob("*.html")) if not (out / "news" / p.name).exists()]   # its own stories
-    (root / "netlify" / "nz-pages.json").write_text(json.dumps({"nz": nz, "only": both}, separators=(",", ":")))
+    (root / "netlify" / "nz-pages.json").write_text(json.dumps({"nz": nz, "only": both, "auFests": sorted(p.stem for p in (out / "festivals").glob("*.html") if p.stem != "index")}, separators=(",", ":")))
 
 
 def _rows(p):

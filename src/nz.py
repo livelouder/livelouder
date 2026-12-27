@@ -8,7 +8,8 @@ if the New Zealand run fails or takes too long, the site publishes without it an
 THE DOMAIN: livelouder.co.nz is a second address (domain alias) for this same Netlify site. netlify/edge-functions/nz-domain.js
 shows the files in site/nz/ at livelouder.co.nz/..., so visitors stay on the .co.nz address. News, vinyl, My gigs
 and the other shared pages get a copy with New Zealand's menu and footer, and tell Google the livelouder.com.au one is the
-original. Tours, festivals, the scene and genres are Australian: on livelouder.co.nz those addresses open livelouder.com.au.
+original. Tours and festivals are New Zealand's own (data/nz/festivals.json; tours are worked out from the gigs, plus
+data/nz/tours.json). The scene, genres and on-sale pages are Australian: on livelouder.co.nz those addresses open livelouder.com.au.
 
 data/nz/config.json: "cities" (the main cities, biggest first) and "live".
   "live": false  everything above works, but nothing links to it and Google is told not to list it. Preview: livelouder.com.au/nz/
@@ -19,7 +20,7 @@ import json, os, re, shutil, subprocess, sys, tempfile
 from pathlib import Path
 import crosslink
 
-DATA = ("gigs_found.json", "venue_sources.json")                          # written by the New Zealand gig finder task
+DATA = ("gigs_found.json", "venue_sources.json", "tours.json", "festivals.json")                          # written by the New Zealand gig finder task
 KEEP = ("ticketmaster.json", "geo.json", "gig_archive.json")              # New Zealand's own lookups, kept between builds (keep-cache)
 SHARED_LOOKUPS = ("deezer_related.json", "mb_tags.json", "wiki_photos.json")   # looked up by both countries
 EMPTY = {"tours.json": [], "festivals.json": [], "picks.json": [], "seller_events.json": {},
@@ -79,8 +80,8 @@ def _shared_pages(out, nz_out, shared, cities, live, more={}):
         h = _shared(h, chrome[len(rel.parts) - 1], keep, {"bits": []})
         if rel.name == "search.html":
             h = (h.replace("fetch('/data/search.json').then(r=>r.json())", "fetch('/nz/data/search.json').then(r=>r.json()).then(j=>{if(!/co\\.nz$/.test(location.hostname))j.forEach(r=>r[2]='/nz'+r[2]);return j})")
-                  .replace("fetch('/data/followable.json').then(r=>r.json())", "Promise.resolve([])").replace("artists, venues, towns, festivals", "artists, venues, towns")
-                  .replace("Artists, venues, towns, festivals, genres and news. Artists with no dates yet can be followed from here.", "Artists, venues, towns and news."))
+                  .replace("fetch('/data/followable.json').then(r=>r.json())", "Promise.resolve([])")
+                  .replace("Artists, venues, towns, festivals, genres and news. Artists with no dates yet can be followed from here.", "Artists, venues, towns, festivals and news."))
             assert "/nz/data/search.json" in h, "search page changed: update src/nz.py"
         if rel.name == "submit-a-gig.html":
             h = re.sub(r'(<datalist id="gvenues">).*?(</datalist>)', lambda m: m.group(1) + "".join(f'<option value="{esc(x[1])}">{esc(x[3])}</option>' for x in search if x[0] == "Venue") + m.group(2), h, flags=re.S)
@@ -134,6 +135,9 @@ def _add(root, out, site, nz, elapsed, shared):
         for f in DATA + KEEP:
             if (nz / f).exists():
                 shutil.copy(nz / f, t / "data" / f)
+        # Australia's dates and tours, so an act on its way through both countries counts as touring here too
+        shutil.copy(out / "gigs.json", t / "data" / "au_gigs.json")
+        shutil.copy(root / "data" / "tours.json", t / "data" / "au_tours.json")
         env = dict(os.environ, LL_COUNTRY="NZ")
         for k in ("NO_GEOCODE", "LL_CAPPED", "LL_QUICK"):
             env.pop(k, None)
