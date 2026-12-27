@@ -268,7 +268,7 @@ for t in tours:
         dd, c, v = row_[:3]
         tk_ = (row_[3] if len(row_) > 3 and row_[3] else "") or t.get("tickets", "")
         shows.append({"id": f"c-{slug(t['artist'])}-{dd}-{slug(c)}", "artist": t["artist"], "event": t["tour"],
-                      "support": [t["support"]] if t.get("support") else [], "date": dd, "time": "", "venue": v,
+                      "support": [t["support"]] if t.get("support") else [], "date": dd, "time": (t.get("times") or {}).get(dd, ""), "venue": v,
                       "suburb": c, "city": c, "state": CITY_STATE.get(c, ""), "url": tk_ or t["source"], "info": t["source"], "image": "",
                       "genre": t.get("genre", ""), "onsale": "", "presales": [], "status": "sold out" if t.get("soldout") else "", "src": "curated"})
 
@@ -2604,6 +2604,7 @@ FEST_NOT_TICKETS = re.compile(r"(^|\.)(noise11\.com|themusic\.com\.au|ra\.co|ind
                               r"[a-z.]*gov\.au|visit[a-z.]*|[a-z]*tourism[a-z.]*|outbackqueensland\.com\.au|discovertasmania\.com\.au|"
                               r"facebook\.com|instagram\.com|tixel\.com|viagogo\.com(\.au)?|stubhub\.com(\.au)?|songkick\.com|jambase\.com)$")
 def fest_ticket_url(f):
+    if f.get("no_tickets"): return ""   # free, or not on sale yet: no "Get tickets" button
     for u in (f.get("tickets"), f.get("source")):
         if u and link_kind(u) == "tickets" and not FEST_NOT_TICKETS.search(link_host(u)):
             return u

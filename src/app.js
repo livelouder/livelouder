@@ -306,6 +306,7 @@ window.LL = (function () {
       const tags = s[22] === 1 ? [['free', 'Free']] : [];
       if (s[18] === 'sold out') {
         const rs = Array.isArray(s[25]) ? s[25] : null;
+        if (!rs && (k === 'info' || k === 'venue')) return {tags: [['soldout', 'Sold out']], kind: 'info', ext: false, url: croot + 'venues/' + s[11] + '.html', label: 'Venue info'};
         return {tags: [['soldout', 'Sold out']], kind: rs || k === 'resale' ? 'resale' : k, ext: true, url: rs ? rs[1] : LLLINK.utm(s[7]),
                 label: rs ? 'Resale: ' + rs[0] : k === 'resale' ? 'Resale tickets' : 'Check for resale'};
       }

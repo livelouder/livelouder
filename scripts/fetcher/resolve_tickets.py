@@ -72,7 +72,7 @@ def plain(u):
     """The seller's page for the show without ticket-type or tracking extras."""
     p = urlparse(u.replace("&amp;", "&"))
     m = re.search(r"(?:^|&)sh=([A-Za-z0-9]+)", p.query, re.I)
-    if "ticketek" in host(u) and m: return f"https://premier.ticketek.com.au/shows/show.aspx?sh={m.group(1)}"
+    if "ticketek" in host(u) and m: return f"https://premier.ticketek.{'co.nz' if host(u).endswith('.co.nz') else 'com.au'}/shows/show.aspx?sh={m.group(1)}"
     if "axs.com" in host(u):
         a = re.match(r"(.*?/events/\d+(?:/[^/]+)?)", p.path)
         return f"https://{p.netloc}{a.group(1) if a else p.path}"
@@ -116,6 +116,11 @@ async def lookup(page, url, city, venue, date, artist=""):
         except Exception: pass
     page.on("request", on_req)
     try:
+        # start from a blank page: when a seller blocks this browser the page never changes, and page.url would still be the
+        # PREVIOUS link's show (Dec 2026: Madness went to Chris Stassy, Kim Petras to KALEO)
+        try: await page.goto("about:blank")
+        except Exception: pass
+        hops.clear()
         try:
             await page.goto(url, wait_until="domcontentloaded", timeout=25000)
             try: await page.wait_for_load_state("networkidle", timeout=8000)
@@ -218,6 +223,8 @@ async def main():
         old = cache.get(key)
         if old and old.get("to") and not is_seller_event(old["to"]):
             old = None   # saved by an older, looser version of this script: look it up again
+        if old and old.get("to") and old.get("v", 1) < 4 and on(host(job[0]), SHORT):
+            old = None   # may have been saved with the previous link's show (see lookup): check it again
         if old and not old.get("to") and old.get("v", 1) < 4:
             old = None   # not found by an older version (missed short-link hops and pages listing one show per ticket type); try again
         if old:
@@ -246,6 +253,7 @@ async def main():
                 try: to = await asyncio.wait_for(lookup(page, url, city, venue, date, artist), 45)
                 except Exception as e: print("  error", url, type(e).__name__)
                 to = tidy(to) if to else None
+                if not to and (cache.get(key) or {}).get("to") and cache[key].get("v", 1) < 4: to = cache[key]["to"]   # re-check found nothing: keep it until its normal 30-day check
                 cache[key] = {"to": to, "at": TODAY.isoformat(), "v": 4}
                 if to: found += 1
                 print(("  -> " + to) if to else "  ?? (left as is)", "|", url, city)
