@@ -2,17 +2,25 @@ New Zealand ticket link check for livelouder.co.nz, the New Zealand side of Live
 
 SETUP: call add_repo for owner "livelouder", repo "livelouder" with access "push", git clone --depth 1, work on main. Commit as user.name "Mick Wells", user.email "livelouder@users.noreply.github.com". DEPLOYS COST MONEY: every commit message MUST end with "[skip netlify]" (the 7am and 6:30pm Sydney rebuilds publish it). `git pull --rebase origin main` right before writing data files, re-read, apply, push; if rejected, pull and re-apply. Write JSON with indent=1, ensure_ascii=False, trailing newline.
 
-READING PAGES (method updated 28 Dec 2026 after three runs that opened 21, 16 and 17 of 45 links)
-In a scheduled run WebFetch only opens addresses that came from a WebSearch result. Everything else is refused with PROVENANCE_REQUIRED: links from scripts/ticket_link_list.py, files or this task's prompt, and links read off a page it has opened (tested on 28 Dec: livelouder.co.nz pages, and links found on livelouder.com.au and Under the Radar pages, were all refused). Don't try those routes again. If WebFetch is only available through a helper agent, the SAME helper must do the search and then open the result. Have it report calls used.
-a. SEARCH, THEN OPEN: WebSearch for the act, venue and seller, limited to the seller's site (allowed_domains, e.g. moshtix.co.nz), then WebFetch the result that is that exact show, asking for one line: act, date, venue, and whether tickets are on sale, sold out, cancelled, postponed or free. Seeing a show in the search results is not opening its page: it stays "not checked". Use one search for several gigs at the same seller and venue when you can.
-b. TRY ONE link this way before sending a batch, then do the rest in small batches.
-c. AFTER THE FIRST PROVENANCE_REQUIRED error, stop: don't send that link again or any others got the same way.
-d. DON'T SPEND CALLS WHERE THEY CAN'T WORK: without the cloud browser, Flicket and Eventfinda pages can't be read (see below).
-e. BUDGET: at most 100 web calls a run (every WebFetch and WebSearch, including failed ones). Keep count. Leave 5 for fixes and stop at 95. Never spend more than 2 calls on one link that won't open.
-f. ORDER: gigs in the next 7 days first, whatever their seller, then the rest soonest first.
-g. OLD SAVED COPIES: WebFetch sometimes returns a stored copy, with a note giving the date it was retrieved. If it is more than 2 days old, add "saved copy from <date>" to "why" in the record, and don't mark a gig cancelled, sold out or back on sale from it alone.
-If WebFetch fails, is rate-limited or shows only a loading screen or a title (Eventfinda, Flicket, sometimes San Fran and Ticketek), open the page in the cloud browser (mcp__remote-browser__ tools; load with ToolSearch) if you have it; Flicket needs about 3 seconds to load. If you don't have it, try one Eventfinda and one Flicket link with WebFetch; if those can't be read, leave the rest of that site as "not checked" and spend the calls elsewhere. Flicket often gives WebFetch the act and venue but not whether tickets are on sale: that is "not checked" too. Say in the final message whether you had the cloud browser, and name any unchecked gigs in the next 7 days.
-This task does NOT need Mick's computer. Ticketmaster can't be opened from here: search the web for the act, venue and "Ticketmaster" instead, and leave the link alone unless there's clear news. A page you couldn't read is "not checked": never call it good or bad, and never try to get round a block or a robot check. Moshtix pages carry a hidden "Tickets no longer available" message on every event: ignore it. "Allocation Exhausted" on every general ticket type means sold out.
+READING PAGES (changed 28 Dec 2026: this task now runs with the built-in browser on Mick's laptop, which opens sellers the web tools can't)
+MAIN METHOD: the built-in browser on Mick's computer, the mcp__remote-devices__Claude_Browser__ tools. Load them all at once with ToolSearch (query "mcp__remote-devices__Claude_Browser__", max_results 64). Open the links exactly as scripts/ticket_link_list.py prints them: no searching needed.
+a. TRY ONE link before sending a batch. Then about 4 pages per browser_batch (a batch has roughly 50 seconds): navigate, then javascript_tool (javascript_exec):
+   await new Promise(r=>setTimeout(r,3500));[location.href,document.title,document.body.innerText.replace(/\s+/g,' ').slice(0,600),[...document.querySelectorAll('a,button')].filter(b=>/buy|ticket|sold out|waitlist|cancel|postpone/i.test(b.innerText||'')).map(b=>b.innerText.trim().slice(0,30)).slice(0,8)]
+   Flicket needs the 3 seconds. If the text doesn't settle it, read the whole page with get_page_text.
+b. Only read pages: never sign in, choose tickets, fill in a form or press a buy button.
+c. TICKETMASTER: open these one at a time, not in a batch. The page may answer 401 and then load by itself: wait 5 seconds and read it once more. If it still isn't the event page, it is "not checked".
+d. If a site shows a robot check, a block or an approval request, leave it alone, count it as "not checked" and carry on. Never try to get round one.
+e. ORDER: gigs in the next 7 days first, whatever their seller, then the rest soonest first.
+f. If the browser drops out partway, keep and record what you had read, then use the backup for the rest.
+BACKUP, only when the laptop's browser can't be reached: WebSearch for the act, venue and seller, limited to the seller's site (allowed_domains, e.g. moshtix.co.nz), then WebFetch the result that is that exact show.
+- WebFetch only opens addresses that came from a WebSearch result. Links from the script, a file, this task's prompt or a page it has opened are refused with PROVENANCE_REQUIRED (tested on 28 Dec). If WebFetch is only available through a helper agent, the SAME helper must do the search and then open the result.
+- Try one link before sending a batch. After the first PROVENANCE_REQUIRED error, stop: don't send that link again or others got the same way.
+- At most 100 web calls a run (every WebFetch and WebSearch, including failed ones); stop at 95. Never more than 2 calls on one link that won't open.
+- Flicket, Eventfinda and Ticketmaster can't be read this way: leave them "not checked".
+- Seeing a show in the search results is not opening its page: it stays "not checked".
+- WebFetch sometimes returns an old saved copy, with a note giving the date. If it is more than 2 days old, add "saved copy from <date>" to "why" in the record, and don't mark a gig cancelled, sold out or back on sale from it alone.
+Say in the final message if the laptop's browser couldn't be reached, and name any unchecked gigs in the next 7 days.
+A page you couldn't read is "not checked": never call it good or bad. Moshtix pages carry a hidden "Tickets no longer available" message on every event: ignore it. "Allocation Exhausted" on every general ticket type means sold out.
 
 EACH RUN
 1. `NO_GEOCODE=1 python3 -W ignore build.py` (must print "built:" and "built nz:"), then `python3 scripts/ticket_link_list.py`, `python3 scripts/ticket_audit.py site/nz`.
