@@ -1442,11 +1442,11 @@ GENERIC_PATH = re.compile(r"^/?(whats-?on|events?|gigs?|live-?music|entertainmen
                           r"index\.html?|live|whats-?on/[a-z-]*music|upcoming(-events)?|venue)?/?$", re.I)
 SELLER_HOSTS = ("undertheradar.co.nz", "iticket.co.nz", "oztix.com.au", "moshtix.com.au", "humanitix.com", "ticketmaster.com.au", "ticketek.com.au", "pxf.io", "axs.com", "eventbrite.com",
                 "eventbrite.com.au", "trybooking.com", "stickytickets.com.au", "megatix.com.au", "ticketsearch.com", "eventfinda.com.au", "dice.fm",
-                "ticketebo.com.au", "qtix.com.au", "gotix.com.au", "iwannaticket.com.au", "feverup.com", "ticketfairy.com", "showclix.com")
+                "ticketebo.com.au", "qtix.com.au", "gotix.com.au", "iwannaticket.com.au", "feverup.com", "ticketfairy.com", "showclix.com", "universe.com", "yourkind.io")
 # Same seller patterns as scripts/ticket_audit.py SELLER, so the build and the audit agree on what a ticket seller is.
 _SELLER_RX = re.compile(r"oztix|moshtix|humanitix|ticketmaster|ticketek|pxf\.io|axs\.com|eventbrite|trybooking|stickytickets|megatix|"
                         r"ticketsearch|eventfinda|dice\.fm|ticketebo|qtix|gotix|iwannaticket|flicket|eventflo|123tix|triniq|showticks|"
-                        r"feverup|ticketfairy|tickettailor|ticketbooth|ticketlink|seeitlive|leapevents|frntr\.co|untld\.group|simpletix|red61|"
+                        r"feverup|ticketfairy|tickettailor|ticketbooth|ticketlink|seeitlive|leapevents|frntr\.co|untld\.group|simpletix|red61|(^|\.)universe\.com$|(^|\.)yourkind\.io$|"
                         r"^tickets\.|^tix\.|^boxoffice\.|^splash\.|livenation\.com\.au$|livenation\.co\.nz$")
 def _is_seller(h):
     return (any(h == x or h.endswith("." + x) for x in SELLER_HOSTS) or h.startswith(("tickets.", "tix.", "ticketing.", "boxoffice."))
