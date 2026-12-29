@@ -385,7 +385,8 @@ for x in found:
                       "time": x.get("time", "") if re.fullmatch(r"\d{2}:\d{2}", x.get("time", "")) else "", "venue": x["venue"].strip(),
                       "suburb": x.get("suburb") or x["city"], "city": x["city"], "state": x.get("state") or CITY_STATE.get(x["city"], ""),
                       "url": x["url"], "info": x.get("info", ""), "image": "", "genre": x.get("genre", ""), "onsale": "", "presales": [],
-                      "status": "sold out" if x.get("soldout") else "", "src": "found", "linktype": x.get("linktype", "")})
+                      "status": "sold out" if x.get("soldout") else "", "src": "found", "linktype": x.get("linktype", ""),
+                      "price": x.get("price", "")})
         n_found += 1
     except Exception as ex:
         print("gigs_found: skipped a row", ex)
