@@ -3,7 +3,7 @@
 // fresh copy really is this version, reload. Once per page per visit at most, so it can never loop.
 (function () {
   const now = '__LL_BUILD__', m = document.querySelector('meta[name="ll-build"]');
-  if (!/^[0-9a-f]{12}$/.test(now) || (m && m.content === now) || !/^https?:$/.test(location.protocol)) return;
+  if (!/^[0-9a-f]{12}$/.test(now) || !m || m.content === now || !/^https?:$/.test(location.protocol)) return;   // no tag yet (pages get it a quarter at a time): leave it
   const key = 'llFresh:' + now + location.pathname;
   try { if (sessionStorage.getItem(key)) return; } catch (e) { return; }
   let busy = false;   // never reload under someone who has started typing

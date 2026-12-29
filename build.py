@@ -23,10 +23,10 @@ if not os.environ.get("NO_GEOCODE"):
     def _net_deadline():
         os.environ["NO_GEOCODE"] = "1"
         os.environ["LL_CAPPED"] = "1"
-        if int(os.environ.get("LL_LOOKUP_SECS", "540")) < 300:
+        if int(os.environ.get("LL_LOOKUP_SECS", "90")) < 300:
             os.environ["LL_QUICK"] = "1"   # one-off quick build (a change to every page): no after-cap lookups either, caches only   # (not set for a local offline build) Scene still gets a short lookup budget: src/scene.py
-        print(f"build: {int(os.environ.get('LL_LOOKUP_SECS', '540'))//60} minutes in, skipping remaining online lookups this time (they continue next build)", flush=True)
-    _t = _threading.Timer(int(os.environ.get("LL_LOOKUP_SECS", "540")), _net_deadline); _t.daemon = True; _t.start()  # 9 min. A change to every page (~10k+ files to upload) won't fit in 18 min with this: build once with a short cap, as on 17 Dec
+        print(f"build: {int(os.environ.get('LL_LOOKUP_SECS', '90'))//60} minutes in, skipping remaining online lookups this time (they continue next build)", flush=True)
+    _t = _threading.Timer(int(os.environ.get("LL_LOOKUP_SECS", "90")), _net_deadline); _t.daemon = True; _t.start()  # 9 min. A change to every page (~10k+ files to upload) won't fit in 18 min with this: build once with a short cap, as on 17 Dec
 from urllib.parse import quote_plus, quote, urlparse as _urlparse
 
 ROOT = Path(__file__).parent
@@ -35,10 +35,11 @@ ROOT = Path(__file__).parent
 # Changed by hand (29 Dec 2026), not worked out from the code: every page carries it, so changing it rewrites every page
 # (~23,000 files), which can't deploy in Netlify's 18 minutes. Hashing build.py made every code change do that, and the
 # deploys of 29 Dec timed out. Bump it only when old saved pages would break with new scripts, and roll it out with
-# STAMP_PHASE (half the pages per deploy). 12 hex characters (app.js checks the format).
+# STAMP_QUARTERS (a quarter of the pages per deploy). 12 hex characters (app.js checks the format).
 BUILD_ID = os.environ.get("LL_BUILD_ID") or "20261229a001"
-# 1: only half the pages (by a hash of their address) get the ll-build tag this deploy; 0: all of them.
-STAMP_PHASE = 1
+# How many quarters of the pages (by a hash of their address) carry the ll-build tag: 0 none ... 4 all. Raise it by one a
+# deploy (each quarter is ~4,500 changed files); 29 Dec: even half the pages plus the day's normal changes timed out.
+STAMP_QUARTERS = 0
 os.environ["LL_BUILD_ID"] = BUILD_ID
 sys.path.insert(0, str(ROOT / "src"))
 import feed  # noqa: E402
@@ -1213,7 +1214,7 @@ def share_image(u):
     return u
 
 def _stamp(path):
-    if STAMP_PHASE == 1 and int(hashlib.md5(path.encode()).hexdigest(), 16) % 2 == 1:
+    if int(hashlib.md5(path.encode()).hexdigest(), 16) % 4 >= STAMP_QUARTERS:
         return ""
     return f'<meta name="ll-build" content="{BUILD_ID}">'
 
