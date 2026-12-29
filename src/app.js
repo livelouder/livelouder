@@ -1,3 +1,20 @@
+// An old saved copy of a page (phones sometimes reopen one) breaks with today's scripts: "undefined" in lists, old layout.
+// Every page says which version of the site made it (ll-build). If it isn't this one, get the page fresh and, only when the
+// fresh copy really is this version, reload. Once per page per visit at most, so it can never loop.
+(function () {
+  const now = '__LL_BUILD__', m = document.querySelector('meta[name="ll-build"]');
+  if (!/^[0-9a-f]{12}$/.test(now) || (m && m.content === now) || !/^https?:$/.test(location.protocol)) return;
+  const key = 'llFresh:' + now + location.pathname;
+  try { if (sessionStorage.getItem(key)) return; } catch (e) { return; }
+  let busy = false;   // never reload under someone who has started typing
+  document.addEventListener('input', () => { busy = true; }, {once: true, capture: true});
+  fetch(location.href.split('#')[0], {cache: 'reload'}).then(r => r.ok ? r.text() : '').then(t => {
+    if (busy || !t.includes('<meta name="ll-build" content="' + now + '">')) return;
+    sessionStorage.setItem(key, '1');
+    location.reload();
+  }).catch(() => {});
+})();
+
 // "Tonight" / "Today" (before 5pm) / "Tomorrow" for a gig's date, else null. Used on gig rows and cards.
 function llDay(iso, time) {
   const p = n => String(n).padStart(2, '0'), f = x => `${x.getFullYear()}-${p(x.getMonth() + 1)}-${p(x.getDate())}`;

@@ -30,6 +30,10 @@ if not os.environ.get("NO_GEOCODE"):
 from urllib.parse import quote_plus, quote, urlparse as _urlparse
 
 ROOT = Path(__file__).parent
+# Which version of the site's code made a page: changes when build.py, a script or the styles change, not with new gigs. It goes
+# in every page and in app.js, so app.js can spot an old saved page and refresh it (Dec 2026). The New Zealand build uses the same one.
+BUILD_ID = os.environ.get("LL_BUILD_ID") or hashlib.sha256(b"".join(p.read_bytes() for p in [ROOT / "build.py", *sorted((ROOT / "src").glob("*.js")), ROOT / "src/style.css"])).hexdigest()[:12]
+os.environ["LL_BUILD_ID"] = BUILD_ID
 sys.path.insert(0, str(ROOT / "src"))
 import feed  # noqa: E402
 import presales  # noqa: E402
@@ -1313,7 +1317,7 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="alternate" type="application/rss+xml" title="Live Louder news" href="{SITE}/news/feed.xml">
 <link rel="icon" href="{r}favicon.ico" sizes="48x48"><link rel="icon" href="{r}favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="{r}apple-touch-icon.png"><link rel="manifest" href="{r}site.webmanifest"><meta name="theme-color" content="#141414">
+<link rel="apple-touch-icon" href="{r}apple-touch-icon.png"><link rel="manifest" href="{r}site.webmanifest"><meta name="theme-color" content="#141414"><meta name="ll-build" content="{BUILD_ID}">
 <link rel="stylesheet" href="{r}style.css">{extra_head}</head><body data-root="{r}">
 <header class="top"><div class="wrap"><a class="wm" href="{r}index.html">LIVE <span>LOUDER</span></a>
 <a class="mylink" href="{r}my-gigs.html" data-signin><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sign in</span></a>
@@ -4169,7 +4173,7 @@ page("thanks.html", "Thanks | Live Louder", "Thanks for signing up.",
 page("404.html", "Page not found | Live Louder", "Page not found.",
      '<section class="page-title"><div class="wrap"><h1>Wrong stage</h1><p>That page isn\'t here. Try the <a style="color:#fff" href="/gigs/index.html">gig guide</a>, <a style="color:#fff" href="/news/index.html">news</a> or <a style="color:#fff" href="/tours.html">tours</a>.</p></div></section>')
 shutil.copy(ROOT / "src/style.css", OUT / "style.css")
-shutil.copy(ROOT / "src/app.js", OUT / "app.js")
+(OUT / "app.js").write_text((ROOT / "src/app.js").read_text(encoding="utf-8").replace("__LL_BUILD__", BUILD_ID), encoding="utf-8")
 shutil.copy(ROOT / "src/festmap.js", OUT / "festmap.js")
 shutil.copy(ROOT / "src/browse.js", OUT / "browse.js")
 shutil.copy(ROOT / "src/gigsui.js", OUT / "gigsui.js")
