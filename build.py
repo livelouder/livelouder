@@ -23,16 +23,22 @@ if not os.environ.get("NO_GEOCODE"):
     def _net_deadline():
         os.environ["NO_GEOCODE"] = "1"
         os.environ["LL_CAPPED"] = "1"
-        if int(os.environ.get("LL_LOOKUP_SECS", "540")) < 300:
+        if int(os.environ.get("LL_LOOKUP_SECS", "90")) < 300:
             os.environ["LL_QUICK"] = "1"   # one-off quick build (a change to every page): no after-cap lookups either, caches only   # (not set for a local offline build) Scene still gets a short lookup budget: src/scene.py
-        print(f"build: {int(os.environ.get('LL_LOOKUP_SECS', '540'))//60} minutes in, skipping remaining online lookups this time (they continue next build)", flush=True)
-    _t = _threading.Timer(int(os.environ.get("LL_LOOKUP_SECS", "540")), _net_deadline); _t.daemon = True; _t.start()  # 9 min. A change to every page (~10k+ files to upload) won't fit in 18 min with this: build once with a short cap, as on 17 Dec
+        print(f"build: {int(os.environ.get('LL_LOOKUP_SECS', '90'))//60} minutes in, skipping remaining online lookups this time (they continue next build)", flush=True)
+    _t = _threading.Timer(int(os.environ.get("LL_LOOKUP_SECS", "90")), _net_deadline); _t.daemon = True; _t.start()  # 9 min. A change to every page (~10k+ files to upload) won't fit in 18 min with this: build once with a short cap, as on 17 Dec
 from urllib.parse import quote_plus, quote, urlparse as _urlparse
 
 ROOT = Path(__file__).parent
 # Which version of the site's code made a page: changes when build.py, a script or the styles change, not with new gigs. It goes
 # in every page and in app.js, so app.js can spot an old saved page and refresh it (Dec 2026). The New Zealand build uses the same one.
-BUILD_ID = os.environ.get("LL_BUILD_ID") or hashlib.sha256(b"".join(p.read_bytes() for p in [ROOT / "build.py", *sorted((ROOT / "src").glob("*.js")), ROOT / "src/style.css"])).hexdigest()[:12]
+# Changed by hand (29 Dec 2026), not worked out from the code: every page carries it, so changing it rewrites every page
+# (~23,000 files), which can't deploy in Netlify's 18 minutes. Hashing build.py made every code change do that, and the
+# deploys of 29 Dec timed out. Bump it only when old saved pages would break with new scripts, and roll it out with
+# STAMP_PHASE (half the pages per deploy). 12 hex characters (app.js checks the format).
+BUILD_ID = os.environ.get("LL_BUILD_ID") or "20261229a001"
+# 1: only half the pages (by a hash of their address) get the ll-build tag this deploy; 0: all of them.
+STAMP_PHASE = 1
 os.environ["LL_BUILD_ID"] = BUILD_ID
 sys.path.insert(0, str(ROOT / "src"))
 import feed  # noqa: E402
@@ -1206,6 +1212,11 @@ def share_image(u):
         return "https://livelouder.com.au/.netlify/images?url=" + quote(u, safe="") + "&w=1200&h=630&fit=cover&position=top&fm=jpg&q=80"
     return u
 
+def _stamp(path):
+    if STAMP_PHASE == 1 and int(hashlib.md5(path.encode()).hexdigest(), 16) % 2 == 1:
+        return ""
+    return f'<meta name="ll-build" content="{BUILD_ID}">'
+
 def page(path, title, desc, body, active=None, extra_head="", image="", share=None):
     global PLACE
     if NZ:
@@ -1318,7 +1329,7 @@ def page(path, title, desc, body, active=None, extra_head="", image="", share=No
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;600;700&display=swap" rel="stylesheet"></noscript>
 <link rel="alternate" type="application/rss+xml" title="Live Louder news" href="{SITE}/news/feed.xml">
 <link rel="icon" href="{r}favicon.ico" sizes="48x48"><link rel="icon" href="{r}favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="{r}apple-touch-icon.png"><link rel="manifest" href="{r}site.webmanifest"><meta name="theme-color" content="#141414"><meta name="ll-build" content="{BUILD_ID}">
+<link rel="apple-touch-icon" href="{r}apple-touch-icon.png"><link rel="manifest" href="{r}site.webmanifest"><meta name="theme-color" content="#141414">{_stamp(path)}
 <link rel="stylesheet" href="{r}style.css">{extra_head}</head><body data-root="{r}">
 <header class="top"><div class="wrap"><a class="wm" href="{r}index.html">LIVE <span>LOUDER</span></a>
 <a class="mylink" href="{r}my-gigs.html" data-signin><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sign in</span></a>
