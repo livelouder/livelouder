@@ -354,6 +354,11 @@ def venue_link(s):
     h = link_host(s.get("url", ""))
     return not any(h == t or h.endswith("." + t) for t in TRUSTED_TICKETS + ("oztix.com.au", "moshtix.com.au", "humanitix.com", "ticketek.com.au", "ticketmaster.com.au", "axs.com", "dice.fm"))
 subs = json.loads((ROOT / "data/gig_submissions.json").read_text()) if (ROOT / "data/gig_submissions.json").exists() else []
+# Gigs venues emailed in that Mick has approved (tasks/email/gig_emails.md). Added here only after his OK, so no trusted-seller check.
+_gem = ROOT / "data/gigs_emailed.json"
+subs = [{k_: v_ for k_, v_ in x.items() if k_ != "ok"} for x in subs]
+if _gem.exists():
+    subs += [dict(x, ok=True) for x in json.loads(_gem.read_text()) if x.get("date", "") >= TODAY_S]
 sub_ok, sub_held, per_sender = [], [], {}
 subs = [x for x in subs if (x.get("state") == "NZ") == NZ]
 limit_day = (TODAY.date() + dt.timedelta(days=550)).isoformat()
@@ -369,9 +374,9 @@ for x in sorted(subs, key=lambda x: x.get("received", "")):
     state = CITY_STATE.get(city) or x.get("state", "")
     per_sender[x.get("email_hash", "")] = per_sender.get(x.get("email_hash", ""), 0) + 1
     ok = (re.fullmatch(r"\d{4}-\d{2}-\d{2}", x.get("date", "")) and TODAY_S <= x["date"] <= limit_day
-          and (any(host == h or host.endswith("." + h) for h in TRUSTED_TICKETS) or (slug(x.get("artist", "")), x["date"]) in APPROVED_SUBS)
+          and ((x.get("ok") and host) or any(host == h or host.endswith("." + h) for h in TRUSTED_TICKETS) or (slug(x.get("artist", "")), x["date"]) in APPROVED_SUBS)
           and 1 < len(x.get("artist", "")) < 80 and 1 < len(x.get("venue", "")) < 100 and city and state
-          and per_sender[x.get("email_hash", "")] <= 30 and not re.search(r"https?://|<|>", x["artist"] + x["venue"]))
+          and (x.get("ok") or per_sender[x.get("email_hash", "")] <= 30) and not re.search(r"https?://|<|>", x["artist"] + x["venue"]))
     if not ok:
         sub_held.append(x)
         continue
