@@ -342,7 +342,7 @@ TRUSTED_TICKETS = ("ticketek.co.nz", "ticketmaster.co.nz", "moshtix.co.nz", "eve
                    "eventbrite.com.au", "trybooking.com", "megatix.com.au", "dice.fm", "ticketebo.com.au", "stickytickets.com.au",
                    "eventfinda.com.au", "ticketfairy.com", "showclix.com", "tix.com.au", "livenation.com.au", "frontiertouring.com",
                    "teglive.com.au", "chuggentertainment.com", "secretsounds.com", "destroyalllines.com", "handsometours.com",
-                   "premier.ticketek.com.au", "qtix.com.au", "ticketsearch.com", "venuetix.com.au", "tickets.oztix.com.au")
+                   "premier.ticketek.com.au", "qtix.com.au", "ticketsearch.com", "eventflo.io", "venuetix.com.au", "tickets.oztix.com.au")
 _gm = ROOT / "netlify/lib/gigs.mjs"   # the "gig submitted" email has its own copy of this list
 if _gm.exists() and set(re.findall(r'"([^"]+)"', re.search(r"TRUSTED = \[(.*?)\]", _gm.read_text(), re.S).group(1))) != set(TRUSTED_TICKETS):
     print("gig submissions: TRUSTED in netlify/lib/gigs.mjs differs from TRUSTED_TICKETS, update it")
@@ -357,8 +357,11 @@ subs = json.loads((ROOT / "data/gig_submissions.json").read_text()) if (ROOT / "
 sub_ok, sub_held, per_sender = [], [], {}
 subs = [x for x in subs if (x.get("state") == "NZ") == NZ]
 limit_day = (TODAY.date() + dt.timedelta(days=550)).isoformat()
+# Held gigs Mick has OK'd (artist and date): published even though the link isn't a trusted ticket seller's.
+_gap = ROOT / "data/gigs_approved.json"
+APPROVED_SUBS = {(slug(x["artist"]), x["date"]) for x in json.loads(_gap.read_text())} if _gap.exists() else set()
 for x in sorted(subs, key=lambda x: x.get("received", "")):
-    url = x.get("ticket_url", "")
+    url = re.sub(r"([?&])fbclid=[^&#]*&?", r"\1", x.get("ticket_url", "")).rstrip("?&")   # Facebook's tracking tag
     host = re.sub(r"^www\.", "", (re.match(r"https://([^/]+)", url) or [None, ""])[1].lower())
     city = x.get("city", "")
     if city not in CITY_STATE:
@@ -366,7 +369,7 @@ for x in sorted(subs, key=lambda x: x.get("received", "")):
     state = CITY_STATE.get(city) or x.get("state", "")
     per_sender[x.get("email_hash", "")] = per_sender.get(x.get("email_hash", ""), 0) + 1
     ok = (re.fullmatch(r"\d{4}-\d{2}-\d{2}", x.get("date", "")) and TODAY_S <= x["date"] <= limit_day
-          and any(host == h or host.endswith("." + h) for h in TRUSTED_TICKETS)
+          and (any(host == h or host.endswith("." + h) for h in TRUSTED_TICKETS) or (slug(x.get("artist", "")), x["date"]) in APPROVED_SUBS)
           and 1 < len(x.get("artist", "")) < 80 and 1 < len(x.get("venue", "")) < 100 and city and state
           and per_sender[x.get("email_hash", "")] <= 30 and not re.search(r"https?://|<|>", x["artist"] + x["venue"]))
     if not ok:

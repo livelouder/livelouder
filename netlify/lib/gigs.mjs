@@ -13,7 +13,7 @@ export const TRUSTED = [
   "dice.fm", "ticketebo.com.au", "stickytickets.com.au", "eventfinda.com.au", "ticketfairy.com",
   "showclix.com", "tix.com.au", "livenation.com.au", "frontiertouring.com", "teglive.com.au",
   "chuggentertainment.com", "secretsounds.com", "destroyalllines.com", "handsometours.com", "premier.ticketek.com.au",
-  "qtix.com.au", "ticketsearch.com", "venuetix.com.au", "tickets.oztix.com.au",
+  "qtix.com.au", "ticketsearch.com", "eventflo.io", "venuetix.com.au", "tickets.oztix.com.au",
 ];
 
 const sydney = (d) => d.toLocaleDateString("en-CA", { timeZone: "Australia/Sydney" });
