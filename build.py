@@ -343,6 +343,9 @@ TRUSTED_TICKETS = ("ticketek.co.nz", "ticketmaster.co.nz", "moshtix.co.nz", "eve
                    "eventfinda.com.au", "ticketfairy.com", "showclix.com", "tix.com.au", "livenation.com.au", "frontiertouring.com",
                    "teglive.com.au", "chuggentertainment.com", "secretsounds.com", "destroyalllines.com", "handsometours.com",
                    "premier.ticketek.com.au", "qtix.com.au", "ticketsearch.com", "venuetix.com.au", "tickets.oztix.com.au")
+_gm = ROOT / "netlify/lib/gigs.mjs"   # the "gig submitted" email has its own copy of this list
+if _gm.exists() and set(re.findall(r'"([^"]+)"', re.search(r"TRUSTED = \[(.*?)\]", _gm.read_text(), re.S).group(1))) != set(TRUSTED_TICKETS):
+    print("gig submissions: TRUSTED in netlify/lib/gigs.mjs differs from TRUSTED_TICKETS, update it")
 def venue_link(s):
     """True when a gig's link is the venue's own site (no online tickets found): set by the venue gig finder as
     "linktype": "venue". Ignored once a seller sweep has swapped in a real ticket seller's page."""

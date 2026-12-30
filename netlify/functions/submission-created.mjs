@@ -3,11 +3,12 @@
 //   newsletter form -> "Live Louder Weekly", "Source: website", "City: <city>"
 //   follow form     -> "Artist: <artist>", "Source: website"
 // The "gig" form (Submit a gig) is different: it's saved to Netlify Blobs, and the next
-// daily build checks it and puts it in the gig guide. Gig submitters are NOT added to Kit.
+// daily build checks it and puts it in the gig guide. Mick gets an email about each one (lib/gigs.mjs). Gig submitters are NOT added to Kit.
 // The "venue" form ("Tell us your local venues") is saved to Blobs too; the build publishes the
 // venue names and links (never emails) so the venue gig finder adds them to its list.
 import { kit, kitReady, tagId } from "../lib/kit.mjs";
 import { getStore } from "@netlify/blobs";
+import { emailGig } from "../lib/gigs.mjs";
 
 const FIELDS = ["role", "artist", "date", "time", "venue", "city", "town", "state", "ticket_url", "support", "genre", "notes", "email"];
 
@@ -17,8 +18,12 @@ async function saveGig(data) {
   if (!clean.artist || !/^\d{4}-\d{2}-\d{2}$/.test(clean.date) || !clean.venue) return "gig: missing artist, date or venue";
   clean.received = new Date().toISOString();
   const key = `${clean.date}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
-  await getStore("gig-submissions").setJSON(key, clean);
-  return `gig saved: ${clean.artist} ${clean.date} ${clean.venue}`;
+  try {
+    await getStore("gig-submissions").setJSON(key, clean);
+  } catch (e) {
+    return `gig save error: ${e.message}; ${await emailGig(clean, e.message)}`;
+  }
+  return `gig saved: ${clean.artist} ${clean.date} ${clean.venue}; ${await emailGig(clean)}`;
 }
 
 const VFIELDS = ["venue", "town", "state", "url", "role", "notes", "email"];
