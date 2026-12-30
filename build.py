@@ -15,18 +15,24 @@ import time as _time; _T0 = _time.time()
 import os, json, html, re, shutil, sys, hashlib, unicodedata, datetime as dt
 from pathlib import Path
 import threading as _threading
+try: sys.stdout.reconfigure(line_buffering=True)   # each line reaches Netlify's log as it happens, so its times are real
+except Exception: pass
+_lap_t = [_time.time()]
+def _lap(what):
+    """How long each group of online lookups took, for the build log."""
+    now = _time.time(); print(f"time: {what} {now - _lap_t[0]:.0f}s (build at {now - _T0:.0f}s)"); _lap_t[0] = now
 # Netlify stops a build at 18 minutes. Lookups to Deezer, Wikipedia and the map service are slow when Netlify's saved
-# copy of their results is missing (it is only saved when a build finishes), so after 9 minutes the build stops
+# copy of their results is missing (it is only saved when a build finishes), so after 5 minutes (9 until 30 Dec 2026) the build stops
 # looking things up and carries on with what it has. It then finishes, saves its results, and the next build picks
 # up where this one stopped.
 if not os.environ.get("NO_GEOCODE"):
     def _net_deadline():
         os.environ["NO_GEOCODE"] = "1"
         os.environ["LL_CAPPED"] = "1"
-        if int(os.environ.get("LL_LOOKUP_SECS", "540")) < 300:
+        if int(os.environ.get("LL_LOOKUP_SECS", "300")) < 300:
             os.environ["LL_QUICK"] = "1"   # one-off quick build (a change to every page): no after-cap lookups either, caches only   # (not set for a local offline build) Scene still gets a short lookup budget: src/scene.py
-        print(f"build: {int(os.environ.get('LL_LOOKUP_SECS', '540'))//60} minutes in, skipping remaining online lookups this time (they continue next build)", flush=True)
-    _t = _threading.Timer(int(os.environ.get("LL_LOOKUP_SECS", "540")), _net_deadline); _t.daemon = True; _t.start()  # 9 min. A change to every page (~10k+ files to upload) won't fit in 18 min with this: build once with a short cap, as on 17 Dec
+        print(f"build: {int(os.environ.get('LL_LOOKUP_SECS', '300'))//60} minutes in, skipping remaining online lookups this time (they continue next build)", flush=True)
+    _t = _threading.Timer(int(os.environ.get("LL_LOOKUP_SECS", "300")), _net_deadline); _t.daemon = True; _t.start()  # 5 min. A change to every page (~10k+ files to upload) won't fit in 18 min with this: build once with a short cap, as on 17 Dec
 from urllib.parse import quote_plus, quote, urlparse as _urlparse
 
 ROOT = Path(__file__).parent
@@ -593,7 +599,7 @@ ranked = [a["name"] for a in artists.values() if a["tour"]] + \
 _fest_acts = [n for f in fests for n in (f.get("headliners", []) + f.get("lineup", []))[:12]]
 _fest_acts = [s_["artist"] for s_ in stories + held_stories if s_.get("artist")] + _fest_acts  # story acts too, so every story has a picture
 _fest_acts = [n_["artist"] for n_ in news[:40] if n_.get("artist")] + _fest_acts  # and the acts in the latest news (homepage banner)
-dz = feed.deezer_lookup(ranked + [n for n in dict.fromkeys(_fest_acts) if n not in set(ranked)], ROOT, limit=2500)  # up to ~5 min of new lookups; the 9-minute cap above still applies
+dz = feed.deezer_lookup(ranked + [n for n in dict.fromkeys(_fest_acts) if n not in set(ranked)], ROOT, limit=2500)  # up to ~5 min of new lookups; the 5-minute cap above still applies
 # Deezer matches on name only, so a local band can pick up a famous namesake's fans and photo ("Tank" at a Newtown pub
 # got the US singer). Drop a match when (a) it's on the hand list data/deezer_wrong.json, or (b) it claims a big
 # following (50k+) for an act that isn't touring (not on Tours, under 3 dates in 2 cities) and only plays rooms where
@@ -661,6 +667,7 @@ def _dz_check(ids, limit=300):
             _dzc[i] = 1 if blank else [0, TODAY_S]
     _dzc_path.write_text(json.dumps(_dzc, separators=(",", ":")))
     print(f"deezer photos: checked {sum(1 for _, b in res if b is not None)} new, {sum(1 for _, b in res if b)} blank")
+_lap("gigs loaded, deezer names")
 _dz_check([_dz_id((dz.get(a["name"]) or {}).get("picture", "")) for a in artists.values() if dz.get(a["name"])] + [_dz_id((dz.get(n) or {}).get("picture", "")) for n in _fest_acts if dz.get(n)])
 _dzb |= {i for i, b in _dzc.items() if b == 1}
 _dzb -= _dzbig
@@ -682,6 +689,7 @@ for a in artists.values():
 
 # Acts still without a photo: a free-licence photo from Wikimedia Commons where Wikidata clearly knows them
 # (src/wikiphotos.py). Each one is shown with its photographer and licence; all are listed on /photo-credits.html.
+_lap("deezer photos")
 import wikiphotos  # noqa: E402
 _rank = {n: i for i, n in enumerate(ranked)}
 WIKI = {}
@@ -695,6 +703,7 @@ for a in artists.values():
     w_ = WIKI.get(a["slug"])
     if w_ and not a["photo"]:
         a["photo"], a["credit"] = w_["img"], w_
+_lap("wiki photos")
 # "Is this your band?": photos, bios and links that artists sent and Mick approved (netlify/functions/band-*.mjs).
 # Fetched each build and kept in data/band_submissions.json, so a failed fetch keeps the last good copy.
 _bands_p = ROOT / "data" / "band_submissions.json"
@@ -729,9 +738,12 @@ def credit_html(url):
     return f'<p class="pcredit">Photo: <a href="{e(c_["page"])}" target="_blank" rel="noopener">{e(c_["by"])}</a>, {lic_}, via Wikimedia Commons</p>'
 
 # setlist.fm and Discogs extras (only when their keys are set in Netlify)
+_lap("band updates")
 extra_names = ranked[:80]
 SETS = extras.setlists(extra_names, ROOT)
+_lap("setlists")
 DISCOGS = extras.discogs(extra_names, ROOT)
+_lap("discogs artists")
 REL_DG = extras.discogs_releases([i for i in rels["items"] if i[0] == "2027" or i[0] >= (TODAY.date() - dt.timedelta(days=28)).isoformat()], ROOT)
 for a in artists.values():
     a["setlist"] = (SETS.get(a["name"]) or {}).get("set")
@@ -771,9 +783,11 @@ for a in artists.values():
 _need = [a for a in artists.values() if not a["gb"] and a["shows"] and a["kind"] != "event"]
 # Tags come from MusicBrainz now (Last.fm made API keys Pro-only in Dec 2026). Tags Last.fm gave before that
 # are still used (data/lastfm_tags.json, read only, no lookups); MusicBrainz tags win where both exist.
+_lap("discogs releases")
 _lf_old = followable.lastfm_tags([], ROOT, budget=0)
 _mb = followable.mb_tags([a["name"] for a in sorted(_need, key=lambda a: -len(a["shows"]))], ROOT,
-                         budget=0 if os.environ.get("NO_GEOCODE") else 25 if NZ else 120)
+                         budget=0 if os.environ.get("NO_GEOCODE") else 15 if NZ else 40, max_secs=30 if NZ else 90)
+_lap("musicbrainz genres")
 _lf = {**_lf_old, **{k: v for k, v in _mb.items() if v.get("t")}}
 _NAME_RX = re.compile(r"\b(jazz|blues|country|folk|bluegrass|metal|punk|hip ?hop|techno|reggae|soul|funk|swing|big band|rockabilly|grunge)\b", re.I)
 _NAME_MAP = {"reggae": "Soul, blues & jazz", "swing": "Soul, blues & jazz", "big band": "Soul, blues & jazz", "rockabilly": "Rock"}
@@ -849,7 +863,9 @@ if NZ:
     MAIN_CITIES = [m[0] for i_, m in enumerate(feed.METROS) if i_ < 3 or city_count.get(m[0])]   # Auckland, Wellington and Christchurch always have a page
 elif len(MAIN_CITIES) < 5:
     MAIN_CITIES = ["Sydney", "Melbourne", "Brisbane", "Adelaide", "Perth"]
+_lap("venue map positions")
 SC = scene.Scene(globals())  # Scene section: small-room tours, on the rise, labels (src/scene.py)
+_lap("scene")
 have_feed = bool(tm)
 
 # ---------------------------------------------------------------- helpers
@@ -3639,7 +3655,7 @@ page("u/index.html", "A Live Louder profile | Live Louder", "Gigs they're going 
 # Heathen Records stock (records in stock right now), for "in stock at Heathen" on wantlists, record pages,
 # gig pages and the daily wantlist email. Read from the shop's public product list at build time.
 def heathen_stock():
-    # Needed by the site, so it still runs after the 9-minute lookup cap (LL_CAPPED); skipped only in local offline builds.
+    # Needed by the site, so it still runs after the 5-minute lookup cap (LL_CAPPED); skipped only in local offline builds.
     if os.environ.get("NO_GEOCODE") and not os.environ.get("LL_CAPPED"):
         return None
     import urllib.request

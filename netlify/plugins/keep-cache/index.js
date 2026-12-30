@@ -6,6 +6,12 @@ const fs = require("fs");
 const crypto = require("crypto");
 const FILES = ["data/deezer.json", "data/scene_fans.json", "data/scene_mb.json", "data/scene_history.json", "data/deezer_checked.json", "data/setlists.json", "data/discogs.json", "data/discogs_releases.json", "data/ticketmaster.json", "data/geo.json", "data/gig_archive.json", "data/artists_seen.json", "data/followable_cache.json", "data/quiet_indexed.json", "data/deezer_albums.json", "data/deezer_related.json", "data/lastfm_tags.json", "data/mb_tags.json", "data/vote_pairs.json", "data/indexnow_seen.json", "data/venue_gigs_seen.json", "data/wiki_photos.json", "data/band_submissions.json", "data/nz/ticketmaster.json", "data/nz/geo.json", "data/nz/gig_archive.json"];
 
+// Deletes an old submission. Netlify doesn't always let a build delete from this store (401, Dec 2026), and that error used to
+// stop the whole pull, so no submitted gig went live. The old one is left out of the build either way.
+async function tidy(store, key) {
+  try { await store.delete(key); } catch (e) { console.log("old submission not deleted, left out: " + e.message.slice(0, 80)); }
+}
+
 async function pullSubmissions(constants) {
   try {
     const { getStore } = await import("@netlify/blobs");
@@ -18,7 +24,7 @@ async function pullSubmissions(constants) {
     for (const b of blobs) {
       const x = await store.get(b.key, { type: "json" });
       if (!x) continue;
-      if (x.date && x.date < today) { await store.delete(b.key); continue; } // show has happened: tidy up
+      if (x.date && x.date < today) { await tidy(store, b.key); continue; } // show has happened: leave it out
       const { email, ...rest } = x; // emails stay private: only a hash goes to the build, for spam limits
       rest.key = b.key;
       rest.email_hash = email ? crypto.createHash("sha256").update(String(email).toLowerCase()).digest("hex").slice(0, 16) : "";
@@ -44,7 +50,7 @@ async function pullVenues(constants) {
     for (const b of blobs) {
       const x = await store.get(b.key, { type: "json" });
       if (!x) continue;
-      if ((x.received || "") < cutoff) { await store.delete(b.key); continue; }
+      if ((x.received || "") < cutoff) { await tidy(store, b.key); continue; }
       const { email, ...rest } = x;
       out.push(rest);
     }

@@ -156,7 +156,7 @@ def deezer_albums(ids, root, budget=600, max_age_days=60):
     gate, last, stop = threading.Lock(), [0.0], threading.Event()
 
     def one(i):
-        if os.environ.get("NO_GEOCODE") and not os.environ.get("LL_CAPPED"):  # offline; past the 9-minute cap the caller passes a small budget instead
+        if os.environ.get("NO_GEOCODE") and not os.environ.get("LL_CAPPED"):  # offline; past the 5-minute cap the caller passes a small budget instead
             return
         if stop.is_set():
             return
@@ -208,7 +208,7 @@ def deezer_related(ids, root, budget=600, max_age_days=60):
     gate, last, stop = threading.Lock(), [0.0], threading.Event()
 
     def one(i):
-        if os.environ.get("NO_GEOCODE") and not os.environ.get("LL_CAPPED"):  # offline; past the 9-minute cap the caller passes a small budget instead
+        if os.environ.get("NO_GEOCODE") and not os.environ.get("LL_CAPPED"):  # offline; past the 5-minute cap the caller passes a small budget instead
             return
         if stop.is_set():
             return
@@ -236,10 +236,11 @@ def deezer_related(ids, root, budget=600, max_age_days=60):
     return cache
 
 
-def mb_tags(names, root, budget=120, max_age_days=90, miss_retry_days=30):
+def mb_tags(names, root, budget=40, max_age_days=90, miss_retry_days=30, max_secs=90):
     """MusicBrainz tags for each artist (free, replaced Last.fm in Dec 2026 when Last.fm made API keys Pro-only).
     One search per artist; the search result already carries the artist's tags. MusicBrainz asks for no more than
-    one request a second, so a build looks up `budget` names (about 2 minutes) and the rest wait for later builds.
+    one request a second, and often answers "busy" (503), so a build looks up `budget` names, for `max_secs` at most,
+    and the rest wait for later builds.
     Same shape as the old Last.fm cache ({name: {"c": date, "t": [[tag, count], ...]}}), kept in data/mb_tags.json
     between builds. Acts MusicBrainz doesn't know are tried again after `miss_retry_days`."""
     import datetime as dt
@@ -263,8 +264,11 @@ def mb_tags(names, root, budget=120, max_age_days=90, miss_retry_days=30):
         return cache
     norm = lambda s: re.sub(r"[^a-z0-9]", "", re.sub(r"^the\s+", "", (s or "").lower()).replace("&", "and"))
     done = errors = found = 0
+    began = time.time()
     for n in todo:
         t0 = time.time()
+        if t0 - began > max_secs:
+            break
         try:
             q = urllib.parse.urlencode({"query": f'artist:"{n}"', "fmt": "json", "limit": 5})
             req = urllib.request.Request("https://musicbrainz.org/ws/2/artist?" + q,

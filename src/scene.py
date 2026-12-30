@@ -117,7 +117,7 @@ class Scene:
         self.today_s = self.today.isoformat()
         self.month = self.today_s[:7]
         offline = bool(os.environ.get("NO_GEOCODE"))
-        # Past the build's 9-minute lookup cap (but online), Scene still does a short, bounded set of lookups: without Deezer
+        # Past the build's 5-minute lookup cap (but online), Scene still does a short, bounded set of lookups: without Deezer
         # fan counts and MusicBrainz countries there are no small-room tours at all (Dec 2026: the saved cache was lost and
         # the cap kept these lookups from ever running again). About 1-1.5 minutes at most.
         self.capped = bool(os.environ.get("LL_CAPPED"))
@@ -168,7 +168,7 @@ class Scene:
         small = [(a, sh) for a, sh in cand.values() if a.get("fans") is not None and a["fans"] < self.small and len(sh) >= 2]
         need = sorted([a["name"] for a, sh in small if _norm(a["name"]) not in aussie_list and _norm(a["name"]) not in not_aussie],
                       key=lambda n: -len(cand[slug(n)][1]))
-        mb = mb_country(need, root, offline_fans, limit=40 if self.capped else 45, budget=45 if self.capped else 0)
+        mb = mb_country(need, root, offline_fans, limit=40 if self.capped else 45, budget=45 if self.capped else 60)
 
         def is_aus(a):
             n = _norm(a["name"])
