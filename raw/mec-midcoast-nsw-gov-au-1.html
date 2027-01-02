@@ -1,0 +1,843 @@
+<!DOCTYPE html><html class="js t-chrome t-chrome131 no-applicationcache audio audio-ogg audio-mp3 audio-opus audio-wav audio-m4a canvas canvastext geolocation hashchange history inputtypes-search inputtypes-tel inputtypes-url inputtypes-email no-inputtypes-datetime inputtypes-date inputtypes-month inputtypes-week inputtypes-time inputtypes-datetime-local inputtypes-number inputtypes-range inputtypes-color postmessage postmessage-structuredclones svg video no-video-ogg video-h264 no-video-h265 video-webm video-vp9 video-hls no-video-av1 webgl websockets cssanimations backgroundsize borderimage borderradius boxshadow csscolumns csscolumns-width csscolumns-span csscolumns-fill csscolumns-gap csscolumns-rule csscolumns-rulecolor csscolumns-rulestyle csscolumns-rulewidth csscolumns-breakbefore csscolumns-breakafter csscolumns-breakinside flexbox flexboxlegacy fontface generatedcontent cssgradients hsla multiplebgs opacity cssreflections rgba textshadow csstransforms supports csstransforms3d csstransitions localstorage sessionstorage no-websqldatabase svgclippaths inlinesvg smil webworkers indexeddb tablesaw-enhanced no-os-high-contrast breakpoint-sc-size-1" lang="en-AU"><!--<![endif]--><head>
+	<!-- Published by OpenCities, 1.38.1.0 -->
+
+    
+        
+    
+    
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    
+    <title>Home  - MEC</title>
+	<meta name="generator" content="OpenCities - https://granicus.com/product/opencities">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Using mobile-web-app-capable for now to enable full-screen experience on supported platforms -->
+    <!-- Note: This tag works mainly on Android Chrome. It does NOT enable full-screen mode on iOS Safari. -->
+    <!-- For iOS, the correct tag is: <meta name="apple-mobile-web-app-capable" content="yes"> -->
+    <!-- TODO: Monitor for updated meta tag standards from Apple or other browser vendors -->
+    <meta name="mobile-web-app-capable" content="yes">
+        <meta property="og:type" content="article">
+    <meta property="og:url" content="https://mec.midcoast.nsw.gov.au/Home">
+    <meta property="og:image" content="https://mec.midcoast.nsw.gov.au/files/ocwebsite/MEC/HeroImage/act%202%20%20digital%20board.png?w=1200">
+    <meta property="twitter:card" content="summary">
+    <meta property="twitter:image" content="https://mec.midcoast.nsw.gov.au/files/ocwebsite/MEC/HeroImage/act%202%20%20digital%20board.png?w=1080">
+    <link rel="canonical" href="https://mec.midcoast.nsw.gov.au/Home">
+
+    
+    <link rel="apple-touch-icon" sizes="180x180" href="/files/ocfavicon/MEC/apple-touch-icon.png?V=638193099895422865">
+<link rel="icon" type="image/png" sizes="32x32" href="/files/ocfavicon/MEC/favicon-32x32.png?V=638193099895422865">
+<link rel="icon" type="image/png" sizes="16x16" href="/files/ocfavicon/MEC/favicon-16x16.png?V=638193099895422865">
+<link rel="manifest" href="/files/ocfavicon/MEC/site.webmanifest?V=638193099895422865">
+<link rel="shortcut icon" href="/files/ocfavicon/MEC/favicon.ico?V=638193099895422865">
+<meta name="msapplication-TileColor" content="#000000">
+<meta name="msapplication-config" content="/files/ocfavicon/MEC/browserconfig.xml?V=638193099895422865">
+    <script type="text/javascript" async="" src="https://www.googletagmanager.com/gtag/js?id=G-PWYRNHF7L7&amp;cx=c&amp;gtm=4e6ch0h2"></script><script async="" src="https://www.googletagmanager.com/gtm.js?id=GTM-5XC2D946"></script><script>
+        (function () {
+            if (window.__UNLOAD_LAZY_PATCH__) return;
+            window.__UNLOAD_LAZY_PATCH__ = true;
+
+            var supportsPageHide = ("onpagehide" in window);
+            var mappedType = supportsPageHide ? "pagehide" : "beforeunload";
+            var nativeAdd = window.addEventListener;
+            var nativeRemove = window.removeEventListener;
+            var unloadMap = null;
+            var patched = false;
+
+            function ensurePatched() {
+                if (patched) return;
+                unloadMap = new WeakMap();
+
+                window.addEventListener = function (type, listener, options) {
+                    if (type === "unload") {
+                        var wrapped = function (evt) {
+                            if (supportsPageHide && evt.persisted) return;
+                            listener.call(this, evt);
+                        };
+                        unloadMap.set(listener, wrapped);
+                        return nativeAdd.call(this, mappedType, wrapped, options);
+                    }
+                    return nativeAdd.call(this, type, listener, options);
+                };
+
+                window.removeEventListener = function (type, listener, options) {
+                    if (type === "unload") {
+                        var wrapped = unloadMap.get(listener);
+                        if (wrapped) {
+                            nativeRemove.call(this, mappedType, wrapped, options);
+                            unloadMap.delete(listener);
+                        }
+                        return;
+                    }
+                    return nativeRemove.call(this, type, listener, options);
+                };
+
+                var orig = null;
+                Object.defineProperty(window, "onunload", {
+                    configurable: true, enumerable: true,
+                    get: function () { return orig; },
+                    set: function (h) {
+                        orig = h;
+                        if (typeof h === "function") window.addEventListener("unload", h);
+                    }
+                });
+                patched = true;
+            }
+
+            window.addEventListener = function (type, listener, options) {
+                if (type === "unload") {
+                    ensurePatched();
+                    return window.addEventListener(type, listener, options);
+                }
+                return nativeAdd.call(this, type, listener, options);
+            };
+
+            window.removeEventListener = function (type, listener, options) {
+                if (type === "unload" && !patched) {
+                    return;
+                }
+                return nativeRemove.call(this, type, listener, options);
+            };
+
+            function patchTelerik() {
+                ensurePatched();
+                var ns = window.RadAjaxNamespace;
+                if (!ns || !ns.EventManager || !ns.EventManager.Add || ns.EventManager.__UnloadPatched) return;
+                var origAdd = ns.EventManager.Add;
+                ns.EventManager.Add = function (el, evtName, handler, clientId) {
+                    if (el === window && evtName === "unload") {
+                        return window.addEventListener("unload", handler);
+                    }
+                    return origAdd.call(this, el, evtName, handler, clientId);
+                };
+                ns.EventManager.__UnloadPatched = true;
+            }
+
+            if (window.RadAjaxNamespace)
+                patchTelerik();
+            else (window.requestIdleCallback || function (cb)
+            {
+                setTimeout(cb, 120);
+            })(patchTelerik);
+        })();
+    </script>
+    <!-- Preconnecting to Google Fonts servers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+
+    <!-- Defer Roboto font loading to avoid render-blocking -->
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const robotoLink = document.createElement('link');
+            robotoLink.rel = 'stylesheet';
+            robotoLink.href = 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap';
+            document.head.appendChild(robotoLink);
+        });
+    </script>
+
+    <style>
+        .gm-style, .gm-style * {
+            font-family: 'Roboto', system-ui, -apple-system, "Segoe UI", Arial, sans-serif !important;
+        }
+    </style>
+
+    <script>
+        document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, "js");
+    </script>
+    
+    
+        
+            <script type="text/javascript">
+                window.__oc_flags_ImprovedBreakpointEventHandling = true;
+            </script>
+            
+        
+    
+    
+    
+        <script type="text/javascript">
+            var __metaQueryBreakpoints = {
+                'sc-size-4': '(max-width: 480px)',
+                'sc-size-3': '(min-width: 480px) and (max-width: 768px)',
+                'sc-size-2': '(min-width: 768px) and (max-width: 992px)',
+                'sc-size-1': '(min-width: 992px)'
+            }
+
+            var __ocSizePoints = [
+                { min: 0, name: 'sc-size-4' },
+                { min: 480, name: 'sc-size-3' },
+                { min: 768, name: 'sc-size-2' },
+                { min: 992, name: 'sc-size-1' }
+            ];
+
+        </script>
+    
+
+    <!-- Framework Section -->
+    
+    <script src="//ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+    <script>window.jQuery || document.write('<script src="/files/templates/00000000-0000-0000-0000-000000000000/39ff13f2-98b2-42c9-b586-7e11da4a9cb4/v/653/jquery-1.12.4.min.js?seamlessts=639305610670689371" ><\/script>')</script>
+
+    <!--Google Maps API Loader – Improved Version to avoid Warning
+    This script loads the Google Maps JavaScript API using a dynamic and async method.
+    It replaces the old static <script> tag to avoid performance warnings from Google.
+
+    Dynamically creates the <script> tag with loading = async for better performance
+    Builds the API URL with required libraries(places, geometry, marker, geocoding)
+    Uses a Promise and callback(google.maps.__ib__) to confirm when the script is ready
+
+    It Avoids Google’s warning about direct script loading
+    Improves page load speed by loading the API asynchronously-->
+
+    
+        <script>
+            (function (root) {
+                root.OpenCities = root.OpenCities || {};
+                if (!root.OpenCities.GoogleMapsLoader) {
+                    root.OpenCities.GoogleMapsLoader = {
+                        _cbs: [],
+                        _ready: false,
+                        onReady: function (cb) {
+                            if (this._ready) { try { cb(); } catch (e) { console.error(e); } }
+                            else if (typeof cb === 'function') this._cbs.push(cb);
+                        },
+                        _fire: function () {
+                            if (this._ready) return;
+                            this._ready = true;
+                            var q = this._cbs.splice(0);
+                            for (var i = 0; i < q.length; i++) {
+                                try { q[i](); } catch (e) { console.error(e); }
+                            }
+                        }
+                    };
+                }
+            })(window);
+
+            (g => {
+                var h, a, k, p = "The Google Maps JavaScript API", c = "google", l = "importLibrary", q = "__ib__",
+                    m = document, b = window;
+                b = b[c] || (b[c] = {});
+                var d = b.maps || (b.maps = {}), r = new Set, e = new URLSearchParams,
+                    u = () => h || (h = new Promise(async (resolve, reject) => {
+                        a = m.createElement("script");
+                        e.set("libraries", [...r] + "");
+                        for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]);
+                        e.set("callback", c + ".maps." + q);
+                        a.src = "https://maps." + c + "apis.com/maps/api/js?" + e.toString();
+                        a.loading = "async";
+                        a.async = true;
+                        a.defer = true;
+                        d[q] = resolve;
+                        a.onerror = () => reject(Error(p + " could not load."));
+                        a.nonce = m.querySelector("script[nonce]")?.nonce || "";
+                        m.head.append(a);
+                    }));
+                if (d[l]) {
+                    console.warn(p + " only loads once. Ignoring duplicate load.");
+                } else {
+                    d[l] = (f, ...n) => (r.add(f), u().then(() => d[l](f, ...n)));
+                }
+            })({
+                key: "AIzaSyBdBnQdj7-_9sRMWNF-WUymP9RLk82nhqA",
+                v: "3.65"
+            });
+
+            (async () => {
+                try {
+                    if (!google?.maps?.importLibrary) return;
+
+                    if (!window.OpenCities.__mapsLibsPromise) {
+                        window.OpenCities.__mapsLibsPromise = Promise.all([
+                            google.maps.importLibrary('maps'),
+                            google.maps.importLibrary('places'),
+                            google.maps.importLibrary('geocoding'),
+                            google.maps.importLibrary('marker'),
+                            google.maps.importLibrary('geometry')
+                        ]);
+                    }
+                    await window.OpenCities.__mapsLibsPromise;
+
+                    if (window.OpenCities?.GoogleMapsLoader) {
+                        window.OpenCities.GoogleMapsLoader._fire();
+                    }
+                } catch (err) {
+                    console.error('Google Maps failed to initialise', err);
+                }
+            })();
+        </script><script src="https://maps.googleapis.com/maps/api/js?libraries=maps&amp;key=AIzaSyBdBnQdj7-_9sRMWNF-WUymP9RLk82nhqA&amp;v=3.65&amp;callback=google.maps.__ib__" async="" defer=""></script>
+    
+    <script src="/files/templates/00000000-0000-0000-0000-000000000000/39ff13f2-98b2-42c9-b586-7e11da4a9cb4/v/653/modernizr.custom.710f3bf.js?seamlessts=639305610670689371" defer=""></script>
+    
+    <!--// End Framework Section -->
+    <!-- OpenCities Section -->
+    <script>
+        var OpenCities = OpenCities || {};
+        OpenCities.Paths = {
+            SiteTemplate: '/files/templates/00000000-0000-0000-0000-000000000000/39ff13f2-98b2-42c9-b586-7e11da4a9cb4/v/653/',
+            ThemePath: '/files/templates/00000000-0000-0000-0000-000000000000/39ff13f2-98b2-42c9-b586-7e11da4a9cb4/v/653/'
+        };
+    </script>
+    <script src="/ocapi/16f1e21b-3b3d-48cc-828f-efbc56d82ea0/en-AU/websitesettings.js"></script>
+    <script src="/files/templates/00000000-0000-0000-0000-000000000000/39ff13f2-98b2-42c9-b586-7e11da4a9cb4/v/653/oc_head.js?applied=20260709124031"></script>
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/39ff13f2-98b2-42c9-b586-7e11da4a9cb4/v/653/oc_grid.css~oc_style.css~oc_wizard_style.css~oc_main.css~oc_forms.css~oc_wizard.css~oc_wizard_menu.css~oc_main_s1.css~oc_wizard_s1.css~oc_wizard_menu_s1.css~oc_grid_s1.css~OcScriptCombine_Minify0?uniqueid=20260709124031" rel="stylesheet" type="text/css">
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/39ff13f2-98b2-42c9-b586-7e11da4a9cb4/v/653/client_style.css~client.css~client_menu.css~client_s1.css~client_menu_s1.css~client_forms.css~OcScriptCombine_Minify0?uniqueid=20260709124031" rel="stylesheet" type="text/css">
+    <script>
+(function (BackgroundSettings, $, undefined) {
+    BackgroundSettings.initialise = function () {
+        this.Application = {"CSSSelector":".content-outer-container","EnableFade":false,"MediaType":"image"};
+    };
+} (OpenCities.BackgroundSettings = OpenCities.BackgroundSettings || {}, jQuery));
+OpenCities.BackgroundSettings.initialise();
+</script>
+    
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/39ff13f2-98b2-42c9-b586-7e11da4a9cb4/v/653/oc_print.css~client_print.css~OcScriptCombine_Minify0?uniqueid=20260709124031" rel="stylesheet" type="text/css" media="print">
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<script src="/files/oc-templates/00000000-0000-0000-0000-000000000000/39ff13f2-98b2-42c9-b586-7e11da4a9cb4/v/653/external_plugins.js~oc_form_helper.js~oc_main.js~plugins.js~oc_main_init.js~OcScriptCombine_Minify0?uniqueid=20260709124031" defer="true"></script>
+    <!-- Google Tag Manager -->
+<script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+})(window,document,'script','dataLayer','GTM-5XC2D946');</script>
+<!-- End Google Tag Manager -->
+<!-- SilkTide Analytics Code -->
+<script defer="" src="https://analytics.silktide.com/391daa2a50b3299306b222d11fc98b79.js"></script>
+<script>
+  (function (s,i,l,k,y) {
+    s[i] = s[i] || y;
+    s[l] = s[l] || [];
+    s[k] = function(e, p) { p = p || {}; p.event = e; s[l].push(p); };
+    s[k]('page_load');
+  })(window, 'stConfig', 'stEvents', 'silktide', {});
+</script>
+<!-- End SilkTide Analytics Code -->
+<meta name="google-site-verification" content="9iIdFOjoB5hwQ9IgvtQwSezfF6CJXed1iiprtg55Zbo">
+<meta name="facebook-domain-verification" content="e48xj465ylii4szsqld5iqsrrq7snt">
+    
+
+                                <script>!function(e){var n="https://s.go-mpulse.net/boomerang/";if("False"=="True")e.BOOMR_config=e.BOOMR_config||{},e.BOOMR_config.PageParams=e.BOOMR_config.PageParams||{},e.BOOMR_config.PageParams.pci=!0,n="https://s2.go-mpulse.net/boomerang/";if(window.BOOMR_API_key="UYNRY-2YMH8-7PYXA-RUTF9-QCXU8",function(){function e(){if(!r){var e=document.createElement("script");e.id="boomr-scr-as",e.src=window.BOOMR.url,e.async=!0,o.appendChild(e),r=!0}}function t(e){r=!0;var n,t,a,i,d=document,O=window;if(window.BOOMR.snippetMethod=e?"if":"i",t=function(e,n){var t=d.createElement("script");t.id=n||"boomr-if-as",t.src=window.BOOMR.url,BOOMR_lstart=(new Date).getTime(),e=e||d.body,e.appendChild(t)},!window.addEventListener&&window.attachEvent&&navigator.userAgent.match(/MSIE [67]\./))return window.BOOMR.snippetMethod="s",void t(o,"boomr-async");a=document.createElement("IFRAME"),a.src="about:blank",a.title="",a.role="presentation",a.loading="eager",i=(a.frameElement||a).style,i.width=0,i.height=0,i.border=0,i.display="none",o.appendChild(a);try{O=a.contentWindow,d=O.document.open()}catch(_){n=document.domain,a.src="javascript:var d=document.open();d.domain='"+n+"';void 0;",O=a.contentWindow,d=O.document.open()}if(n)d._boomrl=function(){this.domain=n,t()},d.write("<bo"+"dy onload='document._boomrl();'>");else if(O._boomrl=function(){t()},O.addEventListener)O.addEventListener("load",O._boomrl,!1);else if(O.attachEvent)O.attachEvent("onload",O._boomrl);d.close()}function a(e){window.BOOMR_onload=e&&e.timeStamp||(new Date).getTime()}if(!window.BOOMR||!window.BOOMR.version&&!window.BOOMR.snippetExecuted){window.BOOMR=window.BOOMR||{},window.BOOMR.snippetStart=(new Date).getTime(),window.BOOMR.snippetExecuted=!0,window.BOOMR.snippetVersion=14,window.BOOMR.url=n+"UYNRY-2YMH8-7PYXA-RUTF9-QCXU8";var i=document.currentScript||document.getElementsByTagName("script")[0],o=i.parentNode,r=!1,d=document.createElement("link");if(d.relList&&"function"==typeof d.relList.supports&&d.relList.supports("preload")&&"as"in d)window.BOOMR.snippetMethod="p",d.href=window.BOOMR.url,d.rel="preload",d.as="script",d.addEventListener("load",e),d.addEventListener("error",function(){t(!0)}),setTimeout(function(){if(!r)t(!0)},3e3),BOOMR_lstart=(new Date).getTime(),o.appendChild(d);else t(!1);if(window.addEventListener)window.addEventListener("load",a,!1);else if(window.attachEvent)window.attachEvent("onload",a)}}(),"".length>0)if(e&&"performance"in e&&e.performance&&"function"==typeof e.performance.setResourceTimingBufferSize)e.performance.setResourceTimingBufferSize();!function(){if(BOOMR=e.BOOMR||{},BOOMR.plugins=BOOMR.plugins||{},!BOOMR.plugins.AK){var n=""=="true"?1:0,t="",a="ukplvaixfmzwi2zzguiq-f-9a71d53a0-clientnsv4-s.akamaihd.net",i="false"=="true"?2:1,o={"ak.v":"41","ak.cp":"1735461","ak.ai":parseInt("1075936",10),"ak.ol":"0","ak.cr":1,"ak.ipv":4,"ak.proto":"h2","ak.rid":"81c15ecf","ak.r":47463,"ak.a2":n,"ak.m":"","ak.n":"essl","ak.cport":20872,"ak.gh":"23.213.247.228","ak.quicv":"","ak.tlsv":"tls1.3","ak.0rtt":"","ak.0rtt.ed":"","ak.csrc":"-","ak.acc":"","ak.t":"1798911249","ak.ak":"hOBiQwZUYzCg5VSAfCLimQ==w0/BtUf05ketUIAP/5Rk1/F5OZ6k/QPKifalmsq7SHPKl/YT6mlb7yQ5GxvfJ3VnhsLej/jsIEhweIhyTF56axD9i9st3wTdDgwfAR8EoIUGLON9o4IfFxBxSNokkVBZo/E6NpQdvq0668qW962WW9ej4DcqzQkkpqlY4hVR0D8Mg2USfuIff2n85Dn+vtUKfegMC1Wj8z7HlyKrmydPjOmbopzbpzwVczlZJR1nG2qrpg8d57DUH5B1HSJ7LP8DvUO9N/T2S+mvGe/aveMRV/q3QtaO4iedeFYZOZ3NKxzzPrNCDlPGiRARPGKEAJpjdJX51ereHNmb2Bs0ppsgzSSdVxeDAdFIj23DXLtm1ToFKozNap0SsJ9hD6PqASuCF1cP+tVf/pXaZe6JPzX0Q2tYB46VXEzFrPtn1CeAa3M=","ak.pv":"160","ak.dpoabenc":"","ak.tf":i};if(""!==t)o["ak.ruds"]=t;var r={i:!1,av:function(n){var t="http.initiator";if(n&&(!n[t]||"spa_hard"===n[t]))o["ak.feo"]=void 0!==e.aFeoApplied?1:0,BOOMR.addVar(o)},rv:function(){var e=["ak.cport","ak.cr","ak.csrc","ak.gh","ak.ipv","ak.m","ak.n","ak.ol","ak.proto","ak.quicv","ak.tlsv","ak.0rtt","ak.0rtt.ed","ak.r","ak.acc","ak.t","ak.tf"];BOOMR.removeVar(e)}};BOOMR.plugins.AK={akVars:o,akDNSPreFetchDomain:a,init:function(){if(!r.i){var e=BOOMR.subscribe;e("before_beacon",r.av,null,null),e("onbeacon",r.rv,null,null),r.i=!0}return this},is_complete:function(){return!0}}}}()}(window);</script><link href="https://s.go-mpulse.net/boomerang/UYNRY-2YMH8-7PYXA-RUTF9-QCXU8" rel="preload" as="script"><script id="boomr-scr-as" src="https://s.go-mpulse.net/boomerang/UYNRY-2YMH8-7PYXA-RUTF9-QCXU8" async=""></script><script src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/main.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/common.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/map.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/util.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/controls.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/places_impl.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/places.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/geocoder.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/marker.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/geometry.js"></script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&amp;display=swap"></head>
+<body class="body layout-modern side-menu side-menu-right   content-type-oc-profile content-template-oc-default group-template-oc-empty-with-default-header page-name-home page-sequence-1 page-depth-1 page-section-1 website-type-defaultsubsite device-desktop" id="body-top"><div id="skip-to-content-container">
+        <a href="#main-content" class="visuallyhidden focusable" id="skip-to-content-link">Skip to main content</a>
+    </div>
+    
+    <script>
+        // OCNOW-11988 (Cursor): Proactively focus skip link when returning from browser chrome.
+        // Must run inline (not deferred oc_main.js) so focus is intercepted before NVDA speaks footer.
+        (function () {
+            var awaitingReentry = false;
+            var inertSupported = 'inert' in HTMLElement.prototype;
+
+            function isExplicitlyOutsideDocument(node) {
+                return node != null && !document.documentElement.contains(node);
+            }
+
+            function getSkipContainer() {
+                return document.getElementById('skip-to-content-container');
+            }
+
+            function getSkipLink() {
+                return document.getElementById('skip-to-content-link');
+            }
+
+            function applyGuard() {
+                awaitingReentry = true;
+                if (!inertSupported) {
+                    return;
+                }
+                var skipContainer = getSkipContainer();
+                var children = document.body.children;
+                for (var i = 0; i < children.length; i++) {
+                    if (children[i] !== skipContainer) {
+                        children[i].setAttribute('inert', '');
+                    }
+                }
+            }
+
+            function clearGuard() {
+                awaitingReentry = false;
+                if (!inertSupported) {
+                    return;
+                }
+                var children = document.body.children;
+                for (var i = 0; i < children.length; i++) {
+                    children[i].removeAttribute('inert');
+                }
+            }
+
+            function isSkipLinkElement(target) {
+                if (!target) {
+                    return false;
+                }
+                var skipContainer = getSkipContainer();
+                return target.id === 'skip-to-content-link' ||
+                    (skipContainer && skipContainer.contains(target));
+            }
+
+            function focusSkipLink() {
+                var skipLink = getSkipLink();
+                if (!skipLink) {
+                    return;
+                }
+                if (window.scrollY > 0) {
+                    window.scrollTo(0, 0);
+                }
+                skipLink.focus({ preventScroll: true });
+            }
+
+            function scheduleGuardIfDocumentLostFocus() {
+                window.setTimeout(function () {
+                    if (!document.hasFocus()) {
+                        applyGuard();
+                    }
+                }, 0);
+            }
+
+            document.addEventListener('focusout', function (e) {
+                if (isExplicitlyOutsideDocument(e.relatedTarget)) {
+                    applyGuard();
+                }
+            }, true);
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Tab') {
+                    scheduleGuardIfDocumentLostFocus();
+                } else if (e.key === 'F6' || (e.key === 'l' && e.ctrlKey)) {
+                    scheduleGuardIfDocumentLostFocus();
+                }
+            }, true);
+
+            window.addEventListener('focus', function () {
+                if (!awaitingReentry) {
+                    return;
+                }
+                applyGuard();
+                focusSkipLink();
+            }, true);
+
+            document.addEventListener('focusin', function (e) {
+                var reentryFromChrome = awaitingReentry || isExplicitlyOutsideDocument(e.relatedTarget);
+                if (!reentryFromChrome) {
+                    return;
+                }
+                if (isSkipLinkElement(e.target)) {
+                    clearGuard();
+                    return;
+                }
+                applyGuard();
+                focusSkipLink();
+                clearGuard();
+            }, true);
+        })();
+    </script>
+    <form name="mainForm" method="post" action="/Home" id="mainForm">
+<div>
+<input type="hidden" name="ctl04_seamless_script_manager_TSM" id="ctl04_seamless_script_manager_TSM" value=";;System.Web.Extensions, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35:en-GB:5be0f87d-5de1-47e7-ad47-5024518166a0:ea597d4b:b25378d2">
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="">
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="">
+<input type="hidden" name="__SEAMLESSVIEWSTATE" id="__SEAMLESSVIEWSTATE" value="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">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="">
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['mainForm'];
+if (!theForm) {
+    theForm = document.mainForm;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/WebResource.axd?d=pynGkmcFUV13He1Qd6_TZEwxevNHYVPiVa1Imd_CfwV7Ab8FE1aS0qMo2VVt5LKJo2QwSrlAqlF7-BPzzVxibA2&amp;t=639320497590353778" type="text/javascript"></script>
+
+
+<script src="/Telerik.Web.UI.WebResource.axd?_TSM_HiddenField_=ctl04_seamless_script_manager_TSM&amp;compress=1&amp;_TSM_CombinedScripts_=%3b%3bSystem.Web.Extensions%2c+Version%3d4.0.0.0%2c+Culture%3dneutral%2c+PublicKeyToken%3d31bf3856ad364e35%3aen-GB%3a5be0f87d-5de1-47e7-ad47-5024518166a0%3aea597d4b%3ab25378d2" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=aR3HkSWfqBgdpbeizQT4l4zutKfjED9cdqBEksXAehj3o76rqWXXNZphyjto5Rx2m2hX_UOTFYRgss0y-V7fuF57ZgJJBncBEshCXqtjRvNnF6reG8G_q8HZIN9-S076CxQnqMbvFmOUB6O7Obb0ZPIWjNpx05v7tNux1-MZ7RlvA69aLIOKjogsa_56JojupztYV09J7eHMTA0olF1-naytudS2JT5up33oyfHh3m7ftt7yA0FuJp1OIhy6V6g7CD2MYVSI1VXUHhYmv3G9vMZBeUXwPDAd3jYOSuD_XmgKc09AkTnoQKch1Jts21XRpKh1_wW3y2BNa7oCxp_8wf-TgKAy0LE_Bm4uPaarNrKQveSD-1nauAADpZsqvujwgk0AGvuoy1_BQo0kZeLjw-GUQ_U8IHnjD2t1P9HRCsK9Wo6AjzA11fZuV0_xs6qV0" type="text/javascript"></script>
+    <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ctl04$seamless_script_manager', 'mainForm', [], [], [], 90, '');
+//]]>
+</script>
+
+<script type="text/javascript">
+    try{
+        function SeamlessEndRequestHandler(sender, args) {
+            try {
+                var dataItems = args.get_dataItems();
+                if(dataItems.ctl04_seamless_script_manager)
+                    document.getElementById('__SEAMLESSVIEWSTATE').value = dataItems.ctl04_seamless_script_manager;
+            }
+            catch (e) { }
+        }
+
+        Sys.WebForms.PageRequestManager.getInstance().add_endRequest(SeamlessEndRequestHandler);
+    }
+    catch (e) { }
+</script>
+
+    
+    
+    <div hidden="">
+        <span id="new-window-0">opens in new tab or window </span>
+    </div>
+    <div class="overlay-container"></div>
+    
+    <div class="background-container">
+        <div class="page-container">
+            <!-- OC Layout Element GROUP TEMPLATE -->
+            <!--groupTemplateStart--><header>
+            
+            <div class="toolbar-outer-container">
+  <div class="toolbar-inner-container clearfix">
+    <div class="toolbar-item toolbar-quicklinks loaded toolbar-item-list toolbar-display-links"><div class="toolbar-item-list-heading visuallyhidden">Quick Links: </div>
+	<button type="button" aria-controls="toolbar-quicklinks-drop-down" aria-expanded="false" class="toolbar-button toolbar-button-quicklinks js-element"><span>Quick Links</span><i aria-hidden="true"></i></button>	
+	<div id="toolbar-quicklinks-drop-down" class="toolbar-quicklinks-drop-down clearfix toolbar-link-list" style="">
+		<ul>
+		  <li><a href="https://Manning.sales.ticketsearch.com/sales/" class="oc-icon-b oc-i-web link-type-external opens-in-new-tab" target="_blank" aria-describedby="new-window-0"><span>Buy Tickets Online</span></a></li><li><a href="tel: 02 7955 7073" class="oc-icon-b oc-i-phone link-type-phone"><span>Call us</span></a></li><li><a href="https://public.govdelivery.com/accounts/ANZCOMIDCOAST/signup/47963" class="oc-icon-b oc-i-email link-type-external opens-in-new-tab" target="_blank" aria-describedby="new-window-0"><span>Sign up to our newsletter</span></a></li>
+		</ul>
+	</div>
+</div>
+  </div>
+</div>
+            <div class="header-outer-container clearfix">
+ 	<div class="header-container header-layout-2 clearfix">
+			<div class="header-site-logo">
+				<a href="https://mec.midcoast.nsw.gov.au/Home" lang="en-AU" aria-label="Manning Entertainment Centre - Home - Logo">
+				</a>
+			</div>
+		    			
+			
+	</div>
+            <div class="side-menu-btn js-element">
+		            <button type="button" aria-expanded="false" aria-controls="nav" aria-label="Open side Menu" class="not-pressed"><i aria-hidden="true"></i><span class="side-menu-btn-text" aria-hidden="true">Menu</span></button>
+		            </div>
+</div>
+<div class="navigation-outer-container">
+	<div id="nav" role="navigation" class="navigation-container" data-menu-type="offscreen" data-offscreen-position="right" aria-label="primary">
+		<div class="grid">
+			<div class="col-xs-12">              
+                <ul class="nav-offscreen-menu offscreen-active-menu level-1" id="sc-main-menu"><li class="nav-section-quarters-1   first-item nav-item-seq-1">
+<a href="https://mec.midcoast.nsw.gov.au/Season-Guide" class="nav-level-1 " target="">
+	<i class="item-icon" aria-hidden="true"></i><span class="item-text">Season Guide</span>
+</a>
+</li>
+          
+            <li class="nav-section-quarters-1   nav-item-seq-2">
+<a href="https://mec.midcoast.nsw.gov.au/Book-now" class="nav-level-1  opens-in-new-tab" target="_blank" aria-describedby="new-window-0">Book now</a>
+</li>
+          
+            <li class="nav-section-quarters-2   nav-item-seq-3">
+<a href="https://mec.midcoast.nsw.gov.au/Hire-the-Manning-Entertainment-Centre" class="nav-level-1 nav-has-children" target="">MEC Venue hire</a>
+<button aria-label="Expand MEC Venue hire" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-3">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-3" aria-hidden="true"><li><a href="#" class="prev-link">Back to MEC Venue hire</a></li>
+
+          
+            <li class=" "><a href="https://mec.midcoast.nsw.gov.au/Hire-the-Manning-Entertainment-Centre/Venue-Hire" class="nav-has-children" target="">Venue Hire</a><button aria-label="Expand Venue Hire" aria-haspopup="true" class="mobnav-subarrow-child" aria-controls="sc-menu-third-level-nav-item-seq-3-nav-item-seq-1"><i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-third-level-nav-item-seq-3-nav-item-seq-1" aria-hidden="true"><li><a href="#" class="prev-link">Back to Venue Hire</a></li>
+          
+            <li class=" "><a href="https://mec.midcoast.nsw.gov.au/Hire-the-Manning-Entertainment-Centre/Venue-Hire/Flett-studio">Flett studio</a></li></ul></li><li class=" "><a href="https://mec.midcoast.nsw.gov.au/Hire-the-Manning-Entertainment-Centre/End-of-year-concert-bookings" class="">End-of-year concert bookings</a></li></ul></li>
+          
+            <li class="nav-section-quarters-2   nav-item-seq-4">
+<a href="https://mec.midcoast.nsw.gov.au/MEC-Mates" class="nav-level-1 " target="">MEC Mates</a>
+</li>
+          
+            <li class="nav-section-quarters-3   nav-item-seq-5">
+<a href="https://mec.midcoast.nsw.gov.au/Planning-your-visit" class="nav-level-1 " target="">Planning your visit</a>
+</li>
+          
+            <li class="nav-section-quarters-3   nav-item-seq-6">
+<a href="https://mec.midcoast.nsw.gov.au/Beryl-Jane-Flett-Studio" class="nav-level-1 " target="">Beryl Jane Flett Studio</a>
+</li>
+          
+            <li class="nav-section-quarters-4   nav-item-seq-7">
+<a href="https://mec.midcoast.nsw.gov.au/Live-on-Film" class="nav-level-1 nav-has-children" target="">Live on Film</a>
+<button aria-label="Expand Live on Film" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-7">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-7" aria-hidden="true"><li><a href="#" class="prev-link">Back to Live on Film</a></li>
+
+          
+            <li class=" "><a href="https://mec.midcoast.nsw.gov.au/Live-on-Film/Playboy-of-the-Western-World-NTL" class="opens-in-new-tab" target="_blank" aria-describedby="new-window-0">The Playboy of the Western World</a></li><li class=" "><a href="https://mec.midcoast.nsw.gov.au/Live-on-Film/Samson-et-Dalila-NTL" class="opens-in-new-tab" target="_blank" aria-describedby="new-window-0">Samson et Dalila</a></li><li class=" "><a href="https://mec.midcoast.nsw.gov.au/Live-on-Film/Les-Liaisons-Dangereuses-NTL" class="">Les Liaisons Dangereuses</a></li></ul></li>
+          
+            <li class="nav-section-quarters-4   nav-item-seq-8">
+<a href="https://mec.midcoast.nsw.gov.au/Schools" class="nav-level-1 nav-has-children">Schools</a>
+<button aria-label="Expand Schools" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-8">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-8" aria-hidden="true"><li><a href="#" class="prev-link">Back to Schools</a></li>
+
+          
+            <li class=" "><a href="https://mec.midcoast.nsw.gov.au/Schools/School-excursions" class="" target="">School excursions</a></li><li class=" "><a href="https://mec.midcoast.nsw.gov.au/Schools/School-excursion-subsidies-program" class="">School excursion subsidies program</a></li></ul></li>
+          </ul>
+			</div>
+		</div>
+	</div>
+</div>
+            </header>
+            <div class="content-outer-container">
+                <div id="main" role="main" class="main-outer-container no-background clearfix">
+                        <div class="content-main-container">
+                                                    
+                            <!-- OC Layout Element Conent Template -->
+                            <!--normalTemplateStart--><div class="visuallyhidden"><h1 class="oc-page-title ">Home</h1></div><div id="main-content"><section class="row-index-2"><div class="row-container fixed-width clearfix"><div class="row-content-container fixed-width clearfix"><div id="OcSlideshow" class="slideshow-widget profile-slideshow slideshow-layout-1" data-source-folder-name="Home" data-animation-style="slide" role="region" aria-label="Slide carousel: Home"><div class="controls" role="toolbar"><div class="ocflex-pauseplay"><a href="#" class="ocflex-pause" aria-pressed="true" aria-label="Pause" role="button">Pause</a></div><ul class="ocflex-direction-nav" role="presentation"><li class="ocflex-nav-prev" role="presentation"><a class="ocflex-prev" href="#" role="button">Previous</a></li><li class="ocflex-nav-next" role="presentation"><a class="ocflex-next" href="#" role="button">Next</a></li></ul><div class="visuallyhidden list_help" id="uid_1798911252277_1059"><p>Press left and right keys to move between slides.</p></div><ol class="ocflex-control-nav ocflex-control-paging" role="tablist" aria-label="Slide selection with 6 tabs" aria-describedby="uid_1798911252277_1059" aria-orientation="horizontal"><li role="presentation"><a class="ocflex-active" role="tab" id="OcSlideshow_oc_flex_page_1" aria-controls="OcSlideshow_oc_flex_slide_1" aria-label="Slide 1 of 6" data-page-index="0" aria-selected="true" tabindex="0">1</a></li><li role="presentation"><a role="tab" id="OcSlideshow_oc_flex_page_2" aria-controls="OcSlideshow_oc_flex_slide_2" aria-label="Slide 2 of 6" data-page-index="1" aria-selected="false" tabindex="-1">2</a></li><li role="presentation"><a role="tab" id="OcSlideshow_oc_flex_page_3" aria-controls="OcSlideshow_oc_flex_slide_3" aria-label="Slide 3 of 6" data-page-index="2" aria-selected="false" tabindex="-1">3</a></li><li role="presentation"><a role="tab" id="OcSlideshow_oc_flex_page_4" aria-controls="OcSlideshow_oc_flex_slide_4" aria-label="Slide 4 of 6" data-page-index="3" aria-selected="false" tabindex="-1">4</a></li><li role="presentation"><a role="tab" id="OcSlideshow_oc_flex_page_5" aria-controls="OcSlideshow_oc_flex_slide_5" aria-label="Slide 5 of 6" data-page-index="4" aria-selected="false" tabindex="-1">5</a></li><li role="presentation"><a role="tab" id="OcSlideshow_oc_flex_page_6" aria-controls="OcSlideshow_oc_flex_slide_6" aria-label="Slide 6 of 6" data-page-index="5" aria-selected="false" tabindex="-1">6</a></li></ol></div><div class="ocflex-viewport" style="overflow: hidden; position: relative;"><div class="slides" style="width: 1600%; transition-duration: 0s; transform: translate3d(-1140px, 0px, 0px);"><article id="OcSlideshow-panel-6_clone" class="slide slide-6 anchor-image-CL clone" style="background-image: url(&quot;/files/assets/mec/v/1/banner-images/queen-forever-greatest-hits-tour-website-banner.png&quot;); width: 1140px; margin-right: 0px; float: left; display: block;" aria-hidden="true" role="tabpanel">
+	<a href="https://manning.sales.ticketsearch.com/sales/salesevent/169554" target="_blank" class="anchor-or-span opens-in-new-tab" aria-describedby="new-window-0" tabindex="-1">
+	
+		<img src="/files/assets/mec/v/1/banner-images/queen-forever-greatest-hits-tour-website-banner.png" alt="Queen Forever Greatest Hits Tour Website Banner.png" draggable="false">	
+	</a>
+</article><article id="OcSlideshow_oc_flex_slide_1" class="slide slide-1 anchor-image-CL ocflex-active-slide" style="background-image: url(&quot;/files/assets/mec/v/1/banner-images/the-playboy-of-the-western-world-website-banner.png&quot;); width: 1140px; margin-right: 0px; float: left; display: block;" data-thumb-alt="" role="tabpanel" aria-labelledby="OcSlideshow_oc_flex_page_1" aria-hidden="false">
+	<a href="https://manning.sales.ticketsearch.com/sales/salesevent/169801" target="_blank" class="anchor-or-span opens-in-new-tab" aria-describedby="new-window-0" tabindex="0">
+	
+		<img src="/files/assets/mec/v/1/banner-images/the-playboy-of-the-western-world-website-banner.png" alt="The Playboy of the Western World Website Banner.png" draggable="false">	
+	</a>
+</article>
+          <article id="OcSlideshow_oc_flex_slide_2" class="slide slide-2 anchor-image-CL" style="background-image: url(&quot;/files/assets/mec/v/1/banner-images/magic-and-circus-website-banner.png&quot;); width: 1140px; margin-right: 0px; float: left; display: block;" data-thumb-alt="" role="tabpanel" aria-labelledby="OcSlideshow_oc_flex_page_2" aria-hidden="true">
+	<a href="https://manning.sales.ticketsearch.com/sales/salesevent/166633" target="_blank" class="anchor-or-span opens-in-new-tab" aria-describedby="new-window-0" tabindex="-1">
+	
+		<img src="/files/assets/mec/v/1/banner-images/magic-and-circus-website-banner.png" alt="Magic and Circus Website Banner.png" draggable="false">	
+	</a>
+</article>
+          <article id="OcSlideshow_oc_flex_slide_3" class="slide slide-3 anchor-image-CL" style="background-image: url(&quot;/files/assets/mec/v/1/banner-images/january-21-rent-website-banner.png&quot;); width: 1140px; margin-right: 0px; float: left; display: block;" data-thumb-alt="" role="tabpanel" aria-labelledby="OcSlideshow_oc_flex_page_3" aria-hidden="true">
+	<a href="https://manning.sales.ticketsearch.com/sales/salesevent/172332" target="_blank" class="anchor-or-span opens-in-new-tab" aria-describedby="new-window-0" tabindex="-1">
+	
+		<img src="/files/assets/mec/v/1/banner-images/january-21-rent-website-banner.png" alt="January 21 - Rent - Website Banner.png" draggable="false">	
+	</a>
+</article>
+          <article id="OcSlideshow_oc_flex_slide_4" class="slide slide-4 anchor-image-CC" style="background-image: url(&quot;/files/assets/mec/v/1/banner-images/creedence-clearwater-collective-website-banner.png&quot;); width: 1140px; margin-right: 0px; float: left; display: block;" data-thumb-alt="" role="tabpanel" aria-labelledby="OcSlideshow_oc_flex_page_4" aria-hidden="true">
+	<a href="https://manning.sales.ticketsearch.com/sales/salesevent/163862" target="_blank" class="anchor-or-span opens-in-new-tab" aria-describedby="new-window-0" tabindex="-1">
+	
+		<img src="/files/assets/mec/v/1/banner-images/creedence-clearwater-collective-website-banner.png" alt="Creedence Clearwater Collective Website Banner.png" draggable="false">	
+	</a>
+</article>
+          <article id="OcSlideshow_oc_flex_slide_5" class="slide slide-5 anchor-image-CL" style="background-image: url(&quot;/files/assets/mec/v/1/banner-images/mark-vincent-website-banner.png&quot;); width: 1140px; margin-right: 0px; float: left; display: block;" data-thumb-alt="" role="tabpanel" aria-labelledby="OcSlideshow_oc_flex_page_5" aria-hidden="true">
+	<a href="https://manning.sales.ticketsearch.com/sales/salesevent/169292" target="_blank" class="anchor-or-span opens-in-new-tab" aria-describedby="new-window-0" tabindex="-1">
+	
+		<img src="/files/assets/mec/v/1/banner-images/mark-vincent-website-banner.png" alt="Mark Vincent Website Banner.png" draggable="false">	
+	</a>
+</article>
+          <article id="OcSlideshow_oc_flex_slide_6" class="slide slide-6 anchor-image-CL" style="background-image: url(&quot;/files/assets/mec/v/1/banner-images/queen-forever-greatest-hits-tour-website-banner.png&quot;); width: 1140px; margin-right: 0px; float: left; display: block;" data-thumb-alt="" role="tabpanel" aria-labelledby="OcSlideshow_oc_flex_page_6" aria-hidden="true">
+	<a href="https://manning.sales.ticketsearch.com/sales/salesevent/169554" target="_blank" class="anchor-or-span opens-in-new-tab" aria-describedby="new-window-0" tabindex="-1">
+	
+		<img src="/files/assets/mec/v/1/banner-images/queen-forever-greatest-hits-tour-website-banner.png" alt="Queen Forever Greatest Hits Tour Website Banner.png" draggable="false">	
+	</a>
+</article>
+          <article id="OcSlideshow-panel-1_clone" class="slide slide-1 anchor-image-CL clone" style="background-image: url(&quot;/files/assets/mec/v/1/banner-images/the-playboy-of-the-western-world-website-banner.png&quot;); width: 1140px; margin-right: 0px; float: left; display: block;" aria-hidden="true" role="tabpanel">
+	<a href="https://manning.sales.ticketsearch.com/sales/salesevent/169801" target="_blank" class="anchor-or-span opens-in-new-tab" aria-describedby="new-window-0" tabindex="-1">
+	
+		<img src="/files/assets/mec/v/1/banner-images/the-playboy-of-the-western-world-website-banner.png" alt="The Playboy of the Western World Website Banner.png" draggable="false">	
+	</a>
+</article></div></div></div></div></div></section><section class="row-index-3"><div class="row-container fixed-width clearfix"><div class="row-content-container fixed-width clearfix"><div class="profile-featured-panels profile-featured-panel-format-3  clearfix" role="region" aria-label="Featured Content" data-total-results="6"><div class="grid"><div class="col-xs-12 col-s-6 col-m-4"><a href="https://mec.midcoast.nsw.gov.au/Season-Guide" class="profile-featured-panel clearfix" target="_self" style="min-height: 262px;">
+		<div class="panel-image">
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/mec/v/1/site-images/mec-sg2026-website-cover-tile.png?dimension=homepagefeaturecontent&amp;w=380&amp;h=216">
+  <source media="(min-width: 768px)" srcset="/files/assets/mec/v/1/site-images/mec-sg2026-website-cover-tile.png?dimension=homepagefeaturecontent&amp;w=330&amp;h=188">
+  <source srcset="/files/assets/mec/v/1/site-images/mec-sg2026-website-cover-tile.png?dimension=homepagefeaturecontent&amp;w=480&amp;h=274">
+  <img class="large-thumbnail-image" src="/files/assets/mec/v/1/site-images/mec-sg2026-website-cover-tile.png?dimension=homepagefeaturecontent&amp;w=480&amp;h=274" alt="">
+  </picture></div> 
+		<h2>Season Guide</h2>		
+	</a></div><div class="col-xs-12 col-s-6 col-m-4"><a href="https://mec.midcoast.nsw.gov.au/Book-now" class="profile-featured-panel clearfix opens-in-new-tab" target="_blank" aria-describedby="new-window-0" style="min-height: 262px;">
+		<div class="panel-image">
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/mec/v/1/site-images/mec-purchase-tickets.png?dimension=homepagefeaturecontent&amp;w=380&amp;h=216">
+  <source media="(min-width: 768px)" srcset="/files/assets/mec/v/1/site-images/mec-purchase-tickets.png?dimension=homepagefeaturecontent&amp;w=330&amp;h=188">
+  <source srcset="/files/assets/mec/v/1/site-images/mec-purchase-tickets.png?dimension=homepagefeaturecontent&amp;w=480&amp;h=274">
+  <img class="large-thumbnail-image" src="/files/assets/mec/v/1/site-images/mec-purchase-tickets.png?dimension=homepagefeaturecontent&amp;w=480&amp;h=274" alt="">
+  </picture></div> 
+		<h2>Book now</h2>		
+	</a></div><div class="col-xs-12 col-s-6 col-m-4"><a href="https://mec.midcoast.nsw.gov.au/Hire-the-Manning-Entertainment-Centre" class="profile-featured-panel clearfix" target="_self" style="min-height: 262px;">
+		<div class="panel-image">
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/mec/v/1/site-images/venue-hire/venue-hire-mec-bass.jpg?dimension=homepagefeaturecontent&amp;w=380&amp;h=216">
+  <source media="(min-width: 768px)" srcset="/files/assets/mec/v/1/site-images/venue-hire/venue-hire-mec-bass.jpg?dimension=homepagefeaturecontent&amp;w=330&amp;h=188">
+  <source srcset="/files/assets/mec/v/1/site-images/venue-hire/venue-hire-mec-bass.jpg?dimension=homepagefeaturecontent&amp;w=480&amp;h=274">
+  <img class="large-thumbnail-image" src="/files/assets/mec/v/1/site-images/venue-hire/venue-hire-mec-bass.jpg?dimension=homepagefeaturecontent&amp;w=480&amp;h=274" alt="">
+  </picture></div> 
+		<h2>Venue hire</h2>		
+	</a></div><div class="col-xs-12 col-s-6 col-m-4"><a href="https://mec.midcoast.nsw.gov.au/National-Theatre-Live-screenings" class="profile-featured-panel clearfix" target="_self" style="min-height: 262px;">
+		<div class="panel-image">
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/mec/v/1/site-images/national-theatre/the-fifth-step-nt-live-artwork-2000x2000-photo-johan-persson.jpg?dimension=homepagefeaturecontent&amp;w=380&amp;h=216">
+  <source media="(min-width: 768px)" srcset="/files/assets/mec/v/1/site-images/national-theatre/the-fifth-step-nt-live-artwork-2000x2000-photo-johan-persson.jpg?dimension=homepagefeaturecontent&amp;w=330&amp;h=188">
+  <source srcset="/files/assets/mec/v/1/site-images/national-theatre/the-fifth-step-nt-live-artwork-2000x2000-photo-johan-persson.jpg?dimension=homepagefeaturecontent&amp;w=480&amp;h=274">
+  <img class="large-thumbnail-image" src="/files/assets/mec/v/1/site-images/national-theatre/the-fifth-step-nt-live-artwork-2000x2000-photo-johan-persson.jpg?dimension=homepagefeaturecontent&amp;w=480&amp;h=274" alt="">
+  </picture></div> 
+		<h2>Live on Film</h2>		
+	</a></div><div class="col-xs-12 col-s-6 col-m-4"><a href="https://mec.midcoast.nsw.gov.au/Planning-your-visit" class="profile-featured-panel clearfix" target="_self" style="min-height: 262px;">
+		<div class="panel-image">
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/mec/v/1/site-images/auditorium-2023-abbey-tech.jpeg?dimension=homepagefeaturecontent&amp;w=380&amp;h=216">
+  <source media="(min-width: 768px)" srcset="/files/assets/mec/v/1/site-images/auditorium-2023-abbey-tech.jpeg?dimension=homepagefeaturecontent&amp;w=330&amp;h=188">
+  <source srcset="/files/assets/mec/v/1/site-images/auditorium-2023-abbey-tech.jpeg?dimension=homepagefeaturecontent&amp;w=480&amp;h=274">
+  <img class="large-thumbnail-image" src="/files/assets/mec/v/1/site-images/auditorium-2023-abbey-tech.jpeg?dimension=homepagefeaturecontent&amp;w=480&amp;h=274" alt="">
+  </picture></div> 
+		<h2>Planning your visit</h2>		
+	</a></div><div class="col-xs-12 col-s-6 col-m-4"><a href="https://mec.midcoast.nsw.gov.au/Schools" class="profile-featured-panel clearfix" target="_self" style="min-height: 262px;">
+		<div class="panel-image">
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/mec/v/1/site-images/the-mec-stay-in-touch.png?dimension=homepagefeaturecontent&amp;w=380&amp;h=216">
+  <source media="(min-width: 768px)" srcset="/files/assets/mec/v/1/site-images/the-mec-stay-in-touch.png?dimension=homepagefeaturecontent&amp;w=330&amp;h=188">
+  <source srcset="/files/assets/mec/v/1/site-images/the-mec-stay-in-touch.png?dimension=homepagefeaturecontent&amp;w=480&amp;h=274">
+  <img class="large-thumbnail-image" src="/files/assets/mec/v/1/site-images/the-mec-stay-in-touch.png?dimension=homepagefeaturecontent&amp;w=480&amp;h=274" alt="">
+  </picture></div> 
+		<h2>Schools</h2>		
+	</a></div></div></div></div></div></section><section class="row-index-3"><div class="row-container fixed-width clearfix"><div class="row-content-container fixed-width clearfix"></div></div></section><section class="row-index-4"><div class="row-container fixed-width clearfix"><div class="row-content-container fixed-width clearfix"></div></div></section></div><!--normalTemplateEnd-->
+                        </div>
+                        <div class="back-to-top-container text-center">
+                            <a href="#body-top" id="back-to-top" style="right: -50px;"><i aria-hidden="true"></i><span class="js-visuallyhidden">Back to top</span></a>
+                        </div>
+                </div>
+            </div><!--groupTemplateEnd-->
+            <footer>
+                
+                    <div class="footer-outer-container footer-first-row">
+                        <div class="footer-container clearfix">
+                            <div class="grid grid-pad">
+                                <div class="col-xs-12 col-s-6 col-m-4 col-lg-3">
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Buy Tickets</h3>
+			
+	<p style="text-align: left;">10am to 1pm Tuesday to Friday:</p>
+<p style="text-align: left;">Theatre Box Office<br>
+33 Manning River Drive, Taree NSW&nbsp; 2430</p>
+<p style="text-align: left;">Phone: <a href="tel:0279557073">(02) 7955 7073</a></p>
+<p style="text-align: left;">or <a href="https://Manning.sales.ticketsearch.com/sales/" target="_blank" style="font-family: inherit; font-size: 1em;" aria-describedby="new-window-0" class="opens-in-new-tab">Buy Online 24/7</a></p>
+<p style="text-align: left;"><a href="https://Manning.sales.ticketsearch.com/sales/" target="_blank" style="font-family: inherit; font-size: 1em;" aria-describedby="new-window-0" class="opens-in-new-tab"></a>Email us: <a title="Ticket assistance please" href="mailto:box.office@midcoast.nsw.gov.au" style="font-family: inherit; font-size: 1em;">box.office@midcoast.nsw.gov.au</a></p>
+
+
+	<ul class="footer-links with-icons ">   </ul>
+	
+</div><div class="col-xs-12 col-s-6 col-m-4 col-lg-3">
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Other Council Websites</h3>
+			
+	<ul>
+<li><a href="http://www.midcoast.nsw.gov.au" target="_blank" re_onclick="" re_target="_blank" aria-describedby="new-window-0" class="opens-in-new-tab">MidCoast Council</a></li>
+<li><a href="http://mrag.midcoast.nsw.gov.au" target="_blank" aria-describedby="new-window-0" class="opens-in-new-tab">Manning Regional Art Gallery</a></li>
+<li><a href="http://library.midcoast.nsw.gov.au/" target="_blank" re_target="_blank" aria-describedby="new-window-0" class="opens-in-new-tab">MidCoast Council Libraries</a></li>
+<li><a href="https://barringtoncoast.com.au/" target="_blank" aria-describedby="new-window-0" class="opens-in-new-tab">Destination Barrington Coast</a></li>
+</ul>
+
+
+	<ul class="footer-links without-icons ">   </ul>
+	
+</div><div class="col-xs-12 col-s-6 col-m-4 col-lg-3">
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Feeling Social? Join us!</h3>
+			
+	
+	<ul class="footer-links with-icons social-media-links">  <li class="footer-link-facebook">
+	<a href="https://www.facebook.com/ManningEntCent/" target="_blank" aria-describedby="new-window-0" class="opens-in-new-tab">
+<i aria-hidden="true"></i>Facebook
+</a>
+</li>
+          <li class="footer-link-instagram">
+	<a href="https://www.instagram.com/manningentcent/" target="_blank" aria-describedby="new-window-0" class="opens-in-new-tab">
+<i aria-hidden="true"></i>Instagram
+</a>
+</li>
+          <li class="footer-link-youtube">
+	<a href="https://www.youtube.com/channel/UCaaIXUgazIxZnOf2vtesYKw/" target="_blank" aria-describedby="new-window-0" class="opens-in-new-tab">
+<i aria-hidden="true"></i>YouTube
+</a>
+</li>
+          <li class="footer-link-">
+	<a href="https://www.tripadvisor.com.au/Attraction_Review-g255332-d6846678-Reviews-Manning_Entertainment_Centre-Taree_New_South_Wales.html" target="_blank" aria-describedby="new-window-0" class="opens-in-new-tab">
+<i aria-hidden="true"></i>Tripadvisor
+</a>
+</li>
+           </ul>
+	
+</div><div class="col-xs-12 col-s-6 col-m-4 col-lg-3">
+	
+	<p>&nbsp;</p>
+
+
+	
+	<p>We acknowledge the traditional custodians of the land on which we work and live, the Gathang-speaking people and pay our respects to all Aboriginal and Torres Strait Islander people who now reside in the MidCoast Council area. We extend our respect to Elders past and present, and to all future cultural-knowledge holders.</p>
+<p><img src="https://www.midcoast.nsw.gov.au/files/assets/public/v/1/templateimages/images/flags.png" alt="Midcoast logo" width="96" height="26"></p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+
+
+</div><div class="col-xs-12 col-s-6 col-m-4 col-lg-3">
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">PAC Australia Member</h3>
+			
+	<p><a href="https://paca.org.au/" target="_blank" title="PAC Australia website" aria-describedby="new-window-0" class="opens-in-new-tab"><img alt="pac-logo-nov-2022.png" src="/files/assets/mec/v/1/site-images/pac-logo-nov-2022.png?w=600&amp;h=602" style="width: 90px;"></a></p>
+
+
+	
+	
+</div>
+                            </div>
+                        </div>
+                    </div>
+                
+                <div class="footer-outer-container footer-second-row">
+                    <div class="footer-container clearfix">
+                        <div class="grid grid-pad footer-secondary-links">
+                            <div class="col-xs-12 col-m-7">
+                                
+                                    <div><a href="/files/assets/mec/documents/manning_entertainment_centre_ticketing_terms_and_conditions_2020.pdf" target="_blank" aria-describedby="new-window-0" class="opens-in-new-tab">Ticketing Policy, Terms &amp; Conditions</a>&nbsp;| <a href="https://www.midcoast.nsw.gov.au/General-Pages/Disclaimer-and-Copyright" target="_self">AI and Website Disclaimer</a>&nbsp;| <a href="https://www.midcoast.nsw.gov.au/Your-Council/About-MidCoast-Council/Privacy" target="_blank" aria-describedby="new-window-0" class="opens-in-new-tab">Privacy</a>&nbsp;| <a href="https://www.midcoast.nsw.gov.au/Social-media-usage-guidelines" target="_self">Social media guide</a>&nbsp;| <a href="https://mec.midcoast.nsw.gov.au/System-pages/Sitemap" target="_self">Sitemap</a></div>
+                                
+                            </div>
+                            <div class="col-xs-12 col-m-5 powered-by">
+                                <div class="right">
+                                    © 2027 Manning Entertainment Centre&nbsp;|&nbsp;<span class="powered-by">Powered by <a href="https://granicus.com/solution/govaccess/opencities/" target="_blank" aria-describedby="new-window-0" class="opens-in-new-tab">Granicus</a></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <div id="oc-aria-status" role="status" class="visuallyhidden"></div></footer>
+        </div>
+    </div>
+
+    <script src="/files/oc-resources/30393304-055a-487a-9ae2-41603ad9a80d/JsTextSnippets.js?ocsvclang=en-AU" type="text/javascript"></script><script>OpenCitiesResourceStrings["Sys Js Get Updates For Search"] = "Get email updates for the list below";OpenCitiesResourceStrings["Sys Js MyArea Enter street address"] = "Enter your street address and click search";</script>
+    
+    
+
+
+
+
+
+
+
+
+
+
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+<script async="" src="https://www.googletagmanager.com/gtag/js?id=G-PWYRNHF7L7"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-PWYRNHF7L7');
+</script>
+    
+    
+
+<script type="text/javascript">
+//<![CDATA[
+window.__TsmHiddenField = $get('ctl04_seamless_script_manager_TSM');//]]>
+</script>
+</form>
+
+</body></html>

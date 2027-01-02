@@ -1,0 +1,685 @@
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml"><!-- InstanceBegin template="/Templates/Website.dwt.asp" codeOutsideHTMLIsLocked="false" -->
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+<!-- InstanceBeginEditable name="doctitle" -->
+
+<title>Events | UKARIA Cultural Centre</title>
+<meta name="description" content="" />
+
+<!-- InstanceEndEditable --> 
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" type="text/css" href="https://www.ukaria.com/js/magnific.css"/>
+<link rel="stylesheet" type="text/css" href="https://www.ukaria.com/css/css.css?170" />
+<link rel="stylesheet" type="text/css" href="https://www.ukaria.com/js/sweetalert2.css"/>
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+<script type="text/javascript" src="https://www.ukaria.com/js/jquery-ui.min.js"></script> 
+<script type="text/javascript" src="https://www.ukaria.com/js/magnific.js"></script>
+<script type="text/javascript" src="https://www.ukaria.com/js/sweetalert2.min.js"></script>
+<script src="//cdn.jsdelivr.net/npm/featherlight@1.7.14/release/featherlight.min.js" type="text/javascript" charset="utf-8"></script>
+<link href="//cdn.jsdelivr.net/npm/featherlight@1.7.14/release/featherlight.min.css" type="text/css" rel="stylesheet" />
+<script type="text/javascript" src="https://www.ukaria.com/js/core.js?170"></script>
+<script src="https://www.ukaria.com/js/jquery.validate.js"></script>
+<script src="https://www.ukaria.com/js/additional-methods.js"></script>
+<script> 
+
+	
+	var b_items
+    var	hide_basket = 0
+	
+	var basket_items = 0
+	
+	
+	$(document).on('click', 'a[href^="#"]', function (event) {
+
+		if ($(this).data("featherlight") || $(this).attr("href") == "#") {} else {
+			$('html, body').animate({
+				scrollTop: ($($.attr(this, 'href')).offset().top) - $(".header").outerHeight() - 20
+			}, 500);
+		}
+	});
+	
+	 const session = async function() {
+	const sessionKeyresponse = await fetch("https://my.ukaria.com/api/Session/SessionKey/", { credentials: 'include' });
+	const sessionKey = await sessionKeyresponse.text();
+	const sessionStatusResponse = await fetch("https://ukaria.dreid.io/session/", { method: 'POST', body: sessionKey });
+	const sessionStatus = await sessionStatusResponse.json();
+	if (sessionStatus.login == true) {
+		$("#logout_link").show()	
+	}
+	if (sessionStatus.cart == true) {
+		$("#mini_basket").show()	
+	}
+ }
+ 
+ session()
+
+
+	
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" /> 
+<link rel="icon" href="https://www.ukaria.com/favicon.ico">
+
+<!-- InstanceBeginEditable name="head" -->
+
+
+
+
+<script>
+	
+	var tessi_session
+	
+	tessi_session = 0
+	
+	
+	if (tessi_session == 0) {
+		$.ajax({
+			type: "GET",
+			dataType: "json", 
+			url: "https://my.ukaria.com/api/session/sessionkey",
+			success:function(resp) {
+				tessi_u = resp.encryptedSessionKey
+				console.log(tessi_u)
+				$.get("https://www.ukaria.com/admin/shared-session.asp?session="+tessi_u, function(session) {
+				
+				})
+			}
+		})
+	}
+
+	
+</script>
+
+
+<!-- InstanceEndEditable -->
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TMBGS54R1L"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-TMBGS54R1L');
+</script>
+<script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','//www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-8620395-3', 'auto');
+  ga('send', 'pageview');
+
+</script>
+
+</head>
+ 
+<body>
+<script> 
+$(document).ready(function(e) {
+   if ($.cookie('acknowledged') != '1') {
+		$(".acknowlegement").fadeIn(250)   
+	   $(".acknowlegement a").click(function(e) {
+		   e.preventDefault()
+		   $(".acknowlegement").fadeOut(500)
+			$.cookie('acknowledged', '1', { expires: 7, path: '/', domain: '.ukaria.com' });
+	   })
+   }
+});
+</script>
+<div class="acknowlegement" style="display:none">
+    <div>
+        <p>UKARIA honours our First Nations by fostering a shared sense of respect for this land, and we acknowledge and pay our respects to the Peramangk, traditional custodians of the land on which the Cultural Centre stands.</p>
+        <p><a href="#">Continue</a></p>
+    </div>
+</div> 
+
+
+<div class="header">
+	<div class="main-header">
+        <a href="https://www.ukaria.com/"><img src="https://www.ukaria.com/res/logo.jpg" /></a>
+		<div class="menu-bar">
+			<a href='#' onclick='dropdown(1);return false'>What's On</a><a href='#' onclick='dropdown(13);return false'>About</a><a href='#' onclick='dropdown(2);return false'>Venue</a><a href='#' onclick='dropdown(12);return false'>Support Us</a>
+            <a href="https://my.ukaria.com/account/upcomingevents">Login</a>
+            <a href="https://my.ukaria.com/account/logout/" id="logout_link" style="display:none">Logout</a>
+            
+            <form method="get" action="https://www.ukaria.com/search/" class="google-search">
+            	<input type="text" name="q" id="q2" value="" />
+            	<input type="submit" value="" />
+            </form>
+        </div>
+        
+        <a href="https://my.ukaria.com/cart/details" id="mini_basket" style="display:none"><span style="display:none"></span></a>
+        
+        <a href="#" id="mob_menu" class="mob_only"><div class="hamburger--squeeze" type="button">
+  <span class="hamburger-box">
+    <span class="hamburger-inner"></span>
+  </span>
+</div></a>
+	</div>
+   <div class='ddown' id="opt1"><div><div><div class=mnu_back onclick='dropdown(1);return false'>back</div><a href='https://www.ukaria.com/events'>What's On</a><a href='https://www.ukaria.com/2027-first-release'>2027 First Release</a><a href='https://www.ukaria.com/lightmeals'>Hospitality</a><a href='https://www.ukaria.com/busservice'>Bus Service</a><a href='https://www.ukaria.com/giftvouchers'>Gift Vouchers</a><a href='https://www.ukaria.com/christmas-closure-2026-27'>UKARIA Christmas Closure 2026/27</a></div><div><a href='https://www.ukaria.com/giftvouchers'><div><img src='//cdn.ukaria.com/uploads/EXTERNAL_1U1A6304-HDR(1).jpg?class=grid1' style='object-position:41% 40%' /></div><div>Gift Vouchers</div></a><a href='https://www.ukaria.com/events/endea-owens-and-the-cookout'><div><img src='//cdn.ukaria.com/uploads/DSC_8418.jpg?class=grid1' style='object-position:54% 2%' /></div><div>Endea Owens and The Cookout</div></a><a href='https://www.ukaria.com/events/clein-and-cassomenos'><div><img src='//cdn.ukaria.com/uploads/Natalie Clein _(c)Michael Staab -1-13 2_web.jpg?class=grid1' style='object-position:58% 15%' /></div><div>Natalie Clein and Stefan Cassomenos</div></a></div></div></div><div class='ddown' id="opt13"><div><div><div class=mnu_back onclick='dropdown(13);return false'>back</div><a href='https://www.ukaria.com/vision'>Vision</a><a href='https://www.ukaria.com/people'>People</a><a href='https://www.ukaria.com/stories'>Stories</a><a href='https://www.ukaria.com/projects'>Projects</a><a href='https://www.ukaria.com/instruments'>Instruments</a><a href='https://www.ukaria.com/residencies'>Residencies</a><a href='https://www.ukaria.com/YouTube'>YouTube</a></div><div><a href='https://www.ukaria.com/vision#b_3030'><div><img src='//cdn.ukaria.com/uploads/210812_UKA_BEARE_KLEIN_0242.jpg?class=grid1' style='object-position:50% 50%' /></div><div>From Ulrike Klein AO</div></a><a href='https://www.ukaria.com/Jakub-Jankowski-in-Residence'><div><img src='//cdn.ukaria.com/uploads/DSC_0080 exposure web res.jpg?class=grid1' style='object-position:19% 42%' /></div><div>A Hands-On Composer: Jakub Jankowski in Residence</div></a><a href='https://www.ukaria.com/robert-brewer-young'><div><img src='//cdn.ukaria.com/uploads/Panel evening - web res.jpg?class=grid1' style='object-position:50% 50%' /></div><div>Robert Brewer Young: The beautiful symmetry between violinmaking, conservation and philosophy</div></a></div></div></div><div class='ddown' id="opt2"><div><div><div class=mnu_back onclick='dropdown(2);return false'>back</div><a href='https://www.ukaria.com/thebuilding'>Building</a><a href='https://www.ukaria.com/artwork'>Artwork</a><a href='https://www.ukaria.com/garden'>Garden</a><a href='https://www.ukaria.com/venuehire'>Venue Hire</a><a href='https://www.ukaria.com/yourvisit'>Your Visit</a><a href='https://www.ukaria.com/accessibility'>Accessibility</a></div><div><a href='https://www.ukaria.com/yourvisit'><div><img src='//cdn.ukaria.com/uploads/1U1A7335-Pano-2-3.jpg?class=grid1' style='object-position:50% 50%' /></div><div>Your Visit</div></a><a href='https://www.ukaria.com/venuehire'><div><img src='//cdn.ukaria.com/uploads/VENUEHIRE_21117_UKA_REFURBISH_0308_Morrison2021.jpg?class=grid1' style='object-position:50% 50%' /></div><div>Venue Hire</div></a><a href='https://www.ukaria.com/garden'><div><img src='//cdn.ukaria.com/uploads/GARDEN_drone1_200317_UKA_0967_de.jpg?class=grid1' style='object-position:50% 50%' /></div><div>Garden</div></a></div></div></div><div class='ddown' id="opt12"><div><div><div class=mnu_back onclick='dropdown(12);return false'>back</div><a href='https://www.ukaria.com/donate'>Donate</a><a href='https://www.ukaria.com\leave-a-bequest'>Leave a Bequest</a><a href='https://www.ukaria.com/donors'>Donors</a><a href='https://www.ukaria.com/sponsors'>Sponsors</a></div><div><a href='https://www.ukaria.com/donate#b_2742'><div><img src='//cdn.ukaria.com/uploads/Chris Morrison.jpg?class=grid1' style='object-position:50% 50%' /></div><div>How to Give</div></a><a href='https://www.ukaria.com/david-and-lisa-brookes'><div><img src='//cdn.ukaria.com/uploads/Brookes_2.jpg?class=grid1' style='object-position:50% 50%' /></div><div>Donor Interview: David and Lisa Brookes</div></a></div></div></div>
+</div>
+  
+
+<div class='announcement'><STRONG>UKARIA Christmas Closure</STRONG> Monday 21 DecemberâMonday 4 January - <a href='https://www.ukaria.com/christmas-closure-2026-27'>More Info</a></div>
+
+<div class="flex-wrapper">
+    <div class="page-content">
+    <!-- InstanceBeginEditable name="Content" -->
+
+
+<div class="page-area ">
+
+
+<div class="blocks">
+
+<div class="block cf row " data-type="text" id="b_3298" >
+       	<div class="mid events">
+			<h1>What's On</h1>
+		</div>
+    </div>
+<div class="block row normal special" data-type="special" id="b_3301">
+	<div class="mid events">
+    
+
+<script> 
+
+var months = ""
+
+$(window).on('pageshow', function(e) {
+	
+	if ($.cookie("filter")) {
+
+		$("#month-filter>div").each(function() {
+			var m = $(this).data("month")
+			if ($.cookie("filter").indexOf(m) != -1) {
+				$(this).addClass("on").addClass("js")
+			} else {
+				$(this).removeClass("on")
+			}
+		})
+	
+		 filter_events()
+
+	}
+
+});
+
+$(document).ready(function(e) {
+    
+ $(".filters>div>div").click(function() {
+		$(this).toggleClass("on") 
+		filter_events()
+	 })
+});
+	
+ function filter_events() {
+	 months = ""
+	$("#month-filter .on").each(function() {
+		months = months+$(this).data("month")
+	})
+	$.cookie("filter", months, {path:'/'})
+	console.log(months)
+	$(".events_listing>a").show()	
+	if (!months){} else {
+		$(".events_listing>a").each(function() {
+			if (months.indexOf($(this).data("start")) == -1 && months.indexOf($(this).data("end")) == -1) {
+				$(this).hide()
+			}  
+		})
+	}
+ }
+
+</script>
+
+            
+        <div class="filters">
+            <div id="month-filter" data-for="month">
+                <span>Month:</span>
+                <div data-month='2-2027' >Feb</div><div data-month='3-2027' >Mar</div><div data-month='4-2027' >Apr</div><div data-month='5-2027' >May</div><div data-month='6-2027' >Jun</div><div data-month='7-2027' >Jul</div><div data-month='8-2027' >Aug</div><div data-month='9-2027' >Sep</div>
+					
+            </div>
+        </div>    
+        
+        <div class="events_listing">
+        
+        	
+        
+                <a href="/events/the-necks-2027" data-start="2-2027" data-end="2-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/TheNecks_credit_JulienJoncheire_17_avril_2026_web.jpg?class=grid3" style="object-position:50% 56%">
+                        <div class="event_tab">Sold Out</div>
+                        
+                    </div>
+                    <div class="event_info">
+                        <strong>The Necks</strong>
+                        <div class="event_date">Sat 13 Feb 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/endea-owens-and-the-cookout" data-start="2-2027" data-end="2-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/DSC_8418.jpg?class=grid3" style="object-position:52% 17%">
+                        <div class="event_tab">Extra Show</div>
+                        
+                    </div>
+                    <div class="event_info">
+                        <strong>Endea Owens and The Cookout</strong>
+                        <div class="event_date">Fri 19  to Sat 20 Feb 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/pavel-kolesnikov" data-start="2-2027" data-end="2-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/Pavel banner 2.jpg?class=grid3" style="object-position:33% 41%">
+                        <div class="event_tab">Sold Out</div>
+                        
+                    </div>
+                    <div class="event_info">
+                        <strong>Pavel Kolesnikov</strong>
+                        <div class="event_date">Sun 21 Feb 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/latvian-voices-adelaide-festival" data-start="2-2027" data-end="2-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/IMGR5409 - credit Kaspars Teilans - web.jpg?class=grid3" style="object-position:48% 35%">
+                        <div class="event_tab">Sold Out</div>
+                        
+                    </div>
+                    <div class="event_info">
+                        <strong>Latvian Voices (Presented by Adelaide Festival)</strong>
+                        <div class="event_date">Sun 28 Feb 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/bouchkov-go" data-start="3-2027" data-end="3-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/20240909-114349_MarcLirÂ©PeterAdamik_web.jpg?class=grid3" style="object-position:49% 36%">
+                        <div class="event_tab">Sold Out</div>
+                        
+                    </div>
+                    <div class="event_info">
+                        <strong>Marc Bouchkov and Aura Go</strong>
+                        <div class="event_date">Sat 6  to Sun 7 Mar 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/angela-hewitt" data-start="3-2027" data-end="3-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/Hewitt_-â¬Â«Keith Saunders - web.jpg?class=grid3" style="object-position:27% 29%">
+                        <div class="event_tab">Sold Out</div>
+                        
+                    </div>
+                    <div class="event_info">
+                        <strong>Angela Hewitt</strong>
+                        <div class="event_date">Sat 13  to Sun 14 Mar 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/clein-and-cassomenos" data-start="3-2027" data-end="3-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/Natalie Clein _(c)Michael Staab -1-13 2_web.jpg?class=grid3" style="object-position:60% 5%">
+                    </div>
+                    <div class="event_info">
+                        <strong>Natalie Clein and Stefan Cassomenos</strong>
+                        <div class="event_date">Sun 21 Mar 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/marwood-momentum" data-start="4-2027" data-end="4-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/MOMENTUM_AYO2027_photo Lisa Maree Williams (55)_web.jpg?class=grid3" style="object-position:51% 49%">
+                    </div>
+                    <div class="event_info">
+                        <strong>Anthony Marwood with Momentum Ensemble</strong>
+                        <div class="event_date">Sun 4 Apr 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/emma-pask" data-start="4-2027" data-end="4-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/Emma Pask colour 2.jpg?class=grid3" style="object-position:45% 21%">
+                    </div>
+                    <div class="event_info">
+                        <strong>Emma Pask</strong>
+                        <div class="event_date">Sat 10 Apr 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/woods-and-lam" data-start="4-2027" data-end="4-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/SETH_HIGH RES-7_web.jpg?class=grid3" style="object-position:78% 6%">
+                        <div class="event_tab">Sold Out</div>
+                        
+                    </div>
+                    <div class="event_info">
+                        <strong>Seth Parker Woods and Andrea Lam</strong>
+                        <div class="event_date">Sun 11 Apr 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/from-ukaria-to-the-uk-saturday" data-start="4-2027" data-end="4-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/James Morley Â© Kaupo Kikkas 29_web.jpg?class=grid3" style="object-position:50% 24%">
+                    </div>
+                    <div class="event_info">
+                        <strong>From UKARIA to the UK | Saturday</strong>
+                        <div class="event_date">Sat 17 Apr 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/from-ukaria-to-the-uk-sunday" data-start="4-2027" data-end="4-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/eduarduslee_20201120_emily_beynon_059.jpg?class=grid3" style="object-position:63% 40%">
+                    </div>
+                    <div class="event_info">
+                        <strong>From UKARIA to the UK | Sunday</strong>
+                        <div class="event_date">Sun 18 Apr 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/asq-unleashed-2027" data-start="4-2027" data-end="4-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/ASQ004-08 1920x1080_ASQ_2026_Generic_Desktop.png?class=grid3" style="object-position:51% 19%">
+                    </div>
+                    <div class="event_info">
+                        <strong>Unleashed (Presented by Australian String Quartet)</strong>
+                        <div class="event_date">Wed 28 Apr 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/ensemble-Q-with-ed-le-brocq" data-start="5-2027" data-end="5-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/Ensemble Q July tour hero_web.jpg?class=grid3" style="object-position:54% 23%">
+                        <div class="event_tab">Sold Out</div>
+                        
+                    </div>
+                    <div class="event_info">
+                        <strong>Ensemble Q with Ed Le Brocq</strong>
+                        <div class="event_date">Sun 2 May 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/the-real-group" data-start="5-2027" data-end="5-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/TRG26 SUMMER03_web.jpg?class=grid3" style="object-position:52% 37%">
+                    </div>
+                    <div class="event_info">
+                        <strong>The Real Group</strong>
+                        <div class="event_date">Sat 8 May 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/kleio-quartet" data-start="5-2027" data-end="5-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/9V0A2593 Ting-Ru Lai_web.jpg?class=grid3" style="object-position:51% 24%">
+                    </div>
+                    <div class="event_info">
+                        <strong>Kleio Quartet</strong>
+                        <div class="event_date">Sun 16 May 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/sarah-blasko" data-start="5-2027" data-end="5-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/DSC_3199 credit McLean Stephenson_web.jpg?class=grid3" style="object-position:47% 28%">
+                        <div class="event_tab">Sold Out</div>
+                        
+                    </div>
+                    <div class="event_info">
+                        <strong>Sarah Blasko</strong>
+                        <div class="event_date">Fri 21  to Sat 22 May 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/troy-cassar-daley" data-start="5-2027" data-end="5-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/2026 TCD promo 4 Mik McCartin_web.jpg?class=grid3" style="object-position:51% 34%">
+                        <div class="event_tab">Extra Show</div>
+                        
+                    </div>
+                    <div class="event_info">
+                        <strong>Troy Cassar-Daley</strong>
+                        <div class="event_date">Sat 29 May 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/resonating-voices" data-start="6-2027" data-end="6-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/Yael Stone banner 2.png?class=grid3" style="object-position:64% 53%">
+                    </div>
+                    <div class="event_info">
+                        <strong>Lawrence Power, Simon Crawford-Phillips, Yael Stone</strong>
+                        <div class="event_date">Sun 6 Jun 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/manu-delago-max-zt" data-start="6-2027" data-end="6-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/ManuDelagoandMaxZT_Press_Photo_by_Reithofer-Media_reithofer-media-10_web.jpg?class=grid3" style="object-position:50% 1%">
+                    </div>
+                    <div class="event_info">
+                        <strong>Manu Delago & Max ZT</strong>
+                        <div class="event_date">Sat 12 Jun 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/karen-gomyo-conor-hanick" data-start="6-2027" data-end="6-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/Karen Gomyo 1, c. Gabrielle Revere_web.jpg?class=grid3" style="object-position:50% 50%">
+                    </div>
+                    <div class="event_info">
+                        <strong>Karen Gomyo and Conor Hanick</strong>
+                        <div class="event_date">Sun 13 Jun 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/womens-wellness-retreat-2027" data-start="6-2027" data-end="6-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/Twin Peaks Yoga Studio.jpg?class=grid3" style="object-position:52% 57%">
+                        <div class="event_tab">Venue Hirer</div>
+                        
+                    </div>
+                    <div class="event_info">
+                        <strong>Women's Wellness Retreat (Presented by Four Seasons Yoga)</strong>
+                        <div class="event_date">Fri 25 Jun 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/greco-and-kelly" data-start="7-2027" data-end="7-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/photo James Dalgarno.png?class=grid3" style="object-position:53% 27%">
+                    </div>
+                    <div class="event_info">
+                        <strong>David Greco and Chad Kelly</strong>
+                        <div class="event_date">Sun 4 Jul 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/ValveAndGo" data-start="7-2027" data-end="7-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/Timo-Veikko Valve and Aura Go @Mikko Eerola 8 color_web.jpg?class=grid3" style="object-position:45% 11%">
+                    </div>
+                    <div class="event_info">
+                        <strong>Timo-Veikko Valve and Aura Go</strong>
+                        <div class="event_date">Sun 11 Jul 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/HaveronAndFriends" data-start="7-2027" data-end="7-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/Andrew banner.png?class=grid3" style="object-position:35% 24%">
+                        <div class="event_tab">Sold Out</div>
+                        
+                    </div>
+                    <div class="event_info">
+                        <strong>Andrew Haveron and Friends</strong>
+                        <div class="event_date">Sun 18 Jul 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/kristin-berardi" data-start="7-2027" data-end="7-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/Kristin Berardi_web.jpg?class=grid3" style="object-position:60% 4%">
+                    </div>
+                    <div class="event_info">
+                        <strong>Kristin Berardi</strong>
+                        <div class="event_date">Sat 24 Jul 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/KonstantinShamray" data-start="8-2027" data-end="7-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/149 Emblem_Konstantin_web.jpg?class=grid3" style="object-position:36% 6%">
+                        <div class="event_tab">Extra Show</div>
+                        
+                    </div>
+                    <div class="event_info">
+                        <strong>Konstantin Shamray</strong>
+                        <div class="event_date">Sat 31 Jul  to Sun 1 Aug 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+                <a href="/events/asq-portraits-2027" data-start="9-2027" data-end="9-2027">
+                    <div class="event_image">
+                        <img src="//cdn.ukaria.com/uploads/ASQ004-08 1920x1080_ASQ_2026_Generic_Desktop.png?class=grid3" style="object-position:51% 19%">
+                    </div>
+                    <div class="event_info">
+                        <strong>Portraits (Presented by Australian String Quartet)</strong>
+                        <div class="event_date">Thu 2 Sep 2027</div>
+                    </div>
+                </a>
+                
+            
+        
+  </div>
+        
+
+</div></div>
+
+
+
+ <div style="clear:both"></div>
+ 
+
+</div>
+ <div style="clear:both"></div>
+</div><script>
+		$("#enq").validate({
+  rules: {
+    Phone: {
+      required: true,
+      email: true
+    }
+  }
+});
+
+	$("#enq").submit(function(e) {
+		e.preventDefault()
+		if ($(this).valid()) {
+			$.post("?enq=1",$(this).serialize(), function(resp) {
+				swal("Thanks","We've received your enquiry and will be in contact soon","success")
+			})
+		}
+	})
+
+	</script>
+
+
+<!-- InstanceEndEditable -->
+    </div>
+    
+    
+    <Div class="footer ">
+        <div>
+            <strong>Help &amp; Contact</strong>
+            <a href="https://www.ukaria.com/contact-us">Contact Us</a>
+            <a href="https://www.ukaria.com/yourvisit">Visit</a>
+            <a href="https://www.ukaria.com/accessibility">Accessibility</a>
+            <a href="https://www.ukaria.com/yourvisit#b_3093">FAQs</a>
+        </div>
+        <div>
+            <strong>Get Involved</strong>
+            <a href="https://www.ukaria.com/donate">Donate</a>
+            <a href="https://www.ukaria.com/sponsors">Sponsor</a>
+            <a href="https://www.ukaria.com/volunteer">Volunteer</a>
+            <a href="https://www.ukaria.com/work-with-us">Work with Us</a>
+        </div>
+        <div>
+            <strong>Stay in Touch</strong>
+            <p>Sign up to our E-News</p>
+			<a href="https://my.ukaria.com/account/create/brief" class="footer_button">Sign Up</a>
+        </div>
+
+        <div>
+        	<strong>Follow us</strong> 
+            <a href="https://www.facebook.com/UkariaCulturalCentre" id="fb" target="_blank"></a><a href="https://www.instagram.com/ukariaculturalcentre/" id="insta" target="_blank"></a><a href="https://au.linkedin.com/company/ukaria" id="in" target="_blank"></a><a href="https://www.youtube.com/channel/UCJKSyQknv15fJN3LLYqQUJw?app=desktop" id="yt" target="_blank"></a>
+        </div>
+        
+        <div>&copy; 2027 UKARIA All rights reserved<span class="mob_break"></span><span class="desktop">&nbsp;&nbsp;&nbsp;&nbsp;| </span><a href="https://www.ukaria.com/tcs">Terms &amp; Conditions</a> | <a href="https://www.ukaria.com/privacy">Privacy &amp Cookies</a>
+    </Div>
+</Div>     
+          
+
+
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a73b80a90c753233',t:'MTc5ODkxMTE0MQ=='};var l=window.parent.location,o;try{o=new URL(l.origin).origin}catch(e){try{o=new URL(new URL(l.href).origin).origin}catch(e){o=''}}var u='/cdn-cgi/challenge-platform/scripts/jsd/main.js?ray=a73b80a90c753233',a=document.createElement('script');a.src=o?new URL(u,o).href:u;document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"e14f2d4c25b64e3bba369461eb313aa9","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+<!-- InstanceEnd --></html>

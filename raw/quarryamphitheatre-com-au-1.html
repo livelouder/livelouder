@@ -1,0 +1,1262 @@
+<!DOCTYPE html><html class="js t-chrome t-chrome131 no-applicationcache audio audio-ogg audio-mp3 audio-opus audio-wav audio-m4a canvas canvastext geolocation hashchange history inputtypes-search inputtypes-tel inputtypes-url inputtypes-email no-inputtypes-datetime inputtypes-date inputtypes-month inputtypes-week inputtypes-time inputtypes-datetime-local inputtypes-number inputtypes-range inputtypes-color postmessage postmessage-structuredclones svg video no-video-ogg video-h264 no-video-h265 video-webm video-vp9 video-hls no-video-av1 webgl websockets cssanimations backgroundsize borderimage borderradius boxshadow csscolumns csscolumns-width csscolumns-span csscolumns-fill csscolumns-gap csscolumns-rule csscolumns-rulecolor csscolumns-rulestyle csscolumns-rulewidth csscolumns-breakbefore csscolumns-breakafter csscolumns-breakinside flexbox flexboxlegacy fontface generatedcontent cssgradients hsla multiplebgs opacity cssreflections rgba textshadow csstransforms supports csstransforms3d csstransitions localstorage sessionstorage no-websqldatabase svgclippaths inlinesvg smil webworkers tablesaw-enhanced no-os-high-contrast breakpoint-sc-size-1 indexeddb" lang="en-AU"><!--<![endif]--><head>
+	<!-- Published by OpenCities, 1.38.1.0 -->
+
+    
+        
+    
+    
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="theme-color" content="#FFFFFF">
+    <title>What's on </title>
+	<meta name="generator" content="OpenCities - https://granicus.com/product/opencities">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Using mobile-web-app-capable for now to enable full-screen experience on supported platforms -->
+    <!-- Note: This tag works mainly on Android Chrome. It does NOT enable full-screen mode on iOS Safari. -->
+    <!-- For iOS, the correct tag is: <meta name="apple-mobile-web-app-capable" content="yes"> -->
+    <!-- TODO: Monitor for updated meta tag standards from Apple or other browser vendors -->
+    <meta name="mobile-web-app-capable" content="yes">
+        <meta name="description" content="Browse performances and concerts you can enjoy at the Quarry this season.">
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://www.quarryamphitheatre.com.au/Whats-On">
+    <meta property="og:title" content="What's on">
+    <meta property="og:description" content="Browse performances and concerts you can enjoy at the Quarry this season.">
+    <meta property="twitter:card" content="summary">
+    <meta property="twitter:title" content="What's on">
+    <meta property="twitter:description" content="Browse performances and concerts you can enjoy at the Quarry this season.">
+    <link rel="canonical" href="https://www.quarryamphitheatre.com.au/Whats-On">
+
+    
+    <link rel="apple-touch-icon" sizes="180x180" href="/files/ocfavicon/Quarry/apple-touch-icon.png?V=636474419461676467">
+<link rel="icon" type="image/png" sizes="32x32" href="/files/ocfavicon/Quarry/favicon-32x32.png?V=636474419461676467">
+<link rel="icon" type="image/png" sizes="16x16" href="/files/ocfavicon/Quarry/favicon-16x16.png?V=636474419461676467">
+<link rel="manifest" href="/files/ocfavicon/Quarry/manifest.json?V=636474419461676467">
+<link rel="shortcut icon" href="/files/ocfavicon/Quarry/favicon.ico?V=636474419461676467">
+<meta name="msapplication-config" content="/files/ocfavicon/Quarry/browserconfig.xml?V=636474419461676467">
+    <script type="text/javascript" async="" src="https://www.googletagmanager.com/gtag/js?id=G-QDJLF9JC8T&amp;cx=c&amp;_slc=1"></script><script async="" src="https://www.google-analytics.com/analytics.js"></script><script>
+        (function () {
+            if (window.__UNLOAD_LAZY_PATCH__) return;
+            window.__UNLOAD_LAZY_PATCH__ = true;
+
+            var supportsPageHide = ("onpagehide" in window);
+            var mappedType = supportsPageHide ? "pagehide" : "beforeunload";
+            var nativeAdd = window.addEventListener;
+            var nativeRemove = window.removeEventListener;
+            var unloadMap = null;
+            var patched = false;
+
+            function ensurePatched() {
+                if (patched) return;
+                unloadMap = new WeakMap();
+
+                window.addEventListener = function (type, listener, options) {
+                    if (type === "unload") {
+                        var wrapped = function (evt) {
+                            if (supportsPageHide && evt.persisted) return;
+                            listener.call(this, evt);
+                        };
+                        unloadMap.set(listener, wrapped);
+                        return nativeAdd.call(this, mappedType, wrapped, options);
+                    }
+                    return nativeAdd.call(this, type, listener, options);
+                };
+
+                window.removeEventListener = function (type, listener, options) {
+                    if (type === "unload") {
+                        var wrapped = unloadMap.get(listener);
+                        if (wrapped) {
+                            nativeRemove.call(this, mappedType, wrapped, options);
+                            unloadMap.delete(listener);
+                        }
+                        return;
+                    }
+                    return nativeRemove.call(this, type, listener, options);
+                };
+
+                var orig = null;
+                Object.defineProperty(window, "onunload", {
+                    configurable: true, enumerable: true,
+                    get: function () { return orig; },
+                    set: function (h) {
+                        orig = h;
+                        if (typeof h === "function") window.addEventListener("unload", h);
+                    }
+                });
+                patched = true;
+            }
+
+            window.addEventListener = function (type, listener, options) {
+                if (type === "unload") {
+                    ensurePatched();
+                    return window.addEventListener(type, listener, options);
+                }
+                return nativeAdd.call(this, type, listener, options);
+            };
+
+            window.removeEventListener = function (type, listener, options) {
+                if (type === "unload" && !patched) {
+                    return;
+                }
+                return nativeRemove.call(this, type, listener, options);
+            };
+
+            function patchTelerik() {
+                ensurePatched();
+                var ns = window.RadAjaxNamespace;
+                if (!ns || !ns.EventManager || !ns.EventManager.Add || ns.EventManager.__UnloadPatched) return;
+                var origAdd = ns.EventManager.Add;
+                ns.EventManager.Add = function (el, evtName, handler, clientId) {
+                    if (el === window && evtName === "unload") {
+                        return window.addEventListener("unload", handler);
+                    }
+                    return origAdd.call(this, el, evtName, handler, clientId);
+                };
+                ns.EventManager.__UnloadPatched = true;
+            }
+
+            if (window.RadAjaxNamespace)
+                patchTelerik();
+            else (window.requestIdleCallback || function (cb)
+            {
+                setTimeout(cb, 120);
+            })(patchTelerik);
+        })();
+    </script>
+    <!-- Preconnecting to Google Fonts servers -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+
+    <!-- Defer Roboto font loading to avoid render-blocking -->
+    <script>
+        window.addEventListener('DOMContentLoaded', () => {
+            const robotoLink = document.createElement('link');
+            robotoLink.rel = 'stylesheet';
+            robotoLink.href = 'https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap';
+            document.head.appendChild(robotoLink);
+        });
+    </script>
+
+    <style>
+        .gm-style, .gm-style * {
+            font-family: 'Roboto', system-ui, -apple-system, "Segoe UI", Arial, sans-serif !important;
+        }
+    </style>
+
+    <script>
+        document.documentElement.className = document.documentElement.className.replace(/\bno-js\b/g, "js");
+    </script>
+    
+    
+        
+            <script type="text/javascript">
+                window.__oc_flags_ImprovedBreakpointEventHandling = true;
+            </script>
+            
+        
+    
+    
+    
+        <script type="text/javascript">
+            var __metaQueryBreakpoints = {
+                'sc-size-4': '(max-width: 480px)',
+                'sc-size-3': '(min-width: 480px) and (max-width: 768px)',
+                'sc-size-2': '(min-width: 768px) and (max-width: 992px)',
+                'sc-size-1': '(min-width: 992px)'
+            }
+
+            var __ocSizePoints = [
+                { min: 0, name: 'sc-size-4' },
+                { min: 480, name: 'sc-size-3' },
+                { min: 768, name: 'sc-size-2' },
+                { min: 992, name: 'sc-size-1' }
+            ];
+
+        </script>
+    
+
+    <!-- Framework Section -->
+    
+    <script src="//ajax.googleapis.com/ajax/libs/jquery/1.12.4/jquery.min.js"></script>
+    <script>window.jQuery || document.write('<script src="/files/templates/00000000-0000-0000-0000-000000000000/5105ce82-1af7-489e-8300-91e08fbed5d8/v/403/jquery-1.12.4.min.js?seamlessts=639305582775625075" ><\/script>')</script>
+
+    <!--Google Maps API Loader – Improved Version to avoid Warning
+    This script loads the Google Maps JavaScript API using a dynamic and async method.
+    It replaces the old static <script> tag to avoid performance warnings from Google.
+
+    Dynamically creates the <script> tag with loading = async for better performance
+    Builds the API URL with required libraries(places, geometry, marker, geocoding)
+    Uses a Promise and callback(google.maps.__ib__) to confirm when the script is ready
+
+    It Avoids Google’s warning about direct script loading
+    Improves page load speed by loading the API asynchronously-->
+
+    
+        <script>
+            (function (root) {
+                root.OpenCities = root.OpenCities || {};
+                if (!root.OpenCities.GoogleMapsLoader) {
+                    root.OpenCities.GoogleMapsLoader = {
+                        _cbs: [],
+                        _ready: false,
+                        onReady: function (cb) {
+                            if (this._ready) { try { cb(); } catch (e) { console.error(e); } }
+                            else if (typeof cb === 'function') this._cbs.push(cb);
+                        },
+                        _fire: function () {
+                            if (this._ready) return;
+                            this._ready = true;
+                            var q = this._cbs.splice(0);
+                            for (var i = 0; i < q.length; i++) {
+                                try { q[i](); } catch (e) { console.error(e); }
+                            }
+                        }
+                    };
+                }
+            })(window);
+
+            (g => {
+                var h, a, k, p = "The Google Maps JavaScript API", c = "google", l = "importLibrary", q = "__ib__",
+                    m = document, b = window;
+                b = b[c] || (b[c] = {});
+                var d = b.maps || (b.maps = {}), r = new Set, e = new URLSearchParams,
+                    u = () => h || (h = new Promise(async (resolve, reject) => {
+                        a = m.createElement("script");
+                        e.set("libraries", [...r] + "");
+                        for (k in g) e.set(k.replace(/[A-Z]/g, t => "_" + t[0].toLowerCase()), g[k]);
+                        e.set("callback", c + ".maps." + q);
+                        a.src = "https://maps." + c + "apis.com/maps/api/js?" + e.toString();
+                        a.loading = "async";
+                        a.async = true;
+                        a.defer = true;
+                        d[q] = resolve;
+                        a.onerror = () => reject(Error(p + " could not load."));
+                        a.nonce = m.querySelector("script[nonce]")?.nonce || "";
+                        m.head.append(a);
+                    }));
+                if (d[l]) {
+                    console.warn(p + " only loads once. Ignoring duplicate load.");
+                } else {
+                    d[l] = (f, ...n) => (r.add(f), u().then(() => d[l](f, ...n)));
+                }
+            })({
+                key: "AIzaSyB1vO5mHf3NWYKDSk8PExK_luaWsdKdW0k",
+                v: "3.65"
+            });
+
+            (async () => {
+                try {
+                    if (!google?.maps?.importLibrary) return;
+
+                    if (!window.OpenCities.__mapsLibsPromise) {
+                        window.OpenCities.__mapsLibsPromise = Promise.all([
+                            google.maps.importLibrary('maps'),
+                            google.maps.importLibrary('places'),
+                            google.maps.importLibrary('geocoding'),
+                            google.maps.importLibrary('marker'),
+                            google.maps.importLibrary('geometry')
+                        ]);
+                    }
+                    await window.OpenCities.__mapsLibsPromise;
+
+                    if (window.OpenCities?.GoogleMapsLoader) {
+                        window.OpenCities.GoogleMapsLoader._fire();
+                    }
+                } catch (err) {
+                    console.error('Google Maps failed to initialise', err);
+                }
+            })();
+        </script><script src="https://maps.googleapis.com/maps/api/js?libraries=maps&amp;key=AIzaSyB1vO5mHf3NWYKDSk8PExK_luaWsdKdW0k&amp;v=3.65&amp;callback=google.maps.__ib__" async="" defer=""></script>
+    
+    <script src="/files/templates/00000000-0000-0000-0000-000000000000/5105ce82-1af7-489e-8300-91e08fbed5d8/v/403/modernizr.custom.710f3bf.js?seamlessts=639305582775625075" defer=""></script>
+    
+    <!--// End Framework Section -->
+    <!-- OpenCities Section -->
+    <script>
+        var OpenCities = OpenCities || {};
+        OpenCities.Paths = {
+            SiteTemplate: '/files/templates/00000000-0000-0000-0000-000000000000/5105ce82-1af7-489e-8300-91e08fbed5d8/v/403/',
+            ThemePath: '/files/templates/00000000-0000-0000-0000-000000000000/5105ce82-1af7-489e-8300-91e08fbed5d8/v/403/'
+        };
+    </script>
+    <script src="/ocapi/07b5e9f8-432e-471e-a3e6-90d7d088e00b/en-AU/websitesettings.js"></script>
+    <script src="/files/templates/00000000-0000-0000-0000-000000000000/5105ce82-1af7-489e-8300-91e08fbed5d8/v/403/oc_head.js?applied=20200921073300"></script>
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/5105ce82-1af7-489e-8300-91e08fbed5d8/v/403/oc_grid.css~oc_style.css~oc_wizard_style.css~oc_main.css~oc_forms.css~oc_wizard.css~oc_wizard_menu.css~oc_main_s1.css~oc_wizard_s1.css~oc_wizard_menu_s1.css~oc_grid_s1.css~OcScriptCombine_Minify0?uniqueid=20200921073300" rel="stylesheet" type="text/css">
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/5105ce82-1af7-489e-8300-91e08fbed5d8/v/403/client_style.css~client.css~client_menu.css~client_s1.css~client_menu_s1.css~client_forms.css~OcScriptCombine_Minify0?uniqueid=20200921073300" rel="stylesheet" type="text/css">
+    <script>
+(function (BackgroundSettings, $, undefined) {
+    BackgroundSettings.initialise = function () {
+        this.Application = {"CSSSelector":".background-container","EnableFade":true,"MediaType":"image"};
+    };
+} (OpenCities.BackgroundSettings = OpenCities.BackgroundSettings || {}, jQuery));
+OpenCities.BackgroundSettings.initialise();
+</script>
+    
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<link href="/files/oc-templates/00000000-0000-0000-0000-000000000000/5105ce82-1af7-489e-8300-91e08fbed5d8/v/403/oc_print.css~client_print.css~OcScriptCombine_Minify0?uniqueid=20200921073300" rel="stylesheet" type="text/css" media="print">
+    <!-- Script Combine. To enter debug mode for this browser session, enter OcScriptCombineDebug=true as a querystring -->
+<script src="/files/oc-templates/00000000-0000-0000-0000-000000000000/5105ce82-1af7-489e-8300-91e08fbed5d8/v/403/external_plugins.js~oc_form_helper.js~oc_main.js~plugins.js~oc_main_init.js~OcScriptCombine_Minify0?uniqueid=20200921073300" defer="true"></script>
+    
+    
+
+                                <script>!function(e){var n="https://s.go-mpulse.net/boomerang/";if("False"=="True")e.BOOMR_config=e.BOOMR_config||{},e.BOOMR_config.PageParams=e.BOOMR_config.PageParams||{},e.BOOMR_config.PageParams.pci=!0,n="https://s2.go-mpulse.net/boomerang/";if(window.BOOMR_API_key="UYNRY-2YMH8-7PYXA-RUTF9-QCXU8",function(){function e(){if(!r){var e=document.createElement("script");e.id="boomr-scr-as",e.src=window.BOOMR.url,e.async=!0,o.appendChild(e),r=!0}}function t(e){r=!0;var n,t,a,i,d=document,O=window;if(window.BOOMR.snippetMethod=e?"if":"i",t=function(e,n){var t=d.createElement("script");t.id=n||"boomr-if-as",t.src=window.BOOMR.url,BOOMR_lstart=(new Date).getTime(),e=e||d.body,e.appendChild(t)},!window.addEventListener&&window.attachEvent&&navigator.userAgent.match(/MSIE [67]\./))return window.BOOMR.snippetMethod="s",void t(o,"boomr-async");a=document.createElement("IFRAME"),a.src="about:blank",a.title="",a.role="presentation",a.loading="eager",i=(a.frameElement||a).style,i.width=0,i.height=0,i.border=0,i.display="none",o.appendChild(a);try{O=a.contentWindow,d=O.document.open()}catch(_){n=document.domain,a.src="javascript:var d=document.open();d.domain='"+n+"';void 0;",O=a.contentWindow,d=O.document.open()}if(n)d._boomrl=function(){this.domain=n,t()},d.write("<bo"+"dy onload='document._boomrl();'>");else if(O._boomrl=function(){t()},O.addEventListener)O.addEventListener("load",O._boomrl,!1);else if(O.attachEvent)O.attachEvent("onload",O._boomrl);d.close()}function a(e){window.BOOMR_onload=e&&e.timeStamp||(new Date).getTime()}if(!window.BOOMR||!window.BOOMR.version&&!window.BOOMR.snippetExecuted){window.BOOMR=window.BOOMR||{},window.BOOMR.snippetStart=(new Date).getTime(),window.BOOMR.snippetExecuted=!0,window.BOOMR.snippetVersion=14,window.BOOMR.url=n+"UYNRY-2YMH8-7PYXA-RUTF9-QCXU8";var i=document.currentScript||document.getElementsByTagName("script")[0],o=i.parentNode,r=!1,d=document.createElement("link");if(d.relList&&"function"==typeof d.relList.supports&&d.relList.supports("preload")&&"as"in d)window.BOOMR.snippetMethod="p",d.href=window.BOOMR.url,d.rel="preload",d.as="script",d.addEventListener("load",e),d.addEventListener("error",function(){t(!0)}),setTimeout(function(){if(!r)t(!0)},3e3),BOOMR_lstart=(new Date).getTime(),o.appendChild(d);else t(!1);if(window.addEventListener)window.addEventListener("load",a,!1);else if(window.attachEvent)window.attachEvent("onload",a)}}(),"".length>0)if(e&&"performance"in e&&e.performance&&"function"==typeof e.performance.setResourceTimingBufferSize)e.performance.setResourceTimingBufferSize();!function(){if(BOOMR=e.BOOMR||{},BOOMR.plugins=BOOMR.plugins||{},!BOOMR.plugins.AK){var n=""=="true"?1:0,t="",a="qyqwhyqxei7ky2zzgviq-f-0d984d7e1-clientnsv4-s.akamaihd.net",i="false"=="true"?2:1,o={"ak.v":"41","ak.cp":"1842619","ak.ai":parseInt("1075936",10),"ak.ol":"0","ak.cr":15,"ak.ipv":4,"ak.proto":"h2","ak.rid":"15e46aa7","ak.r":53846,"ak.a2":n,"ak.m":"","ak.n":"essl","ak.cport":7184,"ak.gh":"23.15.245.166","ak.quicv":"","ak.tlsv":"tls1.3","ak.0rtt":"","ak.0rtt.ed":"","ak.csrc":"-","ak.acc":"","ak.t":"1798911313","ak.ak":"hOBiQwZUYzCg5VSAfCLimQ==JUDq6B8P2XyU7rm5nZdOERSEx60JROwAHhZIWJSa5YNttYx6UeJAtFz+uRsSKUBA7Nf2vleoEdPu7wGwZmGuUQxJMbkUGDcdOojD1HB18BA5W5v/TFXzPluqTk3Kp681rCN3c/rskQT2OOrBuFmf4b2LtIAwd4vvZ+GLPPSe+I22ikqjJbTDDpxHVX7Mnhb+ThVJB8jaIJbVikbOo6Bz5uXjezk6KsqRZ1H8N6dIv6FvpICa2by7D2TB2VQfzq6oduy/e51ZCxt+GkZYXFmo+P0Pfy10E8pndgAmCjgpneQUEu+g1WkQCODryjcJXJPyBCoZrbZrHG+8vstl3acIzRrBf8nVJKnyFJpaqahk1XxptuJ5Fn7i787tlH7mJOLoejrc1V3spwT6BR2aNN8KdO5qtLKXcrLwxVAmEuxE/oo=","ak.pv":"160","ak.dpoabenc":"","ak.tf":i};if(""!==t)o["ak.ruds"]=t;var r={i:!1,av:function(n){var t="http.initiator";if(n&&(!n[t]||"spa_hard"===n[t]))o["ak.feo"]=void 0!==e.aFeoApplied?1:0,BOOMR.addVar(o)},rv:function(){var e=["ak.cport","ak.cr","ak.csrc","ak.gh","ak.ipv","ak.m","ak.n","ak.ol","ak.proto","ak.quicv","ak.tlsv","ak.0rtt","ak.0rtt.ed","ak.r","ak.acc","ak.t","ak.tf"];BOOMR.removeVar(e)}};BOOMR.plugins.AK={akVars:o,akDNSPreFetchDomain:a,init:function(){if(!r.i){var e=BOOMR.subscribe;e("before_beacon",r.av,null,null),e("onbeacon",r.rv,null,null),r.i=!0}return this},is_complete:function(){return!0}}}}()}(window);</script><link href="https://s.go-mpulse.net/boomerang/UYNRY-2YMH8-7PYXA-RUTF9-QCXU8" rel="preload" as="script"><script id="boomr-scr-as" src="https://s.go-mpulse.net/boomerang/UYNRY-2YMH8-7PYXA-RUTF9-QCXU8" async=""></script><script src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/main.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/common.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/map.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/util.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/controls.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/places_impl.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/places.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/geocoder.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/marker.js"></script><script type="text/javascript" charset="UTF-8" src="https://maps.googleapis.com/maps-api-v3/api/js/65/14a/intl/en_au/geometry.js"></script><script src="/files/templates/00000000-0000-0000-0000-000000000000/5105ce82-1af7-489e-8300-91e08fbed5d8/v/403/jquery.autocomplete.min.js"></script><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&amp;display=swap"></head>
+<body class="body layout-modern    content-type-oc-module-interface content-template-oc-events-listing group-template-oc-full-width-with-default-header page-name-what-s-on page-sequence-2 page-depth-1 page-section-2 website-type-defaultsubsite device-desktop" id="body-top"><div id="skip-to-content-container">
+        <a href="#main-content" class="visuallyhidden focusable" id="skip-to-content-link">Skip to main content</a>
+    </div>
+    
+    <script>
+        // OCNOW-11988 (Cursor): Proactively focus skip link when returning from browser chrome.
+        // Must run inline (not deferred oc_main.js) so focus is intercepted before NVDA speaks footer.
+        (function () {
+            var awaitingReentry = false;
+            var inertSupported = 'inert' in HTMLElement.prototype;
+
+            function isExplicitlyOutsideDocument(node) {
+                return node != null && !document.documentElement.contains(node);
+            }
+
+            function getSkipContainer() {
+                return document.getElementById('skip-to-content-container');
+            }
+
+            function getSkipLink() {
+                return document.getElementById('skip-to-content-link');
+            }
+
+            function applyGuard() {
+                awaitingReentry = true;
+                if (!inertSupported) {
+                    return;
+                }
+                var skipContainer = getSkipContainer();
+                var children = document.body.children;
+                for (var i = 0; i < children.length; i++) {
+                    if (children[i] !== skipContainer) {
+                        children[i].setAttribute('inert', '');
+                    }
+                }
+            }
+
+            function clearGuard() {
+                awaitingReentry = false;
+                if (!inertSupported) {
+                    return;
+                }
+                var children = document.body.children;
+                for (var i = 0; i < children.length; i++) {
+                    children[i].removeAttribute('inert');
+                }
+            }
+
+            function isSkipLinkElement(target) {
+                if (!target) {
+                    return false;
+                }
+                var skipContainer = getSkipContainer();
+                return target.id === 'skip-to-content-link' ||
+                    (skipContainer && skipContainer.contains(target));
+            }
+
+            function focusSkipLink() {
+                var skipLink = getSkipLink();
+                if (!skipLink) {
+                    return;
+                }
+                if (window.scrollY > 0) {
+                    window.scrollTo(0, 0);
+                }
+                skipLink.focus({ preventScroll: true });
+            }
+
+            function scheduleGuardIfDocumentLostFocus() {
+                window.setTimeout(function () {
+                    if (!document.hasFocus()) {
+                        applyGuard();
+                    }
+                }, 0);
+            }
+
+            document.addEventListener('focusout', function (e) {
+                if (isExplicitlyOutsideDocument(e.relatedTarget)) {
+                    applyGuard();
+                }
+            }, true);
+
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Tab') {
+                    scheduleGuardIfDocumentLostFocus();
+                } else if (e.key === 'F6' || (e.key === 'l' && e.ctrlKey)) {
+                    scheduleGuardIfDocumentLostFocus();
+                }
+            }, true);
+
+            window.addEventListener('focus', function () {
+                if (!awaitingReentry) {
+                    return;
+                }
+                applyGuard();
+                focusSkipLink();
+            }, true);
+
+            document.addEventListener('focusin', function (e) {
+                var reentryFromChrome = awaitingReentry || isExplicitlyOutsideDocument(e.relatedTarget);
+                if (!reentryFromChrome) {
+                    return;
+                }
+                if (isSkipLinkElement(e.target)) {
+                    clearGuard();
+                    return;
+                }
+                applyGuard();
+                focusSkipLink();
+                clearGuard();
+            }, true);
+        })();
+    </script>
+    <form name="mainForm" method="post" action="/Whats-On" id="mainForm">
+<div>
+<input type="hidden" name="ctl04_seamless_script_manager_TSM" id="ctl04_seamless_script_manager_TSM" value=";;System.Web.Extensions, Version=4.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35:en-GB:5be0f87d-5de1-47e7-ad47-5024518166a0:ea597d4b:b25378d2;;Telerik.Web.UI, Version=2020.1.114.45, Culture=neutral, PublicKeyToken=121fae78165ba3d4:en-GB:40a36146-6362-49db-b4b5-57ab81f34dac:16e4e7cd:365331c3:33715776:88144a7a:7c926187:8674cba1:b7778d6c:c08e9f8a:a51ee93e:59462f1">
+<input type="hidden" name="__EVENTTARGET" id="__EVENTTARGET" value="">
+<input type="hidden" name="__EVENTARGUMENT" id="__EVENTARGUMENT" value="">
+<input type="hidden" name="__SEAMLESSVIEWSTATE" id="__SEAMLESSVIEWSTATE" value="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">
+<input type="hidden" name="__VIEWSTATE" id="__VIEWSTATE" value="">
+</div>
+
+<script type="text/javascript">
+//<![CDATA[
+var theForm = document.forms['mainForm'];
+if (!theForm) {
+    theForm = document.mainForm;
+}
+function __doPostBack(eventTarget, eventArgument) {
+    if (!theForm.onsubmit || (theForm.onsubmit() != false)) {
+        theForm.__EVENTTARGET.value = eventTarget;
+        theForm.__EVENTARGUMENT.value = eventArgument;
+        theForm.submit();
+    }
+}
+//]]>
+</script>
+
+
+<script src="/WebResource.axd?d=pynGkmcFUV13He1Qd6_TZEwxevNHYVPiVa1Imd_CfwV7Ab8FE1aS0qMo2VVt5LKJo2QwSrlAqlF7-BPzzVxibA2&amp;t=639320389590353778" type="text/javascript"></script>
+
+<link class="Telerik_stylesheet" type="text/css" rel="stylesheet" href="/WebResource.axd?d=bZQu9IErOfGRZdP9C3BB5WEYs1kXhya_p9tAmbn7VJ7_7hNsNFtX7P3CeFaRqBAvu8nfSHOFrwYVcSOuYt9JctQczmnCSlqFwQ6AY89n-o3MDUX0IIYSHU8sE4u_74ks0&amp;t=639293489820000000"><link class="Telerik_stylesheet" type="text/css" rel="stylesheet" href="/WebResource.axd?d=EkHr37SACCjvnXcRDMYA5QDHffoPB5zqqkTl3zO5GFecPyxIlVRTpdPdwWihPg07U43zWUamz0KFoC6JMJ0xsre5rLX9FEj7SSiPFzjo-li9yJH9qauR1AtwadanXj--2tqfRBZMRb0YR02QtHivDA2&amp;t=639293489820000000"><link class="Telerik_stylesheet" type="text/css" rel="stylesheet" href="/WebResource.axd?d=AvBWCtbpLXYjyyNienFv2CMw156KfXHTYNClOKzLazQZPw-ImEsGVroTkgjM1mqynbNiPJBaXdPE1tUQ9lE248S76drBgzTdxypswG_gbOIFh-HHu5Hpa4YXbDKkZbnOWQWmNy_e1-k5AqZxSggxOA2&amp;t=639293489820000000"><link class="Telerik_stylesheet" type="text/css" rel="stylesheet" href="/WebResource.axd?d=QioIuMiTvakjAw8Q44fnHqwFzWqLw469V7gTNrk2cvLvjuhyUg0JfUserrKyYAbRGpgN_lEgN4GXYxarh15lie502tG3A0ekaugu4sNjl91_XQ_rw6tEtWBWr6X7dbobxtfjGrOSAEzehpBTcOsZ015hS6-okwSmha5nVkqbEyM1&amp;t=639293489820000000">
+<script src="/Telerik.Web.UI.WebResource.axd?_TSM_HiddenField_=ctl04_seamless_script_manager_TSM&amp;compress=1&amp;_TSM_CombinedScripts_=%3b%3bSystem.Web.Extensions%2c+Version%3d4.0.0.0%2c+Culture%3dneutral%2c+PublicKeyToken%3d31bf3856ad364e35%3aen-GB%3a5be0f87d-5de1-47e7-ad47-5024518166a0%3aea597d4b%3ab25378d2" type="text/javascript"></script>
+<script src="/ScriptResource.axd?d=aR3HkSWfqBgdpbeizQT4l4zutKfjED9cdqBEksXAehj3o76rqWXXNZphyjto5Rx2m2hX_UOTFYRgss0y-V7fuF57ZgJJBncBEshCXqtjRvNnF6reG8G_q8HZIN9-S076CxQnqMbvFmOUB6O7Obb0ZPIWjNpx05v7tNux1-MZ7RlvA69aLIOKjogsa_56JojupztYV09J7eHMTA0olF1-naytudS2JT5up33oyfHh3m7ftt7yA0FuJp1OIhy6V6g7CD2MYVSI1VXUHhYmv3G9vMZBeUXwPDAd3jYOSuD_XmgKc09AkTnoQKch1Jts21XRpKh1_wW3y2BNa7oCxp_8wf-TgKAy0LE_Bm4uPaarNrKQveSD-1nauAADpZsqvujwgk0AGvuoy1_BQo0kZeLjw-GUQ_U8IHnjD2t1P9HRCsK9Wo6AjzA11fZuV0_xs6qV0" type="text/javascript"></script>
+<script src="/Telerik.Web.UI.WebResource.axd?_TSM_HiddenField_=ctl04_seamless_script_manager_TSM&amp;compress=1&amp;_TSM_CombinedScripts_=%3b%3bTelerik.Web.UI%2c+Version%3d2020.1.114.45%2c+Culture%3dneutral%2c+PublicKeyToken%3d121fae78165ba3d4%3aen-GB%3a40a36146-6362-49db-b4b5-57ab81f34dac%3a16e4e7cd%3a365331c3%3a33715776%3a88144a7a%3a7c926187%3a8674cba1%3ab7778d6c%3ac08e9f8a%3aa51ee93e%3a59462f1" type="text/javascript"></script>
+    <script type="text/javascript">
+//<![CDATA[
+Sys.WebForms.PageRequestManager._initialize('ctl04$seamless_script_manager', 'mainForm', [], [], [], 90, '');
+//]]>
+</script>
+
+<script type="text/javascript">
+    try{
+        function SeamlessEndRequestHandler(sender, args) {
+            try {
+                var dataItems = args.get_dataItems();
+                if(dataItems.ctl04_seamless_script_manager)
+                    document.getElementById('__SEAMLESSVIEWSTATE').value = dataItems.ctl04_seamless_script_manager;
+            }
+            catch (e) { }
+        }
+
+        Sys.WebForms.PageRequestManager.getInstance().add_endRequest(SeamlessEndRequestHandler);
+    }
+    catch (e) { }
+</script>
+
+    
+    
+    <div hidden="">
+        <span id="new-window-0">opens in new tab or window </span>
+    </div>
+    <div class="overlay-container"></div>
+    
+    <div class="background-container"><div class="image-fade" style="background-image: linear-gradient(to top, rgb(0, 0, 0) 0px, transparent 100px); max-height: 4729px;"><img src="https://www.quarryamphitheatre.com.au/files/oc-templates/00000000-0000-0000-0000-000000000000/5105ce82-1af7-489e-8300-91e08fbed5d8/v/403/2019.10.26-ULTIMO-130-of-182.jpg?t=639305582564581562" alt=""></div>
+        <div class="page-container">
+            <!-- OC Layout Element GROUP TEMPLATE -->
+            <!--groupTemplateStart--><header><div class="print-header-outer-container print-element">
+<img src="/files/assets/public/templateimages/print-header.png" alt="Town of Cambridge - Logo">
+<div class="qr-code" id="qr-code"><img src="data:image/png;base64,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" alt="QR code to access this page"></div></div>
+            
+            <div class="header-outer-container">
+    <div class="header-container header-layout-2  clearfix">
+			<div class="header-site-logo">
+				<a href="https://www.quarryamphitheatre.com.au/Home" lang="en-AU" aria-label="Town of Cambridge - Home - Logo">
+				</a>
+			</div>
+		    <div class="header-website-settings">
+                <button id="btn-mob-nav" type="button" aria-expanded="false" aria-controls="nav" aria-label="Open side Menu, below search button" class="not-pressed">
+                    <i aria-hidden="true"></i><span class="side-menu-btn-text" aria-hidden="true">Menu</span>
+                </button>
+        	</div>
+			
+			<div class="header-search-control-container" id="header-search" role="search" aria-label="Sitewide search">
+				<div class="search-inner-container">
+					<div class="sc-search-panel" onkeypress="javascript:return WebForm_FireDefaultButton(event, 'ctl06_btnSearch')">
+	<label for="ctl06_txtSearch" id="ctl06_lblSearch" class="sc-search-label">Search</label><input name="ctl06$txtSearch" type="text" id="ctl06_txtSearch" class="sc-search-text" placeholder="Search ..." autocomplete="off"><input type="submit" name="ctl06$btnSearch" value="Search" id="ctl06_btnSearch" class="sc-search-button">
+</div>
+					<div role="status" id="predictiveResults"></div>
+				</div>
+			</div>
+    </div>
+</div>
+<div class="navigation-outer-container">
+	<div id="nav" role="navigation" class="navigation-container navigation-container-option-1" data-menu-type="horizontal" aria-label="primary">
+        <div class="grid">
+            <div class="col-xs-12">                
+                <ul class="sf-menu sf-js-enabled sf-arrows level-1 sf-desktop" id="sc-main-menu" aria-describedby="horizontal-menu-description" style="touch-action: pan-y;"><li class="nav-section-quarters-1   first-item nav-item-seq-1">
+<a href="https://www.quarryamphitheatre.com.au/Home" class="nav-level-1 " target="">
+	<i class="item-icon" aria-hidden="true"></i><span class="item-text">Home</span>
+</a>
+</li>
+          
+            <li class="nav-section-quarters-1 nav-active-path nav-active-page nav-item-seq-2">
+<a href="https://www.quarryamphitheatre.com.au/Whats-On" class="nav-level-1 " target="" aria-current="page">What's on</a>
+</li>
+          
+            <li class="nav-section-quarters-2   nav-item-seq-3">
+<a href="https://www.quarryamphitheatre.com.au/Hire-the-venue" class="nav-level-1 nav-has-children sf-with-ul" target="">Venue Hire</a>
+<button aria-label="Expand Venue Hire" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-3" aria-expanded="false">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-3" style="display: none;">
+
+          
+            <li class=" "><a href="https://www.quarryamphitheatre.com.au/Hire-the-venue/Weddings" class="" target="">Weddings</a></li><li class=" "><a href="https://www.quarryamphitheatre.com.au/Hire-the-venue/Concerts-and-Performances" class="" target="">Concerts and Performances</a></li><li class=" "><a href="https://www.quarryamphitheatre.com.au/Hire-the-venue/Private-or-Corporate-Events" class="" target="">Private or Corporate Events</a></li></ul></li>
+          
+            <li class="nav-section-quarters-2   nav-item-seq-4">
+<a href="https://www.quarryamphitheatre.com.au/Food-and-Beverage" class="nav-level-1 nav-has-children sf-with-ul" target="">Eat</a>
+<button aria-label="Expand Eat" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-4" aria-expanded="false">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-4" style="display: none;">
+
+          
+            <li class=" "><a href="https://www.quarryamphitheatre.com.au/Food-and-Beverage/Limestone-Cafe" class="" target="">Limestone Cafe</a></li><li class=" "><a href="https://www.quarryamphitheatre.com.au/Food-and-Beverage/Catering" class="" target="">Catering</a></li><li class=" "><a href="https://www.quarryamphitheatre.com.au/Food-and-Beverage/Bring-Your-Own" class="" target="">Bring your own</a></li></ul></li>
+          
+            <li class="nav-section-quarters-3   nav-item-seq-5">
+<a href="https://www.quarryamphitheatre.com.au/About-the-Quarry" class="nav-level-1 nav-has-children sf-with-ul" target="">About the Quarry</a>
+<button aria-label="Expand About the Quarry" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-5" aria-expanded="false">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-5" style="display: none;">
+
+          
+            <li class=" "><a href="https://www.quarryamphitheatre.com.au/About-the-Quarry/History-of-the-Quarry" class="" target="">History of the Quarry</a></li><li class=" "><a href="https://www.quarryamphitheatre.com.au/About-the-Quarry/Visiting-the-Quarry" class="" target="">Visiting the Quarry</a></li><li class=" "><a href="https://www.quarryamphitheatre.com.au/About-the-Quarry/Strategic-and-Business-Plan" class="" target="">Future of the Quarry</a></li></ul></li>
+          
+            <li class="nav-section-quarters-3   nav-item-seq-6">
+<a href="https://www.quarryamphitheatre.com.au/Contact-Details" class="nav-level-1 nav-has-children sf-with-ul" target="">Contact</a>
+<button aria-label="Expand Contact" aria-haspopup="true" class="mobnav-subarrow" aria-controls="sc-menu-second-level-nav-item-seq-6" aria-expanded="false">
+              <i aria-hidden="true"></i>
+              </button>
+<ul id="sc-menu-second-level-nav-item-seq-6" style="display: none;">
+
+          
+            <li class=" "><a href="https://www.quarryamphitheatre.com.au/Contact-Details/Contact" class="" target="">Contact</a></li><li class=" "><a href="https://www.quarryamphitheatre.com.au/Contact-Details/Quarry-Amphitheatre-Mailing-List" class="" target="">Quarry Amphitheatre Mailing List</a></li><li class=" "><a href="https://www.quarryamphitheatre.com.au/Contact-Details/Privacy-and-Information-Collection-Statement" class="" target="">Privacy and Information Collection Statement</a></li></ul></li>
+          
+            </ul><div class="visuallyhidden list_help" id="horizontal-menu-description"><p>Select the Escape key to close the menu. Focus will then be set to the first menu item.</p></div>
+            </div>
+        </div>
+    </div>
+</div>
+            </header>
+            <div class="content-outer-container">
+                <div id="main" role="main" class="main-outer-container clearfix">
+                        
+                        <div class="content-main-container">
+                            <div class="grid">
+					            <div class="col-xs-12">
+						            <nav id="breadcrumbs-container" aria-label="You Are Here :">
+							            <span role="list">
+<span role="listitem">
+	<a href="https://www.quarryamphitheatre.com.au/Home" lang="en-AU">Home</a>
+	<span class="nav-separator" aria-hidden="true" role="presentation">/</span>
+</span>
+          <span class="current-page" role="listitem" aria-current="page">What's on</span></span>
+						            </nav>
+					            </div>
+                      
+					            <div class="col-xs-12">
+						            <div class="main-inner-container">
+							            <div id="main-content" class="main-container clearfix">
+							              
+                            <!-- OC Layout Element Conent Template -->
+							              <!--normalTemplateStart--><h1 class="oc-page-title ">What's on</h1>
+
+<p>The Quarry Amphitheatre is a unique outdoor entertainment venue which, each year, hosts many talented local and international artists.&nbsp;</p>
+<p>Our performance season runs from November to March each year and we play rain or shine.&nbsp; While Perth weather is generally very pleasant during these months we do recommend you bring a light jacket or, if it looks like rain, a raincoat or waterproof poncho.</p>
+<p><span style="font-size: 1em; font-family: inherit;">A summer in Perth would not be complete without a night at the Quarry, so join us at this magnificent venue under the stars this season to enjoy performances from Jazz to Opera, from Rock to Ballet, and so much more ...</span></p>
+<p>&nbsp;</p>
+<p>&nbsp;</p>
+
+
+
+<div class="grid">
+
+<div class="col-xs-12 col-lg-8" id="uid_1798911316186_2632" aria-label="Results of Search Events" role="region">
+<div class="listing-results" role="status" aria-live="polite" aria-atomic="true">
+10 Result(s) Found
+</div>
+
+<div class="list-container events-list-container left" role="list">
+<div class="list-item-container homepage-show " role="listitem">	
+	<article>
+		<a href="https://www.quarryamphitheatre.com.au/Whats-On/New-Orleans-Jazz-Celebration">
+			<h2 class="list-item-title">New Orleans Jazz Celebration</h2>		
+			<p class="oc-thumbnail-image">
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/adam-hall-new-orleans.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/adam-hall-new-orleans.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source srcset="/files/assets/quarry/v/1/images/2026-2027-events/adam-hall-new-orleans.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <img class="thumbnail-image right" src="/files/assets/quarry/v/1/images/2026-2027-events/adam-hall-new-orleans.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100" alt="">
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">09</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				One night only! Adam Hall &amp; The Velvet Playboys with a brand new show featuring the music of Louis Armstrong in a New Orleans Jazz Celebration.<br><br>The Ultimate New Orleans jazz event presented by International award-winning Trumpeter &amp; Vocalist Adam Hall &amp; the Velvet Playboys! the Music of Louis Armstrong &amp; classic repertoire in a Giant 2-hour show!<br><br>"Outstanding showmanship" Australian Stage
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class="label">Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Quarry<span class="separator">,&nbsp;</span>Music</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show " role="listitem">	
+	<article>
+		<a href="https://www.quarryamphitheatre.com.au/Whats-On/Copy-of-Super-Sundowner-14-January-2028">
+			<h2 class="list-item-title">Cold Nips | Super Sundowner | Live Breathwork + Live Music</h2>		
+			<p class="oc-thumbnail-image">
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/27-01-14-cold-nips-super-sundowner.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/27-01-14-cold-nips-super-sundowner.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source srcset="/files/assets/quarry/v/1/images/2026-2027-events/27-01-14-cold-nips-super-sundowner.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <img class="thumbnail-image right" src="/files/assets/quarry/v/1/images/2026-2027-events/27-01-14-cold-nips-super-sundowner.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100" alt="">
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">14</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				The last Super Sundowner of the summer, so come and send it off with us. A guided breathwork journey led by Ryan Linton (@ryansexpression), with live music from Luke Kalani (@lukekalani) the whole way through and a sound healing to land it as the sun sets over City Beach.<br><br>Run by Cold Nips, a health promotion charity, so all profits fund free community events.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class="label">Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Quarry</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show " role="listitem">	
+	<article>
+		<a href="https://www.quarryamphitheatre.com.au/Whats-On/Blues-Roots-Festival">
+			<h2 class="list-item-title">Louis Rebeiro's Blues &amp; Roots Festival feat Lucky Oceans, Adam Hall</h2>		
+			<p class="oc-thumbnail-image">
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/adam-hall-blues-roots.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/adam-hall-blues-roots.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source srcset="/files/assets/quarry/v/1/images/2026-2027-events/adam-hall-blues-roots.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <img class="thumbnail-image right" src="/files/assets/quarry/v/1/images/2026-2027-events/adam-hall-blues-roots.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100" alt="">
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">15</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Get ready for a night of electrifying blues and Soul with Louis Rebeiro &amp; The Blues Machine! This powerhouse trio, feat the multi-instrumental brilliance of Louis Rebeiro packed with energy, soul, and pure musical fire. Special Guests Lucky Oceans, Adam Hall and more!.<br><br>“A night of powerful blues that will have you on your feet. A show not to be missed.” - Fringefeed
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class="label">Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Quarry<span class="separator">,&nbsp;</span>Music</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show " role="listitem">	
+	<article>
+		<a href="https://www.quarryamphitheatre.com.au/Whats-On/Stax-of-Motown">
+			<h2 class="list-item-title">Stax of Motown - The Ultimate Soul Celebration</h2>		
+			<p class="oc-thumbnail-image">
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/stax-of-motown.png?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/stax-of-motown.png?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source srcset="/files/assets/quarry/v/1/images/2026-2027-events/stax-of-motown.png?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <img class="thumbnail-image right" src="/files/assets/quarry/v/1/images/2026-2027-events/stax-of-motown.png?dimension=smallthumbnail&amp;w=150&amp;h=100" alt="">
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">17</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Celebrate the golden age of soul as Stax of Motown – The Ultimate Soul Celebration takes you back to the music that changed the world.<br><br>From Detroit’s polished Motown to the raw soul of Memphis and Stax Records, experience an unforgettable night featuring the music of Stevie Wonder, Marvin Gaye, Aretha Franklin, Otis Redding, The Temptations, The Supremes, Sam &amp; Dave, Wilson Pickett and many more.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class="label">Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Quarry<span class="separator">,&nbsp;</span>Music</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show " role="listitem">	
+	<article>
+		<a href="https://www.quarryamphitheatre.com.au/Whats-On/Flamenco-the-3-Shores">
+			<h2 class="list-item-title">Flamenco | Las Tres Orillas | featuring Manuel Valencia (Spain)</h2>		
+			<p class="oc-thumbnail-image">
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/27-01-21-aire-flamenco.png?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/27-01-21-aire-flamenco.png?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source srcset="/files/assets/quarry/v/1/images/2026-2027-events/27-01-21-aire-flamenco.png?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <img class="thumbnail-image right" src="/files/assets/quarry/v/1/images/2026-2027-events/27-01-21-aire-flamenco.png?dimension=smallthumbnail&amp;w=150&amp;h=100" alt="">
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">21</span>
+<span class="part-month">Jan</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				A unique opportunity to witness the leading contemporary Flamenco artists from Andalucia Spain. Featuring internationally renowned and award-winning Master Guitarist Manuel Valencia joined by the evocative singer Manuel de la Nina and the dynamic dancer ‘El Choro’.<br><br>Las Tres Orillas premiered at the Flamenco Bienal de Flamenco Sevilla in 2024 to a sold-out audience and rave reviews.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class="label">Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Quarry<span class="separator">,&nbsp;</span>Dance</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show " role="listitem">	
+	<article>
+		<a href="https://www.quarryamphitheatre.com.au/Whats-On/Stars-of-Havana-Festival">
+			<h2 class="list-item-title">Stars of Havana Festival featuring Adam Hall &amp; the Cuban Young Guns</h2>		
+			<p class="oc-thumbnail-image">
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/adam-hall-stars-of-havana.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/adam-hall-stars-of-havana.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source srcset="/files/assets/quarry/v/1/images/2026-2027-events/adam-hall-stars-of-havana.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <img class="thumbnail-image right" src="/files/assets/quarry/v/1/images/2026-2027-events/adam-hall-stars-of-havana.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100" alt="">
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">06</span>
+<span class="part-month">Mar</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Live and direct from Cuba! The Stars of Havana Festival featuring Former members of the Buena Vista Social Club combining forces with Award Winning Trumpeter and Vocalist Adam Hall &amp; the Velvet Playboys.<br><br>Featuring Ernesto Enriquez (CUB), Pablo Calzado (CUB) &amp; Mohamed Michel (CUB) bringing the tasty rhythms direct from Havana.<br><br>"A genuine 5-star show this year, this is it." ★★★★★ Fringefeed, 2023
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class="label">Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Quarry<span class="separator">,&nbsp;</span>Music</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show " role="listitem">	
+	<article>
+		<a href="https://www.quarryamphitheatre.com.au/Whats-On/RUMOURS-50-–-Ultimate-Fleetwood-Mac-Experience/Leonards-Cohort-A-Celebration-of-Leonard-Cohen">
+			<h2 class="list-item-title">Leonard's Cohort: A Celebration of Leonard Cohen</h2>		
+			<p class="oc-thumbnail-image">
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/leonards-cohort.png?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/leonards-cohort.png?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source srcset="/files/assets/quarry/v/1/images/2026-2027-events/leonards-cohort.png?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <img class="thumbnail-image right" src="/files/assets/quarry/v/1/images/2026-2027-events/leonards-cohort.png?dimension=smallthumbnail&amp;w=150&amp;h=100" alt="">
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">07</span>
+<span class="part-month">Mar</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				After sold-out Perth shows, Leonard's Cohort return with a Special Big Band Edition at the open-air Quarry Amphitheatre.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class="label">Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Quarry<span class="separator">,&nbsp;</span>Music<span class="separator">,&nbsp;</span>Concert</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show " role="listitem">	
+	<article>
+		<a href="https://www.quarryamphitheatre.com.au/Whats-On/RUMOURS-50-–-Ultimate-Fleetwood-Mac-Experience">
+			<h2 class="list-item-title">RUMOURS 50 – Ultimate Fleetwood Mac Experience</h2>		
+			<p class="oc-thumbnail-image">
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/the-chain.png?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/the-chain.png?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source srcset="/files/assets/quarry/v/1/images/2026-2027-events/the-chain.png?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <img class="thumbnail-image right" src="/files/assets/quarry/v/1/images/2026-2027-events/the-chain.png?dimension=smallthumbnail&amp;w=150&amp;h=100" alt="">
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">13</span>
+<span class="part-month">Mar</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				The Chain bring RUMOURS 50 to the Quarry Amphitheatre on Saturday 13 March, performing the entire Rumours album live in one of Perth's most spectacular outdoor venues.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class="label">Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Quarry<span class="separator">,&nbsp;</span>Music</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show " role="listitem">	
+	<article>
+		<a href="https://www.quarryamphitheatre.com.au/Whats-On/Yoga-in-the-Quarry-March-2027">
+			<h2 class="list-item-title">Cold Nips | Yoga in the Quarry | Super Sundowner Session</h2>		
+			<p class="oc-thumbnail-image">
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/27-03-25-cold-nips-yoga-in-the-quarry.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/27-03-25-cold-nips-yoga-in-the-quarry.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source srcset="/files/assets/quarry/v/1/images/2026-2027-events/27-03-25-cold-nips-yoga-in-the-quarry.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <img class="thumbnail-image right" src="/files/assets/quarry/v/1/images/2026-2027-events/27-03-25-cold-nips-yoga-in-the-quarry.jpg?dimension=smallthumbnail&amp;w=150&amp;h=100" alt="">
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">25</span>
+<span class="part-month">Mar</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				The final Yoga in the Quarry of the season. An all-levels flow with Jordan Doropoulos (@jordan.doropoulos) into Shavasana and a live sound healing from Luke Kalani (@lukekalani), then Ryan Linton (@ryansexpression) guides you back with a yoga nidra as the sun sets over City Beach.<br><br>Run by Cold Nips, a health promotion charity, so all profits fund free community events.
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class="label">Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Quarry</span></p>
+		</a>
+	</article>
+</div><div class="list-item-container homepage-show " role="listitem">	
+	<article>
+		<a href="https://www.quarryamphitheatre.com.au/Whats-On/The-Best-of-George-Benson-Boz-Scaggs">
+			<h2 class="list-item-title">The Best of George Benson &amp; Boz Scaggs [Tribute]</h2>		
+			<p class="oc-thumbnail-image">
+       <picture>
+  <source media="(min-width: 992px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/the-best-of-george-benson.png?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source media="(min-width: 768px)" srcset="/files/assets/quarry/v/1/images/2026-2027-events/the-best-of-george-benson.png?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <source srcset="/files/assets/quarry/v/1/images/2026-2027-events/the-best-of-george-benson.png?dimension=smallthumbnail&amp;w=150&amp;h=100">
+  <img class="thumbnail-image right" src="/files/assets/quarry/v/1/images/2026-2027-events/the-best-of-george-benson.png?dimension=smallthumbnail&amp;w=150&amp;h=100" alt="">
+</picture> 
+      </p>
+			<p class="clearfix">
+				<span class="list-item-block-date"><span class="part-date">28</span>
+<span class="part-month">Mar</span>
+<span class="part-year">2027</span></span>
+				<span class="list-item-block-desc">
+				Join Howie Morgan, Freddie Grigson, and a powerhouse band as they celebrate two icons from Benson’s timeless hits like Give Me the Night, Breezin’, and Turn Your Love Around to Scaggs' classics Lowdown, Lido Shuffle, and What Can I Say.<br><br>When those unmistakable grooves kick in, don’t expect to stay in your seat—bring your dancing shoes!
+				</span>
+			</p>
+			
+			
+			<p class="tagged-as-list">
+	<span class="label">Tagged as:&nbsp;</span><span class="text"><span class="separator">,&nbsp;</span>Quarry<span class="separator">,&nbsp;</span>Music</span></p>
+		</a>
+	</article>
+</div>
+</div>
+<div class="seamless-pagination left seamless-pagination-count-1">
+	<div class="seamless-pagination-controls">
+		<span class="button-previous"><input type="submit" name="ctl09$ctl00$ctl05" value="Previous" disabled="disabled" title="Previous page" class="btn_scPagingNonJS_disabled"></span>
+	    <div class="seamless-pagination-data">
+        Page <select name="ctl09$ctl00$ctl07" disabled="disabled" title="Please select the page here." class="scSearchInputBox">
+	<option selected="selected" value="1">1</option>
+
+</select><input type="submit" name="ctl09$ctl00$ctl08" value="Go" disabled="disabled" title="Change page" class="btn_scPagingNonJS_disabled">
+	    </div>
+	    <span class="button-next"><input type="submit" name="ctl09$ctl00$ctl09" value="Next" disabled="disabled" title="Next page" class="btn_scPagingNonJS_disabled"></span>
+    </div>
+    <div class="seamless-pagination-pages light-theme simple-pagination" aria-label="Pagination" role="navigation"><ul><li class="disabled"><span class="current prev" aria-label="Previous page" aria-disabled="true">Previous</span></li><li class="active"><a href="#" class="page-link current" aria-current="page" aria-label="Page 1">1</a></li><li class="disabled"><span class="current next" aria-label="Next page" aria-disabled="true">Next</span></li></ul></div>
+</div>
+<div class="seamless-pagination-info right" role="status" aria-live="polite" aria-atomic="true">
+  Page 1 of 1
+</div>
+
+</div>
+<div class="col-xs-12 col-lg-4">
+	<div class="search-filter" role="search" aria-label="Search Events" aria-controls="uid_1798911316186_2632">
+		<div class="search-filter-header" id="uid_1798911316212_632">
+			<h2 class="filter-title">Search Events</h2>
+				<span class="accordion-trigger search-filter-trigger accordion-opened" data-accordion-body="#eventsListBody" data-open="false" data-accordion-all-device="false" aria-expanded="true" role="button" tabindex="0" aria-labelledby="uid_1798911316212_632" aria-controls="eventsListBody">
+					<i aria-hidden="true"></i>
+				</span>
+		</div>
+		<div class="search-filter-body accordion-panel clearfix" id="eventsListBody">
+			<label for="ctl09_ctl00_ctl13">
+				By Phrase or Keyword
+			</label>
+			<span class="sc-search-box"><input name="ctl09$ctl00$ctl13" type="text" id="ctl09_ctl00_ctl13" class="inputBox"></span>		
+			<label for="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_dateInput">
+				By Date
+				<span class="visuallyhidden">
+					DD/MM/YYYY
+				</span>
+			</label>
+			<div id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_wrapper" class="RadPicker RadPicker_Default sys-gen-raddatepicker" style="display:inline-block;width:130px;">
+	<!-- 2020.1.114.45 --><input style="visibility:hidden;display:block;float:right;margin:0 0 -1px -1px;width:1px;height:1px;overflow:hidden;border:0;padding:0;" id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker" name="ctl09$ctl00$ctl16$ctl00$eventDateFrom$JsDatePicker" type="text" class="rdfd_ radPreventDecorate" value="2027-01-03" title="Visually hidden input created for functionality purposes."><table cellspacing="0" class="rcTable rcSingle" style="width:100%;">
+		<caption style="display:none;">
+			RadDatePicker
+		</caption><thead style="display:none;">
+			<tr>
+				<th scope="col">RadDatePicker</th>
+			</tr>
+		</thead><tbody>
+			<tr>
+				<td class="rcInputCell" style="width:100%;"><span id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_dateInput_wrapper" class="riSingle RadInput RadInput_Default" style="display:block;width:100%;"><input id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_dateInput" name="ctl09$ctl00$ctl16$ctl00$eventDateFrom$JsDatePicker$dateInput" class="riTextBox riEnabled" placeholder="DD/MM/YYYY" value="03/01/2027" type="text"><input id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_dateInput_ClientState" name="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_dateInput_ClientState" type="hidden" autocomplete="off" value="{&quot;enabled&quot;:true,&quot;emptyMessage&quot;:&quot;&quot;,&quot;validationText&quot;:&quot;2027-01-03-00-00-00&quot;,&quot;valueAsString&quot;:&quot;2027-01-03-00-00-00&quot;,&quot;minDateStr&quot;:&quot;0001-01-01-00-00-00&quot;,&quot;maxDateStr&quot;:&quot;9999-12-31-00-00-00&quot;,&quot;lastSetTextBoxValue&quot;:&quot;03/01/2027&quot;}"></span></td><td><a title="Open the calendar popup." href="#" id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_popupButton" class="rcCalPopup" role="button" aria-label="Choose Date">Open the calendar popup.</a><div id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_wrapper" style="display:none;">
+					<table id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar" cellspacing="0" class="RadCalendar RadCalendar_Default" border="0" role="dialog" aria-modal="true" aria-label="Choose Date">
+						<caption>
+							<span style="display:none;">Calendar</span>
+						</caption><thead>
+							<tr>
+								<td class="rcTitlebar" aria-live="polite"><table cellspacing="0" border="0">
+									<caption>
+										<span style="display:none;">Title and navigation</span>
+									</caption><thead>
+										<tr style="display:none;">
+											<th scope="col">Title and navigation</th>
+										</tr>
+									</thead><tbody>
+	<tr>
+		<td><a id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_FNP" class="t-button rcFastPrev" title="&lt;&lt;" href="#">&lt;&lt;</a></td><td><a id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_NP" class="t-button rcPrev" title="&lt;" href="#">&lt;</a></td><td id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Title" class="rcTitle" aria-live="polite">January 2027</td><td><a id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_NN" class="t-button rcNext" title="&gt;" href="#">&gt;</a></td><td><a id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_FNN" class="t-button rcFastNext" title="&gt;&gt;" href="#">&lt;&lt;</a></td>
+	</tr>
+</tbody>
+								</table></td>
+							</tr>
+						</thead><tbody>
+	<tr>
+		<td class="rcMain"><table id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top" class="rcMainTable" cellspacing="0" border="0" role="grid">
+	<caption>
+		<span style="display:none;">January 2027</span>
+	</caption><thead>
+		<tr class="rcWeek">
+			<th class="rcViewSel" scope="col">&nbsp;</th><th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_1" title="Monday" scope="col">M</th><th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_2" title="Tuesday" scope="col">T</th><th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_3" title="Wednesday" scope="col">W</th><th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_4" title="Thursday" scope="col">T</th><th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_5" title="Friday" scope="col">F</th><th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_6" title="Saturday" scope="col">S</th><th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_7" title="Sunday" scope="col">S</th>
+		</tr>
+	</thead><tbody>
+		<tr class="rcRow">
+			<th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_rs_1" scope="row">1</th><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_1" title="Monday, December 28, 2026"><a href="#">28</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_2" title="Tuesday, December 29, 2026"><a href="#">29</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_3" title="Wednesday, December 30, 2026"><a href="#">30</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_4" title="Thursday, December 31, 2026"><a href="#">31</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_5" title="Friday, January 01, 2027"><a href="#">1</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_6" title="Saturday, January 02, 2027"><a href="#">2</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_7" title="Sunday, January 03, 2027"><a href="#">3</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_rs_2" scope="row">2</th><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_1" title="Monday, January 04, 2027"><a href="#">4</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_2" title="Tuesday, January 05, 2027"><a href="#">5</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_3" title="Wednesday, January 06, 2027"><a href="#">6</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_4" title="Thursday, January 07, 2027"><a href="#">7</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_5" title="Friday, January 08, 2027"><a href="#">8</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_6" title="Saturday, January 09, 2027"><a href="#">9</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_7" title="Sunday, January 10, 2027"><a href="#">10</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_rs_3" scope="row">3</th><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_1" title="Monday, January 11, 2027"><a href="#">11</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_2" title="Tuesday, January 12, 2027"><a href="#">12</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_3" title="Wednesday, January 13, 2027"><a href="#">13</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_4" title="Thursday, January 14, 2027"><a href="#">14</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_5" title="Friday, January 15, 2027"><a href="#">15</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_6" title="Saturday, January 16, 2027"><a href="#">16</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_7" title="Sunday, January 17, 2027"><a href="#">17</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_rs_4" scope="row">4</th><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_1" title="Monday, January 18, 2027"><a href="#">18</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_2" title="Tuesday, January 19, 2027"><a href="#">19</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_3" title="Wednesday, January 20, 2027"><a href="#">20</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_4" title="Thursday, January 21, 2027"><a href="#">21</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_5" title="Friday, January 22, 2027"><a href="#">22</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_6" title="Saturday, January 23, 2027"><a href="#">23</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_7" title="Sunday, January 24, 2027"><a href="#">24</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_rs_5" scope="row">5</th><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_1" title="Monday, January 25, 2027"><a href="#">25</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_2" title="Tuesday, January 26, 2027"><a href="#">26</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_3" title="Wednesday, January 27, 2027"><a href="#">27</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_4" title="Thursday, January 28, 2027"><a href="#">28</a></td><td headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_5" title="Friday, January 29, 2027"><a href="#">29</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_6" title="Saturday, January 30, 2027"><a href="#">30</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_7" title="Sunday, January 31, 2027"><a href="#">31</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_rs_6" scope="row">6</th><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_1" title="Monday, February 01, 2027"><a href="#">1</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_2" title="Tuesday, February 02, 2027"><a href="#">2</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_3" title="Wednesday, February 03, 2027"><a href="#">3</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_4" title="Thursday, February 04, 2027"><a href="#">4</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_5" title="Friday, February 05, 2027"><a href="#">5</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_6" title="Saturday, February 06, 2027"><a href="#">6</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top_cs_7" title="Sunday, February 07, 2027"><a href="#">7</a></td>
+		</tr>
+	</tbody>
+</table></td>
+	</tr>
+</tbody>
+					</table><input type="hidden" name="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_SD" id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_SD" value="[]"><input type="hidden" name="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_AD" id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_AD" value="[[1,1,1],[9999,12,31],[2027,1,3]]">
+				</div></td>
+			</tr>
+		</tbody>
+	</table><input id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_ClientState" name="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_ClientState" type="hidden" value="{&quot;minDateStr&quot;:&quot;0001-01-01-00-00-00&quot;,&quot;maxDateStr&quot;:&quot;9999-12-31-00-00-00&quot;}" autocomplete="off">
+</div>
+
+<input name="ctl09$ctl00$ctl16$ctl00$eventDateFrom$NoJsDatePicker" type="text" value="03/01/2027" id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_NoJsDatePicker" class="sys-gen-date-input ">
+<input type="hidden" name="ctl09$ctl00$ctl16$ctl00$eventDateFrom$JavascriptEnabled" id="ctl09_ctl00_ctl16_ctl00_eventDateFrom_JavascriptEnabled" value="True">
+
+<script type="text/javascript">
+  if (window.addEventListener) // W3C standard
+  {
+    window.addEventListener('load', SetJSStatus, false); // NB **not** 'onload'
+  }
+  else if (document.attachEvent) // Microsoft
+  {
+    window.attachEvent('onload', SetJSStatus);
+  }
+
+  function SetJSStatus() {
+    document.getElementById("ctl09_ctl00_ctl16_ctl00_eventDateFrom_JavascriptEnabled").value = "True";
+  }
+</script>
+<style type="text/css"> 
+  .sys-gen-date-input { display:none !important; }
+</style>
+<noscript>
+  <style type='text/css'> 
+    .sys-gen-date-input { display:block !important; }
+    .sys-gen-raddatepicker { display:none !important; }
+  </style>
+</noscript>
+			<label class="short-label" for="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_dateInput">
+				To
+				<span class="visuallyhidden">
+					DD/MM/YYYY
+				</span>        
+			</label><div class="clearfix"></div>
+			<div id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_wrapper" class="RadPicker RadPicker_Default sys-gen-raddatepicker" style="display:inline-block;width:130px;">
+	<input style="visibility:hidden;display:block;float:right;margin:0 0 -1px -1px;width:1px;height:1px;overflow:hidden;border:0;padding:0;" id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker" name="ctl09$ctl00$ctl19$ctl00$eventDateTo$JsDatePicker" type="text" class="rdfd_ radPreventDecorate" value="" title="Visually hidden input created for functionality purposes."><table cellspacing="0" class="rcTable rcSingle" style="width:100%;">
+		<caption style="display:none;">
+			RadDatePicker
+		</caption><thead style="display:none;">
+			<tr>
+				<th scope="col">RadDatePicker</th>
+			</tr>
+		</thead><tbody>
+			<tr>
+				<td class="rcInputCell" style="width:100%;"><span id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_dateInput_wrapper" class="riSingle RadInput RadInput_Default" style="display:block;width:100%;"><input id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_dateInput" name="ctl09$ctl00$ctl19$ctl00$eventDateTo$JsDatePicker$dateInput" class="riTextBox riEnabled" placeholder="DD/MM/YYYY" type="text"><input id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_dateInput_ClientState" name="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_dateInput_ClientState" type="hidden" autocomplete="off" value="{&quot;enabled&quot;:true,&quot;emptyMessage&quot;:&quot;&quot;,&quot;validationText&quot;:&quot;&quot;,&quot;valueAsString&quot;:&quot;&quot;,&quot;minDateStr&quot;:&quot;0001-01-01-00-00-00&quot;,&quot;maxDateStr&quot;:&quot;9999-12-31-00-00-00&quot;,&quot;lastSetTextBoxValue&quot;:&quot;&quot;}"></span></td><td><a title="Open the calendar popup." href="#" id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_popupButton" class="rcCalPopup" role="button" aria-label="Choose Date">Open the calendar popup.</a><div id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_wrapper" style="display:none;">
+					<table id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar" cellspacing="0" class="RadCalendar RadCalendar_Default" border="0" role="dialog" aria-modal="true" aria-label="Choose Date">
+						<caption>
+							<span style="display:none;">Calendar</span>
+						</caption><thead>
+							<tr>
+								<td class="rcTitlebar" aria-live="polite"><table cellspacing="0" border="0">
+									<caption>
+										<span style="display:none;">Title and navigation</span>
+									</caption><thead>
+										<tr style="display:none;">
+											<th scope="col">Title and navigation</th>
+										</tr>
+									</thead><tbody>
+	<tr>
+		<td><a id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_FNP" class="t-button rcFastPrev" title="&lt;&lt;" href="#">&lt;&lt;</a></td><td><a id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_NP" class="t-button rcPrev" title="&lt;" href="#">&lt;</a></td><td id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Title" class="rcTitle" aria-live="polite">January 2027</td><td><a id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_NN" class="t-button rcNext" title="&gt;" href="#">&gt;</a></td><td><a id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_FNN" class="t-button rcFastNext" title="&gt;&gt;" href="#">&lt;&lt;</a></td>
+	</tr>
+</tbody>
+								</table></td>
+							</tr>
+						</thead><tbody>
+	<tr>
+		<td class="rcMain"><table id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top" class="rcMainTable" cellspacing="0" border="0" role="grid">
+	<caption>
+		<span style="display:none;">January 2027</span>
+	</caption><thead>
+		<tr class="rcWeek">
+			<th class="rcViewSel" scope="col">&nbsp;</th><th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_1" title="Monday" scope="col">M</th><th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_2" title="Tuesday" scope="col">T</th><th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_3" title="Wednesday" scope="col">W</th><th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_4" title="Thursday" scope="col">T</th><th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_5" title="Friday" scope="col">F</th><th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_6" title="Saturday" scope="col">S</th><th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_7" title="Sunday" scope="col">S</th>
+		</tr>
+	</thead><tbody>
+		<tr class="rcRow">
+			<th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_rs_1" scope="row">1</th><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_1" title="Monday, December 28, 2026"><a href="#">28</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_2" title="Tuesday, December 29, 2026"><a href="#">29</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_3" title="Wednesday, December 30, 2026"><a href="#">30</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_4" title="Thursday, December 31, 2026"><a href="#">31</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_5" title="Friday, January 01, 2027"><a href="#">1</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_6" title="Saturday, January 02, 2027"><a href="#">2</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_7" title="Sunday, January 03, 2027"><a href="#">3</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_rs_2" scope="row">2</th><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_1" title="Monday, January 04, 2027"><a href="#">4</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_2" title="Tuesday, January 05, 2027"><a href="#">5</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_3" title="Wednesday, January 06, 2027"><a href="#">6</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_4" title="Thursday, January 07, 2027"><a href="#">7</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_5" title="Friday, January 08, 2027"><a href="#">8</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_6" title="Saturday, January 09, 2027"><a href="#">9</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_7" title="Sunday, January 10, 2027"><a href="#">10</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_rs_3" scope="row">3</th><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_1" title="Monday, January 11, 2027"><a href="#">11</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_2" title="Tuesday, January 12, 2027"><a href="#">12</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_3" title="Wednesday, January 13, 2027"><a href="#">13</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_4" title="Thursday, January 14, 2027"><a href="#">14</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_5" title="Friday, January 15, 2027"><a href="#">15</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_6" title="Saturday, January 16, 2027"><a href="#">16</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_7" title="Sunday, January 17, 2027"><a href="#">17</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_rs_4" scope="row">4</th><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_1" title="Monday, January 18, 2027"><a href="#">18</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_2" title="Tuesday, January 19, 2027"><a href="#">19</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_3" title="Wednesday, January 20, 2027"><a href="#">20</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_4" title="Thursday, January 21, 2027"><a href="#">21</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_5" title="Friday, January 22, 2027"><a href="#">22</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_6" title="Saturday, January 23, 2027"><a href="#">23</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_7" title="Sunday, January 24, 2027"><a href="#">24</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_rs_5" scope="row">5</th><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_1" title="Monday, January 25, 2027"><a href="#">25</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_2" title="Tuesday, January 26, 2027"><a href="#">26</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_3" title="Wednesday, January 27, 2027"><a href="#">27</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_4" title="Thursday, January 28, 2027"><a href="#">28</a></td><td headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_5" title="Friday, January 29, 2027"><a href="#">29</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_6" title="Saturday, January 30, 2027"><a href="#">30</a></td><td class="rcWeekend" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_7" title="Sunday, January 31, 2027"><a href="#">31</a></td>
+		</tr><tr class="rcRow">
+			<th id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_rs_6" scope="row">6</th><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_1" title="Monday, February 01, 2027"><a href="#">1</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_2" title="Tuesday, February 02, 2027"><a href="#">2</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_3" title="Wednesday, February 03, 2027"><a href="#">3</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_4" title="Thursday, February 04, 2027"><a href="#">4</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_5" title="Friday, February 05, 2027"><a href="#">5</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_6" title="Saturday, February 06, 2027"><a href="#">6</a></td><td class="rcOtherMonth" headers="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top_cs_7" title="Sunday, February 07, 2027"><a href="#">7</a></td>
+		</tr>
+	</tbody>
+</table></td>
+	</tr>
+</tbody>
+					</table><input type="hidden" name="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_SD" id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_SD" value="[]"><input type="hidden" name="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_AD" id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_AD" value="[[1,1,1],[9999,12,31],[2027,1,3]]">
+				</div></td>
+			</tr>
+		</tbody>
+	</table><input id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_ClientState" name="ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_ClientState" type="hidden" value="{&quot;minDateStr&quot;:&quot;0001-01-01-00-00-00&quot;,&quot;maxDateStr&quot;:&quot;9999-12-31-00-00-00&quot;}" autocomplete="off">
+</div>
+
+<input name="ctl09$ctl00$ctl19$ctl00$eventDateTo$NoJsDatePicker" type="text" id="ctl09_ctl00_ctl19_ctl00_eventDateTo_NoJsDatePicker" class="sys-gen-date-input ">
+<input type="hidden" name="ctl09$ctl00$ctl19$ctl00$eventDateTo$JavascriptEnabled" id="ctl09_ctl00_ctl19_ctl00_eventDateTo_JavascriptEnabled" value="True">
+
+<script type="text/javascript">
+  if (window.addEventListener) // W3C standard
+  {
+    window.addEventListener('load', SetJSStatus, false); // NB **not** 'onload'
+  }
+  else if (document.attachEvent) // Microsoft
+  {
+    window.attachEvent('onload', SetJSStatus);
+  }
+
+  function SetJSStatus() {
+    document.getElementById("ctl09_ctl00_ctl19_ctl00_eventDateTo_JavascriptEnabled").value = "True";
+  }
+</script>
+<style type="text/css"> 
+  .sys-gen-date-input { display:none !important; }
+</style>
+<noscript>
+  <style type='text/css'> 
+    .sys-gen-date-input { display:block !important; }
+    .sys-gen-raddatepicker { display:none !important; }
+  </style>
+</noscript>
+			<label for="ctl09_ctl00_ctl21_ctl00_ctl00" class="hidden">
+				By Suburb
+			</label>	
+			<select size="4" name="ctl09$ctl00$ctl21$ctl00$ctl00" multiple="multiple" id="ctl09_ctl00_ctl21_ctl00_ctl00" class="scSearchInputBox hidden">
+	<option value="City Beach">City Beach</option>
+
+</select>
+			<label for="ctl09_ctl00_ctl23_ctl00_ctl00_msTextInput" id="ctl09_ctl00_ctl23_ctl00_ctl00_msTextLabel">
+				By Category
+			</label>			
+			<select size="4" name="ctl09$ctl00$ctl23$ctl00$ctl00" multiple="multiple" id="ctl09_ctl00_ctl23_ctl00_ctl00" class="scSearchInputBox">
+	<option value="Quarry">Quarry</option>
+	<option value="Ballet">Ballet</option>
+	<option value="Dance">Dance</option>
+	<option value="Music">Music</option>
+	<option value="Concert">Concert</option>
+	<option value="Schools">Schools</option>
+
+</select><section aria-labelledby="ctl09_ctl00_ctl23_ctl00_ctl00_msTextLabel"><div class="visuallyhidden" id="ctl09_ctl00_ctl23_ctl00_ctl00_msInputHelpText"><p>Type to filter available options. Press up and down arrow keys to move between options. Press Enter key to select or unselect an option. Multiple options may be selected. Selected options are placed above the input field.</p></div><section id="ctl09_ctl00_ctl23_ctl00_ctl00_msCurrentSelectedSection" aria-describedby="ctl09_ctl00_ctl23_ctl00_ctl00_msOptionTagsHelpText" tabindex="-1"><span class="visuallyhidden" id="ctl09_ctl00_ctl23_ctl00_ctl00_msOptionTagsHelpText">Currently selected options</span></section><div class="multi-select-options"></div></section><div id="ctl09_ctl00_ctl23_ctl00_ctl00_msWrap" class="multi-select-wrapper"><input id="ctl09_ctl00_ctl23_ctl00_ctl00_msTextInput" class="multi-select-text-input prevent-submit" aria-describedby="ctl09_ctl00_ctl23_ctl00_ctl00_msCurrentSelectedSection" autocomplete="off"><div class="autocomplete-suggestions" style="position: absolute; display: none; max-height: 300px; z-index: 9999;"></div></div>
+			<table id="ctl09_ctl00_ctl24_ctl00_ctl00" class="scSearchInputOption" border="0">
+	<tbody><tr>
+		<td><input id="ctl09_ctl00_ctl24_ctl00_ctl00_0" type="checkbox" name="ctl09$ctl00$ctl24$ctl00$ctl00$0"><label for="ctl09_ctl00_ctl24_ctl00_ctl00_0">Free</label></td>
+	</tr>
+</tbody></table>
+			<input type="submit" name="ctl09$ctl00$ctl25" value="Search">
+		</div>
+	</div>
+</div>
+</div>
+
+
+
+
+
+<p>&nbsp;</p>
+
+
+<!--normalTemplateEnd-->
+                            
+                            
+                            
+							            </div>
+						            </div>
+					            </div>
+                        
+                            </div>
+                        </div>
+                        <div class="back-to-top-container text-center">
+                            <a href="#body-top" id="back-to-top" style="right: -50px;"><i aria-hidden="true"></i><span class="js-visuallyhidden">Back to top</span></a>
+                        </div>
+                </div>
+            </div><!--groupTemplateEnd-->
+            <footer>
+                
+                    <div class="footer-outer-container footer-first-row">
+                        <div class="footer-container clearfix">
+                            <div class="grid grid-pad">
+                                <div class="col-xs-12 col-s-6 col-m-4 col-lg-4">
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Contact us</h3>
+			
+	<p><strong>Quarry Amphitheatre</strong><br>
+1 Waldron Drive<br>
+<span style="font-size: 1em; font-family: inherit;">City Beach WA 6015</span></p>
+<p><span style="font-size: 1em; font-family: inherit;"><a href="https://www.google.com.au/maps/place/Quarry+Amphitheatre/@-31.9395368,115.7751908,17z/data=!3m1!4b1!4m5!3m4!1s0x2a32a5f0ef59f207:0x8fe1c7f79207ce6!8m2!3d-31.9395368!4d115.7773795" target="_blank" aria-describedby="new-window-0" class="opens-in-new-tab">View map</a></span></p>
+<p><span style="font-family: inherit;">Tel: (08) 9285 3190<br>
+Email: <a href="mailto:admin@quarryamphitheatre.com.au">admin@quarryamphitheatre.com.au</a></span></p>
+<p><span style="font-size: 1em; font-family: inherit;">PO Box 15<br>
+Floreat WA 6014</span></p>
+
+
+	<ul class="footer-links with-icons ">   </ul>
+	
+</div><div class="col-xs-12 col-s-6 col-m-4 col-lg-4">
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Connect &amp; Share</h3>
+			
+	<p>&nbsp;</p>
+
+
+	<ul class="footer-links with-icons social-media-links">  <li class="footer-link-facebook">
+	<a href="https://www.facebook.com/quarryamphitheatre/" target="_blank" aria-describedby="new-window-0" class="opens-in-new-tab">
+<i aria-hidden="true"></i>Like us on Facebook
+</a>
+</li>
+          <li class="footer-link-">
+	<a href="https://www.instagram.com/quarryamphitheatre/?hl=en" target="_blank" aria-describedby="new-window-0" class="opens-in-new-tab">
+<i aria-hidden="true"></i>Instagram
+</a>
+</li>
+           </ul>
+	
+</div><div class="col-xs-12 col-s-6 col-m-4 col-lg-4">
+	
+			<h2 class="visuallyhidden">Site Footer</h2>
+			<h3 class="footer-title">Privacy &amp; Information Collection</h3>
+			
+	<p>The Quarry Amphitheatre (the Town) collects your personal details to process your request, and as required by law. Links on this Web site may be operated by other entities and by visiting these external sites you do so at your own risk. If you would like to know more about how the Town handles your personal information, please see the&nbsp;<a href="https://www.quarryamphitheatre.com.au/Site-pages/Privacy-and-Information-Collection-Statement" data-auth="NotApplicable" id="OWA7c1af124-b611-2258-f38f-0107b3c44794" data-linkindex="0" title="https://www.quarryamphitheatre.com.au/Site-pages/Privacy-and-Information-Collection-Statement" name="OWA7c1af124-b611-2258-f38f-0107b3c44794">Privacy and Information Collection Statement</a>.</p>
+<p>&nbsp;</p>
+
+
+	<ul class="footer-links with-icons ">   </ul>
+	
+</div>
+                            </div>
+                        </div>
+                    </div>
+                
+                <div class="footer-outer-container footer-second-row">
+                    <div class="footer-container clearfix">
+                        <div class="grid grid-pad footer-secondary-links">
+                            <div class="col-xs-12 col-m-7">
+                                
+                                    
+                                
+                            </div>
+                            <div class="col-xs-12 col-m-5 powered-by">
+                                <div class="right">
+                                    © 2027 Town of Cambridge&nbsp;|&nbsp;<span class="powered-by">Powered by <a href="https://granicus.com/solution/govaccess/opencities/" target="_blank" aria-describedby="new-window-0" class="opens-in-new-tab">Granicus</a></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <div id="oc-aria-status" role="status" class="visuallyhidden"></div></footer>
+        </div>
+    </div>
+
+    <script src="/files/oc-resources/5c096980-f214-41af-a599-6884c61d14fd/JsTextSnippets.js?ocsvclang=en-AU" type="text/javascript"></script><script></script>
+    
+    
+    <script>
+  (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
+  (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
+  m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
+  })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
+
+  ga('create', 'UA-12053752-2', 'auto');
+  ga('send', 'pageview');
+
+</script>
+    
+    
+
+<script type="text/javascript">
+//<![CDATA[
+window.__TsmHiddenField = $get('ctl04_seamless_script_manager_TSM');Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadDateInput, {"_displayText":"03/01/2027","_focused":false,"_initialValueAsText":"2027-01-03-00-00-00","_postBackEventReferenceScript":"__doPostBack(\u0027ctl09$ctl00$ctl16$ctl00$eventDateFrom$JsDatePicker\u0027,\u0027\u0027)","_skin":"Default","_validationText":"2027-01-03-00-00-00","clientStateFieldID":"ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_dateInput_ClientState","dateFormat":"dd/MM/yyyy","dateFormatInfo":{"DayNames":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"MonthNames":["January","February","March","April","May","June","July","August","September","October","November","December",""],"AbbreviatedDayNames":["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],"AbbreviatedMonthNames":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec",""],"AMDesignator":"AM","PMDesignator":"PM","DateSeparator":"/","TimeSeparator":":","FirstDayOfWeek":1,"DateSlots":{"Month":1,"Year":2,"Day":0},"ShortYearCenturyEnd":2029,"TimeInputOnly":false,"MonthYearOnly":false},"displayDateFormat":"dd/MM/yyyy","enabled":true,"incrementSettings":{InterceptArrowKeys:true,InterceptMouseWheel:true,Step:1},"maxDate":"9999-12-31-00-00-00","minDate":"0001-01-01-00-00-00","styles":{HoveredStyle: ["width:100%;", "riTextBox riHover"],InvalidStyle: ["width:100%;", "riTextBox riError"],DisabledStyle: ["width:100%;", "riTextBox riDisabled"],FocusedStyle: ["width:100%;", "riTextBox riFocused"],EmptyMessageStyle: ["width:100%;", "riTextBox riEmpty"],ReadOnlyStyle: ["width:100%;", "riTextBox riRead"],EnabledStyle: ["width:100%;", "riTextBox riEnabled"]}}, null, null, $get("ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_dateInput"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadCalendar, {"_DayRenderChangedDays":{},"_FormatInfoArray":[["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],["January","February","March","April","May","June","July","August","September","October","November","December",""],["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec",""],"dddd, d MMMM yyyy h:mm:ss tt","dddd, d MMMM yyyy","h:mm:ss tt","d MMMM","ddd, dd MMM yyyy HH\u0027:\u0027mm\u0027:\u0027ss \u0027GMT\u0027","d/MM/yyyy","h:mm tt","yyyy\u0027-\u0027MM\u0027-\u0027dd\u0027T\u0027HH\u0027:\u0027mm\u0027:\u0027ss","yyyy\u0027-\u0027MM\u0027-\u0027dd HH\u0027:\u0027mm\u0027:\u0027ss\u0027Z\u0027","MMMM yyyy","AM","PM","/",":",1],"_ViewRepeatableDays":{},"_ViewsHash":{"ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_Top" : [[2027,1,1], 1]},"_calendarWeekRule":0,"_culture":"en-AU","_enableKeyboardNavigation":true,"_enableViewSelector":false,"_firstDayOfWeek":7,"_postBackCall":"__doPostBack(\u0027ctl09$ctl00$ctl16$ctl00$eventDateFrom$JsDatePicker$calendar\u0027,\u0027@@\u0027)","_rangeSelectionMode":0,"_showRowHeaders":true,"clientStateFieldID":"ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar_ClientState","enableMultiSelect":false,"enabled":true,"fastNavigationStep":12,"monthYearNavigationSettings":["Today","OK","Cancel","Date is out of range.","False","True","300","1","300","1","False"],"skin":"Default","specialDaysArray":[],"stylesHash":{"DayStyle": ["", ""],"CalendarTableStyle": ["", "rcMainTable"],"OtherMonthDayStyle": ["", "rcOtherMonth"],"TitleStyle": ["", ""],"SelectedDayStyle": ["", "rcSelected"],"SelectorStyle": ["", ""],"DisabledDayStyle": ["", "rcDisabled"],"OutOfRangeDayStyle": ["", "rcOutOfRange"],"WeekendDayStyle": ["", "rcWeekend"],"DayOverStyle": ["", "rcHover"],"FastNavigationStyle": ["", "RadCalendarMonthView RadCalendarMonthView_Default"],"ViewSelectorStyle": ["", "rcViewSel"]},"useColumnHeadersAsSelectors":false,"useRowHeadersAsSelectors":false}, null, null, $get("ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadDatePicker, {"_PopupButtonSettings":{ ResolvedImageUrl : "", ResolvedHoverImageUrl : ""},"_animationSettings":{ShowAnimationDuration:300,ShowAnimationType:1,HideAnimationDuration:300,HideAnimationType:1},"_enableKeyboardNavigation":false,"_popupControlID":"ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_popupButton","clientStateFieldID":"ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_ClientState","focusedDate":"2027-01-03-00-00-00","maxDate":"9999-12-31-00-00-00","minDate":"0001-01-01-00-00-00"}, null, {"calendar":"ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_calendar","dateInput":"ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker_dateInput"}, $get("ctl09_ctl00_ctl16_ctl00_eventDateFrom_JsDatePicker"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadDateInput, {"_displayText":"","_focused":false,"_initialValueAsText":"","_postBackEventReferenceScript":"__doPostBack(\u0027ctl09$ctl00$ctl19$ctl00$eventDateTo$JsDatePicker\u0027,\u0027\u0027)","_skin":"Default","_validationText":"","clientStateFieldID":"ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_dateInput_ClientState","dateFormat":"dd/MM/yyyy","dateFormatInfo":{"DayNames":["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],"MonthNames":["January","February","March","April","May","June","July","August","September","October","November","December",""],"AbbreviatedDayNames":["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],"AbbreviatedMonthNames":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec",""],"AMDesignator":"AM","PMDesignator":"PM","DateSeparator":"/","TimeSeparator":":","FirstDayOfWeek":1,"DateSlots":{"Month":1,"Year":2,"Day":0},"ShortYearCenturyEnd":2029,"TimeInputOnly":false,"MonthYearOnly":false},"displayDateFormat":"dd/MM/yyyy","enabled":true,"incrementSettings":{InterceptArrowKeys:true,InterceptMouseWheel:true,Step:1},"maxDate":"9999-12-31-00-00-00","minDate":"0001-01-01-00-00-00","styles":{HoveredStyle: ["width:100%;", "riTextBox riHover"],InvalidStyle: ["width:100%;", "riTextBox riError"],DisabledStyle: ["width:100%;", "riTextBox riDisabled"],FocusedStyle: ["width:100%;", "riTextBox riFocused"],EmptyMessageStyle: ["width:100%;", "riTextBox riEmpty"],ReadOnlyStyle: ["width:100%;", "riTextBox riRead"],EnabledStyle: ["width:100%;", "riTextBox riEnabled"]}}, null, null, $get("ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_dateInput"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadCalendar, {"_DayRenderChangedDays":{},"_FormatInfoArray":[["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],["January","February","March","April","May","June","July","August","September","October","November","December",""],["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec",""],"dddd, d MMMM yyyy h:mm:ss tt","dddd, d MMMM yyyy","h:mm:ss tt","d MMMM","ddd, dd MMM yyyy HH\u0027:\u0027mm\u0027:\u0027ss \u0027GMT\u0027","d/MM/yyyy","h:mm tt","yyyy\u0027-\u0027MM\u0027-\u0027dd\u0027T\u0027HH\u0027:\u0027mm\u0027:\u0027ss","yyyy\u0027-\u0027MM\u0027-\u0027dd HH\u0027:\u0027mm\u0027:\u0027ss\u0027Z\u0027","MMMM yyyy","AM","PM","/",":",1],"_ViewRepeatableDays":{},"_ViewsHash":{"ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_Top" : [[2027,1,1], 1]},"_calendarWeekRule":0,"_culture":"en-AU","_enableKeyboardNavigation":true,"_enableViewSelector":false,"_firstDayOfWeek":7,"_postBackCall":"__doPostBack(\u0027ctl09$ctl00$ctl19$ctl00$eventDateTo$JsDatePicker$calendar\u0027,\u0027@@\u0027)","_rangeSelectionMode":0,"_showRowHeaders":true,"clientStateFieldID":"ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar_ClientState","enableMultiSelect":false,"enabled":true,"fastNavigationStep":12,"monthYearNavigationSettings":["Today","OK","Cancel","Date is out of range.","False","True","300","1","300","1","False"],"skin":"Default","specialDaysArray":[],"stylesHash":{"DayStyle": ["", ""],"CalendarTableStyle": ["", "rcMainTable"],"OtherMonthDayStyle": ["", "rcOtherMonth"],"TitleStyle": ["", ""],"SelectedDayStyle": ["", "rcSelected"],"SelectorStyle": ["", ""],"DisabledDayStyle": ["", "rcDisabled"],"OutOfRangeDayStyle": ["", "rcOutOfRange"],"WeekendDayStyle": ["", "rcWeekend"],"DayOverStyle": ["", "rcHover"],"FastNavigationStyle": ["", "RadCalendarMonthView RadCalendarMonthView_Default"],"ViewSelectorStyle": ["", "rcViewSel"]},"useColumnHeadersAsSelectors":false,"useRowHeadersAsSelectors":false}, null, null, $get("ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar"));
+});
+Sys.Application.add_init(function() {
+    $create(Telerik.Web.UI.RadDatePicker, {"_PopupButtonSettings":{ ResolvedImageUrl : "", ResolvedHoverImageUrl : ""},"_animationSettings":{ShowAnimationDuration:300,ShowAnimationType:1,HideAnimationDuration:300,HideAnimationType:1},"_enableKeyboardNavigation":false,"_popupControlID":"ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_popupButton","clientStateFieldID":"ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_ClientState","focusedDate":"2027-01-03-00-00-00","maxDate":"9999-12-31-00-00-00","minDate":"0001-01-01-00-00-00"}, null, {"calendar":"ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_calendar","dateInput":"ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker_dateInput"}, $get("ctl09_ctl00_ctl19_ctl00_eventDateTo_JsDatePicker"));
+});
+//]]>
+</script>
+</form>
+
+</body></html>
