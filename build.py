@@ -84,7 +84,7 @@ NZ_PAGES = ("index.html", "gigs/", "gig/", "venues/", "artists/", "this-weekend.
 # Pages both countries share: src/nz.py puts a copy with New Zealand's menu and footer on livelouder.co.nz. Google is told
 # the livelouder.com.au one is the original. Anything not listed (scene, genres, on sale) is Australian: links to it open livelouder.com.au.
 NZ_SHARED = ("news/", "stories/", "out-soon.html", "most-wanted.html", "picks.html", "my-gigs.html", "messages.html", "search.html", "submit-a-gig.html",
-             "about.html", "how-we-work.html", "contact.html", "privacy.html", "terms.html", "photo-credits.html")
+             "about.html", "how-we-work.html", "contact.html", "privacy.html", "terms.html", "photo-credits.html", "for-venues.html")
 NOW_UTC = dt.datetime.now(dt.timezone.utc).replace(tzinfo=None)
 if os.environ.get("LL_NOW"): NOW_UTC = dt.datetime.fromisoformat(os.environ["LL_NOW"])   # testing: build as if it were another day
 try:
@@ -925,7 +925,7 @@ elif NZ_LIVE:
 MEGA_PAGE = {h: (sec, n) for sec, cols in MEGA.items() for _, links in cols for n, h, _ in links}
 # Pages that live under each menu item (for highlighting the menu, and the small sub-menu under the header).
 NAV_GROUP = {"this-weekend.html": "gigs/index.html", "on-sale.html": "gigs/index.html", "genres/index.html": "gigs/index.html",
-             "gigs/regional.html": "gigs/index.html", "venues/index.html": "gigs/index.html", "submit-a-gig.html": "gigs/index.html",
+             "gigs/regional.html": "gigs/index.html", "venues/index.html": "gigs/index.html", "submit-a-gig.html": "gigs/index.html", "for-venues.html": "gigs/index.html",
              "artists/index.html": "tours.html", "scene/tours.html": "tours.html", "most-wanted.html": "out-soon.html", "picks.html": "out-soon.html",
              "stories/index.html": "news/index.html", "scene/ones-to-watch.html": "scene/index.html", "scene/labels/index.html": "scene/index.html",
              "your-band.html": "tours.html"}
@@ -2801,6 +2801,7 @@ page("venues/index.html", f"Live music venues in {CN}: every venue's gig guide |
 <section class="band tband"><div class="wrap"><p class="bcount" id="vcount" aria-live="polite">{len(venues):,} venues</p>
 <div class="pcg" id="vcards">{"".join(venue_card(k, v, i) for i, (k, v) in enumerate(_vsorted))}</div>
 <button type="button" class="morebtn" id="vmore">Show more venues</button>
+<p class="note addgig">Run one of these venues? <a href="/for-venues.html">Email us your gigs →</a></p>
 <div style="max-width:720px;margin-top:32px">{venue_form(title="Missing a venue?", intro="Tell us the venues that put on bands near you, and we'll add their gigs.")}</div></div></section>""", "venues/index.html",
      extra_head='<script src="/gigsui.js" defer></script>')
 
@@ -3876,6 +3877,7 @@ sg = f"""<section class="page-title"><div class="wrap"><h1>Submit a gig</h1><p>P
 <span class="gcd"><b id="sgd">–</b><small id="sgm"></small></span><span class="gcin"><strong id="sga">Your band</strong><span id="sgw">Venue, city</span></span></div>
 <p class="note">We'll swap in a photo of the artist if we can find one.</p></div>
 <div class="card"><h3>What happens next</h3><ol class="steps"><li>We check the ticket link overnight.</li><li>It goes live with the next morning's update, usually by 7am.</li><li>It shows up in the gig guide, on the venue page and on the city or town page.</li><li>Anyone following the artist gets an email about it.</li></ol></div>
+<div class="card"><h3>Run a venue?</h3><p>Email us your whole gig calendar and we'll put it in for you.</p><a class="btn ghost" href="/for-venues.html">How it works</a></div>
 <div class="card"><h3>Got a whole tour?</h3><p>Send each date separately. It only takes a minute each, and every show gets its own spot in the right city.</p></div>
 {venue_form(title="Run a venue? Add it once", intro="Tell us your venue and where you list your gigs (website, Oztix, Humanitix, Moshtix). We'll check it regularly and add every show automatically, so you don't have to send each one.")}</aside></div></section>"""
 page("submit-a-gig.html", "Submit a gig: add your show to the gig guide | Live Louder",
@@ -3883,6 +3885,26 @@ page("submit-a-gig.html", "Submit a gig: add your show to the gig guide | Live L
      extra_head='<script src="/gigsui.js" defer></script>')
 page("gig-thanks.html", "Thanks for your gig | Live Louder", "Thanks for sending in your gig.",
      '<section class="page-title"><div class="wrap"><h1>Got it, thanks</h1><p>We\'ll check your gig overnight and it should be in the gig guide by 7am tomorrow. Got another date? <a style="color:#fff" href="/submit-a-gig.html">Add another gig</a>.</p></div></section>')
+
+# ---------------------------------------------------------------- for venues: email us your gigs (Jan 2027)
+# Linked from Submit a gig, Venues and Contact only: a menu or footer link would change every page at once (see ROLLOUT_PHASE).
+# How the emails are handled: tasks/email/gig_emails.md.
+_vmail = ("mailto:hello@livelouder.com.au?subject=" + quote("Gigs at [your venue]") + "&body=" + quote(
+    "Venue:\r\nTown and state:\r\n\r\nDate:\r\nArtist and supports:\r\nStart time:\r\nTicket link and price, or free entry:\r\n\r\n(Copy the last four lines for each gig, or just attach your calendar.)"))
+fv = f"""<section class="page-title"><div class="wrap"><h1>Run a venue? Email us your gigs</h1><p>Send us your gig calendar and we'll list your live music. It's free.</p></div></section>
+<section class="band"><div class="wrap split"><div class="article">
+<p class="lead answer">Email your gigs to <a href="{e(_vmail)}">hello@livelouder.com.au</a>. Send them in whatever form you already have: a list typed in the email, a spreadsheet or a PDF. There's nothing to fill in and no account to make.</p>
+<p><a class="btn" style="text-decoration:none" href="{e(_vmail)}">Email us your gigs</a></p>
+<h2>What to put in it</h2><ul class="tips"><li>Your venue's name and town</li><li>The band or artist, and any supports</li><li>The date and start time</li><li>The ticket link and price, or "free entry"</li></ul>
+<p>If your calendar is a poster, please type the dates in the email as well, so we don't misread anything.</p>
+<h2>Send it once a month, or whenever it changes</h2><p>If you already email a gig guide to your regulars, you can add hello@livelouder.com.au to that list. If a gig moves, sells out or is cancelled, email the same address and we'll fix the listing.</p>
+<h2>Pictures</h2><p>Band photos are welcome. Only send ones the band or photographer is happy for us to use, and tell us who to credit.</p>
+<h2>What we list</h2><p>Live music of every size, from a solo act in the front bar to a sold-out band room. Please leave out trivia, comedy and bingo nights.</p></div>
+<aside class="side"><div class="card"><h3>What happens next</h3><ol class="steps"><li>We read new emails every day and check the details.</li><li>Your gigs go into the gig guide, and onto your venue's page and your town's page.</li><li>The ticket button goes to your own ticket link.</li></ol></div>
+<div class="card"><h3>Just one gig?</h3><p>You can use the form instead.</p><a class="btn ghost" href="/submit-a-gig.html">Submit a gig</a></div>
+<div class="card"><h3>Already listed?</h3><p>Find your venue on the <a href="/venues/index.html">venues page</a>. If something's wrong, or you'd rather not be listed, email us and we'll sort it out.</p></div></aside></div></section>"""
+page("for-venues.html", "For venues: email us your gigs | Live Louder",
+     "Run a live music venue? Email your gig calendar to Live Louder in any format and we'll list your gigs for free.", fv, "gigs/index.html")
 
 # ---------------------------------------------------------------- genres
 def genre_tiles(gs):
@@ -4128,7 +4150,7 @@ ct = """<section class="page-title"><div class="wrap"><h1>Contact</h1><p>Bands, 
 <section class="band"><div class="article">
 <p class="lead answer">Email <a href="mailto:hello@livelouder.com.au">hello@livelouder.com.au</a> for anything to do with Live Louder. We read everything and usually reply within a couple of days.</p>
 <h2>Add or fix a gig</h2><p>Use <a href="/submit-a-gig.html">Submit a gig</a> to add a show. If a date, time, venue or ticket link is wrong, email us the page address and what needs changing and we'll fix it, usually the same day.</p>
-<h2>Venues</h2><p>Missing venue, wrong address, or a gig guide page we should be reading? Email us, or use the venue form on any <a href="/gigs/regional.html">regional gigs</a> page.</p>
+<h2>Venues</h2><p><a href="/for-venues.html">Email us your gig calendar</a> and we'll list your gigs for free. Missing venue, wrong address, or a gig guide page we should be reading? Email us, or use the venue form on any <a href="/gigs/regional.html">regional gigs</a> page.</p>
 <h2>News, tours and releases</h2><p>Send tour announcements, festival line-ups and vinyl release news to the same address. Links to the official announcement help us move faster.</p>
 <h2>Privacy and your account</h2><p>See our <a href="/privacy.html">privacy page</a> for what we keep and how to delete it, and our <a href="/terms.html">terms of use</a> for the rules on what you can post.</p>
 <p class="note">Live Louder is run from the Blue Mountains, NSW. See <a href="/about.html">About</a> and <a href="/how-we-work.html">How we work</a>.</p></div></section>"""
@@ -4256,7 +4278,7 @@ for icon in (ROOT / "src/icons").iterdir():
     "description": "Australian gigs, your friends, and your records in one place.", "background_color": "#141414", "theme_color": "#141414",
     "shortcuts": [{"name": "Tonight near me", "url": "/gigs/index.html?tonight=1"}, {"name": "My gigs", "url": "/my-gigs.html"}, {"name": "Messages", "url": "/messages.html"}, {"name": "Gig guide", "url": "/gigs/index.html"}, {"name": "This weekend", "url": "/this-weekend.html"}],
     "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}))
-urls = ["", "news/", "gigs/", "on-sale.html", "presales.html", "safe-tickets.html", "this-weekend.html", "tours.html", "festivals/", "genres/", "out-soon.html", "most-wanted.html", "stories/", "submit-a-gig.html", "about.html", "privacy.html", "terms.html", "contact.html", "how-we-work.html", "weekly.html"] \
+urls = ["", "news/", "gigs/", "on-sale.html", "presales.html", "safe-tickets.html", "this-weekend.html", "tours.html", "festivals/", "genres/", "out-soon.html", "most-wanted.html", "stories/", "submit-a-gig.html", "for-venues.html", "about.html", "privacy.html", "terms.html", "contact.html", "how-we-work.html", "weekly.html"] \
     + [f"genres/{slug(g)}.html" for g in GENRE_LIST] \
     + [gig_path(x)[1:] for x in shows] \
     + [f"news/{n['slug']}.html" for n in news] + [f"gigs/{slug(c)}.html" for c in MAIN_CITIES] + [f"gigs/{slug(c)}-this-weekend.html" for c in MAIN_CITIES] \
