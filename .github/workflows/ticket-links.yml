@@ -5,6 +5,8 @@
 name: Ticket links
 
 on:
+  # Netlify starts it on time at 5:41am Sydney (netlify/functions/ticket-links-trigger.mjs). GitHub's own timer below
+  # runs hours late, so it's only a backup (see the check job).
   schedule:
     - cron: "41 18 * * *"   # ~5:41am Sydney in summer, after the morning gig fetcher, before the 7am rebuild
   workflow_dispatch:
@@ -22,7 +24,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # GitHub's own timer is only a backup: skip it when the run Netlify started in the last 9 hours went through.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      skip: ${{ steps.recent.outputs.skip }}
+    steps:
+      - id: recent
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '9 hours ago' +%FT%TZ)
+          # if GitHub can't answer, run the job anyway
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/ticket-links.yml/runs?event=workflow_dispatch&status=success&per_page=20" \
+            --jq "[.workflow_runs[] | select(.created_at > \"$since\")] | length") || n=0
+          echo "$n good run(s) started by Netlify since $since"
+          if [ "$n" -gt 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+
   resolve:
+    needs: check
+    if: ${{ !cancelled() && needs.check.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:

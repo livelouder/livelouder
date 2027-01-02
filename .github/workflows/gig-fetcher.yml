@@ -3,8 +3,11 @@
 # plain-text copy of every page on the `fetch-cache` branch for Claude's scheduled tasks.
 # Commits say [skip netlify]: the 7am rebuild publishes the changes (no extra deploys).
 name: Gig fetcher
+run-name: Gig fetcher${{ inputs.mode == 'probe' && ' (probe)' || '' }}
 
 on:
+  # Netlify starts it on time at 4:23am and 1:23pm Sydney (netlify/functions/gig-fetcher-trigger.mjs). GitHub's own
+  # timers below run 3 to 8 hours late, so they're only a backup (see the check job).
   schedule:
     - cron: "23 17 * * *"   # ~4:23am Sydney in summer (3:23am in winter), before the 7am rebuild
     - cron: "23 2 * * *"    # ~1:23pm Sydney in summer (12:23pm in winter)
@@ -27,7 +30,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # GitHub's own timer is only a backup: skip it when the run Netlify started in the last 9 hours went through.
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      skip: ${{ steps.recent.outputs.skip }}
+    steps:
+      - id: recent
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          since=$(date -u -d '9 hours ago' +%FT%TZ)
+          # if GitHub can't answer, run the job anyway
+          n=$(gh api "repos/${{ github.repository }}/actions/workflows/gig-fetcher.yml/runs?event=workflow_dispatch&status=success&per_page=20" \
+            --jq "[.workflow_runs[] | select(.created_at > \"$since\" and (.display_title | contains(\"probe\") | not))] | length") || n=0
+          echo "$n good run(s) started by Netlify since $since"
+          if [ "$n" -gt 0 ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; fi
+
   fetch:
+    needs: check
+    if: ${{ !cancelled() && needs.check.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 115
     steps:
