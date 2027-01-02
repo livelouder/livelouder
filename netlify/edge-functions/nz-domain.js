@@ -7,7 +7,7 @@ import pages from "../nz-pages.json" with { type: "json" };   // written by the 
 
 const AU = "https://livelouder.com.au", NZ = "https://livelouder.co.nz";
 const DIRS = ["artists", "festivals", "gig", "gigs", "news", "stories", "venues"];                    // folders in site/nz/
-const PAGES = ["about", "contact", "how-we-work", "messages", "most-wanted", "my-gigs", "out-soon", "photo-credits", "picks",
+const PAGES = ["about", "contact", "for-venues", "how-we-work", "messages", "most-wanted", "my-gigs", "out-soon", "photo-credits", "picks",
   "privacy", "search", "submit-a-gig", "terms", "this-weekend", "tours"];                                // pages in site/nz/
 const AUSSIE = ["scene", "genres", "on-sale", "presales", "weekly", "your-band", "safe-tickets"];  // open livelouder.com.au
 

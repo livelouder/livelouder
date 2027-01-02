@@ -1208,7 +1208,7 @@ document.addEventListener('click', async ev => {
     const x = document.querySelector('[data-xc]'); if (x) return x.dataset.xc;
     const p = location.pathname.replace(/^\/nz(?=\/)/, '').replace(/index\.html$/, '').replace(/\.html$/, ''), top = p.split('/')[1] || '';
     if (NZL && top === 'news' && /co\.nz/.test((document.querySelector('link[rel=canonical]') || {}).href || '')) return '/news/';   // a story only this site has
-    if (/^(news|stories|u|about|contact|how-we-work|messages|most-wanted|my-gigs|out-soon|photo-credits|picks|privacy|search|submit-a-gig|terms|this-weekend|tours)$/.test(top)) return p + location.search + location.hash;
+    if (/^(news|stories|u|about|contact|for-venues|how-we-work|messages|most-wanted|my-gigs|out-soon|photo-credits|picks|privacy|search|submit-a-gig|terms|this-weekend|tours)$/.test(top)) return p + location.search + location.hash;
     if (top === 'gigs' || top === 'gig') return '/gigs/' + (/regional$/.test(p) ? 'regional' : '');
     return top === 'artists' || top === 'venues' || top === 'festivals' ? `/${top}/` : '/';
   };
