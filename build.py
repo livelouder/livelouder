@@ -156,10 +156,18 @@ TICKET_LINKS = json.loads((ROOT / "data/ticket_links.json").read_text()) if (ROO
 import importlib.util as _ilu
 _spec = _ilu.spec_from_file_location("resolve_tickets", ROOT / "scripts/fetcher/resolve_tickets.py")
 _rt = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_rt)
+# One Ticketmaster "venueartist" page given to several different shows is right for one of them at most (Jan 2027: nine State
+# Theatre shows shared one), so those shows keep their venue's own page instead.
+_TL_SHOWS = {}
+for _k, _v in TICKET_LINKS.items():
+    if isinstance(_v, dict) and "/venueartist/" in (_v.get("to") or ""):
+        _TL_SHOWS.setdefault(re.sub(r"^https?|\?.*$", "", _v["to"]), set()).add(_k.split("|")[0])
+_TL_SHARED = {k_ for k_, v_ in _TL_SHOWS.items() if len(v_) > 1}
 def real_ticket(u, city=""):
     """The seller's own page for this show if the Ticket links job found one, else the link as it was."""
     if not u: return u
     to = (TICKET_LINKS.get(f"{u}|{city}") or TICKET_LINKS.get(u) or {}).get("to")
+    if to and re.sub(r"^https?|\?.*$", "", to) in _TL_SHARED: return u
     return _rt.tidy(to) if to and _rt.is_seller_event(to) else u
 # The venue gig finder often already has the seller's own page for a tour date (e.g. AXS from the Hordern's site),
 # even when the tour's link is only a promoter sign-up page. Same artist + same date = same show.
@@ -393,11 +401,13 @@ shows += [s for s in sub_ok if (slug(s["artist"]), s["date"], s["city"]) not in 
 found = json.loads((ROOT / "data/gigs_found.json").read_text()) if (ROOT / "data/gigs_found.json").exists() else []
 for _g in found:
     if _g.get("url"): _g["url"] = real_ticket(_g["url"], _g.get("city", ""))
+    # Some venues' pages still give http:// links. Those gigs count too (until Jan 2027 they were silently left out); the big sellers all have https.
+    if re.match(r"http://www\.(ticketmaster\.(com\.au|co\.nz)|songkick\.com)/", _g.get("url", "")): _g["url"] = "https" + _g["url"][4:]
 have_keys = {(slug(s["artist"]), s["date"], s["city"]) for s in shows}
 n_found = 0
 for x in found:
     try:
-        if not (x.get("artist") and x.get("venue") and x.get("city") and x.get("url", "").startswith("https://")
+        if not (x.get("artist") and x.get("venue") and x.get("city") and x.get("url", "").startswith(("https://", "http://"))
                 and re.fullmatch(r"\d{4}-\d{2}-\d{2}", x.get("date", "")) and x["date"] >= TODAY_S):
             continue
         k = (slug(x["artist"]), x["date"], x["city"])
