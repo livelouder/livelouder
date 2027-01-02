@@ -12,6 +12,9 @@ The address is an alias on Mick's Gmail. Two Gmail labels keep track (set them o
 
 Search (Gmail connector), all pages:
 `{to:hello@livelouder.com.au cc:hello@livelouder.com.au deliveredto:hello@livelouder.com.au} -from:hello@livelouder.com.au -from:mick@heathenrecords.com.au newer_than:21d -label:live-louder-gigs-checked -label:live-louder-gigs-to-approve`
+Then replies that went to Mick's own address instead (Mick asked for this on 2 Jan 2027: when he answers a venue from mick@, their reply goes there), all pages:
+`to:mick@heathenrecords.com.au {"Live Louder" "livelouder.com.au" "livelouder.co.nz"} subject:re -from:mick@heathenrecords.com.au -from:hello@livelouder.com.au -from:noreply -from:no-reply -from:sc-noreply newer_than:21d -label:live-louder-gigs-checked -label:live-louder-gigs-to-approve`
+This is Mick's work inbox for his record store too, so only open and label replies to Live Louder emails. Leave anything else there alone, unlabelled, and don't mention it.
 Then the ones still waiting: `label:live-louder-gigs-to-approve`.
 
 Read each likely one in full (get_thread; read attachments such as a PDF or spreadsheet gig list too). Label the rest `Gigs checked`:
@@ -34,15 +37,17 @@ Leave out past gigs and things that aren't live music (comedy and theatre aren't
 For each one:
 - See if it's already on the site: search data/gigs_found.json, data/tours.json, data/festivals.json, data/gigs_emailed.json (and data/nz/).
 - Open its ticket link with WebFetch when it's a ticket seller or the venue's own site. Check artist, date and venue match.
+- If pictures came with it, note which gig each is for, any credit, and whether the sender says we can use them. Don't save them in the repo.
 - Note anything odd: sender's address doesn't fit the venue or promoter, link goes to another show, no sign of the gig anywhere else.
 
 Label messages with gigs for Mick to decide on `Gigs to approve`. If every gig in it is already listed correctly, label it `Gigs checked`.
 
 ## 3. Tell Mick
 Finish with a short, plain message (it's a phone notification, so the first line matters):
-- Nothing new and nothing waiting: "Gig emails: nothing new."
+- Nothing new, nothing waiting and no question for Mick: "Gig emails: nothing new."
 - Otherwise start "Gig emails: N to approve", then a numbered list: artist, venue, town, date, time, ticket link, who sent it, and
-  publish / don't / not sure with the reason in a few words. Then corrections and cancellations. Then anything still waiting from earlier days.
+  publish / don't / not sure with the reason in a few words. Say if a picture came with it. Then corrections and cancellations. Then anything still waiting from earlier days.
+- If a venue, band or promoter asked a question that needs an answer from Mick (can we send our calendar, what format), say who and what in one line, even when there are no gigs.
 - End by asking him to reply here with the numbers to publish.
 
 Don't change the repo or the site in this step.
