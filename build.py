@@ -729,6 +729,19 @@ if not os.environ.get("NO_GEOCODE"):
         print("band updates: using saved copy:", ex_)
 try: BANDS = json.loads(_bands_p.read_text())
 except Exception: BANDS = {}
+# Pictures venues and bands emailed in that Mick has approved (src/gig_photo.py adds them). They beat the automatic ones;
+# a photo from the band itself, just below, beats them.
+_gph = ROOT / "data/gig_photos.json"
+_gph_rows = json.loads(_gph.read_text()) if _gph.exists() else []
+_gph_lost = []
+for x in _gph_rows:
+    a = artists.get(slug(x["artist"]))
+    if not a or not (ROOT / "src/img/gigs" / x["photo"]).exists():
+        _gph_lost.append(x["artist"])
+        continue
+    a["photo"], a["credit"] = "https://livelouder.com.au/img/gigs/" + x["photo"], {"sent": True, "by": x.get("credit", "")}
+if _gph_rows:
+    print(f"gig photos: {len(_gph_rows) - len(_gph_lost)} shown" + (f"; no act or file for: {', '.join(_gph_lost)}" if _gph_lost else ""))
 for k_, b_ in BANDS.items():
     a = artists.get(k_)
     if not a:
@@ -743,6 +756,8 @@ def credit_html(url):
     c_ = CREDIT_BY_IMG.get(url or "")
     if not c_:
         return ""
+    if c_.get("sent"):
+        return f'<p class="pcredit">Photo: {e(c_["by"])}</p>' if c_.get("by") else ""
     if c_.get("own"):
         return f'<p class="pcredit">Photo from the artist{(" · by " + e(c_["by"])) if c_.get("by") else ""}</p>'
     lic_ = f'<a href="{e(c_["lurl"])}" target="_blank" rel="noopener license">{e(c_["lic"])}</a>' if c_.get("lurl") else e(c_["lic"])
@@ -1431,6 +1446,8 @@ def stub(s):
             f'<span>{e(s["city"])} · {e(s["venue"])}</span></div></a>')
 
 def big_img(a):
+    if ((a or {}).get("credit") or {}).get("sent"):   # an emailed picture Mick approved
+        return a["photo"]
     for s_ in (a or {}).get("shows", []):
         if s_.get("image_big") or s_.get("image"):
             return s_.get("image_big") or s_.get("image")
@@ -4096,12 +4113,12 @@ page("your-band.html", "Is this your band? Add your photo and bio | Live Louder"
 </form></div></section><script src="/yourband.js" defer></script>""")
 
 # ---- Photo credits: every Wikimedia Commons photo on the site, with photographer and licence
-_cr = sorted((a for a in artists.values() if a.get("credit") and not a["credit"].get("own") and a["shows"]), key=lambda a: a["name"].lower())
+_cr = sorted((a for a in artists.values() if a.get("credit") and a["credit"].get("page") and a["shows"]), key=lambda a: a["name"].lower())
 _crp = '<p class="pcredit">'
 _crl = "".join(f'<li><a href="/artists/{a["slug"]}.html"><b>{e(a["name"])}</b></a>{credit_html(a["photo"]).replace(_crp, " · ").replace("</p>", "")}</li>' for a in _cr)
 page("photo-credits.html", "Photo credits | Live Louder", "Who took the artist photos on Live Louder, and the licences they're shared under.",
      f"""<section class="page-title"><div class="wrap"><h1>Photo credits</h1><p>Where our artist photos come from.</p></div></section>
-<section class="band"><div class="article"><p>Most artist photos on Live Louder come from Deezer, or from the artists themselves through <a href="/your-band.html">Is this your band?</a>.
+<section class="band"><div class="article"><p>Most artist photos on Live Louder come from Deezer, from venues, or from the artists themselves through <a href="/your-band.html">Is this your band?</a>.
 Some come from Wikimedia Commons, where photographers share their work under free licences. Thank you to them. Each photo is credited on the artist's page and listed here.</p>
 <p>Spot a photo of you that you'd like changed or taken down? <a href="/contact.html">Let us know</a> and we'll sort it the same day.</p>
 <h2>Wikimedia Commons photos</h2>{f'<ul class="credits">{_crl}</ul>' if _crl else '<p class="note">None yet.</p>'}</div></section>""")
